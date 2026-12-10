@@ -70,7 +70,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - [ ] [REVIEW NEEDED] Çok hesap kullanımına ilişkin sağlayıcı koşulları bilgi notu yazılmadı — [[domain-accounts]].
 
 ## Son değişiklikler
-- 2026-12-11 [[2026-12-11-chore-repo-surum-0-1-3]] — Kovan 0.1.3 hazırlığı; asistan bağlamı göndermeden önce `LogMasker` ile maskeleniyor ([[2026-12-11-feat-agent-adapters-bagimsiz-asistan]])
+- 2026-12-11 [[2026-12-11-chore-repo-surum-0-1-3]] — Kovan 0.1.3 yayımlandı (imza, notarization, EdDSA imzalı appcast doğrulandı); asistan bağlamı göndermeden önce `LogMasker` ile maskeleniyor ([[2026-12-11-feat-agent-adapters-bagimsiz-asistan]])
 - 2026-12-10 [[2026-12-10-feat-repo-appcast-surum-notlari]] — appcast'te gömülü sürüm notları (ek ağ isteği yok); notsuz sürüm çıkmaz
 - 2026-12-10 [[2026-12-10-feat-window-layout-markdown-onizleme]] — Markdown önizlemesi: HTML DOMPurify ile temizleniyor, uzak görsel yüklenmiyor, yerel görseller yalnızca açık dosyaların klasörlerinden; web bağlantısı yalnızca tıklanınca tarayıcıda
 - 2026-12-10 [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — düzenleyici sekmesi (Monaco) ağa çıkmaz ve diske önbellek yazmaz; kullanıcı dosyasına güvenli kaydetme ve çakışma denetimi
