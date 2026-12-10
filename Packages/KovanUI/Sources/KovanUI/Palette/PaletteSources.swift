@@ -1,0 +1,107 @@
+import KovanCore
+import SwiftUI
+
+/// Every open terminal (design §16.2 `SessionItem`), in sidebar order.
+@MainActor
+struct SessionItemSource: PaletteItemSource {
+    let app: AppModel
+    var section: PaletteSection { .terminals }
+
+    func items() -> [PaletteItem] {
+        let activeGroup = app.activeGroup?.id
+        return app.orderedSessions.map { session in
+            let meta = session.meta
+            let account = app.accounts.account(meta.accountID)
+            let group = app.workspace.group(meta.groupID)?.name
+            let shortcut = app.shortcutIndex(of: session.id).map { "⌘\($0)" }
+            var item = PaletteItem(
+                id: "session:\(session.id.raw.uuidString)", section: .terminals, title: meta.title, subtitle: group,
+                keywords: [meta.modelDisplayName, account?.displayName, account?.planLabel].compactMap { $0 },
+                action: .focus(session.id),
+                accessibilityLabel: Self.accessibilityLabel(session, account: account))
+            item.icon = KovanIcon(meta.purpose)
+            item.iconTint = KovanColor.purpose(meta.purpose)
+            item.badge = PaletteBadge(
+                letter: account?.badgeLetter ?? "$", color: KovanColor.account(account?.colorToken))
+            item.detail = meta.shortModelName ?? Strings.text("session.noModel")
+            item.status = session.status
+            item.shortcut = shortcut
+            item.contextRank = meta.groupID == activeGroup ? 1 : 0
+            return item
+        }
+    }
+
+    /// "title, account, model, status" like the sidebar rows.
+    static func accessibilityLabel(_ session: SessionRuntime, account: AccountProfile?) -> String {
+        var parts = [session.meta.title]
+        if let account { parts.append(Strings.format("a11y.account", account.displayName)) }
+        if let model = session.meta.modelDisplayName { parts.append(model) }
+        parts.append(Strings.text(session.status.labelKey))
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// The app commands (design §16.2 `CommandItem`) that work today.
+@MainActor
+struct CommandItemSource: PaletteItemSource {
+    let app: AppModel
+    var section: PaletteSection { .commands }
+
+    func items() -> [PaletteItem] {
+        var commands = [
+            CommandSpec(.newAgent, "palette.command.newAgent", .plus, "⌘T"),
+            CommandSpec(.newShellTab, "palette.command.newShell", .shell, "⌘⇧T"),
+            CommandSpec(.newGroup, "palette.command.newGroup", .folderPlus, "⌘⇧N"),
+        ]
+        if let active = app.sessions.activeSession {
+            // An ended session can be started again where it is.
+            if app.sessions.canResume(active.id) {
+                commands.append(CommandSpec(.restartSession(resume: true), "palette.command.resume", .restart, ""))
+                commands.append(CommandSpec(.restartSession(resume: false), "palette.command.startNew", .plus, ""))
+            } else if app.sessions.canRestart(active.id) {
+                commands.append(CommandSpec(.restartSession(resume: false), "palette.command.restart", .restart, ""))
+            }
+            commands.append(CommandSpec(.closeTab, "palette.command.closeTab", .close, "⌘W"))
+        }
+        if app.sessions.waitingCount > 0 {
+            commands.append(CommandSpec(.nextWaiting, "palette.command.nextWaiting", .shieldAlert, "⌘⇧U"))
+        }
+        commands.append(CommandSpec(.openAccounts, "palette.command.accounts", .settings, "⌘,"))
+        commands.append(CommandSpec(.toggleInspector, "palette.command.toggleInspector", .inspector, "⌥⌘I"))
+
+        var items = commands.map { spec in
+            var item = PaletteItem(
+                id: "command:\(spec.titleKey)", section: .commands, title: Strings.text(spec.titleKey),
+                action: .command(spec.command))
+            item.icon = spec.icon
+            item.shortcut = spec.shortcut
+            return item
+        }
+        for (offset, session) in app.orderedSessions.prefix(9).enumerated() {
+            let position = offset + 1
+            var item = PaletteItem(
+                id: "command:goToTab.\(position)", section: .commands,
+                title: Strings.format("palette.command.goToTab", position), subtitle: session.meta.title,
+                action: .command(.goToTab(position)))
+            item.icon = .chevronRight
+            item.shortcut = "⌘\(position)"
+            items.append(item)
+        }
+        return items
+    }
+}
+
+/// A fixed command of the palette.
+private struct CommandSpec {
+    let command: PaletteCommand
+    let titleKey: String
+    let icon: KovanIcon
+    let shortcut: String
+
+    init(_ command: PaletteCommand, _ titleKey: String, _ icon: KovanIcon, _ shortcut: String) {
+        self.command = command
+        self.titleKey = titleKey
+        self.icon = icon
+        self.shortcut = shortcut
+    }
+}

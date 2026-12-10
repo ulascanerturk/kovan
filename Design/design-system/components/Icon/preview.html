@@ -1,0 +1,15 @@
+<!-- @dsCard group="Identity" height=124 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Icon — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class="kv-demo-row"></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    K.icons.map(function (n) { return h('span', { key: n, title: n, style: { display: 'inline-flex', padding: 8, borderRadius: 6, background: 'var(--surface-tile)', color: 'var(--ink-secondary)' } }, h(K.Icon, { name: n, size: 18 })); })));
+</script>
+</body>
+</html>

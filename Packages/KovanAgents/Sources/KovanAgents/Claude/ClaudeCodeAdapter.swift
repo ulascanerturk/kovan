@@ -1,0 +1,160 @@
+import Foundation
+import KovanCore
+
+/// The adapter for Claude Code (design: "Claude Code adaptörü").
+///
+/// Account isolation: each profile has its own configuration directory, passed as `CLAUDE_CONFIG_DIR`.
+/// Kovan never reads the CLI's tokens; the first launch in a new directory shows the CLI's own sign-in.
+public struct ClaudeCodeAdapter: AgentAdapter {
+    /// The command name of the CLI.
+    public static let command = "claude"
+
+    /// The hook events Kovan installs, in configuration order.
+    public static let hookEvents = [
+        "SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest",
+        "Notification", "Stop", "StopFailure", "SessionEnd",
+    ]
+
+    /// Creates the adapter.
+    public init() {}
+
+    /// Claude Code.
+    public var kind: AgentKind { .claudeCode }
+
+    /// The version whose documented hook events this adapter installs.
+    public var minimumCLIVersion: String { "2.1.339" }
+
+    /// Hook decisions: the `PermissionRequest` hook can allow or deny.
+    public var approvalCapability: ApprovalCapability { .hookDecision }
+
+    /// `claude` itself, or node running the `@anthropic-ai/claude-code` package.
+    public func matches(_ process: ProcessInfoSnapshot) -> Bool {
+        if process.name == Self.command { return true }
+        if let path = process.executablePath, URL(fileURLWithPath: path).lastPathComponent == Self.command {
+            return true
+        }
+        return process.arguments.contains { $0.contains("/@anthropic-ai/claude-code/") }
+    }
+
+    /// `claude [--model <id>] [--resume <session>]` with the profile's `CLAUDE_CONFIG_DIR`.
+    public func launchPlan(profile: AccountProfile, model: ModelRef?, resume agentSessionID: String?) throws
+        -> AgentLaunchPlan
+    {
+        var command = [Self.command]
+        if let model { command += ["--model", model.id] }
+        if let agentSessionID { command += ["--resume", agentSessionID] }
+        return try plan(for: profile, command: command)
+    }
+
+    /// Claude Code's print mode serves the side assistant.
+    public var hasAssistantMode: Bool { true }
+
+    /// One turn of the side assistant: print mode, a single JSON result, read-only.
+    ///
+    /// `--permission-mode plan` keeps the assistant from changing files or running commands: it works
+    /// next to the agent in the terminal, on the same directory, with nobody to approve its actions.
+    public func assistantPlan(profile: AccountProfile, model: ModelRef?, turn: AssistantTurn) throws -> AgentLaunchPlan?
+    {
+        var command = [Self.command, "--print", "--output-format", "json", "--permission-mode", "plan"]
+        if let model { command += ["--model", model.id] }
+        command += [turn.isFirst ? "--session-id" : "--resume", turn.conversationID]
+        return try plan(for: profile, command: command)
+    }
+
+    /// The CLI's single JSON result: `{"type":"result","result":"…","session_id":"…","is_error":false}`
+    /// (an array of messages ending in that object is read too). Anything else that was printed is
+    /// taken as the answer text as it is.
+    public func assistantReply(from output: Data) -> AssistantReply? {
+        let parsed = try? JSONSerialization.jsonObject(with: output)
+        let result =
+            (parsed as? [String: Any])
+            ?? (parsed as? [[String: Any]])?.last { $0["type"] as? String == "result" }
+        if let result {
+            let text = (result["result"] as? String) ?? (result["error"] as? String) ?? ""
+            let isError = (result["is_error"] as? Bool) ?? false
+            guard !text.isEmpty || isError else { return nil }
+            return AssistantReply(text: text, conversationID: result["session_id"] as? String, isError: isError)
+        }
+        let text = (String(bytes: output, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : AssistantReply(text: text)
+    }
+
+    /// The command with the profile's account around it: its configuration directory, its own
+    /// variables and secrets, and none of the variables that would switch the account.
+    private func plan(for profile: AccountProfile, command: [String]) throws -> AgentLaunchPlan {
+        guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }
+        var environment = profile.environment
+        var removed = Self.accountOverridingVariables
+        if let directory = profile.configDirectory {
+            let home = FileManager.default.homeDirectoryForCurrentUser
+            if ClaudeAccountDiscovery.isDefaultDirectory(directory, home: home) {
+                // The CLI's own default account: its state lives next to `~/.claude`, and naming the
+                // directory explicitly would make the CLI look for it inside.
+                removed.append("CLAUDE_CONFIG_DIR")
+            } else {
+                environment["CLAUDE_CONFIG_DIR"] = directory.path
+            }
+        }
+        // What the profile sets itself (an API key, a custom endpoint) is of course kept.
+        let provided = Set(environment.keys).union(profile.secretRefs.keys)
+        return AgentLaunchPlan(
+            command: command, environment: environment, secretEnvironment: profile.secretRefs,
+            removedEnvironment: removed.filter { !provided.contains($0) })
+    }
+
+    /// Variables that make Claude Code use an account or an endpoint other than the one signed in in
+    /// its configuration directory. A session of an account profile must not inherit them.
+    public static let accountOverridingVariables = [
+        "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_CUSTOM_HEADERS",
+        "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+    ]
+
+    /// Writes Kovan's hooks and the status line bridge into `<CLAUDE_CONFIG_DIR>/settings.json`.
+    public func installHooks(into profile: AccountProfile, options: HookInstallOptions) throws -> HookInstallReport {
+        try ClaudeHookInstaller(directory: configurationDirectory(of: profile)).install(options)
+    }
+
+    /// Removes Kovan's hooks and restores the user's status line command.
+    public func uninstallHooks(from profile: AccountProfile, options: HookInstallOptions) throws -> HookInstallReport {
+        try ClaudeHookInstaller(directory: configurationDirectory(of: profile)).uninstall(options)
+    }
+
+    /// Maps Claude Code's hook payloads to normalized events.
+    public func normalize(_ raw: RawHookEvent) -> [AgentEvent] {
+        ClaudeEventNormalizer.normalize(raw)
+    }
+
+    /// Every Claude Code hook payload names the session's transcript.
+    public func transcriptPath(in raw: RawHookEvent) -> URL? {
+        Transcript.path(in: raw)
+    }
+
+    /// The model and the context window of the last assistant message.
+    public func transcriptEvents(from lines: [Data]) -> [AgentEvent] {
+        ClaudeTranscript.events(from: lines, catalog: Self.catalog)
+    }
+
+    private static let catalog = (try? ModelCatalog.bundled()) ?? ModelCatalog()
+
+    /// Claude Code reports everything Kovan needs through hooks; terminal signals add nothing reliable.
+    public func infer(from signal: TerminalSignal, current: SessionStatus) -> AgentEvent? {
+        nil
+    }
+
+    /// The `/model` slash command, typed into the CLI.
+    public func modelSwitchStrategy(to model: ModelRef) -> ModelSwitchStrategy {
+        .injectInput("/model \(model.id)\r")
+    }
+
+    /// The `PermissionRequest` hook output for a decision.
+    public func decisionOutput(for decision: ApprovalDecision, request: RawHookEvent) -> String? {
+        ClaudeEventNormalizer.decisionOutput(for: decision, request: request)
+    }
+
+    private func configurationDirectory(of profile: AccountProfile) throws -> URL {
+        guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }
+        guard let directory = profile.configDirectory else { throw AgentAdapterError.missingConfigurationDirectory }
+        return directory
+    }
+}

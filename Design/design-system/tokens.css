@@ -1,0 +1,291 @@
+/* Kovan — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --surface-ground: #0e0f12; /* Terminal output and main content ground. Default page background. */
+  --surface-chrome: #121316; /* Window chrome: title bar, sidebar, tab strip, inspector, status bar. */
+  --surface-raised: #15171a; /* Inputs, picker buttons, composer field, search field. */
+  --surface-overlay: #16181b; /* Command palette and popovers; always paired with shadow-overlay. */
+  --surface-tile: #1c1e22; /* Purpose-icon tiles, kbd chips, code wells inside cards. */
+  --surface-hover: #1a1c20; /* Hover state of rows, tabs and ghost buttons. */
+  --surface-selected: #22252b; /* Selected sidebar row, active filter chip, selected purpose tile. */
+  --scrim: rgba(5,6,8,0.62); /* Backdrop behind the command palette and modal sheets. */
+  --line-subtle: #1e2024; /* Dividers inside a region: pane header underline, inspector section rules. */
+  --line: #24262b; /* Dividers between window regions (sidebar edge, title bar bottom). */
+  --line-strong: #2a2c31; /* Borders of buttons, picker buttons and cards on any surface. */
+  --line-selected: #4a4d55; /* Border of a selected chip, tab or purpose tile. */
+  --line-control: #60646c; /* Boundary of text inputs (search, composer) — meets 3:1 on surface-raised and surface-ground in both themes. */
+  --ink-strong: #f3f1ec; /* Pane titles, terminal prompt text, display headings. */
+  --ink: #eceae4; /* Body and row titles on every surface. */
+  --ink-secondary: #a8a6a0; /* Secondary text: model names, tool-call lines, descriptions. ≥6:1 on all surfaces. */
+  --ink-muted: #8f8d87; /* Labels, overlines, counts, shortcuts. ≥4.5:1 on ground, chrome, raised, tile and selected. */
+  --ink-disabled: #5f5d59; /* Decorative glyphs only (terminal gutter ⎿, disabled icons). Not for readable text: below 4.5:1 on purpose. */
+  --honey: #f2b544; /* The brand colour. Fill of the primary button, the logo cell, the app-icon centre cell. One primary per view. */
+  --on-honey: #1a1407; /* Text and icons on a honey fill (10:1). */
+  --honey-edge: #f2b544; /* Border of a honey fill so it holds 3:1 against a light ground. */
+  --honey-ink: #f2b544; /* Honey used as text or icon: prompt ❯, 'Onay bekliyor', links. 5.5:1 on light ground. */
+  --honey-soft: #2a2418; /* Tint behind honey-ink text: attention pills, mode chip in the palette. */
+  --honey-wash: #1a1710; /* Background of the approval card. */
+  --honey-line: #5a4a22; /* Border of the approval card (decorative; the card always carries a title). */
+  --focus-ring: #f2b544; /* 2px solid keyboard focus ring, 2px offset. ≥3:1 on every surface in both themes. */
+  --status-running: #7dd3a8; /* Agent is working. Pulsing filled-circle dot; text on status-running-soft. */
+  --status-running-soft: #16271f; /* Pill background for 'Çalışıyor'. */
+  --status-waiting: #f2b544; /* Agent needs approval or input. Hexagon dot; also shown on the collapsed group header. */
+  --status-waiting-soft: #2a2418; /* Pill background for 'Onay bekliyor' / 'Girdi bekliyor'. */
+  --status-done: #8ab4f8; /* Turn finished, not yet seen. Ring dot. */
+  --status-done-soft: #182233; /* Pill background for 'Tamamlandı'. */
+  --status-failed: #f28b82; /* Turn or command failed. Diamond dot. */
+  --status-failed-soft: #2e1a19; /* Pill background for 'Hata'. */
+  --status-idle: #a8a6a0; /* Waiting for the user; nothing to report. Small dot. */
+  --status-idle-soft: #1f2023; /* Pill background for 'Boşta'. */
+  --purpose-code: #8ab4f8; /* Stroke of the 'Kod' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-review: #c7a6f5; /* Stroke of the 'İnceleme' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-test: #7dd3a8; /* Stroke of the 'Test' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-debug: #f28b82; /* Stroke of the 'Debug' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-docs: #e8d48a; /* Stroke of the 'Doküman' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-deploy: #6fd0e0; /* Stroke of the 'Deploy' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-refactor: #f5b97a; /* Stroke of the 'Refactor' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-research: #b8c0cc; /* Stroke of the 'Araştırma' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --purpose-shell: #a8a6a0; /* Stroke of the 'Kabuk' purpose icon on surface-tile, surface-selected or surface-ground. Icons only — never text or fills. */
+  --account-teal: #5ec8b8; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-pink: #ee8fb5; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-violet: #a99bf5; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-lime: #c3d66b; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-sky: #7cc4f0; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-apricot: #f4a86a; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-sand: #d9c38a; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --account-sage: #9cc9a0; /* Fill of an account badge (letter in on-account). Also the agent ● and context meter of that account's sessions. Never text. */
+  --on-account: #0e0f12; /* Letter inside an account badge; ≥4.5:1 on every account-* fill in both themes. */
+  --term-gutter: #6e6c67; /* Gutter glyphs in terminal output (⎿ and similar). Decorative. */
+  --diff-add-ink: #b4ebcb; /* Added line text in diffs, on diff-add-bg. */
+  --diff-add-bg: #172720; /* Added line background. */
+  --diff-del-ink: #f6b7b1; /* Removed line text in diffs, on diff-del-bg. */
+  --diff-del-bg: #2a1a1a; /* Removed line background. */
+  --shadow-overlay: 0 24px 64px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.40); /* Command palette and popovers only. Everything else is separated by lines, not shadows. */
+}
+[data-theme="light"] {
+  --surface-ground: #faf8f3;
+  --surface-chrome: #f3f0e8;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-tile: #ece8de;
+  --surface-hover: #ede9e0;
+  --surface-selected: #e5e0d2;
+  --scrim: rgba(26,24,20,0.32);
+  --line-subtle: #e6e1d5;
+  --line: #dcd6c8;
+  --line-strong: #cfc8b8;
+  --line-selected: #a39c8c;
+  --line-control: #857e70;
+  --ink-strong: #0f0e0b;
+  --ink: #1a1814;
+  --ink-secondary: #4f4b43;
+  --ink-muted: #5f5a50;
+  --ink-disabled: #a39c8c;
+  --honey: #f2b544;
+  --on-honey: #1a1407;
+  --honey-edge: #b07a12;
+  --honey-ink: #8a5a00;
+  --honey-soft: #fbebc8;
+  --honey-wash: #fdf5e2;
+  --honey-line: #e3c98a;
+  --focus-ring: #8a5a00;
+  --status-running: #1b6e46;
+  --status-running-soft: #dcefe3;
+  --status-waiting: #8a5a00;
+  --status-waiting-soft: #fbebc8;
+  --status-done: #2f5fb8;
+  --status-done-soft: #e0e9f8;
+  --status-failed: #b3261e;
+  --status-failed-soft: #f7dedb;
+  --status-idle: #5f5a50;
+  --status-idle-soft: #e9e5db;
+  --purpose-code: #2f62c2;
+  --purpose-review: #7a4bc4;
+  --purpose-test: #1f7a4f;
+  --purpose-debug: #b83a30;
+  --purpose-docs: #7a6512;
+  --purpose-deploy: #137487;
+  --purpose-refactor: #a35a12;
+  --purpose-research: #56606e;
+  --purpose-shell: #5f5a50;
+  --account-teal: #2e9c8c;
+  --account-pink: #c9578a;
+  --account-violet: #8c79e2;
+  --account-lime: #7f9420;
+  --account-sky: #2f8bc4;
+  --account-apricot: #c8702a;
+  --account-sand: #a08436;
+  --account-sage: #5b9462;
+  --on-account: #0e0f12;
+  --term-gutter: #a39c8c;
+  --diff-add-ink: #1b5e3d;
+  --diff-add-bg: #e3f2e8;
+  --diff-del-ink: #8f1f18;
+  --diff-del-bg: #f8e3e0;
+  --shadow-overlay: 0 24px 64px rgba(26,24,20,0.18), 0 2px 8px rgba(26,24,20,0.10);
+}
+:root {
+  --space-1: 4px; /* Icon-to-text inside chips; badge gaps. */
+  --space-2: 8px; /* Gap between buttons; row inner gaps; sidebar outer padding. */
+  --space-3: 12px; /* Gap inside rows between tile and text; card inner gaps. */
+  --space-4: 16px; /* Inspector section padding; title bar side padding. */
+  --space-5: 20px; /* Pane header and terminal side padding. */
+  --space-6: 24px; /* Terminal output horizontal padding; cover insets. */
+  --space-8: 32px; /* Empty states, onboarding blocks. */
+  --space-12: 48px; /* Large layout gaps, marketing. */
+  --radius-xs: 4px; /* Account badge at 14px, kbd chip, diff line highlight. */
+  --radius-sm: 6px; /* Small icon buttons, group header hover, 18px badges. */
+  --radius-md: 8px; /* Buttons, inputs, rows, tiles, tabs (top corners). */
+  --radius-lg: 10px; /* Composer field, approval card. */
+  --radius-xl: 14px; /* Command palette, sheets, window corner. */
+  --radius-pill: 999px; /* Filter chips and status pills. */
+  --size-badge: 14px; /* Account badge in rows, tabs and the composer chip. */
+  --size-icon: 16px; /* Default UI icon. */
+  --size-tile: 30px; /* Purpose tile in sidebar rows. */
+  --size-control-sm: 28px; /* Filter chips, small icon buttons. */
+  --size-control: 32px; /* Buttons, search field, tabs. */
+  --size-control-lg: 36px; /* Picker buttons in the pane header. */
+  --size-field: 44px; /* Composer field, palette search row. */
+  --size-titlebar: 48px; /* Window title bar height. */
+  --size-tabstrip: 40px; /* Tab strip height. */
+  --size-statusbar: 28px; /* Status bar height. */
+  --size-sidebar: 288px; /* Default sidebar width (220–420). */
+  --size-inspector: 300px; /* Inspector width. */
+  --font-sans: Inter, -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --text-display-xl: 700 56px/60px var(--font-mono); /* Marketing and the cover only. ink-strong. */
+  --text-display: 600 32px/38px var(--font-mono); /* Onboarding and empty-state headlines. */
+  --text-title: 600 15px/20px var(--font-sans); /* Pane header title. ink-strong. */
+  --text-heading: 600 13px/18px var(--font-sans); /* Group headers, card titles. */
+  --text-body: 400 13px/20px var(--font-sans); /* Default UI text. */
+  --text-body-strong: 500 13px/20px var(--font-sans); /* Row titles, button labels, values in the inspector. */
+  --text-small: 400 12px/16px var(--font-sans); /* Chips, tabs, picker labels, palette subtitles. */
+  --text-caption: 400 11.5px/16px var(--font-sans); /* Helper text, model line under a row title, status bar. */
+  --text-overline: 600 11px/14px var(--font-sans); /* Section labels. Set text-transform: uppercase; ink-muted. */
+  --text-terminal: 400 13px/22px var(--font-mono); /* Terminal output and the composer input. */
+  --text-terminal-strong: 600 13px/22px var(--font-mono); /* Tool names in agent output. */
+  --text-mono-small: 400 11.5px/16px var(--font-mono); /* Paths, branches, token counts, percentages. */
+  --text-kbd: 500 11px/14px var(--font-mono); /* Keyboard shortcuts inside Kbd and buttons. */
+}
+.display-xl {
+  font-family: var(--font-mono);
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.display {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.terminal {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.terminal-strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.mono-small {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-latin-ext-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-latin-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-latin-ext-wght.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}

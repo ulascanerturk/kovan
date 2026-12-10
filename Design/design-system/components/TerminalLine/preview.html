@@ -1,0 +1,26 @@
+<!-- @dsCard group="Terminal" height=250 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>TerminalLine — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class=""></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+  var T = K.TerminalLine;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { display: 'flex', flexDirection: 'column', padding: '16px 24px' } },
+    h(T, { kind: 'prompt' }, 'checkout akışındaki ödeme doğrulamasını ayrı bir servise taşı'),
+    h('div', { style: { height: 6 } }),
+    h(T, { kind: 'agent', accent: 'teal' }, 'Önce mevcut yapıyı inceliyorum.'),
+    h(T, { kind: 'tool', tag: 'Read' }, 'src/checkout/handler.ts  (412 satır)'),
+    h(T, { kind: 'tool', tag: 'Edit' }, 'src/checkout/handler.ts'),
+    h(T, { kind: 'del' }, "  if (isExpired(card.expiry)) throw new PaymentError('expiry')"),
+    h(T, { kind: 'add' }, '  await this.validator.validate(card)'),
+    h(T, { kind: 'tool', tag: 'Bash' }, 'pnpm test checkout'),
+    h('div', { style: { height: 10 } }),
+    h(T, { kind: 'cmd' }, '~/code/odeme-servisi (main) git status'),
+    h(T, { kind: 'out' }, 'nothing to commit, working tree clean')));
+</script>
+</body>
+</html>

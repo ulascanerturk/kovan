@@ -1,0 +1,1 @@
+{"session_id":"019a-codex-session","cwd":"/home/user/my-project","hook_event_name":"PermissionRequest","model":"gpt-5","permission_mode":"default","turn_id":"turn-1","tool_name":"Bash","tool_input":{"command":"docker compose up -d postgres-test\necho done","description":"Start the test database"}}

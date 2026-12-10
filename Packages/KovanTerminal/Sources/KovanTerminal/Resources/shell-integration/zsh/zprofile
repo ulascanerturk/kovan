@@ -1,0 +1,12 @@
+# Kovan startup redirection for zsh (installed as ZDOTDIR/.zprofile).
+#
+# Kovan points ZDOTDIR at this directory so zsh reads these stubs instead of the user's files. Each stub runs
+# the user's real file with ZDOTDIR restored to what the user had, then hands zsh back to this directory so
+# the next startup file is ours too. Nothing in the user's home is modified.
+
+if [[ -n $__kovan_user_zdotdir ]]; then ZDOTDIR=$__kovan_user_zdotdir; else unset ZDOTDIR; fi
+if [[ -r ${__kovan_user_zdotdir:-$HOME}/.zprofile ]]; then
+    builtin source "${__kovan_user_zdotdir:-$HOME}/.zprofile"
+fi
+typeset -g __kovan_user_zdotdir=${ZDOTDIR-}
+ZDOTDIR=$__kovan_zdotdir

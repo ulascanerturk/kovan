@@ -1,0 +1,17 @@
+<!-- @dsCard group="Identity" height=120 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>PurposeIcon — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class="kv-demo-row"></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+  var P=Object.keys(K.purposes);
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+    h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } }, P.map(function (p) { return h(K.PurposeIcon, { key: p, purpose: p, size: 'lg' }); })),
+    h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } }, h(K.PurposeIcon, { purpose: 'test', size: 'sm' }), h(K.PurposeIcon, { purpose: 'test', size: 'md' }), h(K.PurposeIcon, { purpose: 'test', size: 'md', selected: true }), h(K.PurposeIcon, { purpose: 'test', size: 'lg' }))));
+</script>
+</body>
+</html>

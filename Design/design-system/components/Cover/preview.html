@@ -1,0 +1,70 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kovan</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface-ground); color:var(--ink-strong); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .honey { fill:var(--honey); }
+  .tint { fill:var(--honey-soft); }
+  .deep { fill:var(--ink-strong); }
+  .acc { fill:var(--account-teal); }
+  .cut { fill:var(--surface-ground); }
+  .r-xl { rx:var(--radius-xl); }
+  .r-lg { rx:var(--radius-lg); }
+  .r-xs { rx:var(--radius-xs); }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-mono); font-size:112px; line-height:.92; font-weight:700; letter-spacing:-0.03em; color:var(--ink-strong); }
+  .tag { margin:var(--space-3) 0 0 6px; font-size:14px; line-height:20px; color:var(--ink-secondary); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      honey 152x232 slab bled off the top (the brand) · honey-soft 136x176 (the tint) · ink-strong 160x264 bled off the right and bottom (the terminal ink) · account-teal 56x24 once under the slab (accounts are only badges) — about 34% of 960x288
+  arrangement one tall honey slab with satellites, stepping down left to right like a stair of terminals
+  pattern     hive cells, from the name (kovan = hive) and the waiting-hexagon status glyph: one honeycomb of pointy-top cells about space-6 across at a space-1 gap, an elongated comb rising across all three slabs — honey-soft cells cut into the honey slab, honey cells on the tint and ground, ground cells cut into the ink slab; a cell that would cross a slab edge is left out
+  scales      gutters space-4; cell gap space-1; corners radius-xl (slabs), radius-lg (tint), radius-xs (account chip)
+-->
+<rect class="honey r-xl" x="24" y="-16" width="152" height="232" rx="14"/>
+<rect class="tint r-lg" x="192" y="88" width="136" height="176" rx="10"/>
+<rect class="deep r-xl" x="344" y="40" width="160" height="264" rx="14"/>
+<rect class="acc r-xs" x="24" y="232" width="56" height="24" rx="4"/>
+<path class="honey" d="M304.9 6.1 L317.9 13.6 L317.9 28.6 L304.9 36.1 L292.0 28.6 L292.0 13.6Z"/>
+<path class="honey" d="M334.9 6.1 L347.9 13.6 L347.9 28.6 L334.9 36.1 L321.9 28.6 L321.9 13.6Z"/>
+<path class="honey" d="M260.0 32.1 L273.0 39.6 L273.0 54.6 L260.0 62.1 L247.0 54.6 L247.0 39.6Z"/>
+<path class="honey" d="M290.0 32.1 L302.9 39.6 L302.9 54.6 L290.0 62.1 L277.0 54.6 L277.0 39.6Z"/>
+<path class="honey" d="M319.9 32.1 L332.9 39.6 L332.9 54.6 L319.9 62.1 L306.9 54.6 L306.9 39.6Z"/>
+<path class="cut" d="M364.9 58.1 L377.9 65.6 L377.9 80.6 L364.9 88.1 L351.9 80.6 L351.9 65.6Z"/>
+<path class="tint" d="M125.1 110.0 L138.0 117.5 L138.0 132.5 L125.1 140.0 L112.1 132.5 L112.1 117.5Z"/>
+<path class="tint" d="M155.0 110.0 L168.0 117.5 L168.0 132.5 L155.0 140.0 L142.0 132.5 L142.0 117.5Z"/>
+<path class="honey" d="M215.0 110.0 L228.0 117.5 L228.0 132.5 L215.0 140.0 L202.0 132.5 L202.0 117.5Z"/>
+<path class="honey" d="M245.0 110.0 L258.0 117.5 L258.0 132.5 L245.0 140.0 L232.0 132.5 L232.0 117.5Z"/>
+<path class="honey" d="M275.0 110.0 L288.0 117.5 L288.0 132.5 L275.0 140.0 L262.0 132.5 L262.0 117.5Z"/>
+<path class="honey" d="M304.9 110.0 L317.9 117.5 L317.9 132.5 L304.9 140.0 L292.0 132.5 L292.0 117.5Z"/>
+<path class="tint" d="M80.1 136.0 L93.1 143.5 L93.1 158.5 L80.1 166.0 L67.1 158.5 L67.1 143.5Z"/>
+<path class="tint" d="M110.1 136.0 L123.1 143.5 L123.1 158.5 L110.1 166.0 L97.1 158.5 L97.1 143.5Z"/>
+<path class="tint" d="M140.0 136.0 L153.0 143.5 L153.0 158.5 L140.0 166.0 L127.1 158.5 L127.1 143.5Z"/>
+<path class="honey" d="M230.0 136.0 L243.0 143.5 L243.0 158.5 L230.0 166.0 L217.0 158.5 L217.0 143.5Z"/>
+<path class="honey" d="M260.0 136.0 L273.0 143.5 L273.0 158.5 L260.0 166.0 L247.0 158.5 L247.0 143.5Z"/>
+<path class="tint" d="M65.1 161.9 L78.1 169.4 L78.1 184.4 L65.1 191.9 L52.1 184.4 L52.1 169.4Z"/>
+<path class="tint" d="M95.1 161.9 L108.1 169.4 L108.1 184.4 L95.1 191.9 L82.1 184.4 L82.1 169.4Z"/>
+<path class="tint" d="M125.1 161.9 L138.0 169.4 L138.0 184.4 L125.1 191.9 L112.1 184.4 L112.1 169.4Z"/>
+<path class="tint" d="M155.0 161.9 L168.0 169.4 L168.0 184.4 L155.0 191.9 L142.0 184.4 L142.0 169.4Z"/>
+<path class="honey" d="M215.0 161.9 L228.0 169.4 L228.0 184.4 L215.0 191.9 L202.0 184.4 L202.0 169.4Z"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Kovan</h1>
+<p class="tag">Ajanların için bir kovan: çok hesaplı, çok modelli terminal.</p>
+</div>
+</div>
+</body>
+</html>

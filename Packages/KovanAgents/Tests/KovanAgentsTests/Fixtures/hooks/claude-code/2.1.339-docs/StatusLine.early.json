@@ -1,0 +1,12 @@
+{
+  "session_id": "abc123",
+  "model": {
+    "id": "claude-sonnet-5-5"
+  },
+  "context_window": {
+    "used_percentage": null,
+    "remaining_percentage": null,
+    "current_usage": null
+  },
+  "cost": {}
+}

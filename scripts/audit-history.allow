@@ -1,0 +1,23 @@
+# Values scripts/audit-history.py accepts: placeholders that belong in the repository.
+# secret-path <glob>   key-shaped test values in these files are fakes on purpose
+# email-domain <name>  reserved or invented domains
+# home-user <name>     invented home directories of fixtures and examples
+
+secret-path Packages/KovanSecurity/Tests/*
+secret-path Packages/KovanUI/Tests/*
+
+email-domain example.com
+email-domain example.org
+email-domain example.net
+email-domain example
+email-domain ornek.com
+email-domain users.noreply.github.com
+email-domain test
+email-domain invalid
+
+home-user dev
+home-user kovan
+home-user someone
+home-user x
+home-user user
+home-user me

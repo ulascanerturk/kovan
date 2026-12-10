@@ -1,0 +1,20 @@
+<!-- @dsCard group="Navigation" height=72 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>FilterChip — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class="kv-demo-row"></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+var SIRKET={letter:'Ş',color:'teal',name:'Şirket'}, KISISEL={letter:'K',color:'pink',name:'Kişisel'}, OPENAI={letter:'O',color:'violet',name:'OpenAI'}, GOOGLE={letter:'G',color:'lime',name:'Google'};
+  function Demo() {
+    var st = useState('all'), v = st[0], set = st[1];
+    var items = [{k:'all',label:'Tümü'},{k:'s',label:'Şirket',a:SIRKET},{k:'k',label:'Kişisel',a:KISISEL},{k:'o',label:'OpenAI',a:OPENAI},{k:'g',label:'Google',a:GOOGLE}];
+    return h(React.Fragment, null, items.map(function (i) { return h(K.FilterChip, { key: i.k, label: i.label, account: i.a, pressed: v === i.k, onClick: function () { set(i.k); } }); }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

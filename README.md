@@ -1,0 +1,111 @@
+# Kovan
+
+A native macOS terminal for running several AI coding agents — with several accounts and models — side by side.
+
+> [!WARNING]
+> **Pre-1.0.** Kovan is under active development. Expect rough edges, breaking changes between 0.x versions and
+> features that are still being verified with real agent CLIs. No signed release has been published yet.
+
+Kovan is a terminal emulator for Apple Silicon Macs. On top of an ordinary terminal it adds what you need when
+many agent sessions run at once:
+
+- **A tree of tab groups.** Terminals live in a folder-like vertical tree; a group is usually a project.
+- **Who runs where.** Every session shows its provider, model and account; accounts get a coloured badge.
+- **Status at a glance.** Running, waiting for approval, done or idle — on the tab, the group header and the
+  status bar, with macOS notifications.
+- **Purpose icons.** Kovan guesses what a session is doing (code, tests, review, debugging, deployment…) and
+  shows it as the tab icon.
+- **Accounts and models.** Account profiles keep each agent's configuration separate; ⌘K switches between
+  terminals, models and accounts from the keyboard.
+- **Inspector.** Session details, context window usage, a side assistant and a file explorer of the terminal's
+  directory (also over `ssh`, after you allow it).
+
+Kovan never hosts or calls a model itself. It runs the agents' own command-line tools and reads their state from
+the tools' official hooks.
+
+## Requirements
+
+- macOS 14 (Sonoma) or later on Apple Silicon.
+- The agent CLIs you want to use, installed and on your `PATH`. Supported today: **Claude Code** and **Codex
+  CLI**. Gemini CLI is planned.
+
+## Install
+
+Signed and notarized DMGs will be published on the
+[Releases](../../releases) page, and a Homebrew tap will follow. Until then, build from source.
+
+## Build from source
+
+Kovan builds with Swift Package Manager (Xcode 27.2, Swift 6.4):
+
+```bash
+swift build --product Kovan          # the app's executable
+scripts/make-app.sh                  # an ad hoc signed build/Kovan.app for local use
+open build/Kovan.app
+```
+
+`Kovan.xcodeproj` builds the same sources for development; Xcode asks once to trust the SwiftTerm build plug-in.
+`scripts/gate.sh` runs the whole quality gate (formatting, lint, all tests, the app build).
+
+## What Kovan changes in your agent CLIs
+
+To know what an agent is doing, Kovan installs **hooks** into the configuration of the account profiles you
+create in Kovan (Kovan menu → Accounts…, ⌘,). Nothing is written before you have seen the exact change and
+approved it.
+
+| CLI | File | What is added |
+|---|---|---|
+| Claude Code | `settings.json` in the profile's `CLAUDE_CONFIG_DIR` | hook entries for ten events (session start and end, prompts, tool use, permission requests, notifications, stop) and a status line that chains your own status line command |
+| Codex CLI | `hooks.json` in the profile's `CODEX_HOME` | hook entries for eight events |
+
+- Every hook runs `"${KOVAN_HOOK:-true}" <cli> <event>`. Outside Kovan the variable is unset and the command is
+  just `true`: no output, no effect, exit status 0.
+- Your existing hooks, keys and status line are kept. Kovan's entries are recognised by `KOVAN_HOOK` and only
+  those are ever changed or removed.
+- Writes are atomic. Before the first change Kovan keeps a copy of your file next to it
+  (`settings.json.kovan-backup`, `hooks.json.kovan-backup`).
+- Profiles are isolated: each one has its own configuration directory. A profile linked to an existing account
+  uses that account's directory and Kovan never deletes it.
+
+**Removing the hooks.** Remove the profile in Accounts…: Kovan uninstalls its hooks and restores your status
+line; the profile's directory is deleted only if Kovan created it and you tick the box. To undo by hand, delete
+the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy back.
+
+## Privacy
+
+- Kovan sends no telemetry and stores no prompts. API keys live in the macOS Keychain and reach only the agent
+  process you start.
+- Kovan makes two kinds of network connection of its own, both only with your consent:
+  - **Update checks** (Sparkle) — Kovan asks before checking automatically; you can turn them off in the Kovan
+    menu.
+  - **The remote file explorer** — when a terminal is connected over `ssh`, Kovan lists the remote directory
+    only after you allow it, with short read-only `ssh` connections that never ask for a password.
+
+## Documentation
+
+Design, architecture decisions and the roadmap live in [`kovan-vault/`](kovan-vault/), an
+[Obsidian](https://obsidian.md) vault (mostly in Turkish). Start at [`kovan-vault/HOME.md`](kovan-vault/HOME.md).
+The interface is available in English and Turkish.
+
+The mockups in [`Design/`](Design/) open in a browser from a local server, for example
+`python3 -m http.server -d Design` and then `http://localhost:8000/main-window/Main.dc.html`.
+
+## Contributing
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Commits must be signed off under the
+[Developer Certificate of Origin](https://developercertificate.org). Report security issues privately as
+described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Kovan is licensed under the [Apache License 2.0](LICENSE). Third-party components and their licences are listed
+in [NOTICE](NOTICE).
+
+The name "Kovan", its logo and its app icon are not covered by the licence. If you distribute a modified version,
+please give it a different name and icon.
+
+---
+
+**Türkçe.** Kovan, Apple Silicon Mac'ler için birden fazla yapay zekâ kodlama ajanını, birden fazla hesap ve
+modelle yan yana çalıştırmayı kolaylaştıran yerel bir terminaldir. Arayüz Türkçe ve İngilizcedir; tasarım
+belgeleri `kovan-vault/` altında Türkçedir. Proje 1.0 öncesidir.

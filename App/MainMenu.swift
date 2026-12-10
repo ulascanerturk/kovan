@@ -1,0 +1,165 @@
+import AppKit
+import KovanUI
+
+/// The menu bar, built in code.
+@MainActor
+enum MainMenu {
+    static func make(updates: UpdateController) -> NSMenu {
+        let mainMenu = NSMenu()
+        mainMenu.addItem(submenu("Kovan", applicationItems(updates: updates)))
+        mainMenu.addItem(submenu(KovanStrings.text("menu.file"), fileItems()))
+        mainMenu.addItem(submenu(KovanStrings.text("menu.edit"), editItems()))
+        mainMenu.addItem(submenu(KovanStrings.text("menu.view"), viewItems()))
+        let windowMenu = submenu(KovanStrings.text("menu.window"), windowItems())
+        mainMenu.addItem(windowMenu)
+        NSApp.windowsMenu = windowMenu.submenu
+        return mainMenu
+    }
+
+    private static func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {
+        let item = NSMenuItem()
+        let menu = NSMenu(title: title)
+        for child in items { menu.addItem(child) }
+        item.submenu = menu
+        return item
+    }
+
+    /// An item whose action goes to `target` rather than along the responder chain.
+    private static func targeted(_ item: NSMenuItem, _ target: AnyObject) -> NSMenuItem {
+        item.target = target
+        return item
+    }
+
+    private static func arrow(_ key: Int) -> String {
+        UnicodeScalar(key).map { String(Character($0)) } ?? ""
+    }
+
+    private static func item(
+        _ key: String, _ action: Selector?, _ keyEquivalent: String = "",
+        modifiers: NSEvent.ModifierFlags = .command, tag: Int = 0
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: KovanStrings.text(key), action: action, keyEquivalent: keyEquivalent)
+        item.keyEquivalentModifierMask = modifiers
+        item.tag = tag
+        return item
+    }
+
+    private static func applicationItems(updates: UpdateController) -> [NSMenuItem] {
+        [
+            item("menu.app.about", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            targeted(item("menu.app.checkForUpdates", #selector(UpdateController.checkForUpdates(_:))), updates),
+            targeted(item("menu.app.automaticUpdates", #selector(UpdateController.toggleAutomaticChecks(_:))), updates),
+            targeted(item("menu.app.betaUpdates", #selector(UpdateController.toggleBetaChannel(_:))), updates),
+            .separator(),
+            item("menu.app.accounts", #selector(AppCommands.openAccounts(_:)), ","),
+            .separator(),
+            item("menu.app.hide", #selector(NSApplication.hide(_:)), "h"),
+            item(
+                "menu.app.hideOthers", #selector(NSApplication.hideOtherApplications(_:)), "h",
+                modifiers: [.command, .option]),
+            .separator(),
+            item("menu.app.quit", #selector(NSApplication.terminate(_:)), "q"),
+        ]
+    }
+
+    private static func fileItems() -> [NSMenuItem] {
+        [
+            item("menu.file.newAgent", #selector(AppCommands.newAgent(_:)), "t"),
+            item("menu.file.newShell", #selector(AppCommands.newShellTab(_:)), "t", modifiers: [.command, .shift]),
+            item("menu.file.newGroup", #selector(AppCommands.newGroup(_:)), "n", modifiers: [.command, .shift]),
+            .separator(),
+            item("menu.file.closeTab", #selector(AppCommands.closeTab(_:)), "w"),
+        ]
+    }
+
+    private static func editItems() -> [NSMenuItem] {
+        [
+            item("menu.edit.copy", #selector(NSText.copy(_:)), "c"),
+            item("menu.edit.paste", #selector(NSText.paste(_:)), "v"),
+            item("menu.edit.selectAll", #selector(NSText.selectAll(_:)), "a"),
+            .separator(),
+            // The terminal surface answers the standard find actions with the engine's own find bar.
+            findItem("menu.edit.find", .showFindPanel, "f"),
+            findItem("menu.edit.findNext", .next, "g"),
+            findItem("menu.edit.findPrevious", .previous, "g", modifiers: [.command, .shift]),
+            findItem("menu.edit.useSelectionForFind", .setFindString, "e"),
+        ]
+    }
+
+    /// A menu item of the standard find commands; the tag tells the first responder which one.
+    static func findItem(
+        _ key: String, _ action: NSFindPanelAction, _ keyEquivalent: String,
+        modifiers: NSEvent.ModifierFlags = .command
+    ) -> NSMenuItem {
+        item(
+            key, #selector(NSTextView.performFindPanelAction(_:)), keyEquivalent, modifiers: modifiers,
+            tag: Int(action.rawValue))
+    }
+
+    private static func viewItems() -> [NSMenuItem] {
+        [
+            item("menu.view.commandPalette", #selector(AppCommands.openPalette(_:)), "k"),
+            item(
+                "menu.view.switchModel", #selector(AppCommands.openModelPalette(_:)), "m",
+                modifiers: [.command, .shift]),
+            item(
+                "menu.view.switchAccount", #selector(AppCommands.openAccountPalette(_:)), "a",
+                modifiers: [.command, .shift]),
+            .separator(),
+            item("menu.view.toggleSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
+            item(
+                "menu.view.toggleInspector", #selector(MainWindowController.toggleInspector(_:)), "i",
+                modifiers: [.command, .option]),
+            item(
+                "menu.view.fullScreen", #selector(NSWindow.toggleFullScreen(_:)), "f", modifiers: [.command, .control]),
+        ]
+    }
+
+    private static func windowItems() -> [NSMenuItem] {
+        var items = [
+            item("menu.window.minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
+            item("menu.window.zoom", #selector(NSWindow.performZoom(_:))),
+            NSMenuItem.separator(),
+            item("menu.window.previousTab", #selector(AppCommands.previousTab(_:)), "["),
+            item("menu.window.nextTab", #selector(AppCommands.nextTab(_:)), "]"),
+            item(
+                "menu.window.previousGroup", #selector(AppCommands.previousGroup(_:)), arrow(NSUpArrowFunctionKey),
+                modifiers: [.command, .option]),
+            item(
+                "menu.window.nextGroup", #selector(AppCommands.nextGroup(_:)), arrow(NSDownArrowFunctionKey),
+                modifiers: [.command, .option]),
+            item(
+                "menu.window.nextWaiting", #selector(AppCommands.nextWaiting(_:)), "u", modifiers: [.command, .shift]),
+            NSMenuItem.separator(),
+        ]
+        for position in 1...9 {
+            let entry = NSMenuItem(
+                title: String(format: KovanStrings.text("menu.window.tab"), position),
+                action: #selector(AppCommands.selectTab(_:)),
+                keyEquivalent: "\(position)"
+            )
+            entry.tag = position
+            items.append(entry)
+        }
+        return items
+    }
+}
+
+/// The selectors of the app-level menu commands; the app delegate implements them.
+@MainActor
+@objc protocol AppCommands {
+    func previousTab(_ sender: Any?)
+    func nextTab(_ sender: Any?)
+    func previousGroup(_ sender: Any?)
+    func nextGroup(_ sender: Any?)
+    func nextWaiting(_ sender: Any?)
+    func newAgent(_ sender: Any?)
+    func openAccounts(_ sender: Any?)
+    func newShellTab(_ sender: Any?)
+    func newGroup(_ sender: Any?)
+    func closeTab(_ sender: Any?)
+    func selectTab(_ sender: Any?)
+    func openPalette(_ sender: Any?)
+    func openModelPalette(_ sender: Any?)
+    func openAccountPalette(_ sender: Any?)
+}

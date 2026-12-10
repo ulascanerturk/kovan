@@ -1,0 +1,49 @@
+# SwiftLint configuration for Kovan. Formatting itself belongs to swift-format (.swift-format);
+# rules that would fight it are switched off or aligned here.
+included:
+  - App
+  - AppTests
+  - Packages
+  - Tools
+excluded:
+  - "**/.build"
+  - Spikes
+  - DerivedData
+
+disabled_rules:
+  - opening_brace          # swift-format owns brace placement
+  - trailing_comma         # swift-format owns trailing commas (multiElementCollectionTrailingCommas)
+  - todo                   # work is tracked in the vault roadmap, not in code comments
+
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - first_where
+  - sorted_first_last
+  - unneeded_parentheses_in_closure_argument
+  - yoda_condition
+
+line_length:
+  warning: 120
+  ignores_urls: true
+  ignores_comments: true
+
+identifier_name:
+  min_length: 2
+  excluded: [x, y, i, n]
+
+type_name:
+  max_length: 50
+
+function_body_length:
+  warning: 60
+type_body_length:
+  warning: 400
+file_length:
+  warning: 600
+cyclomatic_complexity:
+  warning: 15
+large_tuple:
+  warning: 3
+nesting:
+  type_level: 2

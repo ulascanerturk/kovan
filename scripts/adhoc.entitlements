@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Only for ad hoc signed builds (scripts/make-app.sh, scripts/release.sh dry run). Library validation of the
+  Hardened Runtime rejects an embedded ad hoc framework (Sparkle) in an ad hoc process: there is no team to
+  match. The Developer ID release is signed with App/Kovan.entitlements, which has no exceptions.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+</dict>
+</plist>

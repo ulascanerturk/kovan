@@ -1,0 +1,17 @@
+<!-- @dsCard group="Navigation" height=124 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>SectionHeader — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class="kv-demo kv-demo-chrome"></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { width: 264, display: 'flex', flexDirection: 'column', gap: 16 } },
+    h(K.SectionHeader, { title: 'Sekme grupları', meta: '8 terminal' }),
+    h(K.SectionHeader, { title: 'Bağlam penceresi', meta: '124K / 200K' }),
+    h(K.SectionHeader, { title: 'Hesaba göre süz' })));
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"session_id":"019a-codex-session","cwd":"/home/user/my-project","hook_event_name":"PreToolUse","turn_id":"turn-1","tool_name":"Edit","tool_use_id":"call-2","tool_input":{"file_path":"src/Checkout.TS","new_string":"secret body"}}

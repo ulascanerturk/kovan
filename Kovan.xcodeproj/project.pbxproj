@@ -1,0 +1,523 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4B0A00200000000000000000 /* KovanCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300000000000000000 /* KovanCore */; };
+		4B0A00200001000000000000 /* KovanPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300001000000000000 /* KovanPersistence */; };
+		4B0A00200002000000000000 /* KovanSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300002000000000000 /* KovanSecurity */; };
+		4B0A00200003000000000000 /* KovanTerminal in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300003000000000000 /* KovanTerminal */; };
+		4B0A00200004000000000000 /* KovanIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300004000000000000 /* KovanIPC */; };
+		4B0A00200005000000000000 /* KovanAgents in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300005000000000000 /* KovanAgents */; };
+		4B0A00200006000000000000 /* KovanUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300006000000000000 /* KovanUI */; };
+		4B0A00200007000000000000 /* KovanIPCWire in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300007000000000000 /* KovanIPCWire */; };
+		4B0A00200008000000000000 /* kovan-hook in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4B0A00030001000000000000 /* kovan-hook */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4B0A00510000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4B0A00010000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B0A00020001000000000000;
+			remoteInfo = "kovan-hook";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4B0A00110000000000000000 /* Embed Helpers */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				4B0A00200008000000000000 /* kovan-hook in Embed Helpers */,
+			);
+			name = "Embed Helpers";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4B0A00030000000000000000 /* Kovan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kovan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B0A00030001000000000000 /* kovan-hook */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "kovan-hook"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4B0A00040000000000000000 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		4B0A00040001000000000000 /* kovan-hook */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = "kovan-hook";
+			path = "Tools/kovan-hook/Sources/kovan-hook";
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4B0A00080000000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B0A00200000000000000000 /* KovanCore in Frameworks */,
+				4B0A00200001000000000000 /* KovanPersistence in Frameworks */,
+				4B0A00200002000000000000 /* KovanSecurity in Frameworks */,
+				4B0A00200003000000000000 /* KovanTerminal in Frameworks */,
+				4B0A00200004000000000000 /* KovanIPC in Frameworks */,
+				4B0A00200005000000000000 /* KovanAgents in Frameworks */,
+				4B0A00200006000000000000 /* KovanUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B0A00080001000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B0A00200007000000000000 /* KovanIPCWire in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4B0A00050000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				4B0A00040000000000000000 /* App */,
+				4B0A00040001000000000000 /* kovan-hook */,
+				4B0A00060000000000000000 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4B0A00060000000000000000 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4B0A00030000000000000000 /* Kovan.app */,
+				4B0A00030001000000000000 /* kovan-hook */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4B0A00020000000000000000 /* Kovan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B0A000B0000000000000000 /* Build configuration list for PBXNativeTarget "Kovan" */;
+			buildPhases = (
+				4B0A00070000000000000000 /* Sources */,
+				4B0A00080000000000000000 /* Frameworks */,
+				4B0A00090000000000000000 /* Resources */,
+				4B0A00110000000000000000 /* Embed Helpers */,
+				4B0A00100000000000000000 /* Refresh Bundle Date */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4B0A00500000000000000000 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4B0A00040000000000000000 /* App */,
+			);
+			name = Kovan;
+			packageProductDependencies = (
+				4B0A00300000000000000000 /* KovanCore */,
+				4B0A00300001000000000000 /* KovanPersistence */,
+				4B0A00300002000000000000 /* KovanSecurity */,
+				4B0A00300003000000000000 /* KovanTerminal */,
+				4B0A00300004000000000000 /* KovanIPC */,
+				4B0A00300005000000000000 /* KovanAgents */,
+				4B0A00300006000000000000 /* KovanUI */,
+			);
+			productName = Kovan;
+			productReference = 4B0A00030000000000000000 /* Kovan.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4B0A00020001000000000000 /* kovan-hook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B0A000B0001000000000000 /* Build configuration list for PBXNativeTarget "kovan-hook" */;
+			buildPhases = (
+				4B0A00070001000000000000 /* Sources */,
+				4B0A00080001000000000000 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4B0A00040001000000000000 /* kovan-hook */,
+			);
+			name = "kovan-hook";
+			packageProductDependencies = (
+				4B0A00300007000000000000 /* KovanIPCWire */,
+			);
+			productName = "kovan-hook";
+			productReference = 4B0A00030001000000000000 /* kovan-hook */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4B0A00010000000000000000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					4B0A00020000000000000000 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					4B0A00020001000000000000 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = 4B0A000A0000000000000000 /* Build configuration list for PBXProject "Kovan" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				tr,
+				Base,
+			);
+			mainGroup = 4B0A00050000000000000000;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4B0A00400000000000000000 /* XCLocalSwiftPackageReference "Packages/KovanCore" */,
+				4B0A00400001000000000000 /* XCLocalSwiftPackageReference "Packages/KovanPersistence" */,
+				4B0A00400002000000000000 /* XCLocalSwiftPackageReference "Packages/KovanSecurity" */,
+				4B0A00400003000000000000 /* XCLocalSwiftPackageReference "Packages/KovanTerminal" */,
+				4B0A00400004000000000000 /* XCLocalSwiftPackageReference "Packages/KovanIPC" */,
+				4B0A00400005000000000000 /* XCLocalSwiftPackageReference "Packages/KovanAgents" */,
+				4B0A00400006000000000000 /* XCLocalSwiftPackageReference "Packages/KovanUI" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4B0A00060000000000000000 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4B0A00020000000000000000 /* Kovan */,
+				4B0A00020001000000000000 /* kovan-hook */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4B0A00090000000000000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		4B0A00100000000000000000 /* Refresh Bundle Date */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Refresh Bundle Date";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/bundle-date.stamp",
+				"$(TARGET_BUILD_DIR)/$(WRAPPER_NAME)/.kovan-bundle-date",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The Dock caches an app's icon by the bundle's modification date. An incremental build rewrites\n# the bundle's contents but never the bundle directory, so a changed app icon would not show.\n# The script sandbox allows writing only the declared outputs, so the bundle cannot be touched\n# directly: adding and removing a declared file inside it updates its date and leaves nothing behind\n# for code signing.\nmarker=\"$TARGET_BUILD_DIR/$WRAPPER_NAME/.kovan-bundle-date\"\n: > \"$marker\"\nrm -f \"$marker\"\ntouch \"$DERIVED_FILE_DIR/bundle-date.stamp\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4B0A00070000000000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B0A00070001000000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4B0A00500000000000000000 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B0A00020001000000000000 /* kovan-hook */;
+			targetProxy = 4B0A00510000000000000000 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4B0A000C0000000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		4B0A000D0000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LLVM_LTO = YES_THIN;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		4B0A000E0000000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/Kovan.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 32X6N3HDQJ;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Kovan;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kovan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		4B0A000F0000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/Kovan.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 32X6N3HDQJ;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Kovan;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kovan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		4B0A000E0001000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 32X6N3HDQJ;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = NO;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Xlinker",
+					"-dead_strip_dylibs",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Debug;
+		};
+		4B0A000F0001000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 32X6N3HDQJ;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = NO;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Xlinker",
+					"-dead_strip_dylibs",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4B0A000A0000000000000000 /* Build configuration list for PBXProject "Kovan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B0A000C0000000000000000 /* Debug */,
+				4B0A000D0000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B0A000B0000000000000000 /* Build configuration list for PBXNativeTarget "Kovan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B0A000E0000000000000000 /* Debug */,
+				4B0A000F0000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B0A000B0001000000000000 /* Build configuration list for PBXNativeTarget "kovan-hook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B0A000E0001000000000000 /* Debug */,
+				4B0A000F0001000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4B0A00400000000000000000 /* XCLocalSwiftPackageReference "Packages/KovanCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanCore;
+		};
+		4B0A00400001000000000000 /* XCLocalSwiftPackageReference "Packages/KovanPersistence" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanPersistence;
+		};
+		4B0A00400002000000000000 /* XCLocalSwiftPackageReference "Packages/KovanSecurity" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanSecurity;
+		};
+		4B0A00400003000000000000 /* XCLocalSwiftPackageReference "Packages/KovanTerminal" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanTerminal;
+		};
+		4B0A00400004000000000000 /* XCLocalSwiftPackageReference "Packages/KovanIPC" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanIPC;
+		};
+		4B0A00400005000000000000 /* XCLocalSwiftPackageReference "Packages/KovanAgents" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanAgents;
+		};
+		4B0A00400006000000000000 /* XCLocalSwiftPackageReference "Packages/KovanUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KovanUI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4B0A00300000000000000000 /* KovanCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanCore;
+		};
+		4B0A00300001000000000000 /* KovanPersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanPersistence;
+		};
+		4B0A00300002000000000000 /* KovanSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanSecurity;
+		};
+		4B0A00300003000000000000 /* KovanTerminal */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanTerminal;
+		};
+		4B0A00300004000000000000 /* KovanIPC */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanIPC;
+		};
+		4B0A00300005000000000000 /* KovanAgents */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanAgents;
+		};
+		4B0A00300006000000000000 /* KovanUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KovanUI;
+		};
+		4B0A00300007000000000000 /* KovanIPCWire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4B0A00400004000000000000 /* XCLocalSwiftPackageReference "Packages/KovanIPC" */;
+			productName = KovanIPCWire;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4B0A00010000000000000000 /* Project object */;
+}

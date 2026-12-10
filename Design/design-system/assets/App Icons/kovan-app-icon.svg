@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1D22"></stop><stop offset="1" stop-color="#0E0F12"></stop></linearGradient>
+<clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"></rect></clipPath>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"></rect>
+<g clip-path="url(#sq)">
+<path d="M794.34 364.00 L922.52 438.00 L922.52 586.00 L794.34 660.00 L666.17 586.00 L666.17 438.00Z" fill="#22252B" stroke="#30333A" stroke-width="6" stroke-linejoin="round"></path>
+<path d="M229.66 364.00 L357.83 438.00 L357.83 586.00 L229.66 660.00 L101.48 586.00 L101.48 438.00Z" fill="#22252B" stroke="#30333A" stroke-width="6" stroke-linejoin="round"></path>
+<path d="M229.66 458.72 L275.80 485.36 L275.80 538.64 L229.66 565.28 L183.51 538.64 L183.51 485.36Z" fill="#5EC8B8" stroke="#5EC8B8" stroke-width="10" stroke-linejoin="round"></path>
+<path d="M653.17 119.38 L781.34 193.38 L781.34 341.38 L653.17 415.38 L525.00 341.38 L525.00 193.38Z" fill="#22252B" stroke="#30333A" stroke-width="6" stroke-linejoin="round"></path>
+<path d="M370.83 119.38 L499.00 193.38 L499.00 341.38 L370.83 415.38 L242.66 341.38 L242.66 193.38Z" fill="#22252B" stroke="#30333A" stroke-width="6" stroke-linejoin="round"></path>
+<path d="M370.83 214.10 L416.97 240.74 L416.97 294.02 L370.83 320.66 L324.69 294.02 L324.69 240.74Z" fill="#EE8FB5" stroke="#EE8FB5" stroke-width="10" stroke-linejoin="round"></path>
+<path d="M653.17 608.62 L781.34 682.62 L781.34 830.62 L653.17 904.62 L525.00 830.62 L525.00 682.62Z" fill="#22252B" stroke="#30333A" stroke-width="6" stroke-linejoin="round"></path>
+<path d="M370.83 608.62 L499.00 682.62 L499.00 830.62 L370.83 904.62 L242.66 830.62 L242.66 682.62Z" fill="#22252B" stroke="#30333A" stroke-width="6" stroke-linejoin="round"></path>
+<path d="M370.83 703.34 L416.97 729.98 L416.97 783.26 L370.83 809.90 L324.69 783.26 L324.69 729.98Z" fill="#A99BF5" stroke="#A99BF5" stroke-width="10" stroke-linejoin="round"></path>
+<path d="M512.00 364.00 L640.17 438.00 L640.17 586.00 L512.00 660.00 L383.83 586.00 L383.83 438.00Z" fill="#F2B544" stroke="#F2B544" stroke-width="32.9" stroke-linejoin="round"></path>
+<g transform="translate(336.59 336.59) scale(5.4815)"><path d="M21.5 23.5l9 8.5-9 8.5M34.5 41h9" fill="none" stroke="#1A1407" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></g>
+</g>
+<rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.06"></rect>
+</svg>

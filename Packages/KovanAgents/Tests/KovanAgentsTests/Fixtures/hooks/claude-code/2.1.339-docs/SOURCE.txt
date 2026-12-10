@@ -1,0 +1,3 @@
+These payloads are built from the field lists and examples of the public Claude Code documentation
+(hooks reference and status line pages, read on 2026-12-08, CLI 2.1.339). They are NOT recordings of a
+running CLI. Replace them with recorded, scrubbed payloads when the contract recording work package runs.

@@ -1,0 +1,48 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Secrets — only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output (sub-projects add their own rules)
+node_modules/
+vendor/
+dist/
+coverage/
+
+# Signing, notarization and update keys never enter the repository (F2-OPS-02)
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+*ed25519*
+sparkle_private_key*
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Obsidian vault — UI state only (app config, graph and templates settings are committed)
+kovan-vault/.obsidian/workspace.json
+kovan-vault/.obsidian/workspace-mobile.json
+kovan-vault/.obsidian/cache
+kovan-vault/.trash/
+
+# Swift / Xcode build output and per-user state
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Design mockups need their bundled runtime and fonts to open in a browser
+!Design/**/vendor/
+
+# Output of scripts/make-app.sh
+/build/

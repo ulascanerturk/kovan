@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kovan — ikon ve durum dili</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="ba754ebc-a0b6-42df-9dee-d73c2126a677" data-page="Icons.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0C0E}
+a{color:#F2B544}a:hover{color:#F7CD78}
+.kv-pulse{animation:kvpulse 1.6s ease-in-out infinite}
+@keyframes kvpulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
+</helmet>
+<div style="width: 1200px; height: 560px; box-sizing: border-box; padding: 44px 48px; display: flex; flex-direction: column; gap: 28px; background: #0E0F12; color: #E8E6E1; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.015em; color: #F3F1EC">Sekme ikonu amaca göre değişir</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #A8A6A0">Şekil amacı, harf rozeti hesabı, nokta durumu gösterir; renk yalnızca destekler.</p>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 40px">
+<section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Amaç ikonları · otomatik algılama ipucu</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{purposes}}" as="p" hint-placeholder-count="9">
+<div style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 10px; background: #15171A; border: 1px solid #24262B">
+<span style="width: 40px; height: 40px; flex: none; border-radius: 9px; background: #1E2024; display: flex; align-items: center; justify-content: center">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{p.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.d}}"></path></svg>
+</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 18px; font-weight: 600; color: #F3F1EC">{{p.label}}</span>
+<span style="font-size: 12px; line-height: 16px; color: #A8A6A0">{{p.hint}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="width: 340px; flex: none; display: flex; flex-direction: column; gap: 28px">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Hesap rozetleri</h2>
+<sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; height: 30px">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: {{a.color}}; color: #0E0F12; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{a.letter}}</span>
+<span style="font-size: 13.5px; font-weight: 500; color: #F3F1EC">{{a.name}}</span>
+<span style="font-size: 12.5px; color: #A8A6A0">{{a.plan}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Durum noktaları</h2>
+<sc-for list="{{statuses}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; height: 30px">
+<span style="width: 22px; display: flex; justify-content: center"><span class="{{s.cls}}" style="width: 8px; height: 8px; border-radius: 50%; background: {{s.color}}"></span></span>
+<span style="width: 104px; font-size: 13.5px; font-weight: 500; color: #F3F1EC">{{s.label}}</span>
+<span style="font-size: 12.5px; color: #A8A6A0">{{s.hint}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      purposes: [
+        { label: 'Kod', color: '#8AB4F8', hint: 'Dosya yazma ve düzenleme ağırlıklı', d: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
+        { label: 'İnceleme', color: '#C7A6F5', hint: 'gh pr, git diff, “incele” istekleri', d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z' },
+        { label: 'Test', color: '#7DD3A8', hint: 'vitest, pytest, jest çağrıları', d: 'M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9' },
+        { label: 'Debug', color: '#F28B82', hint: 'Stack trace, crash logu, hata mesajı', d: 'M8 9h8a2 2 0 0 1 2 2v3a6 6 0 0 1-12 0v-3a2 2 0 0 1 2-2zM9 9V7a3 3 0 0 1 6 0v2M12 13v7M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 20l3-2M20 20l-3-2' },
+        { label: 'Doküman', color: '#E8D48A', hint: '.md, README ve runbook yazımı', d: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6M9 11h4' },
+        { label: 'Deploy', color: '#6FD0E0', hint: 'Deploy betikleri, kubectl, rollout', d: 'M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3' },
+        { label: 'Refactor', color: '#F5B97A', hint: 'Taşı, çıkar, yeniden adlandır', d: 'M4 7h13M14 4l3 3-3 3M20 17H7M10 14l-3 3 3 3' },
+        { label: 'Araştırma', color: '#B8C0CC', hint: 'Yalnızca okuma ve arama araçları', d: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4' },
+        { label: 'Kabuk', color: '#A8A6A0', hint: 'Yapay zekâ oturumu olmayan sekme', d: 'M5 7l5 5-5 5M12 17h7' }
+      ],
+      accounts: [
+        { name: 'Şirket', plan: 'Claude Team', letter: 'Ş', color: '#5EC8B8' },
+        { name: 'Kişisel', plan: 'Claude Max', letter: 'K', color: '#EE8FB5' },
+        { name: 'OpenAI', plan: 'API anahtarı', letter: 'O', color: '#A99BF5' },
+        { name: 'Google', plan: 'Gemini API', letter: 'G', color: '#C3D66B' }
+      ],
+      statuses: [
+        { label: 'Çalışıyor', hint: 'Nabız gibi atar', color: '#7DD3A8', cls: 'kv-pulse' },
+        { label: 'Onay bekliyor', hint: 'Grup başlığına da çıkar', color: '#F2B544', cls: '' },
+        { label: 'Tamamlandı', hint: 'Okunana kadar kalır', color: '#8AB4F8', cls: '' },
+        { label: 'Boşta', hint: 'Girdi bekliyor', color: '#A8A6A0', cls: '' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

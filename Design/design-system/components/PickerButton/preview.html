@@ -1,0 +1,18 @@
+<!-- @dsCard group="Navigation" height=72 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>PickerButton — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class="kv-demo-row"></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+var SIRKET={letter:'Ş',color:'teal',name:'Şirket'}, KISISEL={letter:'K',color:'pink',name:'Kişisel'}, OPENAI={letter:'O',color:'violet',name:'OpenAI'}, GOOGLE={letter:'G',color:'lime',name:'Google'};
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+    h(K.PickerButton, { icon: 'model', label: 'Claude Opus 5.5', 'aria-label': 'Modeli değiştir' }),
+    h(K.PickerButton, { account: SIRKET, label: 'Şirket', detail: 'Claude Team', 'aria-label': 'Hesabı değiştir' }),
+    h(K.PickerButton, { icon: 'git-branch', label: 'refactor/checkout-validator' })));
+</script>
+</body>
+</html>

@@ -1,0 +1,931 @@
+{
+  "manifestVersion": 3,
+  "name": "Kovan",
+  "namespace": "Kovan",
+  "files": [
+    "assets/App Icons/README.md",
+    "assets/Logos/README.md",
+    "assets/Patterns/README.md",
+    "assets/Purpose Icons/README.md",
+    "assets/Status/README.md",
+    "assets/UI Icons/README.md",
+    "components/AccountBadge/README.md",
+    "components/ApprovalCard/README.md",
+    "components/Button/README.md",
+    "components/Composer/README.md",
+    "components/FilterChip/README.md",
+    "components/GroupHeader/README.md",
+    "components/Icon/README.md",
+    "components/IconButton/README.md",
+    "components/Kbd/README.md",
+    "components/Meter/README.md",
+    "components/PaletteItem/README.md",
+    "components/PickerButton/README.md",
+    "components/PurposeIcon/README.md",
+    "components/PurposePicker/README.md",
+    "components/SearchField/README.md",
+    "components/SectionHeader/README.md",
+    "components/SessionRow/README.md",
+    "components/StatusDot/README.md",
+    "components/StatusPill/README.md",
+    "components/Tab/README.md",
+    "components/TerminalLine/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "fonts/Inter-latin-ext-wght.woff2",
+    "fonts/Inter-latin-wght.woff2",
+    "fonts/JetBrainsMono-latin-ext-wght.woff2",
+    "fonts/JetBrainsMono-latin-wght.woff2",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Bir komut için metinli düğme; üç türü vardır: primary (bal), secondary ve ghost."
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "Yalnızca ikon gösteren kare düğme; label zorunludur ve erişilebilir adı ile ipucu metni olur."
+    },
+    {
+      "name": "Kbd",
+      "group": "Actions",
+      "summary": "surface-tile üzerinde, kbd stilinde klavye kısayolu çipi."
+    },
+    {
+      "name": "Icon",
+      "group": "Identity",
+      "summary": "Kovan'ın 24px'lik setinden, currentColor ile çizilen satır içi çizgi ikon."
+    },
+    {
+      "name": "AccountBadge",
+      "group": "Identity",
+      "summary": "Bir oturumun hangi hesapla (dolayısıyla hangi abonelik ve yapılandırma dizini ile) çalıştığını gösteren tek harfli kare."
+    },
+    {
+      "name": "StatusDot",
+      "group": "Identity",
+      "summary": "Ajan durumunu küçük bir glif olarak gösterir; hem şekli hem rengi değişir: çember (çalışıyor, nabız atar), altıgen (onay veya girdi bekliyor), halka (tamamland…"
+    },
+    {
+      "name": "StatusPill",
+      "group": "Identity",
+      "summary": "StatusDot ve durum kelimesi, eşleşen status-*-soft zemin üzerinde; bölme başlığında başlığın yanında kullanılır."
+    },
+    {
+      "name": "PurposeIcon",
+      "group": "Identity",
+      "summary": "Oturumun amacı, karo üzerinde renkli glif olarak — Kovan bir terminalin ne için kullanıldığını algıladığında değişen ikon."
+    },
+    {
+      "name": "FilterChip",
+      "group": "Navigation",
+      "summary": "Kenar çubuğunu tek bir hesaba süzen aç/kapa çipi (\"Hesaba göre süz\")."
+    },
+    {
+      "name": "GroupHeader",
+      "group": "Navigation",
+      "summary": "Kenar çubuğu ağacındaki klasör satırı: ok, klasör ikonu, grup adı, çalışıyor/bekliyor işaretleri, görünen oturum sayısı."
+    },
+    {
+      "name": "SessionRow",
+      "group": "Navigation",
+      "summary": "Kenar çubuğundaki bir terminal: amaç karosu, başlık, hesap rozeti + model, durum glifi ve ⌘-numara kısayolu."
+    },
+    {
+      "name": "Tab",
+      "group": "Navigation",
+      "summary": "Aktif grubun yatay sekme şeridindeki bir oturum: amaç glifi, başlık, hesap rozeti."
+    },
+    {
+      "name": "PickerButton",
+      "group": "Navigation",
+      "summary": "Bir seçici açan kenarlı düğme — bölme başlığındaki model ve hesap değiştiricileri."
+    },
+    {
+      "name": "SearchField",
+      "group": "Navigation",
+      "summary": "Başta büyüteç, isteğe bağlı kapsam çipi ve kısayol taşıyan arama girişi. size=\"md\" başlık çubuğundaki başlatıcı, size=\"lg\" komut paletinin üst satırıdır."
+    },
+    {
+      "name": "PaletteItem",
+      "group": "Navigation",
+      "summary": "⌘K komut paletinde bir sonuç satırı: baş işaret, başlık + alt başlık, isteğe bağlı hesap/bilgi ve uygulayan tuş."
+    },
+    {
+      "name": "SectionHeader",
+      "group": "Navigation",
+      "summary": "Kenar çubuğu, inspector veya palet bölümü için overline etiket; sağda isteğe bağlı bilgi."
+    },
+    {
+      "name": "TerminalLine",
+      "group": "Terminal",
+      "summary": "Kenar glifiyle bir satır ajan ya da kabuk çıktısı: prompt ❯, agent ●, tool ⎿, add +, del −, cmd $, out."
+    },
+    {
+      "name": "ApprovalCard",
+      "group": "Terminal",
+      "summary": "Bir ajan bir aracı çalıştırmak için izin istediğinde terminal çıktısının altında görünen yerel kart."
+    },
+    {
+      "name": "Composer",
+      "group": "Terminal",
+      "summary": "Terminalin altındaki hızlı giriş çubuğu: ❯ istem, eş aralıklı giriş, hesap rozetli model çipi, bal gönder düğmesi, isteğe bağlı kısayol ipuçları."
+    },
+    {
+      "name": "Meter",
+      "group": "Inspector",
+      "summary": "Bağlam penceresi doluluğu ve hesap kullanımı için etiketli 6px çubuk."
+    },
+    {
+      "name": "PurposePicker",
+      "group": "Inspector",
+      "summary": "Inspector'da bir oturumun amacını elle seçmek için 3×3 ızgara."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "kovan-mark.svg",
+        "kovan-lockup-on-dark.svg",
+        "kovan-lockup-on-light.svg",
+        "kovan-wordmark-on-dark.svg",
+        "kovan-wordmark-on-light.svg",
+        "kovan-mark-mono-dark.svg",
+        "kovan-mark-mono-light.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/kovan-mark.svg",
+          "id": "3ecd4dbfe2888c02cc44b0760ab15a34"
+        },
+        {
+          "path": "assets/Logos/kovan-lockup-on-dark.svg",
+          "id": "f61b9e87fc34bc06233fd60b0ee4ef94"
+        },
+        {
+          "path": "assets/Logos/kovan-lockup-on-light.svg",
+          "id": "354d6ed4cf77d40810e9a69b840bd0bf"
+        },
+        {
+          "path": "assets/Logos/kovan-wordmark-on-dark.svg",
+          "id": "10d200b2a4feef7d97a351be2db1b6d1"
+        },
+        {
+          "path": "assets/Logos/kovan-wordmark-on-light.svg",
+          "id": "a73fbd23b01e2596f6bedf1a16b6e5ef"
+        },
+        {
+          "path": "assets/Logos/kovan-mark-mono-dark.svg",
+          "id": "ffe0ddd194af14c3d382e407e5812ffb"
+        },
+        {
+          "path": "assets/Logos/kovan-mark-mono-light.svg",
+          "id": "01842e5f052a6ea90cebb4183051614b"
+        }
+      ]
+    },
+    {
+      "name": "App Icons",
+      "tile": "l",
+      "order": [
+        "kovan-app-icon.svg",
+        "kovan-app-icon-light.svg",
+        "kovan-app-icon-tinted.svg",
+        "kovan-app-icon-small.svg",
+        "kovan-app-icon-1024.png",
+        "kovan-app-icon-512.png",
+        "kovan-app-icon-256.png",
+        "kovan-app-icon-128.png",
+        "kovan-app-icon-64.png",
+        "kovan-app-icon-32.png",
+        "kovan-app-icon-16.png",
+        "kovan-app-icon-light-1024.png",
+        "kovan-app-icon-tinted-1024.png"
+      ],
+      "files": [
+        {
+          "path": "assets/App Icons/kovan-app-icon.svg",
+          "id": "a2d8aad6ea0b847687f6101c2cdc6e21"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-light.svg",
+          "id": "3991d516583f61e1444e63d0d1deafac"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-tinted.svg",
+          "id": "273df76f3276f548bf30c8bade46304f"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-small.svg",
+          "id": "8078fe36d01d42c009d5a7f55cb844a3"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-1024.png",
+          "id": "3c235953a2980e2044db0126f6ffbf0a"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-512.png",
+          "id": "55b60d5a6ae80dc9e61a5cb551656c93"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-256.png",
+          "id": "7c369ea37cd47bc39c19c55c8d7ab3c6"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-128.png",
+          "id": "8e75d96c8e45c5ef413baec959e374fb"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-64.png",
+          "id": "9d0fcbf0430b9f3237a7d7208b00404c"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-32.png",
+          "id": "ab9cb20216bf7ff397c41275319f7ca7"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-16.png",
+          "id": "fae3acd6988341a86cefaf94fe740a77"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-light-1024.png",
+          "id": "f3fc97cdd55cc5183059c61687bee236"
+        },
+        {
+          "path": "assets/App Icons/kovan-app-icon-tinted-1024.png",
+          "id": "ae7c91609b629f11f681d47912276423"
+        }
+      ]
+    },
+    {
+      "name": "Purpose Icons",
+      "tile": "s",
+      "order": [
+        "purpose-code.svg",
+        "purpose-review.svg",
+        "purpose-test.svg",
+        "purpose-debug.svg",
+        "purpose-docs.svg",
+        "purpose-deploy.svg",
+        "purpose-refactor.svg",
+        "purpose-research.svg",
+        "purpose-shell.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Purpose Icons/purpose-code.svg",
+          "id": "09b6f16fc66945493859a67dd5d48e85"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-review.svg",
+          "id": "1ab792bfecedced0eda75254ed2695b4"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-test.svg",
+          "id": "cca7d779a324f111c80c084dffe8cf1e"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-debug.svg",
+          "id": "22df58948419e55a7d613ad7ae967d53"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-docs.svg",
+          "id": "3a0cfa8efe43cb3022106a702279fad3"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-deploy.svg",
+          "id": "5b397f72d5ab82e8678edd95cba56cfe"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-refactor.svg",
+          "id": "b373a840e17a7fa5a7b8496d1dd6eca8"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-research.svg",
+          "id": "06b796f4fb711f0e3a40a8cfacd90dfd"
+        },
+        {
+          "path": "assets/Purpose Icons/purpose-shell.svg",
+          "id": "b5283ea98c293ce4f5f40abc7979a935"
+        }
+      ]
+    },
+    {
+      "name": "UI Icons",
+      "tile": "xs",
+      "order": [
+        "search.svg",
+        "plus.svg",
+        "close.svg",
+        "chevron-right.svg",
+        "chevron-down.svg",
+        "folder.svg",
+        "folder-plus.svg",
+        "split-vertical.svg",
+        "split-horizontal.svg",
+        "sidebar.svg",
+        "inspector.svg",
+        "more.svg",
+        "send.svg",
+        "model.svg",
+        "account.svg",
+        "key.svg",
+        "shield-alert.svg",
+        "bell.svg",
+        "check.svg",
+        "copy.svg",
+        "filter.svg",
+        "settings.svg",
+        "git-branch.svg",
+        "clock.svg",
+        "play.svg",
+        "stop.svg",
+        "restart.svg",
+        "external.svg",
+        "hive.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/UI Icons/search.svg",
+          "id": "2d5922cbf7bed5fdebcbc7aabd184326"
+        },
+        {
+          "path": "assets/UI Icons/plus.svg",
+          "id": "536ef7b79281521d214f27ae25b4f82d"
+        },
+        {
+          "path": "assets/UI Icons/close.svg",
+          "id": "7a13b3752567fb3cdb1f25363ebe77bd"
+        },
+        {
+          "path": "assets/UI Icons/chevron-right.svg",
+          "id": "b1758abba66f2f6556f3c84e39c0b196"
+        },
+        {
+          "path": "assets/UI Icons/chevron-down.svg",
+          "id": "d7da5d8644f2b6ddeab0c13e3a0bdbb2"
+        },
+        {
+          "path": "assets/UI Icons/folder.svg",
+          "id": "0d65bbf2351c64ade552a4012451ea2e"
+        },
+        {
+          "path": "assets/UI Icons/folder-plus.svg",
+          "id": "164d832ef16b4b26d2e7f94fd04423f1"
+        },
+        {
+          "path": "assets/UI Icons/split-vertical.svg",
+          "id": "926a6c2f02924375ae7116efe5517d3c"
+        },
+        {
+          "path": "assets/UI Icons/split-horizontal.svg",
+          "id": "d57029305ea27f8a45359b0fb6f9b553"
+        },
+        {
+          "path": "assets/UI Icons/sidebar.svg",
+          "id": "96ef229f7e25afe8bddadb5722767d25"
+        },
+        {
+          "path": "assets/UI Icons/inspector.svg",
+          "id": "a6d2b42c88195032dbe284178110836a"
+        },
+        {
+          "path": "assets/UI Icons/more.svg",
+          "id": "180018ae351476816cdfdb079bca627e"
+        },
+        {
+          "path": "assets/UI Icons/send.svg",
+          "id": "bb1ef4e1d21788e67c254f4711718656"
+        },
+        {
+          "path": "assets/UI Icons/model.svg",
+          "id": "ea51abd06e2e01ef1618ec03e01ad19d"
+        },
+        {
+          "path": "assets/UI Icons/account.svg",
+          "id": "504e26fbbb19cb77df3a890523706546"
+        },
+        {
+          "path": "assets/UI Icons/key.svg",
+          "id": "1f24545f8f5b75fc536f5e1ffb4e4e54"
+        },
+        {
+          "path": "assets/UI Icons/shield-alert.svg",
+          "id": "46b0986497427baec61400b53d9db320"
+        },
+        {
+          "path": "assets/UI Icons/bell.svg",
+          "id": "eb11df0e6fb755a7f14db6a2fbfa1099"
+        },
+        {
+          "path": "assets/UI Icons/check.svg",
+          "id": "e4d98a18a5dbd48409392e528c337944"
+        },
+        {
+          "path": "assets/UI Icons/copy.svg",
+          "id": "756ad8627e4e954d01c136380b469441"
+        },
+        {
+          "path": "assets/UI Icons/filter.svg",
+          "id": "fa5c9780b16efc21d7140185abacf29f"
+        },
+        {
+          "path": "assets/UI Icons/settings.svg",
+          "id": "d8f09cf719287fed8733174014bad8dc"
+        },
+        {
+          "path": "assets/UI Icons/git-branch.svg",
+          "id": "662a85c733272ad639e4e0acaea73fce"
+        },
+        {
+          "path": "assets/UI Icons/clock.svg",
+          "id": "0b176cbdab908a569212b07d1715ba8b"
+        },
+        {
+          "path": "assets/UI Icons/play.svg",
+          "id": "1c49a4429b4d45b6f9d1be6717fa7ff8"
+        },
+        {
+          "path": "assets/UI Icons/stop.svg",
+          "id": "55704a3665c36fd51bdeef2c34ae5ff3"
+        },
+        {
+          "path": "assets/UI Icons/restart.svg",
+          "id": "0d4bca6a014283cba7f1987d7d0570af"
+        },
+        {
+          "path": "assets/UI Icons/external.svg",
+          "id": "d8add43ac2c0df0aaa99cea0ae62f787"
+        },
+        {
+          "path": "assets/UI Icons/hive.svg",
+          "id": "e165ae3775792f042f34224f305888ba"
+        }
+      ]
+    },
+    {
+      "name": "Status",
+      "tile": "xs",
+      "order": [
+        "status-running.svg",
+        "status-waiting.svg",
+        "status-done.svg",
+        "status-failed.svg",
+        "status-idle.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Status/status-running.svg",
+          "id": "b3271b58e375864795507ae42ae447bc"
+        },
+        {
+          "path": "assets/Status/status-waiting.svg",
+          "id": "57a4340e530e86150d00dffe3d77469c"
+        },
+        {
+          "path": "assets/Status/status-done.svg",
+          "id": "dead56301c343f8f27692000e3e0782f"
+        },
+        {
+          "path": "assets/Status/status-failed.svg",
+          "id": "e33c8efb50acc3c62b62559f85c17ed0"
+        },
+        {
+          "path": "assets/Status/status-idle.svg",
+          "id": "5eaf109724583b77aadb518fc61544e2"
+        }
+      ]
+    },
+    {
+      "name": "Patterns",
+      "tile": "l",
+      "order": [
+        "honeycomb-on-dark.svg",
+        "honeycomb-on-light.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Patterns/honeycomb-on-dark.svg",
+          "id": "df630c07cbbf785f5051b977c23d1a63"
+        },
+        {
+          "path": "assets/Patterns/honeycomb-on-light.svg",
+          "id": "8b47457a12cc41e7542971ec443bba1b"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/App Icons/kovan-app-icon-1024.png": {
+        "store": "blob",
+        "id": "3c235953a2980e2044db0126f6ffbf0a",
+        "bytes": 63946,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-128.png": {
+        "store": "blob",
+        "id": "8e75d96c8e45c5ef413baec959e374fb",
+        "bytes": 7083,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-16.png": {
+        "store": "blob",
+        "id": "fae3acd6988341a86cefaf94fe740a77",
+        "bytes": 554,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-256.png": {
+        "store": "blob",
+        "id": "7c369ea37cd47bc39c19c55c8d7ab3c6",
+        "bytes": 14098,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-32.png": {
+        "store": "blob",
+        "id": "ab9cb20216bf7ff397c41275319f7ca7",
+        "bytes": 897,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-512.png": {
+        "store": "blob",
+        "id": "55b60d5a6ae80dc9e61a5cb551656c93",
+        "bytes": 29328,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-64.png": {
+        "store": "blob",
+        "id": "9d0fcbf0430b9f3237a7d7208b00404c",
+        "bytes": 1850,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-light-1024.png": {
+        "store": "blob",
+        "id": "f3fc97cdd55cc5183059c61687bee236",
+        "bytes": 61399,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-light.svg": {
+        "store": "blob",
+        "id": "3991d516583f61e1444e63d0d1deafac",
+        "bytes": 2625,
+        "type": "image/svg+xml"
+      },
+      "assets/App Icons/kovan-app-icon-small.svg": {
+        "store": "blob",
+        "id": "8078fe36d01d42c009d5a7f55cb844a3",
+        "bytes": 476,
+        "type": "image/svg+xml"
+      },
+      "assets/App Icons/kovan-app-icon-tinted-1024.png": {
+        "store": "blob",
+        "id": "ae7c91609b629f11f681d47912276423",
+        "bytes": 57189,
+        "type": "image/png"
+      },
+      "assets/App Icons/kovan-app-icon-tinted.svg": {
+        "store": "blob",
+        "id": "273df76f3276f548bf30c8bade46304f",
+        "bytes": 2625,
+        "type": "image/svg+xml"
+      },
+      "assets/App Icons/kovan-app-icon.svg": {
+        "store": "blob",
+        "id": "a2d8aad6ea0b847687f6101c2cdc6e21",
+        "bytes": 2625,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-lockup-on-dark.svg": {
+        "store": "blob",
+        "id": "f61b9e87fc34bc06233fd60b0ee4ef94",
+        "bytes": 785,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-lockup-on-light.svg": {
+        "store": "blob",
+        "id": "354d6ed4cf77d40810e9a69b840bd0bf",
+        "bytes": 785,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-mark-mono-dark.svg": {
+        "store": "blob",
+        "id": "ffe0ddd194af14c3d382e407e5812ffb",
+        "bytes": 398,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-mark-mono-light.svg": {
+        "store": "blob",
+        "id": "01842e5f052a6ea90cebb4183051614b",
+        "bytes": 398,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-mark.svg": {
+        "store": "blob",
+        "id": "3ecd4dbfe2888c02cc44b0760ab15a34",
+        "bytes": 401,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-wordmark-on-dark.svg": {
+        "store": "blob",
+        "id": "10d200b2a4feef7d97a351be2db1b6d1",
+        "bytes": 386,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/kovan-wordmark-on-light.svg": {
+        "store": "blob",
+        "id": "a73fbd23b01e2596f6bedf1a16b6e5ef",
+        "bytes": 386,
+        "type": "image/svg+xml"
+      },
+      "assets/Patterns/honeycomb-on-dark.svg": {
+        "store": "blob",
+        "id": "df630c07cbbf785f5051b977c23d1a63",
+        "bytes": 15049,
+        "type": "image/svg+xml"
+      },
+      "assets/Patterns/honeycomb-on-light.svg": {
+        "store": "blob",
+        "id": "8b47457a12cc41e7542971ec443bba1b",
+        "bytes": 15049,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-code.svg": {
+        "store": "blob",
+        "id": "09b6f16fc66945493859a67dd5d48e85",
+        "bytes": 276,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-debug.svg": {
+        "store": "blob",
+        "id": "22df58948419e55a7d613ad7ae967d53",
+        "bytes": 485,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-deploy.svg": {
+        "store": "blob",
+        "id": "5b397f72d5ab82e8678edd95cba56cfe",
+        "bytes": 300,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-docs.svg": {
+        "store": "blob",
+        "id": "3a0cfa8efe43cb3022106a702279fad3",
+        "bytes": 359,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-refactor.svg": {
+        "store": "blob",
+        "id": "b373a840e17a7fa5a7b8496d1dd6eca8",
+        "bytes": 300,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-research.svg": {
+        "store": "blob",
+        "id": "06b796f4fb711f0e3a40a8cfacd90dfd",
+        "bytes": 268,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-review.svg": {
+        "store": "blob",
+        "id": "1ab792bfecedced0eda75254ed2695b4",
+        "bytes": 303,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-shell.svg": {
+        "store": "blob",
+        "id": "b5283ea98c293ce4f5f40abc7979a935",
+        "bytes": 241,
+        "type": "image/svg+xml"
+      },
+      "assets/Purpose Icons/purpose-test.svg": {
+        "store": "blob",
+        "id": "cca7d779a324f111c80c084dffe8cf1e",
+        "bytes": 321,
+        "type": "image/svg+xml"
+      },
+      "assets/Status/status-done.svg": {
+        "store": "blob",
+        "id": "dead56301c343f8f27692000e3e0782f",
+        "bytes": 172,
+        "type": "image/svg+xml"
+      },
+      "assets/Status/status-failed.svg": {
+        "store": "blob",
+        "id": "e33c8efb50acc3c62b62559f85c17ed0",
+        "bytes": 207,
+        "type": "image/svg+xml"
+      },
+      "assets/Status/status-idle.svg": {
+        "store": "blob",
+        "id": "5eaf109724583b77aadb518fc61544e2",
+        "bytes": 141,
+        "type": "image/svg+xml"
+      },
+      "assets/Status/status-running.svg": {
+        "store": "blob",
+        "id": "b3271b58e375864795507ae42ae447bc",
+        "bytes": 143,
+        "type": "image/svg+xml"
+      },
+      "assets/Status/status-waiting.svg": {
+        "store": "blob",
+        "id": "57a4340e530e86150d00dffe3d77469c",
+        "bytes": 253,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/account.svg": {
+        "store": "blob",
+        "id": "504e26fbbb19cb77df3a890523706546",
+        "bytes": 282,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/bell.svg": {
+        "store": "blob",
+        "id": "eb11df0e6fb755a7f14db6a2fbfa1099",
+        "bytes": 279,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/check.svg": {
+        "store": "blob",
+        "id": "e4d98a18a5dbd48409392e528c337944",
+        "bytes": 223,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/chevron-down.svg": {
+        "store": "blob",
+        "id": "d7da5d8644f2b6ddeab0c13e3a0bdbb2",
+        "bytes": 215,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/chevron-right.svg": {
+        "store": "blob",
+        "id": "b1758abba66f2f6556f3c84e39c0b196",
+        "bytes": 215,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/clock.svg": {
+        "store": "blob",
+        "id": "0b176cbdab908a569212b07d1715ba8b",
+        "bytes": 253,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/close.svg": {
+        "store": "blob",
+        "id": "7a13b3752567fb3cdb1f25363ebe77bd",
+        "bytes": 241,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/copy.svg": {
+        "store": "blob",
+        "id": "756ad8627e4e954d01c136380b469441",
+        "bytes": 248,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/external.svg": {
+        "store": "blob",
+        "id": "d8add43ac2c0df0aaa99cea0ae62f787",
+        "bytes": 272,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/filter.svg": {
+        "store": "blob",
+        "id": "fa5c9780b16efc21d7140185abacf29f",
+        "bytes": 231,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/folder-plus.svg": {
+        "store": "blob",
+        "id": "164d832ef16b4b26d2e7f94fd04423f1",
+        "bytes": 327,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/folder.svg": {
+        "store": "blob",
+        "id": "0d65bbf2351c64ade552a4012451ea2e",
+        "bytes": 276,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/git-branch.svg": {
+        "store": "blob",
+        "id": "662a85c733272ad639e4e0acaea73fce",
+        "bytes": 364,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/hive.svg": {
+        "store": "blob",
+        "id": "e165ae3775792f042f34224f305888ba",
+        "bytes": 238,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/inspector.svg": {
+        "store": "blob",
+        "id": "a6d2b42c88195032dbe284178110836a",
+        "bytes": 242,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/key.svg": {
+        "store": "blob",
+        "id": "1f24545f8f5b75fc536f5e1ffb4e4e54",
+        "bytes": 278,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/model.svg": {
+        "store": "blob",
+        "id": "ea51abd06e2e01ef1618ec03e01ad19d",
+        "bytes": 420,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/more.svg": {
+        "store": "blob",
+        "id": "180018ae351476816cdfdb079bca627e",
+        "bytes": 394,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/play.svg": {
+        "store": "blob",
+        "id": "1c49a4429b4d45b6f9d1be6717fa7ff8",
+        "bytes": 224,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/plus.svg": {
+        "store": "blob",
+        "id": "536ef7b79281521d214f27ae25b4f82d",
+        "bytes": 237,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/restart.svg": {
+        "store": "blob",
+        "id": "0d4bca6a014283cba7f1987d7d0570af",
+        "bytes": 257,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/search.svg": {
+        "store": "blob",
+        "id": "2d5922cbf7bed5fdebcbc7aabd184326",
+        "bytes": 268,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/send.svg": {
+        "store": "blob",
+        "id": "bb1ef4e1d21788e67c254f4711718656",
+        "bytes": 242,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/settings.svg": {
+        "store": "blob",
+        "id": "d8f09cf719287fed8733174014bad8dc",
+        "bytes": 452,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/shield-alert.svg": {
+        "store": "blob",
+        "id": "46b0986497427baec61400b53d9db320",
+        "bytes": 300,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/sidebar.svg": {
+        "store": "blob",
+        "id": "96ef229f7e25afe8bddadb5722767d25",
+        "bytes": 241,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/split-horizontal.svg": {
+        "store": "blob",
+        "id": "d57029305ea27f8a45359b0fb6f9b553",
+        "bytes": 242,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/split-vertical.svg": {
+        "store": "blob",
+        "id": "926a6c2f02924375ae7116efe5517d3c",
+        "bytes": 242,
+        "type": "image/svg+xml"
+      },
+      "assets/UI Icons/stop.svg": {
+        "store": "blob",
+        "id": "55704a3665c36fd51bdeef2c34ae5ff3",
+        "bytes": 216,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 290020
+  }
+}

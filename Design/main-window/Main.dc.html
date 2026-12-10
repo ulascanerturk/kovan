@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kovan — ana pencere</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="a3c58bc8-592e-4db8-af32-faf28b6fdb3c" data-page="Main.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0C0E}
+a{color:#F2B544}a:hover{color:#F7CD78}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #F2B544;outline-offset:1px}
+.kv-row[data-active="false"]:hover{background:#1A1C20 !important}
+.kv-tab[data-active="false"]:hover{background:#17191D !important}
+.kv-ghost:hover{background:#1A1C20 !important}
+.kv-pulse{animation:kvpulse 1.6s ease-in-out infinite}
+@keyframes kvpulse{0%,100%{opacity:1}50%{opacity:.3}}
+.kv-scroll::-webkit-scrollbar{width:8px}
+.kv-scroll::-webkit-scrollbar-thumb{background:#2A2C31;border-radius:4px}
+input::placeholder{color:#7F7D78}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: #0E0F12; color: #E8E6E1; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; overflow: hidden">
+
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; box-sizing: border-box; background: #121316; border-bottom: 1px solid #24262B">
+<div aria-hidden="true" style="width: 60px; display: flex; gap: 8px">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FF5F57"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FEBC2E"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #28C840"></span>
+</div>
+<div style="width: 180px; display: flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#F2B544"></path><path d="M9 9.5l3 2.5-3 2.5M13 14.5h3" fill="none" stroke="#1A1407" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em">Kovan</span>
+<span style="color: #8A8883">Ürün ekibi</span>
+</div>
+<div style="flex: 1; display: flex; justify-content: center">
+<button type="button" style="width: 480px; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 12px; box-sizing: border-box; background: #17191D; border: 1px solid #2A2C31; border-radius: 8px; color: #9A9893; text-align: left">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"></path></svg>
+<span style="flex: 1">Terminal, model, hesap veya komut ara…</span>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11px; color: #A8A6A0; padding: 2px 6px; border: 1px solid #2A2C31; border-radius: 4px">⌘K</span>
+</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" class="kv-ghost" aria-label="Bölmeyi dikey böl" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #2A2C31; border-radius: 8px; color: #B5B3AD">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM12 5v14"></path></svg>
+</button>
+<button type="button" style="height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #F2B544; color: #1A1407; border: 0; border-radius: 8px; font-weight: 600">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+<span>Yeni ajan</span>
+<span style="font-size: 11px; font-weight: 500; color: #4A3A12">⌘T</span>
+</button>
+</div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+<nav aria-label="Terminaller" style="width: 288px; flex: none; display: flex; flex-direction: column; min-height: 0; background: #121316; border-right: 1px solid #24262B">
+<div style="padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Hesaba göre süz</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 {{c.padL}}; box-sizing: border-box; border-radius: 14px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 12px; font-weight: 500">
+<sc-if value="{{c.hasBadge}}" hint-placeholder-val="{{ true }}">
+<span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 9px; background: {{c.color}}; color: #0E0F12; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{c.letter}}</span>
+</sc-if>
+<span>{{c.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="padding: 8px 14px 6px; display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Sekme grupları</span>
+<span style="font-size: 11px; color: #8A8883">{{visibleCount}} terminal</span>
+</div>
+
+<div class="kv-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<button type="button" class="kv-ghost" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" style="height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: transparent; border: 0; border-radius: 6px; color: #C9C7C1; text-align: left">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8883" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{g.chev}}; transition: transform 0.15s"><path d="M9 6l6 6-6 6"></path></svg>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A8A6A0" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span style="flex: 1; font-size: 12.5px; font-weight: 600">{{g.name}}</span>
+<sc-if value="{{g.hasWaiting}}" hint-placeholder-val="{{ false }}">
+<span title="Onay bekleyen ajan var" style="width: 6px; height: 6px; border-radius: 50%; background: #F2B544"></span>
+</sc-if>
+<sc-if value="{{g.hasRunning}}" hint-placeholder-val="{{ false }}">
+<span class="kv-pulse" title="Çalışan ajan var" style="width: 6px; height: 6px; border-radius: 50%; background: #7DD3A8"></span>
+</sc-if>
+<span style="min-width: 14px; text-align: right; font-size: 11px; color: #8A8883; font-variant-numeric: tabular-nums">{{g.count}}</span>
+</button>
+<sc-if value="{{g.showItems}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 2px; margin-left: 13px; padding-left: 9px; border-left: 1px solid #24262B">
+<sc-for list="{{g.items}}" as="t" hint-placeholder-count="2">
+<button type="button" class="kv-row" data-active="{{t.activeStr}}" onClick="{{t.pick}}" aria-current="{{t.ariaCurrent}}" style="width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; border: 1px solid {{t.rowBorder}}; background: {{t.rowBg}}; text-align: left">
+<span style="width: 30px; height: 30px; flex: none; border-radius: 7px; background: {{t.tileBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{t.iconColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.iconPath}}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 13px; font-weight: 500; color: #ECEAE4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.title}}</span>
+<span style="display: flex; align-items: center; gap: 6px; min-width: 0">
+<span title="{{t.accName}} hesabı" style="width: 14px; height: 14px; flex: none; border-radius: 4px; background: {{t.accColor}}; color: #0E0F12; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.accLetter}}</span>
+<span style="font-size: 11.5px; color: #98968F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.modelShort}}</span>
+</span>
+</span>
+<span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+<span class="{{t.dotClass}}" title="{{t.statusLabel}}" style="width: 7px; height: 7px; border-radius: 50%; background: {{t.statusColor}}"></span>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 10.5px; color: #8A8883">{{t.shortcut}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="padding: 10px 14px; border-top: 1px solid #24262B; display: flex; gap: 8px">
+<button type="button" class="kv-ghost" style="flex: 1; height: 34px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; border: 1px dashed #34373D; border-radius: 8px; color: #B5B3AD; font-size: 12.5px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6"></path></svg>
+<span>Yeni sekme grubu</span>
+</button>
+<button type="button" class="kv-ghost" aria-label="Grup ve hesap ayarları" style="width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #2A2C31; border-radius: 8px; color: #B5B3AD">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"></path></svg>
+</button>
+</div>
+</nav>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #0E0F12">
+<div role="tablist" aria-label="Gruptaki sekmeler" style="height: 40px; flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 0 12px; box-sizing: border-box; background: #121316; border-bottom: 1px solid #24262B">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+<button type="button" role="tab" class="kv-tab" data-active="{{tb.activeStr}}" aria-selected="{{tb.isActive}}" onClick="{{tb.pick}}" style="height: 33px; max-width: 220px; margin-bottom: -1px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box; border-radius: 8px 8px 0 0; border: 1px solid {{tb.border}}; border-bottom: 0; background: {{tb.bg}}; color: {{tb.fg}}; font-size: 12.5px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{tb.iconColor}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{tb.iconPath}}"></path></svg>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{tb.title}}</span>
+<span title="{{tb.accName}} hesabı" style="width: 14px; height: 14px; flex: none; border-radius: 4px; background: {{tb.accColor}}; color: #0E0F12; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{tb.accLetter}}</span>
+</button>
+</sc-for>
+<button type="button" class="kv-ghost" aria-label="Bu gruba yeni sekme" style="align-self: center; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 6px; color: #A8A6A0">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+<span style="flex: 1"></span>
+<span style="align-self: center; display: flex; align-items: center; gap: 6px; color: #8A8883; font-size: 12px">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span>{{act.groupName}}</span>
+</span>
+</div>
+
+<div style="height: 64px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 20px; box-sizing: border-box; border-bottom: 1px solid #1E2024">
+<span style="width: 38px; height: 38px; flex: none; border-radius: 9px; background: {{act.tileBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{act.iconColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{act.iconPath}}"></path></svg>
+</span>
+<div style="flex: 0 1 auto; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-size: 15px; font-weight: 600; color: #F3F1EC; white-space: nowrap">{{act.title}}</h1>
+<span style="display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 10px; background: {{act.statusBg}}; color: {{act.statusColor}}; font-size: 11px; font-weight: 500; white-space: nowrap">
+<span class="{{act.dotClass}}" style="width: 6px; height: 6px; border-radius: 50%; background: {{act.statusColor}}"></span>
+<span>{{act.statusLabel}}</span>
+</span>
+</div>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11.5px; color: #98968F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{act.dir}}  ·  ⎇ {{act.branch}}</span>
+</div>
+<span style="flex: 1"></span>
+<button type="button" class="kv-ghost" aria-label="Modeli değiştir" style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #15171A; border: 1px solid #2A2C31; border-radius: 8px; color: #ECEAE4; font-size: 12.5px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A8A6A0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"></path></svg>
+<span style="font-weight: 500">{{act.modelFull}}</span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8883" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<button type="button" class="kv-ghost" aria-label="Hesabı değiştir" style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #15171A; border: 1px solid #2A2C31; border-radius: 8px; color: #ECEAE4; font-size: 12.5px">
+<span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 5px; background: {{act.accColor}}; color: #0E0F12; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{act.accLetter}}</span>
+<span style="font-weight: 500">{{act.accName}}</span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8883" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<button type="button" class="kv-ghost" aria-label="Diğer seçenekler" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid #2A2C31; border-radius: 8px; color: #B5B3AD">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>
+</button>
+</div>
+
+<div class="kv-scroll" role="log" aria-label="Terminal çıktısı" style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 13px; line-height: 22px">
+<sc-for list="{{act.lines}}" as="ln" hint-placeholder-count="8">
+<div style="display: flex; gap: 10px; margin-top: {{ln.mt}}; padding-right: {{ln.padR}}; background: {{ln.bg}}; border-radius: 4px; color: {{ln.color}}">
+<span aria-hidden="true" style="width: 14px; flex: none; text-align: center; color: {{ln.pc}}">{{ln.p}}</span>
+<span style="flex: 1; min-width: 0; display: flex; gap: 10px">
+<sc-if value="{{ln.hasTag}}" hint-placeholder-val="{{ false }}">
+<span style="flex: none; color: #ECEAE4; font-weight: 600">{{ln.tag}}</span>
+</sc-if>
+<span style="flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word">{{ln.text}}</span>
+</span>
+</div>
+</sc-for>
+
+<sc-if value="{{act.waiting}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px; max-width: 640px; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid #5A4A22; background: #1A1710; border-radius: 10px; font-family: Inter, -apple-system, Arial, sans-serif; font-size: 13px; line-height: 18px">
+<div style="display: flex; align-items: center; gap: 8px; color: #F2B544; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM12 8v5M12 16h0"></path></svg>
+<span>Onay gerekiyor · Bash</span>
+</div>
+<code style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; color: #F3F1EC; background: #0E0F12; border: 1px solid #2A2C31; border-radius: 6px; padding: 8px 10px">{{act.approvalCmd}}</code>
+<span style="color: #B5B3AD">{{act.approvalWhy}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #F2B544; color: #1A1407; border: 0; border-radius: 7px; font-weight: 600; font-size: 12.5px">
+<span>Evet, çalıştır</span>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11px; color: #4A3A12">⏎</span>
+</button>
+<button type="button" class="kv-ghost" style="height: 32px; padding: 0 12px; background: transparent; color: #ECEAE4; border: 1px solid #3A3426; border-radius: 7px; font-size: 12.5px">Bu oturumda hep izin ver</button>
+<button type="button" class="kv-ghost" style="height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: transparent; color: #ECEAE4; border: 1px solid #3A3426; border-radius: 7px; font-size: 12.5px">
+<span>Hayır, başka yol dene</span>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11px; color: #98968F">esc</span>
+</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{act.isRunning}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 12px; display: flex; gap: 10px; color: #A8A6A0">
+<span class="kv-pulse" aria-hidden="true" style="width: 14px; flex: none; text-align: center; color: {{act.accColor}}">✻</span>
+<span>{{act.runningText}}</span>
+<span style="color: #7F7D78">· esc ile durdur</span>
+</div>
+</sc-if>
+</div>
+
+<div style="flex: none; padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1E2024">
+<div style="height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; box-sizing: border-box; background: #15171A; border: 1px solid #2A2C31; border-radius: 10px">
+<label for="kv-input" style="color: #F2B544; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 14px">❯</label>
+<input id="kv-input" type="text" aria-label="Komut veya ajana mesaj" placeholder="{{act.placeholder}}" style="flex: 1; min-width: 0; height: 40px; background: transparent; border: 0; color: #ECEAE4; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px">
+<span style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; background: #1E2024; color: #B5B3AD; font-size: 11.5px; white-space: nowrap">
+<span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: {{act.accColor}}; color: #0E0F12; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{act.accLetter}}</span>
+<span>{{act.modelShort}}</span>
+</span>
+<button type="button" aria-label="Gönder" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #F2B544; color: #1A1407; border: 0; border-radius: 7px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; color: #8A8883">
+<span>⌘⇧M model değiştir</span>
+<span>⌘⇧A hesap değiştir</span>
+<span>⌘1–9 sekmeye atla</span>
+<span>⌥⌘↑↓ gruplar arası geç</span>
+<span>⌘D bölmeyi böl</span>
+</div>
+</div>
+</main>
+
+<aside class="kv-scroll" aria-label="Oturum ayrıntıları" style="width: 300px; flex: none; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; background: #121316; border-left: 1px solid #24262B">
+<section style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #1E2024">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Oturum</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); row-gap: 9px; column-gap: 10px; font-size: 12.5px; line-height: 18px">
+<dt style="color: #8A8883">Model</dt>
+<dd style="margin: 0; color: #ECEAE4; font-weight: 500">{{act.modelFull}}</dd>
+<dt style="color: #8A8883">Sağlayıcı</dt>
+<dd style="margin: 0; color: #C9C7C1">{{act.provider}}</dd>
+<dt style="color: #8A8883">Hesap</dt>
+<dd style="margin: 0; display: flex; align-items: center; gap: 6px; color: #C9C7C1">
+<span aria-hidden="true" style="width: 14px; height: 14px; flex: none; border-radius: 4px; background: {{act.accColor}}; color: #0E0F12; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{act.accLetter}}</span>
+<span>{{act.accName}} · {{act.plan}}</span>
+</dd>
+<dt style="color: #8A8883">Dizin</dt>
+<dd style="margin: 0; color: #C9C7C1; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{act.dir}}</dd>
+<dt style="color: #8A8883">Dal</dt>
+<dd style="margin: 0; color: #C9C7C1; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{act.branch}}</dd>
+</dl>
+</section>
+
+<section style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #1E2024">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Bağlam penceresi</h2>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11.5px; color: #C9C7C1">{{act.ctxLabel}}</span>
+</div>
+<sc-if value="{{act.hasCtx}}" hint-placeholder-val="{{ true }}">
+<div style="height: 6px; border-radius: 3px; background: #24262B; overflow: hidden">
+<div style="height: 6px; width: {{act.ctxW}}; border-radius: 3px; background: {{act.ctxColor}}"></div>
+</div>
+<span style="font-size: 11.5px; line-height: 16px; color: #8F8D87">%85’e ulaşınca sohbet otomatik özetlenir.</span>
+</sc-if>
+<sc-if value="{{act.noCtx}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11.5px; line-height: 16px; color: #8F8D87">Bu sekmede yapay zekâ oturumu yok, düz kabuk.</span>
+</sc-if>
+</section>
+
+<section style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #1E2024">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Amaç ve sekme ikonu</h2>
+<span style="font-size: 11px; color: #98968F">{{act.purposeMode}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{purposeList}}" as="pp" hint-placeholder-count="9">
+<button type="button" onClick="{{pp.pick}}" aria-pressed="{{pp.sel}}" style="height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 8px; border: 1px solid {{pp.border}}; background: {{pp.bg}}; color: {{pp.fg}}; font-size: 11.5px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{pp.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{pp.d}}"></path></svg>
+<span>{{pp.label}}</span>
+</button>
+</sc-for>
+</div>
+<span style="font-size: 11.5px; line-height: 16px; color: #8F8D87">İkon, ilk isteğe ve ajanın kullandığı araçlara göre otomatik seçilir; buradan elle değiştirebilirsin.</span>
+</section>
+
+<section style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A8883">Hesap kullanımı</h2>
+<sc-for list="{{accountList}}" as="ac" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px">
+<span aria-hidden="true" style="width: 16px; height: 16px; flex: none; border-radius: 4px; background: {{ac.color}}; color: #0E0F12; font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ac.letter}}</span>
+<span style="color: #ECEAE4; font-weight: 500">{{ac.name}}</span>
+<span style="flex: 1; min-width: 0; color: #8F8D87; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ac.plan}}</span>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11.5px; color: #C9C7C1">{{ac.usageLabel}}</span>
+</div>
+<div style="height: 4px; border-radius: 2px; background: #24262B; overflow: hidden">
+<div style="height: 4px; width: {{ac.usageW}}; border-radius: 2px; background: {{ac.color}}"></div>
+</div>
+</div>
+</sc-for>
+</section>
+</aside>
+</div>
+
+<footer style="height: 28px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 14px; box-sizing: border-box; background: #121316; border-top: 1px solid #24262B; font-size: 11.5px; color: #A8A6A0">
+<span style="display: flex; align-items: center; gap: 6px"><span class="kv-pulse" style="width: 6px; height: 6px; border-radius: 50%; background: #7DD3A8"></span><span>{{runningCount}} ajan çalışıyor</span></span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #F2B544"></span><span>{{waitingCount}} onay bekliyor</span></span>
+<span style="flex: 1"></span>
+<span>{{act.accName}} · {{act.modelFull}}</span>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11px">zsh · UTF-8</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { active: 't1', filter: 'all', collapsed: { altyapi: true }, purposes: {} };
+  }
+  kvData() {
+    if (this._kv) return this._kv;
+    function kvL(kind, text, tag) { return { kind: kind, text: text, tag: tag || '' }; }
+var KV_P = {
+  code: { label: 'Kod', color: '#8AB4F8', d: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
+  review: { label: 'İnceleme', color: '#C7A6F5', d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z' },
+  test: { label: 'Test', color: '#7DD3A8', d: 'M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9' },
+  debug: { label: 'Debug', color: '#F28B82', d: 'M8 9h8a2 2 0 0 1 2 2v3a6 6 0 0 1-12 0v-3a2 2 0 0 1 2-2zM9 9V7a3 3 0 0 1 6 0v2M12 13v7M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 20l3-2M20 20l-3-2' },
+  docs: { label: 'Doküman', color: '#E8D48A', d: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6M9 11h4' },
+  deploy: { label: 'Deploy', color: '#6FD0E0', d: 'M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3' },
+  refactor: { label: 'Refactor', color: '#F5B97A', d: 'M4 7h13M14 4l3 3-3 3M20 17H7M10 14l-3 3 3 3' },
+  research: { label: 'Araştırma', color: '#B8C0CC', d: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4' },
+  shell: { label: 'Kabuk', color: '#A8A6A0', d: 'M5 7l5 5-5 5M12 17h7' }
+};
+var KV_A = {
+  sirket: { name: 'Şirket', letter: 'Ş', color: '#5EC8B8', plan: 'Claude Team', usage: 58 },
+  kisisel: { name: 'Kişisel', letter: 'K', color: '#EE8FB5', plan: 'Claude Max', usage: 34 },
+  openai: { name: 'OpenAI', letter: 'O', color: '#A99BF5', plan: 'API anahtarı', usage: 21 },
+  google: { name: 'Google', letter: 'G', color: '#C3D66B', plan: 'Gemini API', usage: 9 },
+  yerel: { name: 'Yerel kabuk', letter: '$', color: '#8A8883', plan: 'zsh', usage: 0 }
+};
+var KV_S = {
+  running: { label: 'Çalışıyor', color: '#7DD3A8', bg: 'rgba(125,211,168,0.12)' },
+  waiting: { label: 'Onay bekliyor', color: '#F2B544', bg: 'rgba(242,181,68,0.14)' },
+  idle: { label: 'Boşta', color: '#A8A6A0', bg: 'rgba(138,136,131,0.16)' },
+  done: { label: 'Tamamlandı', color: '#8AB4F8', bg: 'rgba(138,180,248,0.12)' }
+};
+var KV_G = [
+  { id: 'odeme', name: 'ödeme-servisi' },
+  { id: 'mobil', name: 'mobil-uygulama' },
+  { id: 'altyapi', name: 'altyapı' },
+  { id: 'serbest', name: 'Serbest sekmeler' }
+];
+var KV_T = [
+  { id: 't1', group: 'odeme', title: 'Checkout refactor', purpose: 'refactor', account: 'sirket', status: 'running',
+    modelShort: 'Opus 5.5', modelFull: 'Claude Opus 5.5', provider: 'Anthropic', dir: '~/code/odeme-servisi', branch: 'refactor/checkout-validator',
+    ctx: 62, ctxLabel: '124K / 200K', runningText: 'pnpm test checkout çalışıyor… 18 sn',
+    lines: [
+      kvL('u', 'checkout akışındaki ödeme doğrulamasını ayrı bir servise taşı, mevcut testler geçmeye devam etsin'),
+      kvL('a', 'Önce mevcut yapıyı inceliyorum.'),
+      kvL('t', 'src/checkout/handler.ts  (412 satır)', 'Read'),
+      kvL('t', 'validatePayment  →  7 eşleşme, 4 dosya', 'Grep'),
+      kvL('a', 'Doğrulama mantığını PaymentValidator sınıfına çıkarıp handler’ı ona bağlıyorum.'),
+      kvL('t', 'src/checkout/handler.ts', 'Edit'),
+      kvL('del', "  if (!card.cvv || card.cvv.length < 3) throw new PaymentError('cvv')"),
+      kvL('del', "  if (isExpired(card.expiry)) throw new PaymentError('expiry')"),
+      kvL('add', '  await this.validator.validate(card)'),
+      kvL('t', 'src/payments/validator.ts  (+86 satır)', 'Write'),
+      kvL('t', 'pnpm test checkout', 'Bash')
+    ] },
+  { id: 't2', group: 'odeme', title: 'API testleri', purpose: 'test', account: 'sirket', status: 'waiting',
+    modelShort: 'Sonnet 5.5', modelFull: 'Claude Sonnet 5.5', provider: 'Anthropic', dir: '~/code/odeme-servisi', branch: 'test/orders-int',
+    ctx: 38, ctxLabel: '76K / 200K',
+    approvalCmd: 'docker compose up -d postgres-test',
+    approvalWhy: 'Entegrasyon testleri için yerel test veritabanı konteynerini başlatacak. Yalnızca yerel Docker kullanılır.',
+    lines: [
+      kvL('u', '/orders uç noktası için entegrasyon testleri yaz'),
+      kvL('a', 'Mevcut test kurulumunu buldum: vitest + supertest.'),
+      kvL('t', 'tests/setup.ts', 'Read'),
+      kvL('t', 'tests/orders.int.test.ts  (+142 satır)', 'Write'),
+      kvL('a', 'Testleri çalıştırmak için önce test veritabanını ayağa kaldırmam gerekiyor.')
+    ] },
+  { id: 't3', group: 'odeme', title: 'PR #482 inceleme', purpose: 'review', account: 'openai', status: 'done',
+    modelShort: 'GPT-5', modelFull: 'GPT-5', provider: 'OpenAI', dir: '~/code/odeme-servisi', branch: 'pr/482',
+    ctx: 71, ctxLabel: '284K / 400K',
+    lines: [
+      kvL('u', 'PR #482’yi incele, özellikle güvenlik açısından bak'),
+      kvL('t', 'gh pr diff 482  (+318 −94)', 'Bash'),
+      kvL('a', 'İnceleme tamamlandı. 3 bulgu var:'),
+      kvL('a', '1. src/auth/session.ts:58 — token süresi istemci saatine göre kontrol ediliyor.'),
+      kvL('a', '2. src/api/refund.ts:121 — tutar alanı negatif değer kabul ediyor.'),
+      kvL('a', '3. Küçük: kullanılmayan import (lodash/merge).'),
+      kvL('t', 'İnceleme yorumu taslağı PR’a eklenmeye hazır.', 'Note')
+    ] },
+  { id: 't4', group: 'mobil', title: 'Crash ayıklama', purpose: 'debug', account: 'google', status: 'idle',
+    modelShort: 'Gemini 2.5 Pro', modelFull: 'Gemini 2.5 Pro', provider: 'Google', dir: '~/code/mobil-uygulama', branch: 'fix/profile-crash',
+    ctx: 24, ctxLabel: '240K / 1M',
+    lines: [
+      kvL('u', 'iOS’ta profil ekranı açılırken çöküyor, log ekte'),
+      kvL('t', 'logs/crash-profile.txt', 'Read'),
+      kvL('a', 'Çökme, avatarUrl boş geldiğinde Image bileşeninde oluşuyor.'),
+      kvL('t', 'app/screens/Profile.tsx', 'Edit'),
+      kvL('del', '  const uri = user.avatarUrl'),
+      kvL('add', '  const uri = user.avatarUrl ?? DEFAULT_AVATAR'),
+      kvL('a', 'Düzeltme uygulandı. Simülatörde doğrulamamı ister misin?')
+    ] },
+  { id: 't5', group: 'mobil', title: 'Onboarding ekranı', purpose: 'code', account: 'kisisel', status: 'running',
+    modelShort: 'Sonnet 5.5', modelFull: 'Claude Sonnet 5.5', provider: 'Anthropic', dir: '~/code/mobil-uygulama', branch: 'feat/onboarding',
+    ctx: 45, ctxLabel: '90K / 200K', runningText: 'Onboarding.tsx yazılıyor… 41 sn',
+    lines: [
+      kvL('u', 'onboarding için 3 adımlı karşılama ekranı oluştur, mevcut tema dosyasını kullan'),
+      kvL('t', 'app/theme/tokens.ts', 'Read'),
+      kvL('t', 'app/screens/Onboarding.tsx  (+204 satır)', 'Write'),
+      kvL('a', 'Adım göstergesi ve “Geç” butonunu ekliyorum.')
+    ] },
+  { id: 't6', group: 'altyapi', title: 'Staging deploy', purpose: 'deploy', account: 'sirket', status: 'running',
+    modelShort: 'Haiku 5.5', modelFull: 'Claude Haiku 5.5', provider: 'Anthropic', dir: '~/code/altyapi', branch: 'main',
+    ctx: 12, ctxLabel: '24K / 200K', runningText: 'rollout izleniyor… 2/4 pod hazır',
+    lines: [
+      kvL('u', 'main’i staging’e çıkar, sağlık kontrollerini izle'),
+      kvL('t', './scripts/deploy.sh staging', 'Bash'),
+      kvL('t', '✓ imaj oluşturuldu   ✓ kayıt defterine gönderildi', ''),
+      kvL('t', 'kubectl rollout status deploy/odeme -n staging', 'Bash')
+    ] },
+  { id: 't7', group: 'altyapi', title: 'Runbook yazımı', purpose: 'docs', account: 'openai', status: 'idle',
+    modelShort: 'GPT-5', modelFull: 'GPT-5', provider: 'OpenAI', dir: '~/code/altyapi', branch: 'docs/db-failover',
+    ctx: 30, ctxLabel: '120K / 400K',
+    lines: [
+      kvL('u', 'veritabanı yük devretme runbook’u yaz'),
+      kvL('t', 'docs/runbooks/db-failover.md  (+64 satır)', 'Write'),
+      kvL('a', 'Taslak hazır. Gözden geçirmek ister misin?')
+    ] },
+  { id: 't8', group: 'serbest', title: 'zsh', purpose: 'shell', account: 'yerel', status: 'idle',
+    modelShort: 'Yapay zekâ yok', modelFull: 'Yapay zekâ yok', provider: 'Düz kabuk', dir: '~/code/odeme-servisi', branch: 'main',
+    ctx: 0, ctxLabel: '—',
+    lines: [
+      kvL('cmd', '~/code/odeme-servisi (main) git status'),
+      kvL('out', 'On branch main'),
+      kvL('out', 'nothing to commit, working tree clean'),
+      kvL('cmd', '~/code/odeme-servisi (main) ')
+    ] }
+];
+function kvLine(ln, i, acc) {
+  var b = { text: ln.text, tag: ln.tag, hasTag: !!ln.tag, mt: '0px', padR: '0px', bg: 'transparent', p: '', pc: '#5F5D59', color: '#C9C7C1' };
+  if (ln.kind === 'u') { b.p = '❯'; b.pc = '#F2B544'; b.color = '#F3F1EC'; b.mt = i ? '16px' : '0px'; }
+  else if (ln.kind === 'a') { b.p = '●'; b.pc = acc.color; b.color = '#DAD8D2'; b.mt = '6px'; }
+  else if (ln.kind === 't') { b.p = '⎿'; b.pc = '#6E6C67'; b.color = '#A8A6A0'; }
+  else if (ln.kind === 'add') { b.p = '+'; b.pc = '#7DD3A8'; b.color = '#B4EBCB'; b.bg = 'rgba(125,211,168,0.10)'; b.padR = '8px'; }
+  else if (ln.kind === 'del') { b.p = '−'; b.pc = '#F28B82'; b.color = '#F6B7B1'; b.bg = 'rgba(242,139,130,0.10)'; b.padR = '8px'; }
+  else if (ln.kind === 'cmd') { b.p = '$'; b.pc = '#7DD3A8'; b.color = '#F3F1EC'; b.mt = i ? '10px' : '0px'; }
+  else if (ln.kind === 'out') { b.color = '#A8A6A0'; }
+  return b;
+}
+    this._kv = { P: KV_P, A: KV_A, S: KV_S, G: KV_G, T: KV_T, line: kvLine };
+    return this._kv;
+  }
+  renderVals() {
+    var D = this.kvData();
+    var KV_P = D.P, KV_A = D.A, KV_S = D.S, KV_G = D.G, KV_T = D.T, kvLine = D.line;
+    var self = this;
+    var st = this.state || {};
+    var active = st.active || 't1';
+    var filter = st.filter || 'all';
+    var collapsed = st.collapsed || {};
+    var purposes = st.purposes || {};
+
+    var rows = KV_T.map(function (t, i) {
+      var pk = purposes[t.id] || t.purpose;
+      var p = KV_P[pk];
+      var a = KV_A[t.account];
+      var s = KV_S[t.status];
+      var on = t.id === active;
+      return {
+        id: t.id, group: t.group, account: t.account, status: t.status, title: t.title, modelShort: t.modelShort,
+        iconPath: p.d, iconColor: p.color, tileBg: on ? '#2A2D33' : '#1C1E22',
+        accName: a.name, accLetter: a.letter, accColor: a.color,
+        statusColor: s.color, statusLabel: s.label, dotClass: t.status === 'running' ? 'kv-pulse' : '',
+        rowBg: on ? '#22252B' : 'transparent', rowBorder: on ? '#33363D' : 'transparent',
+        activeStr: on ? 'true' : 'false', ariaCurrent: on ? 'true' : 'false',
+        shortcut: '⌘' + (i + 1),
+        pick: function () { self.setState({ active: t.id }); }
+      };
+    });
+
+    var visible = rows.filter(function (r) { return filter === 'all' || r.account === filter; });
+
+    var groups = KV_G.map(function (g) {
+      var all = rows.filter(function (r) { return r.group === g.id; });
+      var items = visible.filter(function (r) { return r.group === g.id; });
+      var open = !collapsed[g.id];
+      return {
+        name: g.name, items: items, count: items.length, open: open,
+        chev: open ? 'rotate(90deg)' : 'rotate(0deg)',
+        showItems: open && items.length > 0,
+        hasRunning: all.some(function (r) { return r.status === 'running'; }),
+        hasWaiting: all.some(function (r) { return r.status === 'waiting'; }),
+        toggle: function () { var c = Object.assign({}, collapsed); c[g.id] = open; self.setState({ collapsed: c }); }
+      };
+    });
+
+    var chipDefs = [{ key: 'all', label: 'Tümü' }].concat(['sirket', 'kisisel', 'openai', 'google'].map(function (k) {
+      return { key: k, label: KV_A[k].name, letter: KV_A[k].letter, color: KV_A[k].color };
+    }));
+    var chips = chipDefs.map(function (c) {
+      var on = filter === c.key;
+      return {
+        label: c.label, letter: c.letter || '', color: c.color || '#8A8883', hasBadge: c.key !== 'all',
+        padL: c.key !== 'all' ? '4px' : '10px',
+        pressed: on, bg: on ? '#2A2D33' : 'transparent', border: on ? '#4A4D55' : '#2A2C31', fg: on ? '#F3F1EC' : '#B5B3AD',
+        pick: function () { self.setState({ filter: c.key }); }
+      };
+    });
+
+    var t = KV_T.filter(function (x) { return x.id === active; })[0] || KV_T[0];
+    var acc = KV_A[t.account];
+    var pkey = purposes[t.id] || t.purpose;
+    var pur = KV_P[pkey];
+    var sts = KV_S[t.status];
+    var isAI = t.account !== 'yerel';
+    var act = {
+      title: t.title, groupName: (KV_G.filter(function (g) { return g.id === t.group; })[0] || {}).name,
+      iconPath: pur.d, iconColor: pur.color, tileBg: '#1C1E22',
+      statusLabel: sts.label, statusColor: sts.color, statusBg: sts.bg, dotClass: t.status === 'running' ? 'kv-pulse' : '',
+      dir: t.dir, branch: t.branch, modelFull: t.modelFull, modelShort: t.modelShort, provider: t.provider,
+      accName: acc.name, accLetter: acc.letter, accColor: acc.color, plan: acc.plan,
+      lines: t.lines.map(function (ln, i) { return kvLine(ln, i, acc); }),
+      waiting: t.status === 'waiting', approvalCmd: t.approvalCmd || '', approvalWhy: t.approvalWhy || '',
+      isRunning: t.status === 'running', runningText: t.runningText || '',
+      placeholder: isAI ? t.modelShort + ' ile konuş · / komutlar · @ dosya ekle' : 'Komut yaz…',
+      hasCtx: isAI, noCtx: !isAI, ctxLabel: isAI ? t.ctxLabel : '—', ctxW: t.ctx + '%', ctxColor: t.ctx >= 70 ? '#F2B544' : acc.color,
+      purposeMode: purposes[t.id] ? 'Elle seçildi' : 'Otomatik'
+    };
+
+    var tabs = rows.filter(function (r) { return r.group === t.group; }).map(function (r) {
+      var on = r.id === active;
+      return {
+        title: r.title, iconPath: r.iconPath, iconColor: r.iconColor, accName: r.accName, accLetter: r.accLetter, accColor: r.accColor,
+        isActive: on, activeStr: on ? 'true' : 'false', pick: r.pick,
+        bg: on ? '#0E0F12' : 'transparent', border: on ? '#24262B' : 'transparent', fg: on ? '#F3F1EC' : '#A8A6A0'
+      };
+    });
+
+    var purposeList = Object.keys(KV_P).map(function (k) {
+      var on = k === pkey;
+      return {
+        label: KV_P[k].label, color: KV_P[k].color, d: KV_P[k].d, sel: on,
+        bg: on ? '#22252B' : 'transparent', border: on ? '#4A4D55' : '#24262B', fg: on ? '#F3F1EC' : '#A8A6A0',
+        pick: function () { var p = Object.assign({}, purposes); p[active] = k; self.setState({ purposes: p }); }
+      };
+    });
+
+    var accountList = ['sirket', 'kisisel', 'openai', 'google'].map(function (k) {
+      var a = KV_A[k];
+      return { name: a.name, letter: a.letter, color: a.color, plan: a.plan, usageLabel: '%' + a.usage, usageW: a.usage + '%' };
+    });
+
+    return {
+      chips: chips, groups: groups, visibleCount: visible.length, tabs: tabs, act: act,
+      purposeList: purposeList, accountList: accountList,
+      runningCount: KV_T.filter(function (x) { return x.status === 'running'; }).length,
+      waitingCount: KV_T.filter(function (x) { return x.status === 'waiting'; }).length
+    };
+  }
+}
+</script>
+</body>
+</html>

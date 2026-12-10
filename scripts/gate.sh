@@ -1,0 +1,105 @@
+#!/bin/bash
+# The whole-tree quality gate in one command: stops at the first step that fails and exits non-zero,
+# so a merge can depend on its exit status instead of on reading the output.
+#
+#   scripts/gate.sh          format, lint, every package's tests, app tests, app build, isolation, vault
+#   scripts/gate.sh --e2e    the same, then the end-to-end agent check (opens a window for a few seconds)
+#
+# A test run that ends without a "Test run with … passed" line counts as failed even with exit status 0:
+# a test process that dies quietly must not look green.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+fail() {
+  echo "GATE FAILED: $1" >&2
+  exit 1
+}
+
+step() { echo "==> $1"; }
+
+step "swift-format"
+out="$(swift format lint --strict --recursive App AppTests Packages Tools 2>&1)" || { echo "$out" | head -20; fail "swift-format"; }
+[ -z "$out" ] || { echo "$out" | head -20; fail "swift-format reported findings"; }
+
+step "SwiftLint"
+out="$(swiftlint lint --strict --quiet 2>&1)" || { echo "$out" | head -20; fail "SwiftLint"; }
+[ -z "$out" ] || { echo "$out" | head -20; fail "SwiftLint reported findings"; }
+
+run_tests() { # run_tests <label> <swift test arguments…>
+  local label="$1"
+  shift
+  local log
+  log="$(mktemp "${TMPDIR:-/tmp}/kovan-gate.XXXXXX")"
+  swift test "$@" >"$log" 2>&1
+  local status=$?
+  local summary
+  summary="$(sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -E "Test run with [0-9]+ tests? in [0-9]+ suites? passed" | tail -1)"
+  if [ "$status" -ne 0 ] || [ -z "$summary" ]; then
+    sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -E "error:|recorded an issue|✘|Test run with" | head -20
+    rm -f "$log"
+    fail "tests: $label"
+  fi
+  rm -f "$log"
+  echo "    $label: ${summary#*Test run with }"
+}
+
+step "Package tests"
+for package in KovanCore KovanPersistence KovanSecurity KovanTerminal KovanIPC KovanAgents KovanUI; do
+  run_tests "$package" --package-path "Packages/$package"
+done
+
+step "App tests"
+run_tests "KovanAppTests"
+
+step "App build"
+swift build --product Kovan 2>&1 | grep -E "error" | head -20
+[ "${PIPESTATUS[0]}" -eq 0 ] || fail "swift build --product Kovan"
+
+step "kovan-hook build (release)"
+swift build -c release --package-path Tools/kovan-hook >/dev/null 2>&1 || fail "kovan-hook build"
+
+step "Isolation rules"
+if grep -rnE "^import (AppKit|SwiftUI|Cocoa|UIKit|Metal|MetalKit)" Packages/KovanCore/Sources; then
+  fail "KovanCore imports a UI framework"
+fi
+if grep -rln "import SwiftTerm" App Packages --include='*.swift' --exclude-dir=.build | grep -v "^Packages/KovanTerminal/"; then
+  fail "SwiftTerm imported outside KovanTerminal"
+fi
+if grep -rlnE "^import (KovanPersistence|KovanSecurity|KovanIPC|GRDB|SwiftTerm|UserNotifications)" Packages/KovanUI/Sources; then
+  fail "KovanUI imports infrastructure"
+fi
+
+step "Xcode project embeds kovan-hook"
+# The Xcode build is what the lead runs: without the helper in Contents/Helpers no hook reaches the app.
+grep -q 'dstPath = Contents/Helpers;' Kovan.xcodeproj/project.pbxproj \
+  && grep -q 'kovan-hook in Embed Helpers' Kovan.xcodeproj/project.pbxproj \
+  || fail "Kovan.xcodeproj does not embed kovan-hook in Contents/Helpers"
+
+step "Shell scripts"
+for script in scripts/*.sh; do
+  bash -n "$script" || fail "syntax: $script"
+done
+
+step "Public export tools"
+bash scripts/test-public-export.sh >/dev/null || fail "scripts/test-public-export.sh"
+
+step "Vault links"
+# The public copy of the repository carries no work log notes; links to them are not errors there.
+VAULT_ARGS=()
+[ -d kovan-vault/worklog ] || VAULT_ARGS=(--ignore-missing '^[0-9]{4}-[0-9]{2}-[0-9]{2}-')
+out="$(python3 scripts/vault.py check ${VAULT_ARGS[@]+"${VAULT_ARGS[@]}"} 2>&1 | tail -1)"
+echo "    $out"
+case "$out" in
+  *" 0 error(s)"*) ;;
+  *) fail "vault check" ;;
+esac
+
+if [ "${1:-}" = "--e2e" ]; then
+  step "End-to-end agent check"
+  out="$(bash scripts/e2e-agent.sh 2>&1)" || { echo "$out" | grep -E "FAIL" | head -20; fail "scripts/e2e-agent.sh"; }
+  echo "    $(echo "$out" | tail -1)"
+fi
+
+echo "GATE PASSED"

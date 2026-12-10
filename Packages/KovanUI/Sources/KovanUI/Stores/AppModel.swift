@@ -1,0 +1,210 @@
+import Foundation
+import KovanAgents
+import KovanCore
+import Observation
+
+/// The stores of the main window and the reads that combine them.
+@MainActor
+@Observable
+public final class AppModel {
+    /// Tab groups and the account filter.
+    public let workspace: WorkspaceStore
+    /// Open sessions.
+    public let sessions: SessionStore
+    /// Account profiles.
+    public let accounts: AccountStore
+    /// Whether the inspector is shown.
+    public var isInspectorVisible = true { didSet { layout.scheduleSave() } }
+    /// The tab the inspector shows.
+    public var inspectorTab: InspectorTab = .session { didSet { layout.scheduleSave() } }
+    /// Pane widths and the debounced writing of the window state (inspector, composer, widths).
+    public let layout = WindowLayout()
+    /// The model catalog the palette and the pane header menus offer models from; set by the app.
+    @ObservationIgnored public var modelCatalog = ModelCatalog()
+    /// Lists directories for the inspector's explorer; set by the app. Nil leaves the explorer empty.
+    @ObservationIgnored public var explorerService: (any DirectoryListing)?
+    /// Runs the side assistant of the inspector; set by the app. Nil leaves the assistant unavailable.
+    @ObservationIgnored public var assistantService: (any AssistantServicing)?
+    /// Opens the settings of a terminal (the gear of the pane header); set by the window controller.
+    @ObservationIgnored public var onOpenTerminalSettings: (@MainActor (SessionID) -> Void)?
+    /// Asks the user before a session with work in progress is closed; set by the app. Without it
+    /// such a session closes at once.
+    @ObservationIgnored public var onConfirmClose: (@MainActor (SessionID) -> Void)?
+    /// Opens the command palette; set by the window controller.
+    @ObservationIgnored public var onOpenPalette: (@MainActor () -> Void)?
+    /// Opens the agent launcher (⌘T); set by the window controller.
+    @ObservationIgnored public var onOpenLauncher: (@MainActor () -> Void)?
+    /// Opens the account profiles screen; set by the window controller.
+    @ObservationIgnored public var onOpenAccounts: (@MainActor () -> Void)?
+    /// Shows or hides the inspector pane; set by the window controller, which owns the split view.
+    @ObservationIgnored public var onToggleInspector: (@MainActor () -> Void)?
+
+    @ObservationIgnored private let persistence: PersistencePorts?
+    @ObservationIgnored private let writer = PersistenceWriter()
+
+    /// Creates the model.
+    /// - Parameter persistence: the repositories to write through; nil keeps everything in memory.
+    public init(
+        workspace: WorkspaceStore,
+        sessions: SessionStore,
+        accounts: AccountStore,
+        persistence: PersistencePorts? = nil
+    ) {
+        self.workspace = workspace
+        self.sessions = sessions
+        self.accounts = accounts
+        self.persistence = persistence
+        writer.onError = { [weak self] error in self?.lastError = error.localizedDescription }
+        sessions.onActiveSessionChanged = { [weak workspace] id in workspace?.setActiveSession(id) }
+        sessions.accountProfile = { [weak accounts] id in accounts?.account(id) }
+        accounts.onWillRemove = { [weak sessions] id in sessions?.accountRemoved(id) }
+        layout.onSave = { [weak self] in self?.saveLayout() }
+        sessions.onAccountUsage = { [weak accounts] id, usage in accounts?.setUsage(usage, for: id) }
+    }
+
+    /// Loads the workspace, groups, accounts and sessions of the last launch.
+    /// - Returns: true when at least one group was restored.
+    @discardableResult
+    public func restore() async -> Bool {
+        guard let persistence else { return false }
+        do {
+            let record = try await persistence.workspace.loadDefaultWorkspace()
+            restoreLayout(from: record)
+            let groups = try await persistence.workspace.loadGroups(in: record.id)
+            let metas = try await persistence.sessions.loadSessions()
+            accounts.replaceAll(try await persistence.accounts.loadAccounts())
+            accounts.attach(persistence.accounts, writer: writer)
+            workspace.attach(persistence.workspace, writer: writer, record: record, groups: groups)
+            let known = Set(groups.map(\.id))
+            sessions.attach(
+                persistence.sessions, writer: writer, restoring: metas.filter { known.contains($0.groupID) })
+            if let active = record.activeSessionID, sessions.sessions[active] != nil {
+                sessions.focus(active)
+            } else if let first = orderedSessions.first {
+                sessions.focus(first.id)
+            }
+            return !groups.isEmpty
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Ends every process and writes pending changes; the sessions stay for the next launch.
+    public func shutdown() async {
+        layout.flush()
+        await sessions.shutdown()
+    }
+
+    /// Applies the window state of the last launch: the record's inspector and sidebar width, the
+    /// composer and the inspector width from the preferences store.
+    private func restoreLayout(from record: WorkspaceRecord) {
+        layout.isRestoring = true
+        defer { layout.isRestoring = false }
+        let preferences = layout.preferences?.load()
+        isInspectorVisible = record.inspectorOpen
+        layout.restore(sidebar: record.sidebarWidth, inspector: preferences?.inspectorWidth)
+        inspectorTab = preferences?.inspectorTab ?? .session
+        layout.onRestored?()
+    }
+
+    private func saveLayout() {
+        workspace.setLayout(sidebarWidth: layout.sidebarWidth, inspectorOpen: isInspectorVisible)
+        layout.preferences?.save(
+            WindowPreferences(inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab))
+    }
+
+    // MARK: Reading
+
+    /// Sessions of a group that pass the account filter, in tab order.
+    public func visibleSessions(in group: GroupID) -> [SessionRuntime] {
+        let all = sessions.sessions(in: group)
+        guard let filter = workspace.accountFilter else { return all }
+        return all.filter { $0.meta.accountID == filter }
+    }
+
+    /// Every session in sidebar order: group by group, tab by tab. `⌘1`…`⌘9` follow this order.
+    public var orderedSessions: [SessionRuntime] {
+        workspace.groups.flatMap { sessions.sessions(in: $0.id) }
+    }
+
+    /// The `⌘n` position of a session, 1-based, when it is among the first nine.
+    public func shortcutIndex(of id: SessionID) -> Int? {
+        guard let index = orderedSessions.firstIndex(where: { $0.id == id }), index < 9 else { return nil }
+        return index + 1
+    }
+
+    /// Number of sessions that pass the account filter.
+    public var visibleSessionCount: Int {
+        workspace.groups.reduce(0) { $0 + visibleSessions(in: $1.id).count }
+    }
+
+    /// The group of the active session, or the first group.
+    public var activeGroup: TabGroup? {
+        if let active = sessions.activeSession, let group = workspace.group(active.meta.groupID) {
+            return group
+        }
+        return workspace.groups.first
+    }
+
+    // MARK: Intents
+
+    /// Opens a plain shell tab in the given group, or in the active group.
+    public func newShellTab(in group: GroupID? = nil) {
+        guard let target = group ?? activeGroup?.id ?? workspace.groups.first?.id else { return }
+        let directory =
+            sessions.activeSession?.meta.workingDirectory
+            ?? workspace.group(target)?.rootDirectory
+            ?? FileManager.default.homeDirectoryForCurrentUser
+        Task {
+            do {
+                try await sessions.openShell(in: target, cwd: directory)
+            } catch {
+                lastError = error.localizedDescription
+            }
+        }
+    }
+
+    /// Creates a group with a default name and returns it.
+    @discardableResult
+    public func newGroup(named name: String) -> GroupID {
+        workspace.createGroup(name: name)
+    }
+
+    /// Creates a group with the default name and opens a shell tab in it.
+    public func newGroupWithShellTab() {
+        let group = newGroup(named: Strings.text("sidebar.newGroup.defaultName"))
+        newShellTab(in: group)
+    }
+
+    /// Shows or hides the inspector.
+    public func toggleInspector() {
+        onToggleInspector?()
+    }
+
+    /// Focuses the n-th session in sidebar order (1-based).
+    public func focusSession(at position: Int) {
+        let ordered = orderedSessions
+        guard position >= 1, position <= ordered.count else { return }
+        sessions.focus(ordered[position - 1].id)
+    }
+
+    /// Closes the active session.
+    public func closeActiveSession() {
+        guard let id = sessions.activeSessionID else { return }
+        requestClose(id)
+    }
+
+    /// Closes a session the way a user command does: when work is in progress (an agent, a shell that
+    /// runs a command) the app asks first — every "close" in the UI goes through here.
+    public func requestClose(_ id: SessionID) {
+        if sessions.needsCloseConfirmation(id), let onConfirmClose {
+            onConfirmClose(id)
+        } else {
+            Task { await sessions.close(id) }
+        }
+    }
+
+    /// The most recent error to show to the user, if any.
+    public var lastError: String?
+}

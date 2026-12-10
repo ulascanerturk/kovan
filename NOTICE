@@ -1,0 +1,27 @@
+Kovan
+Copyright 2026 Ulaşcan Ertürk
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The name "Kovan", its logo and its app icon are not licensed under it.
+
+This product includes the following third-party software, each under its own
+licence. The full licence texts ship inside the app at
+Kovan.app/Contents/Resources/Acknowledgements.txt.
+
+Linked into the app
+-------------------
+SwiftTerm            https://github.com/migueldeicaza/SwiftTerm        MIT
+GRDB.swift           https://github.com/groue/GRDB.swift               MIT
+Sparkle              https://github.com/sparkle-project/Sparkle        MIT (and the BSD-style licences
+                                                                       of its bundled components)
+
+Bundled fonts
+-------------
+Inter                https://github.com/rsms/inter                     SIL Open Font License 1.1
+JetBrains Mono       https://github.com/JetBrains/JetBrainsMono        SIL Open Font License 1.1
+
+Design mockups (Design/, not part of the app)
+---------------------------------------------
+React, React DOM     https://github.com/facebook/react                 MIT
+Google Fonts         https://fonts.google.com                          SIL Open Font License 1.1
+                     (licence texts in Design/*/vendor/google-fonts/LICENSES.txt)

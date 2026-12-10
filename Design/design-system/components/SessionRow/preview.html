@@ -1,0 +1,25 @@
+<!-- @dsCard group="Navigation" height=220 -->
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>SessionRow — önizleme</title>
+<style></style></head>
+<body>
+<div id="root" class="kv-demo kv-demo-chrome"></div>
+<script>
+  var K = window.Kovan, h = React.createElement;
+  var useState = React.useState;
+var SIRKET={letter:'Ş',color:'teal',name:'Şirket'}, KISISEL={letter:'K',color:'pink',name:'Kişisel'}, OPENAI={letter:'O',color:'violet',name:'OpenAI'}, GOOGLE={letter:'G',color:'lime',name:'Google'};
+  var rows = [
+    { id: 1, title: 'Checkout refactor', model: 'Opus 5.5', account: SIRKET, purpose: 'refactor', status: 'running', shortcut: '⌘1' },
+    { id: 2, title: 'API testleri', model: 'Sonnet 5.5', account: SIRKET, purpose: 'test', status: 'waiting', shortcut: '⌘2' },
+    { id: 3, title: 'PR #482 inceleme', model: 'GPT-5', account: OPENAI, purpose: 'review', status: 'done', shortcut: '⌘3' },
+    { id: 4, title: 'Crash ayıklama', model: 'Gemini 2.5 Pro', account: GOOGLE, purpose: 'debug', status: 'idle', shortcut: '⌘4' }];
+  function Demo() {
+    var st = useState(1);
+    return h('div', { style: { width: 250, display: 'flex', flexDirection: 'column', gap: 2 } }, rows.map(function (r) {
+      return h(K.SessionRow, Object.assign({ key: r.id, active: st[0] === r.id, onClick: function () { st[1](r.id); } }, r)); }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

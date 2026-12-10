@@ -1,0 +1,108 @@
+# Proves that the tree is formatted, lints clean, every package passes its tests and the app builds.
+name: build-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: build-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Format and lint
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift-format
+        run: swift format lint --strict --recursive App AppTests Packages Tools
+      - name: SwiftLint
+        run: |
+          brew install swiftlint
+          swiftlint lint --strict
+
+  packages:
+    name: Package tests
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - KovanCore
+          - KovanPersistence
+          - KovanSecurity
+          - KovanTerminal
+          - KovanIPC
+          - KovanAgents
+          - KovanUI
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test ${{ matrix.package }}
+        run: swift test --package-path "Packages/${{ matrix.package }}"
+
+  isolation:
+    name: Dependency rules
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: KovanCore imports no UI framework
+        run: |
+          ! grep -rnE "^import (AppKit|SwiftUI|Cocoa|UIKit|Metal|MetalKit)" Packages/KovanCore/Sources
+      - name: The terminal engine stays inside KovanTerminal
+        run: |
+          ! grep -rln "import SwiftTerm" App Packages --include='*.swift' --exclude-dir=.build | grep -v "^Packages/KovanTerminal/"
+      - name: kovan-hook exits 0 and prints nothing outside a Kovan session
+        run: |
+          swift build -c release --package-path Tools/kovan-hook
+          output="$(env -u KOVAN_SESSION_ID -u KOVAN_TOKEN -u KOVAN_SOCKET "$(swift build -c release --package-path Tools/kovan-hook --show-bin-path)/kovan-hook" claude PreToolUse </dev/null)"
+          test -z "$output"
+
+  app:
+    name: App build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Schemes resolve
+        run: xcodebuild -project Kovan.xcodeproj -list
+      # The root package builds the same App/ sources as the Xcode target (ADR-0014). The Xcode build
+      # itself needs the SwiftTerm build plug-in to be trusted, which a runner cannot do interactively.
+      - name: Build (arm64)
+        run: swift build --product Kovan
+      - name: App target tests
+        run: swift test
+
+  release-dry-run:
+    name: Release chain (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The whole release chain without credentials: bundle, ad hoc signature, DMG, mount and verify.
+      - name: scripts/release.sh --dry-run
+        run: scripts/release.sh --dry-run
+
+  dco:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Developer Certificate of Origin (CONTRIBUTING.md): each commit carries its author's sign-off.
+      - name: Every commit is signed off by its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author="$(git log -1 --format='%an <%ae>' "$commit")"
+            message="$(git log -1 --format=%B "$commit")"
+            if ! grep -qiF "Signed-off-by: $author" <<<"$message"; then
+              echo "::error::$(git log -1 --format='%h %s' "$commit") has no 'Signed-off-by: $author'"
+              missing=1
+            fi
+          done
+          exit "$missing"

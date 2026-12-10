@@ -1,0 +1,184 @@
+import KovanCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The 40-point tab strip of the active group.
+struct TabStripView: View {
+    @Environment(AppModel.self) private var model
+    @State private var drag = TabDragState()
+
+    var body: some View {
+        let group = model.activeGroup
+        HStack(alignment: .bottom, spacing: 2) {
+            if let group {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .bottom, spacing: 2) {
+                        ForEach(model.sessions.sessions(in: group.id)) { session in
+                            TabButton(session: session, drag: drag)
+                        }
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .scrollBounceBehavior(.basedOnSize)
+                .fixedSize(horizontal: true, vertical: false)
+
+                Button {
+                    model.newShellTab(in: group.id)
+                } label: {
+                    IconView(.plus)
+                }
+                .buttonStyle(KovanIconButtonStyle(kind: .ghost, size: .sm))
+                .frame(maxHeight: .infinity, alignment: .center)
+                .accessibilityLabel(Text(kv: "tabs.new"))
+            }
+            Spacer(minLength: 0)
+            if let group {
+                HStack(spacing: 6) {
+                    IconView(.folder, size: 14)
+                    Text(verbatim: group.name).kovanText(.small).lineLimit(1)
+                }
+                .foregroundStyle(KovanColor.inkMuted)
+                .frame(maxHeight: .infinity, alignment: .center)
+            }
+        }
+        .padding(.horizontal, KovanSpace.s3)
+        .frame(height: KovanMetrics.tabStripHeight)
+        .background(KovanColor.surfaceChrome)
+        .overlay(alignment: .bottom) { KovanColor.line.frame(height: 1) }
+    }
+}
+
+/// What a tab drag is doing: the tab being dragged and the tab it hovers over.
+@MainActor
+@Observable
+final class TabDragState {
+    /// The pasteboard type of a dragged tab.
+    static let type = UTType(exportedAs: "app.kovan.tab")
+
+    var dragging: SessionID?
+    var target: SessionID?
+}
+
+/// Drops a dragged tab onto another tab of the same group: it takes that tab's place.
+private struct TabDropDelegate: DropDelegate {
+    let model: AppModel
+    let session: SessionRuntime
+    let drag: TabDragState
+
+    func validateDrop(info: DropInfo) -> Bool {
+        guard let dragging = drag.dragging, dragging != session.id else { return false }
+        return model.sessions.sessions[dragging]?.meta.groupID == session.meta.groupID
+    }
+
+    func dropEntered(info: DropInfo) {
+        drag.target = session.id
+    }
+
+    func dropExited(info: DropInfo) {
+        if drag.target == session.id { drag.target = nil }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        defer {
+            drag.dragging = nil
+            drag.target = nil
+        }
+        guard let dragging = drag.dragging, dragging != session.id else { return false }
+        let order = model.sessions.sessions(in: session.meta.groupID).map(\.id)
+        guard let index = SidebarDropResolver.tabIndex(dropOnto: session.id, in: order) else { return false }
+        return model.sessions.move(dragging, to: session.meta.groupID, at: index)
+    }
+}
+
+private struct TabButton: View {
+    @Environment(AppModel.self) private var model
+    let session: SessionRuntime
+    let drag: TabDragState
+    @State private var hovering = false
+
+    var body: some View {
+        let isActive = model.sessions.activeSessionID == session.id
+        let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
+        Button {
+            model.sessions.focus(session.id)
+        } label: {
+            HStack(spacing: KovanSpace.s2) {
+                IconView(KovanIcon(session.meta.purpose), size: 14)
+                    .foregroundStyle(KovanColor.purpose(session.meta.purpose))
+                Text(verbatim: session.meta.title).font(KovanFont.interface(12.5)).lineLimit(1)
+                AccountBadge(model.accounts.account(session.meta.accountID))
+                if let mark = AttentionMark(session) {
+                    StatusGlyph(shape: mark.shape, size: 12)
+                        .accessibilityLabel(Text(kv: mark.labelKey))
+                        .accessibilityHidden(false)
+                }
+            }
+            .padding(.horizontal, KovanSpace.s3)
+            .frame(height: 33)
+            .frame(maxWidth: 220)
+            .foregroundStyle(isActive ? KovanColor.inkStrong : KovanColor.inkSecondary)
+            .background(isActive ? KovanColor.surfaceGround : (hovering ? KovanColor.surfaceHover : .clear), in: shape)
+            .overlay {
+                if isActive {
+                    // Open at the bottom: the tab joins the content below it.
+                    TabOutline().stroke(KovanColor.line, lineWidth: 1)
+                }
+            }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .kovanPointerCursor()
+        .onHover { hovering = $0 }
+        .overlay(alignment: dropEdge) {
+            if drag.target == session.id, drag.dragging != nil, drag.dragging != session.id {
+                KovanColor.inkStrong.frame(width: 2).padding(.vertical, 4)
+            }
+        }
+        .onDrag {
+            drag.dragging = session.id
+            // A type of its own: text dragged from elsewhere is not a tab and must not move one.
+            let provider = NSItemProvider()
+            let payload = Data(session.id.raw.uuidString.utf8)
+            let type = TabDragState.type.identifier
+            provider.registerDataRepresentation(forTypeIdentifier: type, visibility: .ownProcess) { completion in
+                completion(payload, nil)
+                return nil
+            }
+            return provider
+        }
+        .onDrop(of: [TabDragState.type], delegate: TabDropDelegate(model: model, session: session, drag: drag))
+        .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// The edge the dragged tab lands next to: after this tab when it comes from the left, before otherwise.
+    private var dropEdge: Alignment {
+        let order = model.sessions.sessions(in: session.meta.groupID).map(\.id)
+        guard let from = drag.dragging.flatMap({ order.firstIndex(of: $0) }),
+            let here = order.firstIndex(of: session.id)
+        else { return .leading }
+        return from < here ? .trailing : .leading
+    }
+}
+
+/// Left, top and right edge of a tab with rounded top corners.
+private struct TabOutline: Shape {
+    func path(in rect: CGRect) -> Path {
+        let inset = rect.insetBy(dx: 0.5, dy: 0.5)
+        var path = Path()
+        path.move(to: CGPoint(x: inset.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: inset.minX, y: inset.minY + 8))
+        path.addArc(
+            center: CGPoint(x: inset.minX + 8, y: inset.minY + 8), radius: 8,
+            startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        path.addLine(to: CGPoint(x: inset.maxX - 8, y: inset.minY))
+        path.addArc(
+            center: CGPoint(x: inset.maxX - 8, y: inset.minY + 8), radius: 8,
+            startAngle: .degrees(270), endAngle: .degrees(0), clockwise: false)
+        path.addLine(to: CGPoint(x: inset.maxX, y: rect.maxY))
+        return path
+    }
+}
