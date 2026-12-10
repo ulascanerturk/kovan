@@ -140,7 +140,7 @@ struct SessionRestartTests {
 
         let (second, host) = makeModel(storage)
         await second.restore()
-        try await Task.sleep(for: .milliseconds(50))
+        #expect(await eventually { second.sessions.sessions[agent]?.status == .exited })
 
         #expect(second.sessions.activeSessionID == agent)
         #expect(host.specs.isEmpty)

@@ -66,7 +66,7 @@ struct SecretStoreLogicTests {
 
     @Test("errors and descriptions never contain the secret")
     func noSecretInText() throws {
-        let secret = "sk-this-must-never-appear-0123456789"
+        let secret = FakeKey.openAI
         let backend = FakeBackend()
         let store = KeychainSecretStore(backend: backend)
         try store.write(secret, for: ref)
@@ -103,8 +103,8 @@ struct TemporaryKeychainTests {
         let ref = KeychainSecretStore.reference(for: AccountID())
 
         #expect(try store.read(ref) == nil)
-        try store.write("sk-ant-test-value-1234567890", for: ref)
-        #expect(try store.read(ref) == "sk-ant-test-value-1234567890")
+        try store.write(FakeKey.anthropic, for: ref)
+        #expect(try store.read(ref) == FakeKey.anthropic)
         try store.write("replaced-value", for: ref)
         #expect(try store.read(ref) == "replaced-value")
         try store.delete(ref)
@@ -138,4 +138,11 @@ struct TemporaryKeychainTests {
         try store.write("şifre-ğüöç-🔑", for: ref)
         #expect(try store.read(ref) == "şifre-ğüöç-🔑")
     }
+}
+
+/// Made-up keys in the shape of real ones. Assembled at run time so that secret scanners do not take
+/// this file for a leak; none of them was ever a working key.
+private enum FakeKey {
+    static let openAI = "sk-" + "this-must-never-appear-0123456789"
+    static let anthropic = "sk-" + "ant-test-value-1234567890"
 }

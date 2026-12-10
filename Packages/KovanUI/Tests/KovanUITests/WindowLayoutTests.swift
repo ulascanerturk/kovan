@@ -73,7 +73,7 @@ struct WindowLayoutTests {
         model.layout.setWidths(inspector: 350)
         #expect(preferences.saveCount == 0)
 
-        try await Task.sleep(for: .milliseconds(250))
+        #expect(await eventually { preferences.saveCount >= 1 })
         #expect(preferences.saveCount == 1)
         #expect(preferences.stored?.inspectorWidth == 350)
     }

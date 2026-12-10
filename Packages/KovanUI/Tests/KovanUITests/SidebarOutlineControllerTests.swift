@@ -24,13 +24,11 @@ struct SidebarOutlineControllerTests {
         #expect(controller.outline.selectedRow == 2)
 
         model.workspace.toggleCollapsed(one)
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(controller.outline.numberOfRows == 3)
+        #expect(await eventually { controller.outline.numberOfRows == 3 })
 
         model.workspace.toggleCollapsed(one)
         model.sessions.move(ids[1], to: two, at: 0)
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(controller.outline.numberOfRows == 5)
+        #expect(await eventually { controller.outline.numberOfRows == 5 })
         // The selection stays on the active session, now the first child of the second group.
         let selected = controller.outline.item(atRow: controller.outline.selectedRow) as? SidebarNode
         #expect(selected?.item == .session(ids[1]))

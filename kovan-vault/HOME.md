@@ -71,6 +71,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[record-hook-fixtures|Hook fikstürü kaydı]] — gerçek Claude Code / Codex hook yüklerini arındırılmış sözleşme fikstürüne çevirme (F0-AGT-01/02)
 
 ## Son çalışma
+- [[2026-12-10-test-app-kosul-tabanli-bekleme]] — **Test hijyeni**: CI'da kırılan onay testleri koşul tabanlı beklemede; testler gerçek tercihlere ve kurulum yoluna dokunmuyor; secret scanning uyarısı (sahte anahtar) kapatıldı
 - [[2026-12-10-chore-repo-homebrew-tap]] — **Kendi Homebrew tap'i**: `brew install --cask ulascanerturk/kovan/kovan`; style, audit, livecheck ve fetch temiz; F2-OPS-06 ✅
 - [[2026-12-10-docs-docs-ilk-surum-v0-1-0]] — **Kovan 0.1.0 yayımlandı**: imzalı ve notarize DMG GitHub Releases'ta; appcast lead'in sitesinde; F2-OPS-03 / 04 / 05 ✅
 - [[2026-12-10-chore-repo-ilk-genel-yayin]] — genel depo açıldı (ilk push); gerçek imza ve notarization doğrulandı; ilk CI koşusunun hataları düzeltildi (`xcode-27`, IPC yarışları)

@@ -168,6 +168,9 @@ From [[sdd#21. Test stratejisi]] and [[0010-swift-testing-unit-tests]]:
 - EventBridge: invalid token, foreign PID, overflow, 50 concurrent sessions.
 - XCUITest critical flows with a fake adapter; snapshot tests for dark / light.
 - `XCTMetric` performance tests with p50 / p95 thresholds as a CI regression gate.
+- Work that finishes on its own time (a timer, a debounce, an observation update, a lazily started process) is awaited with `eventually { … }` (KovanUI and KovanIPC test support), never a fixed `Task.sleep`: a fixed wait fails on a loaded CI runner. A fixed wait stays only where the test proves that something does *not* happen — [[2026-12-10-test-app-kosul-tabanli-bekleme]].
+- Tests never depend on the machine's state: no real `UserDefaults` suite (it leaves a plist in `~/Library/Preferences` even after `removePersistentDomain`; use an in-memory store), no real install path such as `/Applications/Kovan.app` (use a path that never exists).
+- Made-up credentials in tests are assembled at run time (`"AIza" + "…"`, `"sk-" + "…"`) and follow an obviously synthetic pattern, so that secret scanners do not report the public repository.
 
 ## Security Rules
 

@@ -5,7 +5,7 @@ import Testing
 
 @Suite("Data locations")
 struct DataLocationTests {
-    private let bundle = URL(fileURLWithPath: "/Applications/Kovan.app")
+    private let bundle = URL(fileURLWithPath: "/nonexistent/Kovan.app")
     private let home = FileManager.default.homeDirectoryForCurrentUser.path
 
     @Test("an unbundled build keeps everything under a temporary directory, never in the user's home")

@@ -52,10 +52,8 @@ struct UpdatesTests {
     }
 
     @Test("betas are offered only after the user opted in")
-    func betaChannel() throws {
-        let suite = "kovan-updates-tests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    func betaChannel() {
+        let defaults = MemoryPreferenceStore()
         let preferences = UpdatePreferences(defaults: defaults)
         #expect(!preferences.receivesBeta)
         #expect(preferences.allowedChannels.isEmpty)
@@ -64,10 +62,8 @@ struct UpdatesTests {
     }
 
     @Test("a development build has no updater and its menu items are disabled")
-    func developmentBuild() throws {
-        let suite = "kovan-updates-tests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+    func developmentBuild() {
+        let defaults = MemoryPreferenceStore()
         let controller = UpdateController(isBundled: false, isDemo: false, defaults: defaults)
         #expect(!controller.isAvailable)
         for action in [
@@ -78,4 +74,11 @@ struct UpdatesTests {
             #expect(!controller.validateMenuItem(item))
         }
     }
+}
+
+/// Update preferences in memory, so the tests never open a `UserDefaults` suite.
+private final class MemoryPreferenceStore: UpdatePreferenceStore {
+    private var values: [String: Bool] = [:]
+    func bool(forKey key: String) -> Bool { values[key] ?? false }
+    func set(_ value: Bool, forKey key: String) { values[key] = value }
 }

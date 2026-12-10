@@ -25,6 +25,15 @@ struct UpdateConfiguration: Equatable {
     var isComplete: Bool { feedURL != nil && publicKey != nil }
 }
 
+/// Where ``UpdatePreferences`` keeps its values: `UserDefaults` in the app, memory in tests (a
+/// `UserDefaults` suite would leave a file in the real `~/Library/Preferences`).
+protocol UpdatePreferenceStore {
+    func bool(forKey key: String) -> Bool
+    func set(_ value: Bool, forKey key: String)
+}
+
+extension UserDefaults: UpdatePreferenceStore {}
+
 /// The user's update choices that Sparkle does not keep itself.
 struct UpdatePreferences {
     /// `UserDefaults` key of the beta channel choice.
@@ -32,7 +41,7 @@ struct UpdatePreferences {
     /// The appcast channel of pre-releases.
     static let betaChannel = "beta"
 
-    let defaults: UserDefaults
+    let defaults: any UpdatePreferenceStore
 
     /// Whether pre-releases are offered; off by default.
     var receivesBeta: Bool {
@@ -71,7 +80,10 @@ final class UpdateController: NSObject {
         return nil
     }
 
-    init(isBundled: Bool, isDemo: Bool, bundle: Bundle = .main, defaults: UserDefaults = .standard) {
+    init(
+        isBundled: Bool, isDemo: Bool, bundle: Bundle = .main,
+        defaults: any UpdatePreferenceStore = UserDefaults.standard
+    ) {
         preferences = UpdatePreferences(defaults: defaults)
         #if canImport(Sparkle)
             let hasFramework = true
@@ -142,7 +154,7 @@ extension UpdateController: NSMenuItemValidation {
 #if canImport(Sparkle)
     extension UpdateController: SPUUpdaterDelegate {
         nonisolated func allowedChannels(for updater: SPUUpdater) -> Set<String> {
-            UpdatePreferences(defaults: .standard).allowedChannels
+            UpdatePreferences(defaults: UserDefaults.standard).allowedChannels
         }
     }
 #endif

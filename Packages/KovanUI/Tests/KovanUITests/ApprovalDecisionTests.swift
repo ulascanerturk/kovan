@@ -109,10 +109,9 @@ struct ApprovalDecisionTests {
         store.approvalAwaitsDecision(id, until: Date().addingTimeInterval(0.05), armedAfter: 0)
         #expect(store.canDecide(id))
 
-        try await Task.sleep(for: .milliseconds(200))
+        #expect(await eventually { store.sessions[id]?.decisionDeadline == nil })
 
         #expect(!store.canDecide(id))
-        #expect(store.sessions[id]?.decisionDeadline == nil)
         #expect(store.sessions[id]?.status == .awaitingApproval)
     }
 
@@ -214,8 +213,7 @@ struct ApprovalDecisionTests {
 
         store.apply(.approvalRequested(request), from: .claudeCode, to: id)
         store.approvalAwaitsDecision(id, until: Date().addingTimeInterval(0.05), armedAfter: 0)
-        try await Task.sleep(for: .milliseconds(200))
-        #expect(released.withLock { $0 } == [id])
+        #expect(await eventually { released.withLock { $0 } == [id] })
     }
 
     @Test("an offer the app withdrew can be opened again for a newer request")

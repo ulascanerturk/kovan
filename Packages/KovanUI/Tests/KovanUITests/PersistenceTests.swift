@@ -132,7 +132,7 @@ struct PersistenceTests {
 
         let (second, host) = makeModel(storage)
         #expect(await second.restore())
-        try await Task.sleep(for: .milliseconds(50))
+        #expect(await eventually { host.specs.count == 1 })
 
         #expect(second.workspace.groups.map(\.name) == ["g"])
         #expect(Set(second.sessions.sessions.keys) == [one, two])
@@ -144,8 +144,7 @@ struct PersistenceTests {
         #expect(second.sessions.sessions[two]?.process == nil)
 
         second.sessions.focus(two)
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(host.specs.count == 2)
+        #expect(await eventually { host.specs.count == 2 })
 
         // Showing it again does not start a second process.
         second.sessions.focus(one)
@@ -166,7 +165,7 @@ struct PersistenceTests {
 
         let (second, host) = makeModel(storage)
         await second.restore()
-        try await Task.sleep(for: .milliseconds(50))
+        #expect(await eventually { !host.specs.isEmpty })
 
         #expect(host.specs.map(\.workingDirectory) == [FileManager.default.homeDirectoryForCurrentUser])
     }

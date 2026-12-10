@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [approval]
 status: active
-updated: 2026-12-09
+updated: 2026-12-10
 description: Ajanın onay isteğinin hook'tan karta ulaşması, kararın yerel UI'dan CLI'a iletilmesi ve zaman aşımı davranışı.
 aliases: [Onay kartı, Karar]
 tags: [type/domain, domain/approval]
@@ -63,6 +63,7 @@ Bekleyen onay çalışma zamanı durumudur (`SessionRuntime.pendingApproval`); k
 - [ ] [REVIEW NEEDED] `allow/session` kapsamının CLI tarafındaki karşılığı adaptör başına doğrulanmalı.
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-test-app-kosul-tabanli-bekleme]] — karttan karar süresinin testleri koşul tabanlı beklemede (CI'da zamanlayıcı geç çalışınca kırılıyordu)
 - 2026-12-09 [[2026-12-09-test-integration-f0-hook-fixture-recording]] — kaydedici karar yazmaz: karar yazmayan `PermissionRequest` hook'unda CLI'ın davranışı (Q1) kayıt oturumunda gözlenecek
 - 2026-12-09 [[2026-12-09-fix-ikinci-inceleme-bulgulari]] — ikinci inceleme bulgularının düzeltilmesi
 - 2026-12-09 [[2026-12-09-feat-f2-ui-02-karttan-karar]] — karttan karar verme (profil başına, deneysel)
