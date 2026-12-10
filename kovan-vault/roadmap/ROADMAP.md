@@ -147,7 +147,7 @@ Her paket ayrı bir dalda ve ayrı onayla ilerler.
 ### Tamamlanma koşulları
 - [ ] [[ROADMAP#Faz 1]] MVP kabul kriterlerinin tamamı gerçek CLI'larla karşılandı (M1 / M2 temel model ölçümü dahil).
 - [ ] Claude Code ve Codex için gerçek sürümlerden kaydedilmiş hook fikstürleri var — [[ROADMAP#^f0-agt-01]], [[ROADMAP#^f0-agt-02]].
-- [ ] İmzalı, notarize 0.x beta GitHub Releases'tan ve kendi tap'ten kurulabiliyor; Sparkle bir sürümden ötekine güncelledi. — GitHub Releases'tan kurulabiliyor: `v0.1.0` (2026-12-10, [[2026-12-10-docs-docs-ilk-surum-v0-1-0]]); kendi tap'ten de kurulabiliyor (lead doğruladı, 2026-12-10 — [[ROADMAP#^f2-ops-06]], [[2026-12-10-chore-repo-homebrew-tap]]); sürümden sürüme Sparkle güncellemesi bekliyor.
+- [ ] İmzalı, notarize 0.x beta GitHub Releases'tan ve kendi tap'ten kurulabiliyor; Sparkle bir sürümden ötekine güncelledi. — GitHub Releases'tan kurulabiliyor: `v0.1.0` (2026-12-10, [[2026-12-10-docs-docs-ilk-surum-v0-1-0]]); kendi tap'ten de kurulabiliyor (lead doğruladı, 2026-12-10 — [[ROADMAP#^f2-ops-06]], [[2026-12-10-chore-repo-homebrew-tap]]); sürümden sürüme Sparkle güncellemesi bekliyor — `v0.1.1` bunun için hazırlanıyor ([[2026-12-10-chore-repo-surum-0-1-1]]).
 
 ## Faz 3 — Çalışma alanı: bölmeler, değişiklikler, yerel modeller
 

@@ -70,6 +70,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - [ ] [REVIEW NEEDED] Çok hesap kullanımına ilişkin sağlayıcı koşulları bilgi notu yazılmadı — [[domain-accounts]].
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-chore-repo-surum-0-1-1]] — Kovan 0.1.1: sürümden sürüme Sparkle güncellemesinin (EdDSA imzalı appcast) ilk gerçek denemesi
 - 2026-12-10 [[2026-12-10-test-app-kosul-tabanli-bekleme]] — GitHub secret scanning uyarısı (#1, "Google API Key") sahte test değeri çıktı, "used in tests" ile kapatıldı; sahte anahtarlar artık çalışma anında birleştiriliyor
 - 2026-12-10 [[2026-12-10-chore-repo-homebrew-tap]] — kendi Homebrew tap'i; `zap` ajan hesap dizinlerini (`~/.kovan`) ve Keychain'i bilerek tutar; tap trust
 - 2026-12-10 [[2026-12-10-docs-docs-ilk-surum-v0-1-0]] — ilk sürüm: CI'da Developer ID imzası, notarization ve EdDSA imzalı appcast uçtan uca
