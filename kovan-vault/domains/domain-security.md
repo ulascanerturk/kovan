@@ -72,7 +72,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 ## Son değişiklikler
 - 2026-12-10 [[2026-12-10-feat-window-layout-markdown-onizleme]] — Markdown önizlemesi: HTML DOMPurify ile temizleniyor, uzak görsel yüklenmiyor, yerel görseller yalnızca açık dosyaların klasörlerinden; web bağlantısı yalnızca tıklanınca tarayıcıda
 - 2026-12-10 [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — düzenleyici sekmesi (Monaco) ağa çıkmaz ve diske önbellek yazmaz; kullanıcı dosyasına güvenli kaydetme ve çakışma denetimi
-- 2026-12-10 [[2026-12-10-chore-repo-surum-0-1-2]] — Kovan 0.1.2: düzenleyici ve Markdown önizlemesiyle ilk özellik sürümü; imza, notarization, appcast ve tap zinciri
+- 2026-12-10 [[2026-12-10-chore-repo-surum-0-1-2]] — Kovan 0.1.2 yayımlandı: düzenleyici ve Markdown önizlemesiyle ilk özellik sürümü; Sparkle ile 0.1.1 → 0.1.2 doğrulandı
 - 2026-12-10 [[2026-12-10-chore-repo-surum-0-1-1]] — Kovan 0.1.1: sürümden sürüme Sparkle güncellemesi (EdDSA imzalı appcast) gerçek kurulumda doğrulandı
 - 2026-12-10 [[2026-12-10-test-app-kosul-tabanli-bekleme]] — GitHub secret scanning uyarısı (#1, "Google API Key") sahte test değeri çıktı, "used in tests" ile kapatıldı; sahte anahtarlar artık çalışma anında birleştiriliyor
 - 2026-12-10 [[2026-12-10-chore-repo-homebrew-tap]] — kendi Homebrew tap'i; `zap` ajan hesap dizinlerini (`~/.kovan`) ve Keychain'i bilerek tutar; tap trust
