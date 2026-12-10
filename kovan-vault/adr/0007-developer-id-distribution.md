@@ -37,7 +37,7 @@ Lead'in 2026-12-09 yol haritası kararıyla ([[ROADMAP#Yol haritası]] başında
 - **Kaynak:** GitHub'da genel depo, Apache-2.0, katkılar DCO ile — [[0017-apache-license-dco]].
 - **Ana kanal:** GitHub Releases'ta Developer ID imzalı, notarize `.dmg`; güncellemeler Sparkle 2 ile (EdDSA imzalı appcast; kararlı / beta kanalı; güncelleme denetimi kapatılabilir) — [[ROADMAP#^f2-ops-03]], [[ROADMAP#^f2-ops-04]].
 - **Homebrew:**
-  - Önce Kovan'ın kendi tap'i: `brew install --cask <sahip>/kovan/kovan`, `auto_updates true` (uygulamayı Sparkle günceller) — [[ROADMAP#^f2-ops-06]].
+  - Önce Kovan'ın kendi tap'i: `brew install --cask <sahip>/kovan/kovan`, `auto_updates true` (uygulamayı Sparkle günceller) — [[ROADMAP#^f2-ops-06]]. Uygulandı (2026-12-10): `ulascanerturk/homebrew-kovan`; Homebrew'un tap trust kuralı nedeniyle kısa ad `brew trust` ister — [[2026-12-10-chore-repo-homebrew-tap]].
   - Resmi `homebrew/cask`'a başvuru ancak Homebrew'un "Acceptable Casks" popülerlik ölçütü karşılandıktan sonra — [[ROADMAP#^f5-ops-03]].
 - **Mac App Store:** yok (App Sandbox ile bağdaşmaz; yukarıdaki karar). İleride bir iOS uygulaması App Store'da olabilir; bu Mac dağıtımını etkilemez — [[ROADMAP#^f6-ui-01]].
 

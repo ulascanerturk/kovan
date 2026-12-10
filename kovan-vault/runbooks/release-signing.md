@@ -61,6 +61,7 @@ xcrun notarytool store-credentials kovan-notary \
    3. Artefaktlar indirilir ve yerelde doğrulanır: `stapler`, `spctl`, imza kimliği, Info.plist'teki besleme ve anahtar, appcast imzasının genel anahtarla `openssl` doğrulaması.
    4. `gh release create vX.Y.Z` ile DMG ve `.sha256` yayımlanır.
    5. `appcast.xml`, lead'in sitesindeki `public/projeler/kovan/appcast.xml`'in yerine konur (ayrı depo, kendi kapısı ve iş akışı); site `main`'e push edilince yayımlanır.
+   6. Homebrew tap'i güncellenir (yalnızca kararlı sürümde; betayı betik reddeder): `scripts/cask.sh build/…/Kovan-X.Y.Z.dmg --tap ../homebrew-kovan`. Değişen `packaging/homebrew/kovan.rb` Kovan'da commit'lenir. Tap'te `Casks/kovan.rb` lead kimliğiyle ve `Signed-off-by` ile commit'lenip push edilir; tap CI'ı (`brew style`, `brew audit`) yeşil olmalı. Yerelde `brew update && brew livecheck --cask kovan` yeni sürümü göstermeli — [[2026-12-10-chore-repo-homebrew-tap]].
 
 ## 3. Doğrulama (betik de yapar)
 ```bash

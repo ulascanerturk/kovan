@@ -31,8 +31,30 @@ the tools' official hooks.
 
 ## Install
 
-Signed and notarized DMGs will be published on the
-[Releases](../../releases) page, and a Homebrew tap will follow. Until then, build from source.
+With [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask ulascanerturk/kovan/kovan
+```
+
+The full name trusts this cask only (Homebrew's [tap trust](https://docs.brew.sh/Tap-Trust)). To use the short
+name, tap and trust it first:
+
+```sh
+brew tap ulascanerturk/kovan
+brew trust --cask ulascanerturk/kovan/kovan
+brew install --cask kovan
+```
+
+Or download the signed and notarized DMG from the [Releases](../../releases) page and drag Kovan to
+Applications.
+
+Kovan updates itself (Sparkle); it asks once, on the second launch, whether to check automatically. Betas are
+opt-in from the Kovan menu.
+
+To uninstall, first remove your profiles in Accounts… (see below) so that Kovan takes its hooks out of your agent
+CLIs, then delete the app or run `brew uninstall --cask kovan`. `--zap` also removes Kovan's settings and data,
+but keeps `~/.kovan` (your agent accounts' directories) and Kovan's Keychain items.
 
 ## Build from source
 

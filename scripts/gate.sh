@@ -82,6 +82,9 @@ for script in scripts/*.sh; do
   bash -n "$script" || fail "syntax: $script"
 done
 
+step "Homebrew cask"
+ruby -c packaging/homebrew/kovan.rb >/dev/null || fail "syntax: packaging/homebrew/kovan.rb"
+
 step "Public export tools"
 bash scripts/test-public-export.sh >/dev/null || fail "scripts/test-public-export.sh"
 

@@ -70,6 +70,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - [ ] [REVIEW NEEDED] Çok hesap kullanımına ilişkin sağlayıcı koşulları bilgi notu yazılmadı — [[domain-accounts]].
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-chore-repo-homebrew-tap]] — kendi Homebrew tap'i; `zap` ajan hesap dizinlerini (`~/.kovan`) ve Keychain'i bilerek tutar; tap trust
 - 2026-12-10 [[2026-12-10-docs-docs-ilk-surum-v0-1-0]] — ilk sürüm: CI'da Developer ID imzası, notarization ve EdDSA imzalı appcast uçtan uca
 - 2026-12-10 [[2026-12-10-chore-repo-ilk-genel-yayin]] — genel depo açıldı; gerçek Developer ID imzası ve notarization yerelde doğrulandı
 - 2026-12-10 [[2026-12-10-chore-repo-f2-ops-05-depo-hazirligi]] — SECURITY.md (özel güvenlik açığı bildirimi), DCO denetimi; genel geçmiş tek başlangıç commit'iyle
