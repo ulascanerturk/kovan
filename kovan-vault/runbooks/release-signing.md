@@ -77,7 +77,7 @@ Son kontrol elle yapılır: DMG'yi başka bir kullanıcı hesabında ya da başk
 | `KOVAN_TEAM_ID` | Team ID |
 | `KOVAN_SPARKLE_PRIVATE_KEY` | `generate_keys -x` dosyasının içeriği (base64 tohum) |
 
-Runner ve Xcode sürümü iş akışında sabittir (`macos-26`, `Xcode_27.2.app`). Depo açılınca runner görüntüsünün Xcode listesiyle karşılaştırılır.
+Runner ve Xcode sürümü iş akışında sabittir: GitHub'ın `xcode-27` görüntüsü, `Xcode_27.2.app` (yereldekiyle aynı derleme, 27B52). `macos-26` görüntüsünde Xcode 27 yoktur.
 
 ## Sorunlar
 - **"The binary is not signed with a valid Developer ID certificate":** kimlik adı yanlış ya da sertifika süresi dolmuş; `security find-identity -v -p codesigning` ile kontrol et.

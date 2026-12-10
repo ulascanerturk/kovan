@@ -25,14 +25,14 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Pinned toolchain: the Xcode the project is developed with. Check the runner image's Xcode list when
-  # the repository opens (F2-OPS-05) and keep both in step with the local toolchain.
+  # Pinned toolchain: the Xcode the project is developed with (27.2, build 27B52), on GitHub's `xcode-27`
+  # image. Keep it in step with the local toolchain and build-test.yml.
   XCODE_APP: /Applications/Xcode_27.2.app
 
 jobs:
   release:
     name: Sign, notarize, DMG
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

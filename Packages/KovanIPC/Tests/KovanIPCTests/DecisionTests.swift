@@ -88,7 +88,7 @@ struct DecisionTests {
         let client = try #require(RawClient(path: rig.socketPath))
         client.send(try DecisionMessage(decision: .allow).encodedLine())
         #expect(client.isClosedByPeer())
-        #expect(rig.diagnostics.rejected[.unsupportedType] == 1)
+        #expect(await eventually { rig.diagnostics.rejected[.unsupportedType] == 1 })
         await rig.stop()
     }
 }

@@ -131,7 +131,7 @@ Third-party dependencies named by the design: GRDB.swift, SwiftTerm, Sparkle 2, 
 
 ## CI / CD
 
-`.github/workflows/build-test.yml` (pull requests and pushes to `main`). It has never run: the repository has no remote yet.
+`.github/workflows/build-test.yml` (pull requests and pushes to `main`) on the public repository `ulascanerturk/kovan` (opened 2026-12-10). Every macOS job runs on GitHub's `xcode-27` image and selects `/Applications/Xcode_27.2.app` (build 27B52, the local toolchain): Xcode 26's SwiftPM copies `Localizable.xcstrings` uncompiled, so every localized string fell back to its key in the first run. `.github/actionlint.yaml` lists the `xcode-27` label, which actionlint does not know yet.
 
 | Job | Contents |
 |---|---|
@@ -142,7 +142,7 @@ Third-party dependencies named by the design: GRDB.swift, SwiftTerm, Sparkle 2, 
 | `dco` | pull requests only, Ubuntu: every non-merge commit carries `Signed-off-by` of its author ([[0017-apache-license-dco]]) |
 | `release-dry-run` | `scripts/release.sh --dry-run`: bundle (with Sparkle), ad hoc signature, DMG, mount, verify and start the app (demo snapshot) — the release chain on every pull request |
 
-`.github/workflows/release.yml` (tag `v*` or by hand; never run yet): pinned Xcode 27.2 on `macos-26`; the Developer ID `.p12` and the App Store Connect API key go from secrets into a temporary keychain (deleted at the end, always); `scripts/release.sh`; the DMG and its SHA-256 as an artifact — [[release-signing]].
+`.github/workflows/release.yml` (tag `v*` or by hand; never run yet): pinned Xcode 27.2 on `xcode-27`; the Developer ID `.p12` and the App Store Connect API key go from secrets into a temporary keychain (deleted at the end, always); `scripts/release.sh`; the DMG and its SHA-256 as an artifact — [[release-signing]].
 
 `[PLANNED]` from [[sdd#21.6 CI]]:
 

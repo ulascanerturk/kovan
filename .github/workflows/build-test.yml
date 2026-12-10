@@ -10,12 +10,22 @@ concurrency:
   group: build-test-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The toolchain the project is developed with. Its SwiftPM compiles the String Catalogs; Xcode 26's copies
+  # them unchanged and every localized string falls back to its key. The `xcode-27` image carries it.
+  XCODE_APP: /Applications/Xcode_27.2.app
+
 jobs:
   lint:
     name: Format and lint
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          test -d "$XCODE_APP" || { echo "::error::$XCODE_APP is not on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
       - name: swift-format
         run: swift format lint --strict --recursive App AppTests Packages Tools
       - name: SwiftLint
@@ -25,7 +35,7 @@ jobs:
 
   packages:
     name: Package tests
-    runs-on: macos-latest
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
@@ -39,14 +49,24 @@ jobs:
           - KovanUI
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          test -d "$XCODE_APP" || { echo "::error::$XCODE_APP is not on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
       - name: Test ${{ matrix.package }}
         run: swift test --package-path "Packages/${{ matrix.package }}"
 
   isolation:
     name: Dependency rules
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          test -d "$XCODE_APP" || { echo "::error::$XCODE_APP is not on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
       - name: KovanCore imports no UI framework
         run: |
           ! grep -rnE "^import (AppKit|SwiftUI|Cocoa|UIKit|Metal|MetalKit)" Packages/KovanCore/Sources
@@ -61,9 +81,14 @@ jobs:
 
   app:
     name: App build
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          test -d "$XCODE_APP" || { echo "::error::$XCODE_APP is not on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
       - name: Schemes resolve
         run: xcodebuild -project Kovan.xcodeproj -list
       # The root package builds the same App/ sources as the Xcode target (ADR-0014). The Xcode build
@@ -75,9 +100,14 @@ jobs:
 
   release-dry-run:
     name: Release chain (unsigned)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          test -d "$XCODE_APP" || { echo "::error::$XCODE_APP is not on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
       # The whole release chain without credentials: bundle, ad hoc signature, DMG, mount and verify.
       - name: scripts/release.sh --dry-run
         run: scripts/release.sh --dry-run

@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [event-bridge]
 status: active
-updated: 2026-12-09
+updated: 2026-12-10
 description: kovan-hook yardımcı ikilisi, Unix soketi üzerinden JSON Lines mesaj şeması ve EventBridge sunucusu.
 aliases: [kovan-hook, IPC, EventBridge]
 tags: [type/domain, domain/event-bridge]
@@ -60,6 +60,7 @@ Soket `~/Library/Application Support/Kovan/run/kovan.sock` yolundadır (0600). N
 - [ ] [REVIEW NEEDED] Uygulama güncellendiğinde kullanıcı profillerinde kurulu eski hook girişleri ve mutlak `kovan-hook` yolu nasıl güncel tutulacak, tasarımda belirtilmemiş.
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-chore-repo-ilk-genel-yayin]] — köprü sayaç testlerindeki zamanlama yarışları giderildi (CI'da ortaya çıktı)
 - 2026-12-09 [[2026-12-09-fix-session-state-agent-status-badge]] — köprüye ulaşan ve reddedilen hook olayları birleşik günlüğe yazılıyor (yük olmadan)
 - 2026-12-09 [[2026-12-09-fix-repo-xcode-embed-kovan-hook]] — Xcode derlemesi `kovan-hook`'u `Contents/Helpers`'a gömüyor; önceden hiçbir hook köprüye ulaşmıyordu
 - 2026-12-09 [[2026-12-09-feat-f2-ui-02-karttan-karar]] — karar yanıtlayıcısı uygulamada bağlandı; bekleme süreleri sıralandı

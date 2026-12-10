@@ -1,0 +1,5 @@
+# Runner labels actionlint does not know yet. `xcode-27` is GitHub's hosted image with Xcode 27
+# (actions/runner-images #15397), not a self-hosted runner; actionlint takes extra labels from this list.
+self-hosted-runner:
+  labels:
+    - xcode-27

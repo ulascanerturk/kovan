@@ -97,7 +97,7 @@ struct BridgeTests {
         let client = try #require(RawClient(path: rig.socketPath))
         client.send(rig.message(session).encodedLine())
         #expect(client.isClosedByPeer())
-        #expect(rig.diagnostics.rejected[.unknownSession] == 1)
+        #expect(await eventually { rig.diagnostics.rejected[.unknownSession] == 1 })
         await rig.stop()
     }
 

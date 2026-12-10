@@ -109,7 +109,7 @@ struct BridgeLoadTests {
         let client = try #require(RawClient(path: rig.socketPath))
         client.send(Data("this is not json\n".utf8))
         #expect(client.isClosedByPeer())
-        #expect(rig.diagnostics.rejected[.malformed] == 1)
+        #expect(await eventually { rig.diagnostics.rejected[.malformed] == 1 })
         await rig.stop()
     }
 
@@ -139,7 +139,8 @@ struct BridgeLoadTests {
 
         #expect(stalled.isClosedByPeer(timeoutMillis: 3_000))
         #expect(silent.isClosedByPeer(timeoutMillis: 3_000))
-        #expect(rig.diagnostics.rejected[.timedOut] == 2)
+        // The client sees the close before the bridge has counted it: wait for the counter.
+        #expect(await eventually { rig.diagnostics.rejected[.timedOut] == 2 })
         await rig.stop()
     }
 
@@ -151,7 +152,8 @@ struct BridgeLoadTests {
         let second = try #require(RawClient(path: rig.socketPath))
         let third = try #require(RawClient(path: rig.socketPath))
         #expect(third.isClosedByPeer())
-        #expect(rig.diagnostics.rejected[.connectionLimit] == 1)
+        // The client sees the close before the bridge has counted it: wait for the counter.
+        #expect(await eventually { rig.diagnostics.rejected[.connectionLimit] == 1 })
         first.close()
         second.close()
         await rig.stop()
