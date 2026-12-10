@@ -105,3 +105,31 @@ private struct CommandSpec {
         self.shortcut = shortcut
     }
 }
+
+/// Every open editor tab (design §16.2 `EditorItem`), in the order the tabs were opened.
+@MainActor
+struct EditorItemSource: PaletteItemSource {
+    let app: AppModel
+    var section: PaletteSection { .files }
+
+    func items() -> [PaletteItem] {
+        let activeGroup = app.activeGroup?.id
+        return app.editors.openDocuments.map { document in
+            let group = app.workspace.group(document.groupID)?.name
+            let unsaved = document.isDirty ? Strings.text("editor.unsaved") : nil
+            var item = PaletteItem(
+                id: "editor:\(document.id)", section: .files, title: document.title,
+                subtitle: document.directoryLine,
+                keywords: [group, document.language].compactMap { $0 },
+                action: .openEditor(document.id),
+                accessibilityLabel: [document.title, document.directoryLine, group, unsaved]
+                    .compactMap { $0 }.joined(separator: ", "))
+            item.icon = .code
+            item.iconTint = KovanColor.purpose(.code)
+            let detail = [group, unsaved].compactMap { $0 }.joined(separator: " · ")
+            item.detail = detail.isEmpty ? nil : detail
+            item.contextRank = document.groupID == activeGroup ? 1 : 0
+            return item
+        }
+    }
+}

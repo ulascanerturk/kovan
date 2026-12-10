@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The scopes of the palette (design §16.1). `⇥` cycles through them.
 public enum PaletteScope: String, CaseIterable, Sendable {
-    case all, terminals, models, accounts, commands
+    case all, terminals, files, models, accounts, commands
 
     /// String Catalog key of the scope's name.
     var labelKey: String { "palette.scope.\(rawValue)" }
@@ -16,15 +16,16 @@ public enum PaletteScope: String, CaseIterable, Sendable {
     }
 }
 
-/// The kinds of result, shown as titled sections (design §16.2: `SessionItem`, `ModelItem`,
-/// `AccountItem`, `CommandItem`).
+/// The kinds of result, shown as titled sections (design §16.2: `SessionItem`, `EditorItem`,
+/// `ModelItem`, `AccountItem`, `CommandItem`).
 public enum PaletteSection: String, CaseIterable, Sendable {
-    case terminals, commands, models, accounts
+    case terminals, files, commands, models, accounts
 
     /// The scope that shows only this section.
     var scope: PaletteScope {
         switch self {
         case .terminals: .terminals
+        case .files: .files
         case .models: .models
         case .accounts: .accounts
         case .commands: .commands
@@ -42,6 +43,8 @@ public enum PaletteSection: String, CaseIterable, Sendable {
 public enum PaletteAction: Hashable, Sendable {
     /// Focus a terminal.
     case focus(SessionID)
+    /// Bring an editor tab to the front, in its group, with the keyboard.
+    case openEditor(EditorID)
     /// Run an app command.
     case command(PaletteCommand)
     /// Change the model of the active tab (or of a new tab with `⌥⏎`), under an account.

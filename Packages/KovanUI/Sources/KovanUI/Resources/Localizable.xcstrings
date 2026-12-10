@@ -4900,6 +4900,40 @@
         }
       }
     },
+    "palette.empty.files.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a file in the explorer and it is listed here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezgin'de bir dosyaya tıklayınca burada listelenir."
+          }
+        }
+      }
+    },
+    "palette.empty.files.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open files"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık dosya yok"
+          }
+        }
+      }
+    },
     "palette.empty.models.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5127,13 +5161,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search terminals, models, accounts or commands…"
+            "value" : "Search terminals, files, models, accounts or commands…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminal, model, hesap veya komut ara…"
+            "value" : "Terminal, dosya, model, hesap veya komut ara…"
           }
         }
       }
@@ -5185,6 +5219,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komutlar"
+          }
+        }
+      }
+    },
+    "palette.scope.files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar"
           }
         }
       }
@@ -5270,6 +5321,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komutlar"
+          }
+        }
+      }
+    },
+    "palette.section.files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to file"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyaya geç"
           }
         }
       }

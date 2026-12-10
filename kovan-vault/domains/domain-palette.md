@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [palette]
 status: active
-updated: 2026-12-09
+updated: 2026-12-10
 description: ⌘K paleti — kapsamlar, bulanık eşleştirme ve sıralama, model + hesap çaprazı, eylemler.
 aliases: [⌘K, Palet]
 tags: [type/domain, domain/palette]
@@ -28,9 +28,10 @@ related: ["[[sdd#16. Komut paleti (⌘K)]]", "[[schema]]", "[[HOME]]"]
 İndeks çalışma zamanında store'lardan ve model kataloğundan kurulur.
 
 ## İş kuralları
-- Kapsamlar: `Tümü`, `Terminaller`, `Modeller`, `Hesaplar`, `Komutlar`; ⇥ ile değişir.
+- Kapsamlar: `Tümü`, `Terminaller`, `Dosyalar`, `Modeller`, `Hesaplar`, `Komutlar`; ⇥ ile değişir.
 - ⌘⇧M paleti model kapsamında, ⌘⇧A hesap kapsamında açar ve üstte hedef sekmeyi gösterir.
-- Öğe türleri: `SessionItem`, `ModelItem(model, account)`, `AccountItem`, `CommandItem`.
+- Öğe türleri: `SessionItem`, `EditorItem`, `ModelItem(model, account)`, `AccountItem`, `CommandItem`.
+- Açık dosyalar ([[ROADMAP#^f3-ui-10]]): bütün gruplardaki düzenleyici sekmeleri; ⏎ sekmeyi öne getirir, başka gruptaki dosya sekme şeridini o gruba geçirir — [[domain-window-layout]].
 - Eşleştirme alt dizi (subsequence) tabanlı bulanık eşleştirmedir: kelime başı ve ardışık karakter artı, boşluk eksi puan; Türkçe karakterler katlanır.
 - Sıralama: puan → son kullanım (MRU) → bağlam uygunluğu (model kapsamında hedef sekmenin sağlayıcısındaki modeller önce).
 - Model + hesap çaprazı: "sonnet" araması, Sonnet'i sunan her hesap için ayrı satır üretir ("Şirket ile", "Kişisel ile").
@@ -50,7 +51,7 @@ related: ["[[sdd#16. Komut paleti (⌘K)]]", "[[schema]]", "[[HOME]]"]
 | Katman | Durum | Bağlantılar |
 |---|---|---|
 | Şema | — | [[schema]] |
-| App | kısmen — eşleştirici, terminaller ve komutlar; modeller ve hesaplar boş durumda | [[app-map#Command Palette]] |
+| App | eşleştirici; terminaller, açık dosyalar, komutlar, modeller ve hesaplar | [[app-map#Command Palette]] · `Palette/PaletteSources.swift` |
 | Core | — | [[core-map]] |
 | Terminal | — | [[terminal-map]] |
 | Integration | yok | [[integration-map]] |
@@ -62,6 +63,7 @@ related: ["[[sdd#16. Komut paleti (⌘K)]]", "[[schema]]", "[[HOME]]"]
 - [x] Eşleştirici UI'sız saf mantık olarak `KovanUI` içinde (`PaletteMatcher`); `swift test` ile sınanıyor, Linux koşusu gerekirse `KovanCore`'a taşınabilir.
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-feat-palette-acik-dosyalar]] — açık düzenleyici dosyaları palette: "Dosyaya geç" bölümü ve "Dosyalar" kapsamı
 - 2026-12-09 [[2026-12-09-feat-palet-komutlari-ve-baglam-menusu]] — yeni komutlar: yeni ajan, hesaplar, yeniden başlat, sıradaki bekleyen
 - 2026-12-09 [[2026-12-09-feat-model-ve-hesap-degistirme]] — modeller ve hesaplar kapsamı, ⌥⏎ ile yeni sekme
 - 2026-12-08 [[2026-12-08-feat-f1-ui-07-palet-ve-composer]] — palet: eşleştirici, terminaller ve komutlar, kaplama sunumu

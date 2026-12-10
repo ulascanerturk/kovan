@@ -65,13 +65,13 @@ public final class PaletteModel {
     /// Identifiers of the items run so far, most recent first. In memory only.
     @ObservationIgnored private(set) var recents: [String] = []
 
-    /// Creates the palette model with its sources: terminals, commands, models and accounts.
+    /// Creates the palette model with its sources: terminals, open files, commands, models and accounts.
     public convenience init(app: AppModel) {
         self.init(
             app: app,
             sources: [
-                SessionItemSource(app: app), CommandItemSource(app: app), ModelItemSource(app: app),
-                AccountItemSource(app: app),
+                SessionItemSource(app: app), EditorItemSource(app: app), CommandItemSource(app: app),
+                ModelItemSource(app: app), AccountItemSource(app: app),
             ])
     }
 
@@ -196,6 +196,7 @@ public final class PaletteModel {
     private func perform(_ action: PaletteAction, inNewTab: Bool) {
         switch action {
         case .focus(let id): app.sessions.focus(id)
+        case .openEditor(let id): app.focus(.editor(id))
         case .command(let command): perform(command)
         case .switchModel(let model, let accountID):
             let account = app.accounts.account(accountID)

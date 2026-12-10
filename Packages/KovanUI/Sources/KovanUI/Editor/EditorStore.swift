@@ -52,6 +52,11 @@ public final class EditorStore {
         order.compactMap { documents[$0] }.filter { $0.groupID == group }
     }
 
+    /// Every editor, in the order the tabs were opened.
+    public var openDocuments: [EditorDocument] {
+        order.compactMap { documents[$0] }
+    }
+
     /// Editors with changes that are not on disk.
     public var unsavedDocuments: [EditorDocument] {
         order.compactMap { documents[$0] }.filter(\.isDirty)

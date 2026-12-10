@@ -74,15 +74,15 @@ struct PaletteModelTests {
         #expect(palette.target == nil)
     }
 
-    @Test("⇥ cycles through the five scopes and wraps; backspace in an empty field leaves a scope")
+    @Test("⇥ cycles through the six scopes and wraps; backspace in an empty field leaves a scope")
     func cycling() {
         let (palette, _) = makePalette()
         var seen: [PaletteScope] = []
-        for _ in 0..<5 {
+        for _ in 0..<6 {
             palette.cycleScope()
             seen.append(palette.scope)
         }
-        #expect(seen == [.terminals, .models, .accounts, .commands, .all])
+        #expect(seen == [.terminals, .files, .models, .accounts, .commands, .all])
         palette.cycleScope(forward: false)
         #expect(palette.scope == .commands)
 

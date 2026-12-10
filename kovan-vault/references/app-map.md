@@ -5,7 +5,7 @@ project: app
 domains: [window-layout, palette, approval, settings, purpose, accounts, session-state, terminal-core]
 status: scaffolded
 updated: 2026-12-10
-source_commit: e7c7adb
+source_commit: 7b0e79f
 description: Inventory of the macOS app target (App/) and KovanUI — window regions, stores and services, views, AppKit bridges, shortcuts, palette, design tokens, localisation, accessibility. Not scaffolded; all entries planned from the SDD.
 aliases: [Uygulama haritası, UI haritası]
 tags: [type/map, project/app]
@@ -209,10 +209,10 @@ Action ids exist in the design only for the five `[keys]` entries of [[sdd#19. Y
 | Piece | Notes |
 |---|---|
 | `PaletteMatcher` | pure fuzzy matcher: best alignment by dynamic programming with integer scores (prefix 30, word start 24, camel hump 14, consecutive 20, gaps negative); Turkish folding one scalar per character, so highlight ranges are exact ("odeme" finds "ödeme-servisi") |
-| `PaletteItemSource` (internal protocol) | `section`, `items()`; sources: terminals, commands, `ModelItemSource`, `AccountItemSource` (`Palette/SwitchingSources.swift`) |
+| `PaletteItemSource` (internal protocol) | `section`, `items()`; sources: terminals, open files (`EditorItemSource`, from `EditorStore.openDocuments`), commands, `ModelItemSource`, `AccountItemSource` (`Palette/SwitchingSources.swift`) |
 | `PaletteModel` (`@MainActor @Observable`) | `present(scope:query:)`, `setQuery`, `setScope`, `cycleScope`, `moveSelection`, `runSelected`, `onDismiss`. Ranking: score, then recency (in memory), then terminals of the active group first, then source order |
-| Scopes | terminals, models, accounts, commands (`PaletteScope`); no text prefixes — the design defines none |
-| Items today | every open terminal (title, group, account badge, model, status, `⌘n`); commands: new agent (launcher), new shell tab, new group, resume / start new / restart for an ended active session, close tab, next session waiting (while one waits), accounts, toggle inspector, toggle composer, go to tab 1–9; models: one row per catalog model and per account of the same CLI, the current account first, the hint on the right says what will happen (`şu an`, live, after the turn, new tab, unavailable); accounts: profile, plan label, usage when known. Section order in the general scope: terminals, commands, models, accounts. A strip under the field names the target tab in the model and account scopes; a shell tab shows an empty state in the models scope |
+| Scopes | terminals, files, models, accounts, commands (`PaletteScope`); no text prefixes — the design defines none |
+| Items today | every open terminal (title, group, account badge, model, status, `⌘n`); commands: new agent (launcher), new shell tab, new group, resume / start new / restart for an ended active session, close tab, next session waiting (while one waits), accounts, toggle inspector, toggle composer, go to tab 1–9; models: one row per catalog model and per account of the same CLI, the current account first, the hint on the right says what will happen (`şu an`, live, after the turn, new tab, unavailable); accounts: profile, plan label, usage when known. Open files ([[ROADMAP#^f3-ui-10]]): every editor tab of every group — file name, folder, group and "Kaydedilmedi" while unsaved; found by name, folder, group and language; ⏎ runs `PaletteAction.openEditor` → `AppModel.focus(.editor(_:))`, which switches the tab strip to the file's group and leaves the sidebar's terminal selection as it is; the files scope's empty state is `palette.empty.files.*`. Section order in the general scope: terminals, files, commands, models, accounts. A strip under the field names the target tab in the model and account scopes; a shell tab shows an empty state in the models scope |
 | Presentation | an overlay inside the main window (scrim + panel), not a child window: the window stays key, focus returns with `makeFirstResponder`, and the window snapshot captures it. ⌘K toggles; ⌘⇧M / ⌘⇧A open the model / account scope |
 | Keys | ↑ ↓ move, ⏎ run (model / account rows: apply to the active tab), ⌥⏎ apply in a new tab ([[sdd#14.3 Değiştirme semantiği]]), ⇥ / ⇧⇥ change scope, esc close, backspace on an empty field leaves a narrowed scope; handled through the text field's `doCommandBy`, so IME composition keeps working |
 

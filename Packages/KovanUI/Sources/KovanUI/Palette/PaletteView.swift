@@ -173,6 +173,7 @@ public struct PaletteView: View {
         case .noResults: ("palette.empty.noResults.title", "palette.empty.noResults.detail")
         case .unavailable(let scope):
             ("palette.empty.\(scope.rawValue).title", "palette.empty.\(scope.rawValue).detail")
+        case .nothingOpen(.files): ("palette.empty.files.title", "palette.empty.files.detail")
         case .nothingOpen: ("palette.empty.nothing.title", "palette.empty.nothing.detail")
         case .needsAgentTab: ("palette.empty.target.title", "palette.empty.target.detail")
         }

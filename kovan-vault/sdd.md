@@ -1320,11 +1320,12 @@ protocol TextFileStoring: Sendable {                    // KovanCore
 
 ### 16.1 Kapsamlar
 
-`Tümü`, `Terminaller`, `Modeller`, `Hesaplar`, `Komutlar`. ⇥ ile kapsam değişir; ⌘⇧M / ⌘⇧A paleti ilgili kapsamda açar ve üstte **hedef sekmeyi** gösterir.
+`Tümü`, `Terminaller`, `Dosyalar`, `Modeller`, `Hesaplar`, `Komutlar`. ⇥ ile kapsam değişir; ⌘⇧M / ⌘⇧A paleti ilgili kapsamda açar ve üstte **hedef sekmeyi** gösterir.
 
 ### 16.2 İndeks ve eşleştirme
 
-- Öğe türleri: `SessionItem`, `ModelItem(model, account)`, `AccountItem`, `CommandItem`.
+- Öğe türleri: `SessionItem`, `EditorItem`, `ModelItem(model, account)`, `AccountItem`, `CommandItem`.
+- `EditorItem`: bütün gruplardaki açık düzenleyici sekmeleri ([[#15.9 Dosya düzenleyici sekmesi]]) — başlık dosya adı, alt satır klasörü, sağda grup ve kaydedilmemiş işareti; klasör, grup ve dil adıyla da bulunur. ⏎ sekmeyi öne getirip klavyeyi düzenleyiciye verir; başka gruptaki bir dosya sekme şeridini o gruba geçirir, sidebar'daki terminal seçimi değişmez (görülmemiş bir terminal "görüldü" sayılmasın diye).
 - Eşleştirici: alt dizi (subsequence) bulanık eşleştirme, puanlama: kelime başı eşleşmesi +, ardışık karakter +, boşluk –; Türkçe karakter katlama.
 - Sıralama: puan → son kullanım (MRU) → bağlam uygunluğu (ör. model kapsamında, hedef sekmenin sağlayıcısındaki modeller önce).
 - **Model + hesap çaprazı:** "sonnet" araması, Sonnet'i sunan her hesap için ayrı satır üretir ("Şirket ile", "Kişisel ile").

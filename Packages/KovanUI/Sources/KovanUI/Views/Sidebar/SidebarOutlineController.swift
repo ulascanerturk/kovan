@@ -318,8 +318,11 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
             syncSelection(activeChanged: true)
         case .session(let id):
             // Focus here as well as from the selection change: a click must switch sessions even when
-            // the outline reports no selection change for it.
-            if model.sessions.activeSessionID != id { model.sessions.focus(id) }
+            // the outline reports no selection change for it. The highlighted session is focused again
+            // while an editor is in front, so the click brings the terminal back.
+            if model.sessions.activeSessionID != id || model.editors.activeEditorID != nil {
+                model.sessions.focus(id)
+            }
             if count == 2 {
                 beginRename(node.item)
                 return
