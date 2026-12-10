@@ -4,8 +4,24 @@ import SwiftUI
 /// The 64-point header of the active session: purpose tile, title, status pill, directory and branch,
 /// and the model and account controls.
 struct PaneHeaderView: View {
+    /// How much the header shows: a narrow pane of a split has less room.
+    enum Density: Comparable {
+        /// Everything (the content area of one tab).
+        case regular
+        /// The model and account controls without their names.
+        case compact
+        /// Neither control; the gear stays.
+        case minimal
+
+        /// The density for a pane of the given width.
+        init(width: CGFloat) {
+            self = width >= 640 ? .regular : (width >= 400 ? .compact : .minimal)
+        }
+    }
+
     @Environment(AppModel.self) private var model
     let session: SessionRuntime
+    var density = Density.regular
 
     var body: some View {
         let account = model.accounts.account(session.meta.accountID)
@@ -21,7 +37,8 @@ struct PaneHeaderView: View {
                         .kovanText(.title)
                         .foregroundStyle(KovanColor.inkStrong)
                         .lineLimit(1)
-                    StatusPill(status: session.status)
+                    // The status stays readable; the title gives way in a narrow pane.
+                    StatusPill(status: session.status).fixedSize()
                 }
                 Text(verbatim: locationLine)
                     .kovanText(.monoSmall)
@@ -32,14 +49,16 @@ struct PaneHeaderView: View {
 
             Spacer(minLength: 0)
 
-            if session.meta.agent != .none {
+            if session.meta.agent != .none, density < .minimal {
                 Menu {
                     ModelMenuContent(model: model)
                 } label: {
                     HStack(spacing: KovanSpace.s2) {
                         IconView(.model).foregroundStyle(KovanColor.inkSecondary)
-                        Text(verbatim: session.meta.modelDisplayName ?? Strings.text("session.noModel"))
-                            .fontWeight(.medium)
+                        if density == .regular {
+                            Text(verbatim: session.meta.modelDisplayName ?? Strings.text("session.noModel"))
+                                .fontWeight(.medium)
+                        }
                         IconView(.chevronDown, size: 12, lineWidth: IconView.arrowLineWidth)
                             .foregroundStyle(KovanColor.inkMuted)
                     }
@@ -58,8 +77,10 @@ struct PaneHeaderView: View {
                 } label: {
                     HStack(spacing: KovanSpace.s2) {
                         AccountBadge(account, size: 18)
-                        Text(verbatim: account?.displayName ?? Strings.text("session.noAccount"))
-                            .fontWeight(.medium)
+                        if density == .regular {
+                            Text(verbatim: account?.displayName ?? Strings.text("session.noAccount"))
+                                .fontWeight(.medium)
+                        }
                         IconView(.chevronDown, size: 12, lineWidth: IconView.arrowLineWidth)
                             .foregroundStyle(KovanColor.inkMuted)
                     }

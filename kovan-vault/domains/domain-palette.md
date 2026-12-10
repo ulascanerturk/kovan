@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [palette]
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: ⌘K paleti — kapsamlar, bulanık eşleştirme ve sıralama, model + hesap çaprazı, eylemler.
 aliases: [⌘K, Palet]
 tags: [type/domain, domain/palette]
@@ -63,6 +63,7 @@ related: ["[[sdd#16. Komut paleti (⌘K)]]", "[[schema]]", "[[HOME]]"]
 - [x] Eşleştirici UI'sız saf mantık olarak `KovanUI` içinde (`PaletteMatcher`); `swift test` ile sınanıyor, Linux koşusu gerekirse `KovanCore`'a taşınabilir.
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-feat-window-layout-yan-yana-sekmeler]] — palet komutları "Yan yana böl", "Alt alta böl", "Bölmeyi kapat"; [[2026-12-11-feat-window-layout-panel-gizle-goster]] — "Kenar çubuğunu göster ya da gizle"
 - 2026-12-10 [[2026-12-10-feat-palette-acik-dosyalar]] — açık düzenleyici dosyaları palette: "Dosyaya geç" bölümü ve "Dosyalar" kapsamı
 - 2026-12-09 [[2026-12-09-feat-palet-komutlari-ve-baglam-menusu]] — yeni komutlar: yeni ajan, hesaplar, yeniden başlat, sıradaki bekleyen
 - 2026-12-09 [[2026-12-09-feat-model-ve-hesap-degistirme]] — modeller ve hesaplar kapsamı, ⌥⏎ ile yeni sekme

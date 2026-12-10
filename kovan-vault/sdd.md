@@ -1166,7 +1166,7 @@ Inspector'daki "Hesap kullanımı" ve "Bağlam penceresi" yalnızca **CLI'ın sa
 
 | Bölge | Boyut (varsayılan) | Uygulama |
 |---|---|---|
-| Başlık çubuğu | 48 pt | `NSWindow` `titlebarAppearsTransparent`, `fullSizeContentView`; SwiftUI `TitlebarAccessory`: trafik ışıklarının yanında sidebar düğmesi, uygulama adı + çalışma alanı, ortada ⌘K arama düğmesi, sağda böl, "Yeni ajan" ve sağ panel düğmesi (2026-12-11, [[ROADMAP#^f3-ui-11]]; panel açıkken düğme seçili) |
+| Başlık çubuğu | 48 pt | `NSWindow` `titlebarAppearsTransparent`, `fullSizeContentView`; SwiftUI `TitlebarAccessory`: trafik ışıklarının yanında sidebar düğmesi, uygulama adı + çalışma alanı, ortada ⌘K arama düğmesi, sağda böl (iki sekmeyi yan yana gösterir, 2026-12-11), "Yeni ajan" ve sağ panel düğmesi (2026-12-11, [[ROADMAP#^f3-ui-11]]; panel açıkken düğme seçili) |
 | Sidebar | 288 pt (220–420 ayarlanabilir), ⌘0 ya da başlık çubuğu düğmesiyle gizlenir | `NSSplitViewItem(sidebarWithViewController:)`; içerik SwiftUI; görünürlüğü pencere tercihlerinde (`window.json`) |
 | Sekme şeridi | 40 pt | SwiftUI `ScrollView(.horizontal)` + sürükle-bırak |
 | Bölme başlığı | 64 pt | SwiftUI; model ve hesap açılır düğmeleri |
@@ -1206,6 +1206,13 @@ indirect enum PaneNode: Codable {
 ```
 
 Sekme şeridi "aktif grubun" oturumlarını gösterir; bir sekme tek bir oturum ya da bir bölme ağacı olabilir (v1: bölmeler tek sekme içinde). Bir sekme ayrıca bir dosya düzenleyici olabilir ([[#15.9 Dosya düzenleyici sekmesi]]); düzenleyiciler bellekte, oturum değildir.
+
+> [!note] Uygulama (2026-12-11, [[ROADMAP#^f3-ui-12]]) — iki sekmelik bölme
+> Bölme ağacından önce, grubun **iki sekmesini** aynı anda gösteren tek düzeyli bölme geldi: `TabSplit { first, second: TabRef, axis: yan yana | alt alta, ratio 0.2–0.8, odaktaki bölme }`, grup başına, yalnızca bellekte (`AppModel.splits`). Bölme, öndeki sekme iki sekmeden biriyken görünür; içerik alanı iki bölmeye ayrılır (her birinde bölme başlığı + terminal ya da düzenleyici), odaktaki bölmenin üstünde bal rengi çizgi, aradaki 1 pt ayırıcı sürüklenir.
+> - **Eşleşme:** terminal + terminal ya da terminal + düzenleyici; iki düzenleyici yan yana olmaz (pencerede tek Monaco yüzeyi, [[0021-monaco-editor-tab]]).
+> - **Kurallar:** ⌘D / ⌘⇧D (ve başlık çubuğundaki böl düğmesi) öndeki sekmeyi şeritteki bir sonrakiyle (yoksa öncekiyle) eşler; eşlenecek sekme yoksa yanına yeni bir kabuk açılır. Aynı kısayol bölmeyi kapatır, öteki ekseni çevirir. Gruptaki başka bir sekmeyi seçmek odaktaki bölmenin yerini alır; seçilen bir düzenleyici, varsa düzenleyici bölmesinin yerini alır. Bölmedeki sekme kapanınca ya da başka gruba taşınınca bölme biter. Başka grubun sekmesi öne gelince iki bölme de ekrandan çıkar; gruba dönünce bölme geri gelir.
+> - **Görünürlük:** ikinci bölmedeki terminal ekranda sayılır (`SessionStore.shownBeside`): çizmeye devam eder, okunmadı işareti ve bildirim almaz; düzenleyici öndeyken yanındaki terminal gizlenmez.
+> - Bölme ağacı, yakınlaştırma ve kalıcılık [[ROADMAP#^f3-ui-01]]'de kalır.
 
 ### 15.5 Onay kartı
 
@@ -1249,7 +1256,7 @@ Token'ların kaynağı tasarım sistemidir (`Design/design-system/`, [[ui-design
 | ⌘⇧M | Model değiştir (palet, model kapsamı) |
 | ⌘⇧A | Hesap değiştir (palet, hesap kapsamı) |
 | ⌘⇧N | Yeni sekme grubu |
-| ⌘D / ⌘⇧D | Dikey / yatay böl |
+| ⌘D / ⌘⇧D | Gruptaki iki sekmeyi yan yana / alt alta göster; tekrar: tek sekme (2026-12-11, [[#15.4 Bölme (split) modeli]]). Düzenleyici klavyedeyken ⌘D Monaco'nundur. |
 | ⌥⌘I | Inspector aç/kapat |
 | ⌘0 | Sidebar aç/kapat |
 | ⌘⇧U | Sıradaki onay bekleyen oturuma git |

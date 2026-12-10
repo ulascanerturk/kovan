@@ -33,13 +33,18 @@ public struct TitlebarView: View {
             Spacer(minLength: 0)
 
             HStack(spacing: KovanSpace.s2) {
+                // Two tabs of the group side by side (⌘D), or one again when they already are.
+                let isSplit = model.visibleSplitAxis != nil
                 Button {
+                    model.toggleSplit(model.visibleSplitAxis ?? .sideBySide)
                 } label: {
-                    IconView(.splitVertical)
+                    IconView(model.visibleSplitAxis == .stacked ? .splitHorizontal : .splitVertical)
                 }
-                .buttonStyle(KovanIconButtonStyle(kind: .ghost))
-                .accessibilityLabel(Text(kv: "titlebar.split"))
-                .disabled(true)
+                .buttonStyle(KovanIconButtonStyle(kind: .ghost, isOn: isSplit))
+                .disabled(model.activeGroup == nil || model.frontTab == nil)
+                .help(Text(verbatim: Strings.text(isSplit ? "titlebar.closeSplit" : "titlebar.split") + " (⌘D)"))
+                .accessibilityLabel(Text(kv: isSplit ? "titlebar.closeSplit" : "titlebar.split"))
+                .accessibilityAddTraits(isSplit ? [.isSelected] : [])
 
                 // The single honey primary of the window chrome.
                 Button {

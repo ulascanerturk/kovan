@@ -105,6 +105,7 @@ private struct TabButton: View {
 
     var body: some View {
         let isActive = model.editors.activeEditorID == nil && model.sessions.activeSessionID == session.id
+        let isBeside = !isActive && model.visibleSplit?.contains(.session(session.id)) == true
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         Button {
             model.sessions.focus(session.id)
@@ -123,19 +124,12 @@ private struct TabButton: View {
             .padding(.horizontal, KovanSpace.s3)
             .frame(height: 33)
             .frame(maxWidth: 220)
-            .foregroundStyle(isActive ? KovanColor.inkStrong : KovanColor.inkSecondary)
-            .background(isActive ? KovanColor.surfaceGround : (hovering ? KovanColor.surfaceHover : .clear), in: shape)
-            .overlay {
-                if isActive {
-                    // Open at the bottom: the tab joins the content below it.
-                    TabOutline().stroke(KovanColor.line, lineWidth: 1)
-                }
-            }
-            .contentShape(shape)
+            .tabLook(isActive: isActive, isBeside: isBeside, hovering: hovering, shape: shape)
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
         .onHover { hovering = $0 }
+        .contextMenu { SplitMenuItems(tab: .session(session.id)) }
         .overlay(alignment: dropEdge) {
             if drag.target == session.id, drag.dragging != nil, drag.dragging != session.id {
                 KovanColor.inkStrong.frame(width: 2).padding(.vertical, 4)
@@ -177,6 +171,7 @@ private struct EditorTabButton: View {
 
     var body: some View {
         let isActive = model.editors.activeEditorID == document.id
+        let isBeside = !isActive && model.visibleSplit?.contains(.editor(document.id)) == true
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         HStack(spacing: KovanSpace.s2) {
             IconView(.code, size: 14)
@@ -191,13 +186,9 @@ private struct EditorTabButton: View {
         .padding(.trailing, KovanSpace.s2)
         .frame(height: 33)
         .frame(maxWidth: 220)
-        .foregroundStyle(isActive ? KovanColor.inkStrong : KovanColor.inkSecondary)
-        .background(isActive ? KovanColor.surfaceGround : (hovering ? KovanColor.surfaceHover : .clear), in: shape)
-        .overlay {
-            if isActive { TabOutline().stroke(KovanColor.line, lineWidth: 1) }
-        }
-        .contentShape(shape)
+        .tabLook(isActive: isActive, isBeside: isBeside, hovering: hovering, shape: shape)
         .onTapGesture { model.editors.activate(document.id, focus: true) }
+        .contextMenu { SplitMenuItems(tab: .editor(document.id)) }
         .onHover { hovering = $0 }
         .kovanPointerCursor()
         .help(document.url.path)
@@ -230,6 +221,50 @@ private struct EditorTabButton: View {
         .buttonStyle(.plain)
         .onHover { hoveringClose = $0 }
         .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// The look of a tab: in front (ground surface, outline open at the bottom), on screen beside the
+    /// one in front in a split (ground surface at half strength, no outline), hovered, or at rest.
+    fileprivate func tabLook(
+        isActive: Bool, isBeside: Bool, hovering: Bool, shape: UnevenRoundedRectangle
+    ) -> some View {
+        let fill: Color =
+            if isActive {
+                KovanColor.surfaceGround
+            } else if isBeside {
+                KovanColor.surfaceGround.opacity(0.55)
+            } else {
+                hovering ? KovanColor.surfaceHover : .clear
+            }
+        return
+            self
+            .foregroundStyle(isActive ? KovanColor.inkStrong : (isBeside ? KovanColor.ink : KovanColor.inkSecondary))
+            .background(fill, in: shape)
+            .overlay {
+                // Open at the bottom: the tab joins the content below it.
+                if isActive { TabOutline().stroke(KovanColor.line, lineWidth: 1) }
+            }
+            .contentShape(shape)
+    }
+}
+
+/// The split entries of a tab's context menu: open it beside the tab in front, or end the split.
+private struct SplitMenuItems: View {
+    @Environment(AppModel.self) private var model
+    let tab: TabRef
+
+    var body: some View {
+        if model.canOpenBeside(tab) {
+            Button(Strings.text("tabs.openBeside")) { model.openBeside(tab) }
+        }
+        if model.visibleSplit?.contains(tab) == true {
+            Button(Strings.text("tabs.closeSplit")) { model.closeSplit() }
+        }
+        if !model.canOpenBeside(tab), model.visibleSplit?.contains(tab) != true {
+            Button(Strings.text("tabs.openBeside")) {}.disabled(true)
+        }
     }
 }
 

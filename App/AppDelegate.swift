@@ -65,6 +65,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let id = model.sessions.activeSessionID { controller.openTerminalSettings(for: id) }
             }
         }
+        if let axis = launchMode.split {
+            // After the demo sessions or the restored ones are there.
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                model.toggleSplit(axis)
+            }
+        }
         if launchMode.opensFind {
             // Once the shell is up and the terminal has the focus, as ⌘F would find it.
             Task {
@@ -198,6 +205,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// ⇧⌘V: a Markdown file's preview, or its text again.
     @objc func toggleMarkdownPreview(_ sender: Any?) {
         model?.togglePreviewOfActiveEditor()
+    }
+
+    /// ⌘D: two tabs of the group side by side; again, one tab.
+    @objc func splitSideBySide(_ sender: Any?) {
+        model?.toggleSplit(.sideBySide)
+    }
+
+    /// ⌘⇧D: two tabs of the group one above the other; again, one tab.
+    @objc func splitStacked(_ sender: Any?) {
+        model?.toggleSplit(.stacked)
     }
 
     @objc func previousTab(_ sender: Any?) { model?.focusAdjacentTab(-1) }
@@ -405,6 +422,8 @@ struct LaunchMode {
     var accountsStage: AccountsPreviewStage?
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
+    /// `KOVAN_SPLIT=<sideBySide|stacked>`: split the content area after launch (for captures).
+    var split: SplitAxis?
 
     static var current: LaunchMode {
         let environment = ProcessInfo.processInfo.environment
@@ -419,7 +438,8 @@ struct LaunchMode {
             accountsStage: environment["KOVAN_OPEN_ACCOUNTS"].flatMap {
                 $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
             },
-            paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all)
+            paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
+            split: environment["KOVAN_SPLIT"].flatMap(SplitAxis.init(rawValue:)))
     }
 }
 
@@ -430,6 +450,11 @@ extension AppDelegate: NSMenuItemValidation {
         }
         if menuItem.action == #selector(toggleMarkdownPreview(_:)) {
             return model?.canTogglePreview == true
+        }
+        if menuItem.action == #selector(splitSideBySide(_:)) || menuItem.action == #selector(splitStacked(_:)) {
+            let axis: SplitAxis = menuItem.action == #selector(splitSideBySide(_:)) ? .sideBySide : .stacked
+            menuItem.state = model?.visibleSplitAxis == axis ? .on : .off
+            return model?.canSplit == true
         }
         return true
     }

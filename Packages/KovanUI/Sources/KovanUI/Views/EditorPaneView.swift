@@ -5,6 +5,8 @@ import SwiftUI
 struct EditorPaneView: View {
     @Environment(AppModel.self) private var model
     let document: EditorDocument
+    /// Called when a click lands on the editor (a split's pane gets the focus with it).
+    var onClick: (@MainActor () -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -15,7 +17,7 @@ struct EditorPaneView: View {
             }
             switch document.phase {
             case .ready:
-                EditorHostView(display: model.editors.display)
+                EditorHostView(display: model.editors.display, onClick: onClick)
                     .background(KovanColor.surfaceGround)
             case .loading:
                 ProgressView()

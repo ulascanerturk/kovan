@@ -36,6 +36,10 @@ public final class EditorStore {
     @ObservationIgnored private var closeAfterSave: Set<EditorID> = []
     /// Editors whose next save writes whatever is on disk.
     @ObservationIgnored private var overwriteOnSave: Set<EditorID> = []
+    /// The editor whose model the surface shows.
+    @ObservationIgnored private var shownOnSurface: EditorID?
+    /// An editor was closed.
+    @ObservationIgnored var onClosed: (@MainActor (EditorID) -> Void)?
     /// The mode chosen last for a Markdown file; the next one opens in it (in memory only).
     public private(set) var lastPreviewMode: EditorPreviewMode = .editor
 
@@ -60,6 +64,19 @@ public final class EditorStore {
     /// Editors with changes that are not on disk.
     public var unsavedDocuments: [EditorDocument] {
         order.compactMap { documents[$0] }.filter(\.isDirty)
+    }
+
+    /// Shows a file's model on the editor surface and remembers which one is there.
+    private func showOnSurface(_ id: EditorID) {
+        display.show(id)
+        shownOnSurface = id
+    }
+
+    /// Puts an editor on the surface without bringing it to the front: the editor pane of a split shows
+    /// it while the terminal beside it has the focus (design §15.4).
+    public func present(_ id: EditorID) {
+        guard let document = documents[id], document.phase == .ready, shownOnSurface != id else { return }
+        showOnSurface(id)
     }
 
     /// The editor surface, made on first use.
@@ -95,7 +112,7 @@ public final class EditorStore {
         activeEditorID = id
         onActivate?(document)
         guard document.phase == .ready else { return }
-        display.show(id)
+        showOnSurface(id)
         if focus { display.focus() }
         refreshIfChanged(document)
     }
@@ -131,6 +148,8 @@ public final class EditorStore {
         closeAfterSave.remove(id)
         overwriteOnSave.remove(id)
         displayStorage?.close(id)
+        if shownOnSurface == id { shownOnSurface = nil }
+        defer { onClosed?(id) }
         guard activeEditorID == id else { return }
         let remaining = siblings.filter { $0.id != id }
         if !remaining.isEmpty {
@@ -243,7 +262,7 @@ public final class EditorStore {
                     if document.previewMode != .editor { display.setPreview(document.id, mode: document.previewMode) }
                 }
                 if activeEditorID == document.id {
-                    display.show(document.id)
+                    showOnSurface(document.id)
                     if focus { display.focus() }
                 }
             } catch {
@@ -344,6 +363,7 @@ public final class EditorStore {
 
     /// The page started again: every file is read and opened anew; unsaved changes are gone.
     private func reopenAll() {
+        shownOnSurface = nil
         for id in order {
             guard let document = documents[id] else { continue }
             if document.isDirty { document.notice = .editorRestarted }

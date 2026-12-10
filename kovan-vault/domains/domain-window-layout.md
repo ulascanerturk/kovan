@@ -64,6 +64,7 @@ Oturum satırları `session` tablosundan gelir ([[domain-session-state]]). Ayrı
 - [ ] [REVIEW NEEDED] Çalışma alanı tekil mi (v1'de tek pencere) yoksa birden çok çalışma alanı mı destekleniyor, tasarımda açık değil.
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-feat-window-layout-yan-yana-sekmeler]] — gruptaki iki sekme (terminal + terminal ya da terminal + düzenleyici) yan yana ya da alt alta; ⌘D / ⌘⇧D, başlık çubuğu düğmesi, sekme menüsü; ayırıcı sürüklenir
 - 2026-12-11 [[2026-12-11-feat-agent-adapters-bagimsiz-asistan]] — sağ paneldeki asistan oturum olmadan da çalışıyor; hesap / model seçicileri ve "Bağlam" çipi
 - 2026-12-11 [[2026-12-11-feat-window-layout-panel-gizle-goster]] — sol ve sağ panel başlık çubuğundaki düğmelerle, ⌘0 / ⌥⌘I ve menüden gizlenip gösteriliyor; görünürlük yeniden açılışta geri geliyor
 - 2026-12-10 [[2026-12-10-feat-palette-acik-dosyalar]] — ⌘K ile açık dosyaya geçiş (başka gruptaki dosya şeridi o gruba geçirir); editör öndeyken sidebar'da seçili terminale tıklamak terminali geri getiriyor
@@ -73,4 +74,3 @@ Oturum satırları `session` tablosundan gelir ([[domain-session-state]]). Ayrı
 - 2026-12-10 [[2026-12-10-feat-window-layout-sag-panel-sekmeleri-gezgin]] — sağ panel iki sekme: "Oturum" ve "Gezgin" (VS Code Explorer gibi ağaç; ssh'ta onayla uzak dizin)
 - 2026-12-09 [[2026-12-09-fix-terminal-option-key-scrollbar]] — terminal yüzeyinin sağında standart kaydırma çubuğu
 - 2026-12-09 [[2026-12-09-fix-repo-xcode-embed-kovan-hook]] — inspector'da model ve bağlamın boş kalmasının asıl nedeni: Xcode paketinde `kovan-hook` yoktu
-- 2026-12-09 [[2026-12-09-fix-window-layout-inspector-oturum-bilgileri]] — inspector'da model, branch ve bağlam penceresi doluyor

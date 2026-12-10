@@ -116,6 +116,10 @@ enum MainMenu {
                 "menu.view.markdownPreview", #selector(AppCommands.toggleMarkdownPreview(_:)), "v",
                 modifiers: [.command, .shift]),
             .separator(),
+            item("menu.view.splitSideBySide", #selector(AppCommands.splitSideBySide(_:)), "d"),
+            item(
+                "menu.view.splitStacked", #selector(AppCommands.splitStacked(_:)), "d", modifiers: [.command, .shift]),
+            .separator(),
             // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
             item("menu.view.hideSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
             item(
@@ -171,6 +175,8 @@ enum MainMenu {
     func closeTab(_ sender: Any?)
     func saveFile(_ sender: Any?)
     func toggleMarkdownPreview(_ sender: Any?)
+    func splitSideBySide(_ sender: Any?)
+    func splitStacked(_ sender: Any?)
     func selectTab(_ sender: Any?)
     func openPalette(_ sender: Any?)
     func openModelPalette(_ sender: Any?)

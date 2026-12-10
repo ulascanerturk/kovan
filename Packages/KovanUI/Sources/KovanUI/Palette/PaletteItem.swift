@@ -66,6 +66,9 @@ public enum PaletteCommand: Hashable, Sendable {
     case closeTab
     case toggleInspector
     case toggleSidebar
+    /// Split the content area between two tabs of the group, or end the split.
+    case split(SplitAxis)
+    case closeSplit
     /// Jump to the n-th session in sidebar order (1-based).
     case goToTab(Int)
 }

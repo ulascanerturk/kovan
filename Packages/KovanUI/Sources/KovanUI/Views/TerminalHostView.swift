@@ -8,13 +8,18 @@ import SwiftUI
 /// inset from the edges and given focus, nothing more.
 struct TerminalHostView: NSViewRepresentable {
     let session: SessionRuntime
+    /// Whether this terminal takes the keyboard when it is shown: in a split only the focused pane does.
+    var takesFocus = true
+    /// Called when a click lands on the terminal (a split's pane gets the focus with it).
+    var onClick: (@MainActor () -> Void)?
 
     func makeNSView(context: Context) -> TerminalContainerView {
         TerminalContainerView()
     }
 
     func updateNSView(_ container: TerminalContainerView, context: Context) {
-        container.show(session.surface)
+        container.onClick = onClick
+        container.show(session.surface, takesFocus: takesFocus)
     }
 }
 
@@ -23,6 +28,10 @@ final class TerminalContainerView: NSView {
     private weak var current: NSView?
     /// Watches for clicks while the container is in a window (see ``focusTerminalIfClicked(_:)``).
     private var clickMonitor: Any?
+    /// Whether the shown surface should have the keyboard.
+    private var takesFocus = true
+    /// Called after a click on the surface gave it the keyboard.
+    var onClick: (@MainActor () -> Void)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -60,6 +69,7 @@ final class TerminalContainerView: NSView {
             hit === current || hit.isDescendant(of: current)
         else { return }
         focusTerminal()
+        onClick?()
     }
 
     /// Makes the shown surface the first responder, unless it already is.
@@ -68,9 +78,15 @@ final class TerminalContainerView: NSView {
         window.makeFirstResponder(current)
     }
 
-    func show(_ surface: any TerminalSurface) {
+    func show(_ surface: any TerminalSurface, takesFocus: Bool = true) {
         let view = surface.view
-        guard view !== current else { return }
+        let gainsFocus = takesFocus && !self.takesFocus
+        self.takesFocus = takesFocus
+        guard view !== current else {
+            // The pane of a split that just got the focus takes the keyboard.
+            if gainsFocus { DispatchQueue.main.async { [weak self] in self?.focusTerminal() } }
+            return
+        }
         current?.removeFromSuperview()
         view.translatesAutoresizingMaskIntoConstraints = false
         addSubview(view)
@@ -82,11 +98,11 @@ final class TerminalContainerView: NSView {
             view.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -insets.bottom),
         ])
         current = view
-        // Focus follows the session the user switched to; what the session printed while its
-        // surface was outside the window is drawn now.
+        // Focus follows the session the user switched to (in a split, only to the focused pane); what
+        // the session printed while its surface was outside the window is drawn now.
         DispatchQueue.main.async { [weak view] in
             guard let view, let window = view.window else { return }
-            window.makeFirstResponder(view)
+            if takesFocus { window.makeFirstResponder(view) }
             surface.requestImmediateFrame()
         }
     }

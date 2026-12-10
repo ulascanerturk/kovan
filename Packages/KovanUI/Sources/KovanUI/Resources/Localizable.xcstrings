@@ -4628,6 +4628,40 @@
         }
       }
     },
+    "menu.view.splitSideBySide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Side by Side"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yan Yana Böl"
+          }
+        }
+      }
+    },
+    "menu.view.splitStacked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Top and Bottom"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt Alta Böl"
+          }
+        }
+      }
+    },
     "menu.view.switchAccount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4951,6 +4985,23 @@
         }
       }
     },
+    "palette.command.closeSplit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close split"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölmeyi kapat"
+          }
+        }
+      }
+    },
     "palette.command.closeTab" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5083,6 +5134,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ajan oturumunu devam ettir"
+          }
+        }
+      }
+    },
+    "palette.command.splitSideBySide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split side by side"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yan yana böl"
+          }
+        }
+      }
+    },
+    "palette.command.splitStacked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split top and bottom"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt alta böl"
           }
         }
       }
@@ -6668,6 +6753,23 @@
         }
       }
     },
+    "tabs.closeSplit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Split"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölmeyi Kapat"
+          }
+        }
+      }
+    },
     "tabs.new" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6681,6 +6783,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu gruba yeni sekme"
+          }
+        }
+      }
+    },
+    "tabs.openBeside" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Beside"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yan Yana Aç"
           }
         }
       }
@@ -6766,6 +6885,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminal ayarları"
+          }
+        }
+      }
+    },
+    "titlebar.closeSplit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show one tab"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek sekme göster"
           }
         }
       }
@@ -6878,13 +7014,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Split pane vertically"
+            "value" : "Show two tabs side by side"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bölmeyi dikey böl"
+            "value" : "İki sekmeyi yan yana göster"
           }
         }
       }

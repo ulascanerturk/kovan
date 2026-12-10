@@ -135,6 +135,11 @@ public final class SessionStore {
 
     /// Called when the active session changes.
     @ObservationIgnored var onActiveSessionChanged: (@MainActor (SessionID?) -> Void)?
+    /// Called after a session was closed or moved to another position or group.
+    @ObservationIgnored var onMembershipChanged: (@MainActor () -> Void)?
+    /// Sessions on screen beside the tab in front — the two tabs of a split (design §15.4): they stay
+    /// visible and drawing when the other pane takes the focus. Set through ``setShownBeside(_:)``.
+    public internal(set) var shownBeside: Set<SessionID> = []
     /// Called when an agent reports its account's usage limits.
     @ObservationIgnored var onAccountUsage: (@MainActor (AccountID, AccountUsage) -> Void)?
     /// Resolves the display name of a model from the catalog; set by the app.
@@ -289,33 +294,13 @@ public final class SessionStore {
     /// Shows a session in the content area and marks it as viewed.
     public func focus(_ id: SessionID) {
         guard let runtime = sessions[id] else { return }
-        if let previous = activeSession, previous.id != id {
-            previous.isVisible = false
-            setWatchMode(previous)
-            previous.surface.isRenderingPaused = true
+        // The session in the other pane of a split stays on screen.
+        if let previous = activeSession, previous.id != id, !shownBeside.contains(previous.id) {
+            hide(previous)
         }
         activeSessionID = id
-        runtime.isVisible = true
-        refreshGitBranch(runtime)
-        setWatchMode(runtime)
-        runtime.surface.isRenderingPaused = false
         onActiveSessionChanged?(id)
-        if runtime.awaitsRestore {
-            // A restored shell starts again when it is first shown; a restored agent tab waits for
-            // the user (the notice under the terminal offers to resume it).
-            runtime.awaitsRestore = false
-            if runtime.meta.agent == .none {
-                Task { [weak self] in try? await self?.restart(id, resume: false) }
-            }
-        } else {
-            reduce(runtime, .viewed)
-        }
-        // An ended session absorbs every input, so its unread mark is cleared here.
-        if runtime.status == .exited, runtime.state.hasUnreadCompletion {
-            runtime.state.hasUnreadCompletion = false
-            runtime.meta.hasUnreadCompletion = false
-            persist(runtime)
-        }
+        show(runtime)
     }
 
     /// Closes a session: ends its process and removes it.
@@ -340,6 +325,7 @@ public final class SessionStore {
                 focus(next.id)
             }
         }
+        onMembershipChanged?()
     }
 
     /// Closes every session, for example before the app quits.

@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [session-state]
 status: active
-updated: 2026-12-09
+updated: 2026-12-11
 description: Oturum durum makinesi, sinyal önceliği, okunmadı işareti, grup ve durum çubuğu toplamları ve bildirim politikası.
 aliases: [Durum makinesi, Bildirim, Oturum]
 tags: [type/domain, domain/session-state]
@@ -61,6 +61,7 @@ Her oturumun bir durumu vardır: başlıyor, boşta, çalışıyor, onay bekliyo
 - [ ] [REVIEW NEEDED] Onay reddedildiğinde (`deny`) durumun `running`'e mi döneceği diyagramda "karar verildi" olarak tek geçişle verilmiş; CLI davranışı Q1 ile birlikte doğrulanmalı.
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-feat-window-layout-yan-yana-sekmeler]] — bölmenin öteki terminali ekranda sayılıyor (`shownBeside`): çizmeye devam ediyor, okunmadı işareti ve bildirim almıyor
 - 2026-12-09 [[2026-12-09-docs-hook-log-findings]] — rozet gerçek CLI'larda doğrulandı; ilk isteme kadarki `starting` boşluğunun nedeni bulundu
 - 2026-12-09 [[2026-12-09-fix-session-state-agent-status-badge]] — ajan sekmesinin durumu hook gelmese de terminal etkinliğinden çıkarılıyor; status line verisi sezgiyi artık susturmuyor
 - 2026-12-09 [[2026-12-09-fix-window-layout-inspector-oturum-bilgileri]] — oturumun branch'i Kovan'ca okunuyor ve olaylarda yenileniyor; oturum kaydından model ve bağlam

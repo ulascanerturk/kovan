@@ -30,6 +30,7 @@ extension SessionStore {
                 writer?.write { try await repository.move(id, to: group, at: position) }
             }
         }
+        onMembershipChanged?()
         return true
     }
 

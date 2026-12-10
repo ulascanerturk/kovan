@@ -70,9 +70,9 @@ extension SessionStore {
 
     /// Sends the active session to the background while something else (an editor tab) fills the content
     /// area: it stops drawing and counts as not viewed, so attention marks and notifications apply to it.
-    /// ``focus(_:)`` shows it again.
+    /// ``focus(_:)`` shows it again. A session shown beside the editor in a split stays on screen.
     public func conceal() {
-        guard let runtime = activeSession, runtime.isVisible else { return }
+        guard let runtime = activeSession, runtime.isVisible, !shownBeside.contains(runtime.id) else { return }
         runtime.isVisible = false
         setWatchMode(runtime)
         runtime.surface.isRenderingPaused = true

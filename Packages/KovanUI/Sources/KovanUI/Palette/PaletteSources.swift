@@ -67,6 +67,18 @@ struct CommandItemSource: PaletteItemSource {
             commands.append(CommandSpec(.nextWaiting, "palette.command.nextWaiting", .shieldAlert, "⌘⇧U"))
         }
         commands.append(CommandSpec(.openAccounts, "palette.command.accounts", .settings, "⌘,"))
+        if app.frontTab != nil {
+            if app.visibleSplitAxis != nil {
+                commands.append(CommandSpec(.closeSplit, "palette.command.closeSplit", .close, ""))
+            }
+            if app.visibleSplitAxis != .sideBySide {
+                commands.append(
+                    CommandSpec(.split(.sideBySide), "palette.command.splitSideBySide", .splitVertical, "⌘D"))
+            }
+            if app.visibleSplitAxis != .stacked {
+                commands.append(CommandSpec(.split(.stacked), "palette.command.splitStacked", .splitHorizontal, "⌘⇧D"))
+            }
+        }
         commands.append(CommandSpec(.toggleSidebar, "palette.command.toggleSidebar", .sidebar, "⌘0"))
         commands.append(CommandSpec(.toggleInspector, "palette.command.toggleInspector", .inspector, "⌥⌘I"))
 

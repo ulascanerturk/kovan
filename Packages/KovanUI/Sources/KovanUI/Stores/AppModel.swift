@@ -22,6 +22,8 @@ public final class AppModel {
     public var isSidebarVisible = true { didSet { layout.scheduleSave() } }
     /// The tab the inspector shows.
     public var inspectorTab: InspectorTab = .session { didSet { layout.scheduleSave() } }
+    /// Each group's split of two tabs (design §15.4), in memory only.
+    var splits: [GroupID: TabSplit] = [:]
     /// Pane widths and the debounced writing of the window state (inspector, composer, widths).
     public let layout = WindowLayout()
     /// The model catalog the palette and the pane header menus offer models from; set by the app.
@@ -75,12 +77,19 @@ public final class AppModel {
         self.accounts = accounts
         self.persistence = persistence
         writer.onError = { [weak self] error in self?.lastError = error.localizedDescription }
-        sessions.onActiveSessionChanged = { [weak workspace, weak editors] id in
+        sessions.onActiveSessionChanged = { [weak self, weak workspace, weak editors] id in
             workspace?.setActiveSession(id)
             // A terminal that is focused takes the content area from an editor.
             if id != nil { editors?.deactivate() }
+            self?.syncSplit()
         }
-        editors.onActivate = { [weak sessions] _ in sessions?.conceal() }
+        editors.onActivate = { [weak self, weak sessions] _ in
+            self?.syncSplit()
+            // The terminal goes to the background, unless it stays on screen beside the editor.
+            sessions?.conceal()
+        }
+        editors.onClosed = { [weak self] _ in self?.syncSplit() }
+        sessions.onMembershipChanged = { [weak self] in self?.syncSplit() }
         editors.onFrontReleased = { [weak sessions] in
             if let id = sessions?.activeSessionID { sessions?.focus(id) }
         }
