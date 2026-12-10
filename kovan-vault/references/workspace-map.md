@@ -5,7 +5,7 @@ project: workspace
 domains: [security]
 status: scaffolded
 updated: 2026-12-10
-source_commit: e7c7adb
+source_commit: 1cc3e2e
 description: Repository root inventory — actual top-level layout, planned Xcode project and package graph, root configuration, CI, signing and distribution, Sparkle updates, performance harness, the Obsidian vault and the AI agent tooling.
 aliases: [Çalışma alanı haritası, Depo haritası]
 tags: [type/map, project/workspace]
@@ -45,8 +45,9 @@ kovan-terminal/
 ├── scripts/audit-history.py          audits a whole history (secrets, personal e-mails and home paths; with `--public`: excluded paths, identity, sign-off, message rules); masked output; allow list `scripts/audit-history.allow` — [[public-export]]
 ├── scripts/test-public-export.sh     tests both tools on a throwaway repository with seeded problems
 ├── scripts/make-app.sh               builds with SwiftPM and assembles an ad-hoc signed `build/Kovan.app` (version and build number from `Kovan.xcodeproj`; `Contents/Resources/Acknowledgements.txt` with the licences of SwiftTerm, GRDB, Inter, JetBrains Mono, Sparkle, the Monaco Editor with its third-party notices, markdown-it and DOMPurify)
-├── scripts/appcast.sh                Sparkle's pinned release tools (checksum verified, `--fetch-tools`) and the EdDSA-signed appcast for a directory of DMGs; refuses an appcast with an unsigned update — [[0020-sparkle-updates]]
+├── scripts/appcast.sh                Sparkle's pinned release tools (checksum verified, `--fetch-tools`) and the EdDSA-signed appcast for a directory of DMGs; embeds each version's notes from `packaging/release-notes/<version>.md` (`--embed-release-notes`; stops when one is missing unless `--no-release-notes`); refuses an appcast with an unsigned update — [[0020-sparkle-updates]]
 ├── packaging/homebrew/kovan.rb       the Homebrew cask, copied to the tap `ulascanerturk/homebrew-kovan` for each release
+├── packaging/release-notes/<v>.md    each version's release notes (English Markdown): embedded in the appcast for Sparkle's update window and the body of the GitHub Release; `scripts/release.sh` (dry run too) stops without the file of `MARKETING_VERSION`
 ├── scripts/cask.sh                   writes a released DMG's version and SHA-256 into the cask (refuses a pre-release or a checksum mismatch); `--tap DIR` copies it to a tap checkout
 ├── scripts/update-monaco.sh          vendors the editor tab's web code (pinned npm versions + SHA-512 integrity): Monaco into `EditorWeb/monaco/` (`min/vs` without `nls/lang`, LICENSE, ThirdPartyNotices) and markdown-it + DOMPurify into `EditorWeb/vendor/` with their licences; the only way they are refreshed — the build never downloads them — [[0021-monaco-editor-tab]]
 ├── scripts/update-feed.json          the update feed URL and EdDSA public key baked into the app (not secret; empty → no updater)
@@ -154,7 +155,7 @@ Third-party dependencies named by the design: GRDB.swift, SwiftTerm, Sparkle 2, 
 |---|---|---|
 | UI tests | pull request | critical UI flows (XCUITest) |
 | Nightly | schedule | performance; CLI-drift job that installs the latest agent CLIs and re-records fixtures ([[sdd#21.3 Adaptör sözleşme testleri]]) |
-| Release | tag `v*` | signing, notarization, DMG — exists (`release.yml`); Sparkle appcast [PLANNED] ([[ROADMAP#^f2-ops-04]]) |
+| Release | tag `v*` | signing, notarization, DMG and the Sparkle appcast with the version's release notes (`release.yml`); artefacts uploaded, publishing by hand — [[release-signing#2. Sürüm]] |
 
 ## Signing & Distribution
 
@@ -178,7 +179,7 @@ Secret names (GitHub Actions): `KOVAN_DEVELOPER_ID_P12_BASE64`, `KOVAN_DEVELOPER
 
 ## Updates
 
-Sparkle 2.10.1 ([[0020-sparkle-updates]], [[release-signing]]). The appcast lives on GitHub Pages, the DMGs on GitHub Releases; stable and beta share one appcast (`sparkle:channel` "beta" for tags with a pre-release part). `scripts/make-app.sh` embeds `Sparkle.framework` in `Contents/Frameworks` and writes `SUFeedURL` / `SUPublicEDKey` from `scripts/update-feed.json` (or `KOVAN_APPCAST_URL` / `KOVAN_SPARKLE_PUBLIC_KEY`) plus `SUEnableSystemProfiling = false`; it also drops the build machine's absolute rpaths from the executable. `release.yml` builds the appcast after the DMG (published appcast fetched first, key from `KOVAN_SPARKLE_PRIVATE_KEY`) and uploads it with the DMG. Feed: `https://ulascanerturk.github.io/projeler/kovan/appcast.xml` — the lead's personal site (its own repository, `ulascanerturk/ulascanerturk.github.io`, Astro, deployed by its own workflow) serves the appcast as a static file; public key in `scripts/update-feed.json` (matches the Keychain key, checked with `generate_keys -p`, 2026-12-10). The update check is Kovan's only network call of its own and starts only after Sparkle's permission question ([[sdd#18.2 Tehdit modeli (özet)]]).
+Sparkle 2.10.1 ([[0020-sparkle-updates]], [[release-signing]]). The appcast lives on GitHub Pages, the DMGs on GitHub Releases; stable and beta share one appcast (`sparkle:channel` "beta" for tags with a pre-release part). `scripts/make-app.sh` embeds `Sparkle.framework` in `Contents/Frameworks` and writes `SUFeedURL` / `SUPublicEDKey` from `scripts/update-feed.json` (or `KOVAN_APPCAST_URL` / `KOVAN_SPARKLE_PUBLIC_KEY`) plus `SUEnableSystemProfiling = false`; it also drops the build machine's absolute rpaths from the executable. `release.yml` builds the appcast after the DMG (published appcast fetched first, key from `KOVAN_SPARKLE_PRIVATE_KEY`, notes from `packaging/release-notes/` embedded as `<description sparkle:format="markdown">`, so the update window needs no second request) and uploads it with the DMG. Feed: `https://ulascanerturk.github.io/projeler/kovan/appcast.xml` — the lead's personal site (its own repository, `ulascanerturk/ulascanerturk.github.io`, Astro, deployed by its own workflow) serves the appcast as a static file; public key in `scripts/update-feed.json` (matches the Keychain key, checked with `generate_keys -p`, 2026-12-10). The update check is Kovan's only network call of its own and starts only after Sparkle's permission question ([[sdd#18.2 Tehdit modeli (özet)]]).
 
 ## Performance Harness
 

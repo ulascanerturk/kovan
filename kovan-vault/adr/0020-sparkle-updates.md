@@ -39,6 +39,13 @@ related: ["[[ROADMAP#^f2-ops-04]]", "[[0007-developer-id-distribution]]", "[[001
 ## Güncelleme (2026-12-10) — besleme adresi
 Lead kararı: appcast, lead'in var olan kişisel sitesinde Kovan'ın proje sayfasının altında durur: `https://ulascanerturk.github.io/projeler/kovan/appcast.xml`. O site ayrı bir depodur (`ulascanerturk/ulascanerturk.github.io`, Astro, kendi iş akışıyla yayımlanır); appcast oraya statik dosya olarak (`public/projeler/kovan/appcast.xml`) girer. Her sürümde appcast o depoda güncellenir. Genel anahtar `scripts/update-feed.json`'da.
 
+## Güncelleme (2026-12-10) — sürüm notları
+Lead isteği: güncelleme penceresi ne geldiğini söylesin. Her sürümün notu tek bir dosyadadır: `packaging/release-notes/<sürüm>.md` (İngilizce, Markdown, kısa: `**New**` / `**Fixed**` ve `- ` maddeleri; başlık ve iç içe liste yok, düz metin olarak çizilse de okunur kalsın diye).
+- `scripts/appcast.sh` notu `generate_appcast --embed-release-notes` ile öğenin içine gömer (`<description sparkle:format="markdown">`). Notlar ayrı bir adresten indirilmez; güncelleme denetimi tek ağ isteği olarak kalır.
+- Notu olmayan bir sürüm çıkmaz: `scripts/release.sh` (kuru çalıştırma da) ve `scripts/appcast.sh` dosya yoksa durur; bilerek notsuz bir appcast yalnızca `appcast.sh --no-release-notes` ile.
+- GitHub Release metni aynı dosyadan ve sabit kurulum bölümünden oluşur — [[release-signing#2. Sürüm]].
+- İmza DMG'yi kapsar, appcast'i değil: yayımlanmış bir öğeye sonradan not eklemek imzaları değiştirmez (0.1.2 böyle tamamlandı).
+
 ## Sonuçlar
 - Kovan'ın kendi başına yaptığı tek ağ çağrısı güncelleme denetimidir ve kullanıcının izniyle başlar.
 - Uygulama paketi yaklaşık 3 MB büyür (Sparkle.framework).

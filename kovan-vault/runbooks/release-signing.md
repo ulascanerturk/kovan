@@ -41,7 +41,7 @@ xcrun notarytool store-credentials kovan-notary \
 Özel anahtar kaybolursa var olan kullanıcılar yeni sürümleri doğrulayamaz; yedek zorunludur.
 
 ## 2. Sürüm
-1. Sürüm numarası: `Kovan.xcodeproj`'da `MARKETING_VERSION` (SemVer) ve `CURRENT_PROJECT_VERSION` (her sürümde artar); iki yapılandırmada aynı değer.
+1. Sürüm numarası: `Kovan.xcodeproj`'da `MARKETING_VERSION` (SemVer) ve `CURRENT_PROJECT_VERSION` (her sürümde artar); iki yapılandırmada aynı değer. Aynı commit'te sürüm notu: `packaging/release-notes/<sürüm>.md` — İngilizce, kısa, `**New**` / `**Fixed**` ve `- ` maddeleri (başlık ve iç içe liste yok). Not yoksa `release.sh` (kuru çalıştırma da, yani CI) ve `appcast.sh` durur; not appcast'e gömülür ve Sparkle'ın güncelleme penceresinde görünür — [[0020-sparkle-updates#Güncelleme (2026-12-10) — sürüm notları]].
 2. `main` temiz ve kapı geçmiş olmalı (`scripts/gate.sh`).
 3. Kimlik bilgisi olmadan zincir: `scripts/release.sh --dry-run`.
 4. Gerçek sürüm (lead onayıyla):
@@ -59,7 +59,7 @@ xcrun notarytool store-credentials kovan-notary \
       `git --git-dir build/public.git -c user.name=… -c user.email=… tag -a vX.Y.Z -m "Kovan X.Y.Z" <commit>`
    2. Etiket genel depoya push edilir; `release.yml` imzalar, notarize eder, appcast'i üretir. Yayımlanan appcast önce indirilir, eski öğeler kalır.
    3. Artefaktlar `gh run download <koşu> -D build/release-X.Y.Z` ile indirilir ve yerelde doğrulanır (`build/release/` altındaki yerel derlemeler yayımlanan DMG değildir; appcast ve cask denetimi yalnızca CI artefaktıyla yapılır): `stapler`, `spctl`, imza kimliği, Info.plist'teki besleme ve anahtar, appcast imzasının genel anahtarla `openssl` doğrulaması.
-   4. `gh release create vX.Y.Z` ile DMG ve `.sha256` yayımlanır.
+   4. `gh release create vX.Y.Z` ile DMG ve `.sha256` yayımlanır. Metin sürüm notu dosyasıdır, altına sabit kurulum bölümü eklenir ("If you have the previous version: Kovan menu → **Check for Updates…**", "### Install" adımları, macOS 14 / Apple Silicon, `shasum -a 256 -c` satırı — 0.1.2'nin metni örnektir). Appcast'teki notun da yerinde olduğuna bakılır (`<description sparkle:format="markdown">`).
    5. `appcast.xml`, lead'in sitesindeki `public/projeler/kovan/appcast.xml`'in yerine konur (ayrı depo, kendi kapısı ve iş akışı); site `main`'e push edilince yayımlanır.
    6. Homebrew tap'i güncellenir (yalnızca kararlı sürümde; betayı betik reddeder): `scripts/cask.sh build/…/Kovan-X.Y.Z.dmg --tap ../homebrew-kovan`. Değişen `packaging/homebrew/kovan.rb` Kovan'da commit'lenir. Tap'te `Casks/kovan.rb` lead kimliğiyle ve `Signed-off-by` ile commit'lenip push edilir; tap CI'ı (`brew style`, `brew audit`) yeşil olmalı. Yerelde `brew update && brew livecheck --cask ulascanerturk/kovan/kovan` yeni sürümü göstermeli (geliştirici komutudur; ardından `brew developer off`) — [[2026-12-10-chore-repo-homebrew-tap]].
 

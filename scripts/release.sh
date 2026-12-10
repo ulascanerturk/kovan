@@ -13,6 +13,8 @@
 # --dry-run signs ad hoc and skips notarization: the whole chain runs without credentials (CI, local
 # checks). Its DMG is not for distribution. A real release needs the update feed and key
 # (scripts/update-feed.json, ADR-0020); --no-updates builds one without an updater on purpose.
+# Every version needs its release notes in packaging/release-notes/<version>.md (ADR-0020); without them
+# the script stops before building, in a dry run too, so CI reports it on the commit that sets the version.
 # Output: DIR/Kovan-<version>.dmg and its .sha256 (default DIR: build/release).
 set -euo pipefail
 
@@ -54,6 +56,14 @@ cleanup() {
 }
 trap cleanup EXIT
 step() { echo "==> $1"; }
+
+# 0. The release notes of the version the project builds (MARKETING_VERSION, the same in every
+#    configuration), before anything is built.
+MARKETING="$(sed -n 's/.*MARKETING_VERSION = \([^;]*\);.*/\1/p' "$ROOT/Kovan.xcodeproj/project.pbxproj" | sort -u)"
+[ "$(printf '%s\n' "$MARKETING" | wc -l | tr -d ' ')" = 1 ] && [ -n "$MARKETING" ] ||
+  { echo "release: MARKETING_VERSION differs between configurations: $MARKETING" >&2; exit 1; }
+[ -s "$ROOT/packaging/release-notes/$MARKETING.md" ] ||
+  { echo "release: write the release notes of $MARKETING in packaging/release-notes/$MARKETING.md" >&2; exit 1; }
 
 # 1. The bundle, as for local use (version, resources, helper, acknowledgements).
 "$ROOT/scripts/make-app.sh" release "$WORK" >/dev/null

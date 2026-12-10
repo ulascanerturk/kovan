@@ -70,6 +70,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - [ ] [REVIEW NEEDED] Çok hesap kullanımına ilişkin sağlayıcı koşulları bilgi notu yazılmadı — [[domain-accounts]].
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-feat-repo-appcast-surum-notlari]] — appcast'te gömülü sürüm notları (ek ağ isteği yok); notsuz sürüm çıkmaz
 - 2026-12-10 [[2026-12-10-feat-window-layout-markdown-onizleme]] — Markdown önizlemesi: HTML DOMPurify ile temizleniyor, uzak görsel yüklenmiyor, yerel görseller yalnızca açık dosyaların klasörlerinden; web bağlantısı yalnızca tıklanınca tarayıcıda
 - 2026-12-10 [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — düzenleyici sekmesi (Monaco) ağa çıkmaz ve diske önbellek yazmaz; kullanıcı dosyasına güvenli kaydetme ve çakışma denetimi
 - 2026-12-10 [[2026-12-10-chore-repo-surum-0-1-2]] — Kovan 0.1.2 yayımlandı: düzenleyici ve Markdown önizlemesiyle ilk özellik sürümü; Sparkle ile 0.1.1 → 0.1.2 doğrulandı
@@ -79,4 +80,3 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - 2026-12-10 [[2026-12-10-docs-docs-ilk-surum-v0-1-0]] — ilk sürüm: CI'da Developer ID imzası, notarization ve EdDSA imzalı appcast uçtan uca
 - 2026-12-10 [[2026-12-10-chore-repo-ilk-genel-yayin]] — genel depo açıldı; gerçek Developer ID imzası ve notarization yerelde doğrulandı
 - 2026-12-10 [[2026-12-10-chore-repo-f2-ops-05-depo-hazirligi]] — SECURITY.md (özel güvenlik açığı bildirimi), DCO denetimi; genel geçmiş tek başlangıç commit'iyle
-- 2026-12-10 [[2026-12-10-feat-app-f2-ops-04-sparkle]] — güncelleme denetimi Sparkle ile: yalnızca yapılandırılmış paketli derlemede ve kullanıcının izniyle; EdDSA imzası zorunlu
