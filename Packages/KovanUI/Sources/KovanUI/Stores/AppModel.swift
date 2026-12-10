@@ -16,8 +16,10 @@ public final class AppModel {
     public let accounts: AccountStore
     /// Files open in editor tabs (design §15.9).
     public let editors = EditorStore()
-    /// Whether the inspector is shown.
+    /// Whether the inspector (the right panel) is shown.
     public var isInspectorVisible = true { didSet { layout.scheduleSave() } }
+    /// Whether the sidebar (the left panel) is shown.
+    public var isSidebarVisible = true { didSet { layout.scheduleSave() } }
     /// The tab the inspector shows.
     public var inspectorTab: InspectorTab = .session { didSet { layout.scheduleSave() } }
     /// Pane widths and the debounced writing of the window state (inspector, composer, widths).
@@ -46,6 +48,8 @@ public final class AppModel {
     @ObservationIgnored public var onOpenAccounts: (@MainActor () -> Void)?
     /// Shows or hides the inspector pane; set by the window controller, which owns the split view.
     @ObservationIgnored public var onToggleInspector: (@MainActor () -> Void)?
+    /// Shows or hides the sidebar pane; set by the window controller, which owns the split view.
+    @ObservationIgnored public var onToggleSidebar: (@MainActor () -> Void)?
 
     @ObservationIgnored private let persistence: PersistencePorts?
     @ObservationIgnored private let writer = PersistenceWriter()
@@ -113,13 +117,14 @@ public final class AppModel {
         await sessions.shutdown()
     }
 
-    /// Applies the window state of the last launch: the record's inspector and sidebar width, the
-    /// composer and the inspector width from the preferences store.
+    /// Applies the window state of the last launch: the record's inspector and sidebar width; the
+    /// sidebar's visibility, the inspector width and tab from the preferences store.
     private func restoreLayout(from record: WorkspaceRecord) {
         layout.isRestoring = true
         defer { layout.isRestoring = false }
         let preferences = layout.preferences?.load()
         isInspectorVisible = record.inspectorOpen
+        isSidebarVisible = preferences?.sidebarVisible ?? true
         layout.restore(sidebar: record.sidebarWidth, inspector: preferences?.inspectorWidth)
         inspectorTab = preferences?.inspectorTab ?? .session
         layout.onRestored?()
@@ -128,7 +133,8 @@ public final class AppModel {
     private func saveLayout() {
         workspace.setLayout(sidebarWidth: layout.sidebarWidth, inspectorOpen: isInspectorVisible)
         layout.preferences?.save(
-            WindowPreferences(inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab))
+            WindowPreferences(
+                inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible))
     }
 
     // MARK: Reading
@@ -197,9 +203,14 @@ public final class AppModel {
         newShellTab(in: group)
     }
 
-    /// Shows or hides the inspector.
+    /// Shows or hides the inspector (⌥⌘I, the title bar button).
     public func toggleInspector() {
         onToggleInspector?()
+    }
+
+    /// Shows or hides the sidebar (⌘0, the title bar button).
+    public func toggleSidebar() {
+        onToggleSidebar?()
     }
 
     /// Focuses the n-th session in sidebar order (1-based).

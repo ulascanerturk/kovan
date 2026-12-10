@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The 48-point title bar: app name and workspace, the ⌘K search button, split and "new agent".
-/// The window's traffic lights sit in the reserved space at the leading edge. The empty area behaves like a
+/// The 48-point title bar: the sidebar toggle, app name and workspace, the ⌘K search button, split,
+/// "new agent" and the inspector toggle. The window's traffic lights sit in the reserved space at the
+/// leading edge. The empty area behaves like a
 /// system title bar: it moves the window and a double click zooms it (``TitlebarDragArea``).
 public struct TitlebarView: View {
     @Environment(AppModel.self) private var model
@@ -13,6 +14,10 @@ public struct TitlebarView: View {
     public var body: some View {
         HStack(spacing: KovanSpace.s4) {
             Color.clear.frame(width: 60)
+            PanelToggleButton(
+                icon: .sidebar, isShown: model.isSidebarVisible, showKey: "titlebar.showSidebar",
+                hideKey: "titlebar.hideSidebar", shortcut: "⌘0"
+            ) { model.toggleSidebar() }
             HStack(spacing: KovanSpace.s2) {
                 KovanLockup(markHeight: 20)
                 Text(verbatim: model.workspace.workspaceName)
@@ -47,6 +52,11 @@ public struct TitlebarView: View {
                     }
                 }
                 .buttonStyle(KovanButtonStyle(kind: .primary, size: .sm))
+
+                PanelToggleButton(
+                    icon: .inspector, isShown: model.isInspectorVisible, showKey: "titlebar.showInspector",
+                    hideKey: "titlebar.hideInspector", shortcut: "⌥⌘I"
+                ) { model.toggleInspector() }
             }
         }
         .font(KovanFont.interface(13))
@@ -80,5 +90,27 @@ public struct TitlebarView: View {
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
+    }
+}
+
+/// A title bar button that shows or hides a side panel: selected while the panel is shown; the tooltip
+/// says what a click does and the shortcut that does the same.
+private struct PanelToggleButton: View {
+    let icon: KovanIcon
+    let isShown: Bool
+    let showKey: String
+    let hideKey: String
+    let shortcut: String
+    let action: () -> Void
+
+    var body: some View {
+        let key = isShown ? hideKey : showKey
+        Button(action: action) {
+            IconView(icon)
+        }
+        .buttonStyle(KovanIconButtonStyle(kind: .ghost, isOn: isShown))
+        .help(Text(verbatim: "\(Strings.text(key)) (\(shortcut))"))
+        .accessibilityLabel(Text(kv: key))
+        .accessibilityAddTraits(isShown ? [.isSelected] : [])
     }
 }

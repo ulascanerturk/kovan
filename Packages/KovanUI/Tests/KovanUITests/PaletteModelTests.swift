@@ -183,6 +183,8 @@ struct PaletteModelTests {
         let model = fixture.model
         var inspectorToggles = 0
         model.onToggleInspector = { inspectorToggles += 1 }
+        var sidebarToggles = 0
+        model.onToggleSidebar = { sidebarToggles += 1 }
         palette.setScope(.commands)
 
         func run(_ title: String) throws {
@@ -193,6 +195,8 @@ struct PaletteModelTests {
 
         try run(Strings.text("palette.command.toggleInspector"))
         #expect(inspectorToggles == 1)
+        try run(Strings.text("palette.command.toggleSidebar"))
+        #expect(sidebarToggles == 1)
 
         try run(Strings.format("palette.command.goToTab", 3))
         #expect(model.sessions.activeSession?.meta.title == "PR #482 inceleme")

@@ -6,7 +6,7 @@ import SwiftUI
 /// Owns the single main window: a custom 48-point title bar, the split view with sidebar, content and
 /// inspector, and the status bar.
 @MainActor
-final class MainWindowController: NSWindowController, NSWindowDelegate {
+final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
     private let model: AppModel
     private let mainViewController: MainViewController
     private var paletteController: PaletteController?
@@ -51,6 +51,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         model.onOpenAccounts = { [weak self] in self?.openAccounts() }
         model.onOpenTerminalSettings = { [weak self] id in self?.openTerminalSettings(for: id) }
         model.onToggleInspector = { [weak self] in self?.toggleInspector(nil) }
+        model.onToggleSidebar = { [weak self] in self?.toggleSidebar(nil) }
         model.layout.onRestored = { [weak self] in self?.mainViewController.applyLayout() }
     }
 
@@ -145,6 +146,21 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         mainViewController.toggleSidebar()
     }
 
+    /// The View menu names what the panel items will do: "Hide" while the panel is shown, "Show" otherwise.
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        switch menuItem.action {
+        case #selector(toggleSidebar(_:)):
+            menuItem.title = KovanStrings.text(
+                model.isSidebarVisible ? "menu.view.hideSidebar" : "menu.view.showSidebar")
+        case #selector(toggleInspector(_:)):
+            menuItem.title = KovanStrings.text(
+                model.isInspectorVisible ? "menu.view.hideInspector" : "menu.view.showInspector")
+        default:
+            break
+        }
+        return true
+    }
+
     /// Centres the close, minimise and zoom buttons in the taller custom title bar.
     private func layoutTrafficLights() {
         guard let window else { return }
@@ -227,7 +243,9 @@ final class MainViewController: NSViewController {
         sidebar.minimumThickness = KovanMetrics.sidebarMinWidth
         sidebar.maximumThickness = KovanMetrics.sidebarMaxWidth
         sidebar.holdingPriority = .defaultLow + 10
-        sidebar.canCollapse = false
+        // The sidebar is hidden with ⌘0 or the title bar button; a split view item only collapses when
+        // it may.
+        sidebar.canCollapse = true
 
         let content = NSSplitViewItem(viewController: hosting(ContentAreaView().environment(model)))
         content.minimumThickness = 420
@@ -248,24 +266,32 @@ final class MainViewController: NSViewController {
             object: splitView)
     }
 
-    /// Reports the pane widths after a divider drag; the model debounces the write.
+    /// Reports the pane widths after a divider drag; the model debounces the write. A panel the user
+    /// collapsed by dragging its divider counts as hidden.
     @objc private func splitViewDidResize(_ notification: Notification) {
         guard !isApplyingLayout, hasAppliedLayout else { return }
+        if let sidebarItem, model.isSidebarVisible == sidebarItem.isCollapsed {
+            model.isSidebarVisible = !sidebarItem.isCollapsed
+        }
+        if let inspectorItem, model.isInspectorVisible == inspectorItem.isCollapsed {
+            model.isInspectorVisible = !inspectorItem.isCollapsed
+        }
+        let sidebarWidth = sidebarItem.flatMap { $0.isCollapsed ? nil : $0.viewController.view.frame.width }
         let inspectorWidth = inspectorItem.flatMap { $0.isCollapsed ? nil : $0.viewController.view.frame.width }
-        model.layout.setWidths(
-            sidebar: sidebarItem.map { Double($0.viewController.view.frame.width) },
-            inspector: inspectorWidth.map(Double.init))
+        model.layout.setWidths(sidebar: sidebarWidth.map(Double.init), inspector: inspectorWidth.map(Double.init))
     }
 
-    /// Puts the split view into the stored state: inspector open or closed, sidebar and inspector width.
+    /// Puts the split view into the stored state: sidebar and inspector open or closed, their widths.
     func applyLayout() {
-        guard let inspectorItem, isViewLoaded else { return }
+        guard let inspectorItem, let sidebarItem, isViewLoaded else { return }
         isApplyingLayout = true
         defer {
             isApplyingLayout = false
             hasAppliedLayout = true
         }
         let splitView = splitController.splitView
+        // Both open first, so the dividers can be put where the stored widths say.
+        sidebarItem.isCollapsed = false
         inspectorItem.isCollapsed = false
         splitView.layoutSubtreeIfNeeded()
         splitView.setPosition(CGFloat(model.layout.sidebarWidth), ofDividerAt: 0)
@@ -273,6 +299,7 @@ final class MainViewController: NSViewController {
             splitView.bounds.width - CGFloat(model.layout.inspectorWidth) - splitView.dividerThickness,
             ofDividerAt: 1)
         inspectorItem.isCollapsed = !model.isInspectorVisible
+        sidebarItem.isCollapsed = !model.isSidebarVisible
         splitView.layoutSubtreeIfNeeded()
     }
 
@@ -290,7 +317,9 @@ final class MainViewController: NSViewController {
 
     func toggleSidebar() {
         guard let sidebarItem else { return }
-        sidebarItem.animator().isCollapsed = !sidebarItem.isCollapsed
+        let shows = sidebarItem.isCollapsed
+        sidebarItem.animator().isCollapsed = !shows
+        model.isSidebarVisible = shows
     }
 
     func toggleInspector() {

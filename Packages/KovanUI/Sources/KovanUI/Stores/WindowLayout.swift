@@ -15,11 +15,14 @@ public struct WindowPreferences: Equatable, Sendable {
     public var inspectorWidth: Double
     /// The inspector tab shown last.
     public var inspectorTab: InspectorTab
+    /// Whether the sidebar is shown. The inspector's visibility lives in the workspace record.
+    public var sidebarVisible: Bool
 
     /// Creates the preferences.
-    public init(inspectorWidth: Double, inspectorTab: InspectorTab = .session) {
+    public init(inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
+        self.sidebarVisible = sidebarVisible
     }
 }
 
@@ -54,12 +57,15 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         else { return nil }
         return WindowPreferences(
             inspectorWidth: stored.inspectorWidth.flatMap { $0 > 0 ? $0 : nil } ?? Double(KovanMetrics.inspectorWidth),
-            inspectorTab: stored.inspectorTab.flatMap(InspectorTab.init(rawValue:)) ?? .session)
+            inspectorTab: stored.inspectorTab.flatMap(InspectorTab.init(rawValue:)) ?? .session,
+            sidebarVisible: stored.sidebarVisible ?? true)
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
     public func save(_ preferences: WindowPreferences) {
-        let stored = Stored(inspectorWidth: preferences.inspectorWidth, inspectorTab: preferences.inspectorTab.rawValue)
+        let stored = Stored(
+            inspectorWidth: preferences.inspectorWidth, inspectorTab: preferences.inspectorTab.rawValue,
+            sidebarVisible: preferences.sidebarVisible)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -71,6 +77,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var inspectorWidth: Double?
         /// Absent in files of versions before the explorer; an unknown value falls back to the session tab.
         var inspectorTab: String?
+        /// Absent in files of versions before the panel toggles: the sidebar is shown.
+        var sidebarVisible: Bool?
     }
 }
 

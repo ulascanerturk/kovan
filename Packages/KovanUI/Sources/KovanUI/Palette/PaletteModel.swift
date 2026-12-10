@@ -220,6 +220,7 @@ public final class PaletteModel {
         case .newGroup: app.newGroupWithShellTab()
         case .closeTab: app.closeActiveSession()
         case .toggleInspector: app.toggleInspector()
+        case .toggleSidebar: app.toggleSidebar()
         case .goToTab(let position): app.focusSession(at: position)
         }
     }

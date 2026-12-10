@@ -4,8 +4,8 @@ type: map
 project: app
 domains: [window-layout, palette, approval, settings, purpose, accounts, session-state, terminal-core]
 status: scaffolded
-updated: 2026-12-10
-source_commit: 7b0e79f
+updated: 2026-12-11
+source_commit: 9a051c5
 description: Inventory of the macOS app target (App/) and KovanUI — window regions, stores and services, views, AppKit bridges, shortcuts, palette, design tokens, localisation, accessibility. Not scaffolded; all entries planned from the SDD.
 aliases: [Uygulama haritası, UI haritası]
 tags: [type/map, project/app]
@@ -85,14 +85,14 @@ From [[sdd#15.1 Pencere yapısı (tasarımla eşleme)]]; values from the main-wi
 | Region | View / controller | Framework | Size | Status | Domain |
 |---|---|---|---|---|---|
 | Window | `MainWindowController` + `MainViewController` (`NSSplitViewController` between title bar and status bar) | AppKit | 1440 × 900 default, min 960 × 600 | implemented | [[domain-window-layout]] |
-| Titlebar | `TitlebarView` — `KovanLockup` (mark + wordmark), workspace, ⌘K button, split, "Yeni ajan"; `TitlebarDragArea` behind the controls (drag moves the window, double click zooms) | SwiftUI in `NSHostingView` | 48 pt | implemented; split has no action yet | [[domain-window-layout]] |
+| Titlebar | `TitlebarView` — sidebar toggle (`PanelToggleButton`, `sidebar` icon) after the traffic lights, `KovanLockup` (mark + wordmark), workspace, ⌘K button, split, "Yeni ajan", inspector toggle (`inspector` icon); a toggle is `KovanIconButtonStyle(isOn:)` — selected surface while its panel is shown, tooltip "… gizle (⌘0)"; `TitlebarDragArea` behind the controls (drag moves the window, double click zooms) | SwiftUI in `NSHostingView` | 48 pt | implemented ([[ROADMAP#^f3-ui-11]]); split has no action yet | [[domain-window-layout]] |
 | Sidebar | `SidebarView` — filter chips, groups, session rows, group actions | SwiftUI | 288 pt (220–420) | implemented in SwiftUI; `NSOutlineView`, drag and drop and rename are [PLANNED] ([[ROADMAP#^f1-ui-04]]) | [[domain-window-layout]] |
 | Tab strip | `TabStripView` — the group's terminals, then its editor tabs (`EditorTabButton`: code icon, file name, × on hover / in front, a dot while unsaved) | SwiftUI | 40 pt | implemented; drag and drop of terminal tabs | [[domain-window-layout]] |
 | Editor tab | `EditorPaneView` — 64-pt header (code tile, file name, "Kaydedilmedi", directory; for Markdown the "Düzenle / Bölünmüş / Önizleme" picker (`PreviewModePicker`); language, `Sat n, Süt n`, "Kaydet ⌘S"), the notice line (changed on disk: "Üzerine yaz" / "Diskten yükle"; save failed; editor restarted), then `EditorHostView` → `EditorContainerView` holding the window's one `EditorWebView` (Monaco); loading / failure states ("Varsayılan uygulamayla aç", "Sekmeyi kapat") | SwiftUI + AppKit (`WKWebView`) | fills the content area | implemented ([[0021-monaco-editor-tab]], [[ROADMAP#^f3-ui-08]]) | [[domain-window-layout]] |
 | Pane header | `PaneHeaderView` — purpose tile, title, `StatusPill`, directory and branch, model and account controls | SwiftUI | 64 pt | implemented; the model and account menus are display-only | [[domain-accounts]] |
 | Terminal surface | `TerminalHostView` → `TerminalContainerView` embedding the engine's surface | AppKit | flexible, insets 20 / 24 / 12 / 24 | implemented | [[domain-terminal-core]] |
 | Assistant | `AssistantPanelView` in the inspector; input is `ComposerTextView` (AppKit text view: ⏎ sends, ⇧⏎ newline, esc back to the terminal) | SwiftUI + AppKit | fills the inspector below the context section | implemented ([[0015-side-assistant-headless-cli]]); streaming answers [PLANNED] | [[domain-window-layout]] |
-| Inspector | `InspectorView` — a 40-pt tab bar (`InspectorTabBar`: honey underline, strong ink for the chosen tab) over "Oturum" (session, context window, side assistant) or "Gezgin" (`ExplorerView`); `AppModel.inspectorTab`, kept in `window.json` | SwiftUI in `NSSplitViewItem` | 300 pt (260–420), ⌥⌘I | implemented | [[domain-window-layout]] |
+| Inspector | `InspectorView` (collapsible: ⌥⌘I, title bar toggle, or dragging its divider shut — `AppModel.isInspectorVisible`, kept in the workspace record) — a 40-pt tab bar (`InspectorTabBar`: honey underline, strong ink for the chosen tab) over "Oturum" (session, context window, side assistant) or "Gezgin" (`ExplorerView`); `AppModel.inspectorTab`, kept in `window.json` | SwiftUI in `NSSplitViewItem` | 300 pt (260–420), ⌥⌘I | implemented | [[domain-window-layout]] |
 | Explorer | `ExplorerView` — header (root folder name, path or `destination:path`, SSH badge, refresh), the tree as a lazy list of 24-pt rows (12 pt indent per level, chevron, `folder` / `docs` icon, hidden names in secondary ink, symlinks in italics), the remote consent card, loading / empty / failure / truncated notes; click toggles a folder; a click on a local file opens it in an editor tab (the list keeps the keyboard), a double click or ⏎ / space also gives the editor the keyboard ([[0021-monaco-editor-tab]]); context menu: copy path, insert path in terminal, open in editor, open with the default app, reveal in Finder (local); esc gives the keyboard to the editor in front, otherwise the terminal; the SSH badge names the listing user (`SSH · root · sudo`); the user-switch card ("root olarak listele" / "dev olarak devam et", trying, failure). `ExplorerTreeList` is focusable: ↑ ↓, → expand / enter, ← collapse / parent, ⏎ / space open, Home / End, Page Up / Down, esc back to the terminal; a click focuses it; the focused selection has a `lineSelected` outline and is kept in view (`ScrollViewReader`) | SwiftUI (`onKeyPress`, macOS 14) | fills the inspector | implemented ([[0016-remote-explorer-over-ssh]], [[ROADMAP#^f3-ui-07]]) | [[domain-window-layout]] |
 | Status bar | `StatusBarView` | SwiftUI | 28 pt | implemented | [[domain-session-state]] |
 | Command palette | `PaletteView` + `PaletteModel` in an overlay owned by `App/PaletteController` | SwiftUI in a full-window `NSHostingView` | 640-pt panel over a scrim | implemented for terminals and commands; model and account scopes show an empty state | [[domain-palette]] |
@@ -192,7 +192,7 @@ Menu commands are built in `App/MainMenu.swift` (selectors in `AppCommands`, imp
 | ⌘⇧M / ⌘⇧A | Switch model (`palette.models`) / account (`palette.accounts`) | implemented |
 | ⌘⇧N | New tab group | implemented |
 | ⌘, | Accounts | implemented |
-| ⌥⌘I / ⌘0 | Toggle inspector / sidebar | implemented |
+| ⌥⌘I / ⌘0 | Toggle inspector / sidebar — `AppModel.toggleInspector()` / `toggleSidebar()` → `MainWindowController` (`onToggleInspector` / `onToggleSidebar`); the View menu items read "Sağ Paneli Gizle / Göster", "Kenar Çubuğunu Gizle / Göster" (`validateMenuItem`); also title bar buttons and palette commands. A panel dragged shut counts as hidden; the sidebar's visibility is `WindowPreferences.sidebarVisible` | implemented ([[ROADMAP#^f3-ui-11]]) |
 | ⌘⇧U | Next session waiting for the user: approvals first, then questions; opens a collapsed group; beeps when nothing waits — `AppModel.focusNextWaiting()` | implemented |
 | ⌘D / ⌘⇧D | Split vertically / horizontally | `[PLANNED]` (phase 2) |
 | ⌘F / ⌘G / ⌘⇧G / ⌘E | Find, find next / previous, use selection for find — the standard find actions (`performFindPanelAction:`), answered by the engine's surface with its own find bar | implemented |

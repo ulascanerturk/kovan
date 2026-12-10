@@ -3,7 +3,7 @@ title: Kovan
 type: moc
 project: shared
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: Kasanın giriş noktası — alt projeler ve haritaları, 11 alan notu, tasarım ve planlama notları, kararlar ve son çalışma.
 aliases: [Ana Sayfa, Home]
 tags: [type/moc]
@@ -72,6 +72,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[record-hook-fixtures|Hook fikstürü kaydı]] — gerçek Claude Code / Codex hook yüklerini arındırılmış sözleşme fikstürüne çevirme (F0-AGT-01/02)
 
 ## Son çalışma
+- [[2026-12-11-feat-window-layout-panel-gizle-goster]] — **F3-UI-11**: sol ve sağ panel başlık çubuğundaki düğmelerle, ⌘0 / ⌥⌘I ve menüden gizlenip gösteriliyor; sidebar'ın görünürlüğü `window.json`'da
 - [[2026-12-10-feat-repo-appcast-surum-notlari]] — **Appcast'te sürüm notları**: `packaging/release-notes/<sürüm>.md` Sparkle penceresinde; 0.1.2 notu yayındaki appcast'e eklendi
 - [[2026-12-10-chore-repo-surum-0-1-2]] — **Kovan 0.1.2 yayımlandı**: Gezgin'den dosya düzenleyici, Markdown önizlemesi, paletten açık dosyalar; GitHub Release, appcast, tap 0.1.2; Sparkle ile 0.1.1 → 0.1.2 doğrulandı
 - [[2026-12-10-feat-palette-acik-dosyalar]] — **F3-UI-10**: ⌘K paletinde açık dosyalar ("Dosyaya geç" bölümü, "Dosyalar" kapsamı); F3-UI-08 / 09 elle doğrulandı

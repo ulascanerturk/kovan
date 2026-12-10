@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [window-layout]
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: Çalışma alanı, sekme grupları ağacı (sidebar), sekme şeridi, bölmeler, inspector, durum çubuğu, composer ve düzenin geri yüklenmesi.
 aliases: [Sidebar, Sekme grubu, Çalışma alanı, Bölme, Inspector]
 tags: [type/domain, domain/window-layout]
@@ -64,6 +64,7 @@ Oturum satırları `session` tablosundan gelir ([[domain-session-state]]). Ayrı
 - [ ] [REVIEW NEEDED] Çalışma alanı tekil mi (v1'de tek pencere) yoksa birden çok çalışma alanı mı destekleniyor, tasarımda açık değil.
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-feat-window-layout-panel-gizle-goster]] — sol ve sağ panel başlık çubuğundaki düğmelerle, ⌘0 / ⌥⌘I ve menüden gizlenip gösteriliyor; görünürlük yeniden açılışta geri geliyor
 - 2026-12-10 [[2026-12-10-feat-palette-acik-dosyalar]] — ⌘K ile açık dosyaya geçiş (başka gruptaki dosya şeridi o gruba geçirir); editör öndeyken sidebar'da seçili terminale tıklamak terminali geri getiriyor
 - 2026-12-10 [[2026-12-10-feat-window-layout-markdown-onizleme]] — Markdown dosyalarında Düzenle / Bölünmüş / Önizleme ve ⇧⌘V; önizleme yazarken güncelleniyor ve editörün kaydırmasını izliyor
 - 2026-12-10 [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — Gezgin'de tıklanan dosya sekme grubunda düzenleyici sekmesi olarak açılıyor (Monaco, VS Code tarzı; ⌘S ile kaydetme, çakışma denetimi)
@@ -73,4 +74,3 @@ Oturum satırları `session` tablosundan gelir ([[domain-session-state]]). Ayrı
 - 2026-12-09 [[2026-12-09-fix-repo-xcode-embed-kovan-hook]] — inspector'da model ve bağlamın boş kalmasının asıl nedeni: Xcode paketinde `kovan-hook` yoktu
 - 2026-12-09 [[2026-12-09-fix-window-layout-inspector-oturum-bilgileri]] — inspector'da model, branch ve bağlam penceresi doluyor
 - 2026-12-09 [[2026-12-09-fix-repo-bundle-date-script-sandbox]] — Xcode derlemesini kıran betik sandbox hatası giderildi; Dock ikonu düzeltmesi sandbox içinde çalışıyor
-- 2026-12-09 [[2026-12-09-fix-repo-dock-icon-bundle-date]] — Dock ikonu: her Xcode derlemesi paketin tarihini yeniliyor (Dock önbelleği)

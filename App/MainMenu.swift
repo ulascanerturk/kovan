@@ -116,9 +116,10 @@ enum MainMenu {
                 "menu.view.markdownPreview", #selector(AppCommands.toggleMarkdownPreview(_:)), "v",
                 modifiers: [.command, .shift]),
             .separator(),
-            item("menu.view.toggleSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
+            // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
+            item("menu.view.hideSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
             item(
-                "menu.view.toggleInspector", #selector(MainWindowController.toggleInspector(_:)), "i",
+                "menu.view.hideInspector", #selector(MainWindowController.toggleInspector(_:)), "i",
                 modifiers: [.command, .option]),
             item(
                 "menu.view.fullScreen", #selector(NSWindow.toggleFullScreen(_:)), "f", modifiers: [.command, .control]),

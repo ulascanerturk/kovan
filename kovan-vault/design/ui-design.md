@@ -4,7 +4,7 @@ type: design
 project: app
 domains: [window-layout, palette, purpose, accounts, session-state, settings]
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: Görsel doğruluk kaynakları — birincil kaynak Design/design-system/ (Claude Design System dışa aktarımı - token'lar, bileşenler, ikonlar, logo, uygulama ikonu); Design/ altındaki üç eski tasarım tuvali yerleşim referansı olarak kalır.
 aliases: [Görsel tasarım, Tasarım tuvali, Maketler, Tasarım sistemi]
 tags: [type/design, project/app]
@@ -79,6 +79,8 @@ Karşılaştırma görüntüsü (demo çalışma alanı, yazılım çizimi): ![[
 - **Onay kartı — karar düğmeleri (2026-12-09):** hook yanıt beklerken iki düğme ("Evet, çalıştır", "Hayır, başka yol dene"); "Bu oturumda hep izin ver" ve ⏎ / esc kısayolları yok. — [[2026-12-09-feat-f2-ui-02-karttan-karar]]
 
 - **2026-12-09 — Sağ panel ve composer ([[0015-side-assistant-headless-cli|ADR-0015]]).** Lead isteğiyle: terminalin altındaki composer kaldırıldı; sağ panelden "Amaç ve sekme ikonu" ile "Hesaplar" bölümleri çıkarıldı, yerine "Asistan" bölümü geldi (![[2026-12-09-asistan-paneli-demo.png]]); bölme başlığındaki "…" düğmesi dişli oldu ve terminal ayarları penceresini açıyor (![[2026-12-09-terminal-ayarlari-demo.png]]). Maketler bu üç noktada artık uygulamadan farklı.
+
+- **2026-12-11 — Panel düğmeleri ([[ROADMAP#^f3-ui-11]]).** Başlık çubuğuna iki ghost ikon düğmesi eklendi: trafik ışıklarının yanında sidebar (`sidebar` ikonu), "Yeni ajan"ın sağında sağ panel (`inspector` ikonu). Açık paneli gösteren düğme `surface-selected` zemin ve `ink` rengindedir (makette yok; DS'nin ghost IconButton'ına "açık" durumu eklendi). ![[2026-12-11-panel-dugmeleri-demo.png]]
 
 - **2026-12-09 — Tasarım sistemine uyum.** Bütün arayüz `Design/design-system/` değerlerine çekildi (![[2026-12-09-tasarim-sistemi-demo.png]]). Bilinçli kararlar: yalnızca koyu tema (açık tema Faz 3); asistan panelinin gönder düğmesi bal `IconButton primary` (DS'nin composer gönder istisnası); palette eşleşen harfler bal yerine `ink-strong` + alt çizgi; overlay başlık ve boş durum ikonlarındaki süs balı kaldırıldı; onay kartı düğmelerinde ⏎ / esc kısayol işareti yok (kart bu tuşları dinlemiyor); eski 26 / 28 / 38 pt düğme yükseklikleri 32 / 36'ya çekildi; terminal ANSI paleti Kovan'ın kendi paleti (DS tanımlamıyor); light / tinted uygulama ikonu varyantları macOS varlık kataloğunda desteklenmediği için kullanılmadı. Kayıtlı `account.peach` ve `account.lilac` renkleri `apricot` ve `sage` olarak çizilir. — [[2026-12-09-feat-app-design-system-alignment]]
 

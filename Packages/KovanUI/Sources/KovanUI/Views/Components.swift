@@ -268,6 +268,9 @@ struct KovanIconButtonStyle: ButtonStyle {
 
     var kind: Kind = .ghost
     var size: Size = .md
+    /// A toggle that is on (a panel that is shown): the selected surface and full ink, like a hovered
+    /// button at rest. Only for `ghost`.
+    var isOn = false
 
     func makeBody(configuration: Configuration) -> some View {
         StyledLabel(configuration: configuration, style: self)
@@ -285,11 +288,12 @@ struct KovanIconButtonStyle: ButtonStyle {
             let hot = hovering || configuration.isPressed
             configuration.label
                 .foregroundStyle(
-                    style.kind == .primary ? KovanColor.onHoney : (hot ? KovanColor.ink : KovanColor.inkSecondary)
+                    style.kind == .primary
+                        ? KovanColor.onHoney : (hot || style.isOn ? KovanColor.ink : KovanColor.inkSecondary)
                 )
                 .frame(width: side, height: side)
                 .background(
-                    style.kind == .primary ? KovanColor.honey : (hot ? KovanColor.surfaceHover : .clear), in: shape
+                    style.kind == .primary ? KovanColor.honey : (hot ? KovanColor.surfaceHover : restFill), in: shape
                 )
                 .overlay {
                     shape.strokeBorder(
@@ -302,6 +306,10 @@ struct KovanIconButtonStyle: ButtonStyle {
                 .onHover { hovering = $0 }
                 .kovanPointerCursor()
                 .kovanFocusRing(radius: style.size.radius)
+        }
+
+        private var restFill: Color {
+            style.isOn && style.kind == .ghost ? KovanColor.surfaceSelected : .clear
         }
     }
 }

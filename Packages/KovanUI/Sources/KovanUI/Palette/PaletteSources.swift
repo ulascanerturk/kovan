@@ -67,6 +67,7 @@ struct CommandItemSource: PaletteItemSource {
             commands.append(CommandSpec(.nextWaiting, "palette.command.nextWaiting", .shieldAlert, "⌘⇧U"))
         }
         commands.append(CommandSpec(.openAccounts, "palette.command.accounts", .settings, "⌘,"))
+        commands.append(CommandSpec(.toggleSidebar, "palette.command.toggleSidebar", .sidebar, "⌘0"))
         commands.append(CommandSpec(.toggleInspector, "palette.command.toggleInspector", .inspector, "⌥⌘I"))
 
         var items = commands.map { spec in

@@ -4,7 +4,7 @@ type: design
 project: shared
 domains: [window-layout, terminal-core, agent-adapters, event-bridge, session-state, purpose, accounts, approval, palette, settings, security]
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: Yazılım tasarım dokümanı — gereksinimler, mimari, ADR-001…008, alan modeli, SQLite şeması, adaptör ve IPC sözleşmeleri, durum makinesi, UI mimarisi, yol haritası ve açık sorular için doğruluk kaynağı.
 aliases: [SDD, Yazılım Tasarım Dokümanı, Tasarım dokümanı]
 tags: [type/design]
@@ -1163,13 +1163,13 @@ Inspector'daki "Hesap kullanımı" ve "Bağlam penceresi" yalnızca **CLI'ın sa
 
 | Bölge | Boyut (varsayılan) | Uygulama |
 |---|---|---|
-| Başlık çubuğu | 48 pt | `NSWindow` `titlebarAppearsTransparent`, `fullSizeContentView`; SwiftUI `TitlebarAccessory`: uygulama adı + çalışma alanı, ortada ⌘K arama düğmesi, sağda böl ve "Yeni ajan" |
-| Sidebar | 288 pt (220–420 ayarlanabilir) | `NSSplitViewItem(sidebarWithViewController:)`; içerik SwiftUI |
+| Başlık çubuğu | 48 pt | `NSWindow` `titlebarAppearsTransparent`, `fullSizeContentView`; SwiftUI `TitlebarAccessory`: trafik ışıklarının yanında sidebar düğmesi, uygulama adı + çalışma alanı, ortada ⌘K arama düğmesi, sağda böl, "Yeni ajan" ve sağ panel düğmesi (2026-12-11, [[ROADMAP#^f3-ui-11]]; panel açıkken düğme seçili) |
+| Sidebar | 288 pt (220–420 ayarlanabilir), ⌘0 ya da başlık çubuğu düğmesiyle gizlenir | `NSSplitViewItem(sidebarWithViewController:)`; içerik SwiftUI; görünürlüğü pencere tercihlerinde (`window.json`) |
 | Sekme şeridi | 40 pt | SwiftUI `ScrollView(.horizontal)` + sürükle-bırak |
 | Bölme başlığı | 64 pt | SwiftUI; model ve hesap açılır düğmeleri |
 | Terminal yüzeyi | esnek | AppKit `TerminalSurfaceView` (Metal katmanı) |
 | Hızlı giriş (composer) | 96 pt, gizlenebilir | SwiftUI `TextEditor` + gönder |
-| Inspector | 300 pt, ⌥⌘I ile aç/kapa | `NSSplitViewItem(inspectorWithViewController:)`; iki sekme (2026-12-10): "Oturum" (oturum, bağlam, yan asistan) ve "Gezgin" (çalışma dizininin ağacı; ssh'ta onayla uzak dizin) — [[0016-remote-explorer-over-ssh]] |
+| Inspector | 300 pt, ⌥⌘I ya da başlık çubuğu düğmesiyle aç/kapa (görünürlüğü çalışma alanı kaydında) | `NSSplitViewItem(inspectorWithViewController:)`; iki sekme (2026-12-10): "Oturum" (oturum, bağlam, yan asistan) ve "Gezgin" (çalışma dizininin ağacı; ssh'ta onayla uzak dizin) — [[0016-remote-explorer-over-ssh]] |
 | Durum çubuğu | 28 pt | SwiftUI |
 
 ### 15.2 Sidebar uygulaması

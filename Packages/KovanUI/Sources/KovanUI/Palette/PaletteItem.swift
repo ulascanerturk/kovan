@@ -65,6 +65,7 @@ public enum PaletteCommand: Hashable, Sendable {
     case nextWaiting
     case closeTab
     case toggleInspector
+    case toggleSidebar
     /// Jump to the n-th session in sidebar order (1-based).
     case goToTab(Int)
 }

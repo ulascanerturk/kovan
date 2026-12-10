@@ -4288,6 +4288,40 @@
         }
       }
     },
+    "menu.view.hideInspector" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Inspector"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ Paneli Gizle"
+          }
+        }
+      }
+    },
+    "menu.view.hideSidebar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Sidebar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar Çubuğunu Gizle"
+          }
+        }
+      }
+    },
     "menu.view.markdownPreview" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4301,6 +4335,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markdown Önizlemesi"
+          }
+        }
+      }
+    },
+    "menu.view.showInspector" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Inspector"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ Paneli Göster"
+          }
+        }
+      }
+    },
+    "menu.view.showSidebar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Sidebar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar Çubuğunu Göster"
           }
         }
       }
@@ -4352,40 +4420,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hızlı Girişi Göster ya da Gizle"
-          }
-        }
-      }
-    },
-    "menu.view.toggleInspector" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show or Hide Inspector"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inspector’ı Göster ya da Gizle"
-          }
-        }
-      }
-    },
-    "menu.view.toggleSidebar" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show or Hide Sidebar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kenar Çubuğunu Göster ya da Gizle"
           }
         }
       }
@@ -4844,7 +4878,24 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inspector’ı göster ya da gizle"
+            "value" : "Sağ paneli göster ya da gizle"
+          }
+        }
+      }
+    },
+    "palette.command.toggleSidebar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide sidebar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğunu göster ya da gizle"
           }
         }
       }
@@ -6464,6 +6515,40 @@
         }
       }
     },
+    "titlebar.hideInspector" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide inspector"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ paneli gizle"
+          }
+        }
+      }
+    },
+    "titlebar.hideSidebar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide sidebar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğunu gizle"
+          }
+        }
+      }
+    },
     "titlebar.newAgent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6494,6 +6579,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminal, model, hesap veya komut ara…"
+          }
+        }
+      }
+    },
+    "titlebar.showInspector" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show inspector"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ paneli göster"
+          }
+        }
+      }
+    },
+    "titlebar.showSidebar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show sidebar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğunu göster"
           }
         }
       }

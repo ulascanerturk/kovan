@@ -4,8 +4,8 @@ type: roadmap
 project: shared
 domains: []
 status: active
-updated: 2026-12-10
-description: Fazlar ve iş paketleri — Faz 0 spike'ları ve kararları, Faz 1 MVP, Faz 2 yayın kapısı ve açık beta, Faz 3 bölmeler / Değişiklikler / yerel modeller, Faz 4 tarayıcı / worktree / cihazlar, Faz 5 cila, Faz 6 uzaktan erişim ve iOS; ertelenenler, alınmayanlar ve ortak tamamlanma tanımı.
+updated: 2026-12-11
+description: Fazlar ve iş paketleri — Faz 0 spike'ları ve kararları, Faz 1 MVP, Faz 2 yayın kapısı ve açık beta, Faz 3 panel gizleme / bağımsız asistan / yan yana sekmeler / bölmeler / Değişiklikler / yerel modeller, Faz 4 tarayıcı / worktree / cihazlar, Faz 5 cila, Faz 6 uzaktan erişim ve iOS; ertelenenler, alınmayanlar ve ortak tamamlanma tanımı.
 aliases: [Yol haritası, Roadmap, İş paketleri]
 tags: [type/roadmap]
 related: ["[[sdd#24. Yol haritası]]", "[[project-overview]]", "[[0007-developer-id-distribution]]", "[[HOME]]"]
@@ -167,6 +167,19 @@ Amaç: Kovan'ın çok hesaplı görünümünü ajanın yaptığı işi incelemey
 - [x] **F3-UI-10** ⌘K paletinde açık dosyalar (lead isteği, 2026-12-10): bütün gruplardaki açık düzenleyici sekmeleri paletin "Dosyaya geç" bölümünde ve yeni "Dosyalar" kapsamında; ⏎ sekmeyi öne getirir · [[domain-palette]] — elle doğrulandı (lead, 2026-12-10; [[manual-verification]] adım 21) · ✅ · efor S · [[sdd#16.2 İndeks ve eşleştirme]] · [[2026-12-10-feat-palette-acik-dosyalar]] ^f3-ui-10
   - Satır: dosya adı, klasörü, grup adı ve kaydedilmemiş işareti; dosya adı, klasör, grup ve dil adıyla bulunur (Türkçe katlama).
   - Başka gruptaki dosya sekme şeridini o gruba geçirir; sidebar'daki terminal seçimi değişmez, seçili terminale tıklamak terminali geri getirir.
+- [x] **F3-UI-11** Sol ve sağ paneli gizle / göster (lead isteği, 2026-12-11; sıradaki ilk iş): sidebar ve sağ panel başlık çubuğundaki düğmelerle, ⌘0 / ⌥⌘I ile ve Görünüm menüsünden açılıp kapanır; görünürlük yeniden açılışta geri gelir · [[domain-window-layout]] — elle doğrulanacak ([[manual-verification]] adım 23) · ✅ · efor S · [[sdd#15.1 Pencere yapısı (tasarımla eşleme)]] · [[2026-12-11-feat-window-layout-panel-gizle-goster]] ^f3-ui-11
+  - Başlık çubuğunda trafik ışıklarının yanında sidebar düğmesi, sağ uçta sağ panel düğmesi; panel açıkken düğme seçili görünür, ipucu kısayolu söyler.
+  - Menü öğesi duruma göre "Gizle" / "Göster" der; ayırıcıyı sürükleyerek kapatılan panel de kapalı sayılır.
+  - Sidebar'ın görünürlüğü pencere tercihlerinde saklanır (şema değişmez); sağ panelinki çalışma alanı kaydında kalır.
+- [ ] **F3-AGT-03** Bağımsız yan asistan (lead isteği, 2026-12-11): asistan terminal oturumundan bağımsız, kayıtlı hesaplardan biri ve seçilen modelle çalışır; sekme ve grup geçişi asistanın hesabını, modelini ve konuşmasını etkilemez; etkin sekmenin içeriğini (ajan, düz kabuk, ssh terminali ya da açık belge) bağlam olarak okuyabilir · [[domain-agent-adapters]] · ⬜ · efor M · [[0015-side-assistant-headless-cli]] ^f3-agt-03
+  - Asistan "Oturum" sekmesinde kalır; oturum açık değilken de kullanılabilir. Hesap ve model asistanın kendi seçicisinden seçilir, pencere tercihlerinde saklanır; konuşma tek ve yalnızca bellekte.
+  - "Bağlam" anahtarı (varsayılan açık): etkin sekmenin terminal metni (kaydırma geçmişi dahil, son satırlarla sınırlı) ya da düzenleyicideki belge mesaja eklenir; gönderilmeden önce anahtar / jeton biçimleri maskelenir.
+  - Claude Code'a ek olarak Codex CLI hesapları da (`codex exec`, salt okunur sandbox, JSON çıktı, `resume`) — belge ve yardım metninden türetilmiş, gerçek CLI ile doğrulanacak.
+  - Motor sözleşmesine kaydırma geçmişi dahil metin okuma eklenir ([[0012-engine-provides-surface]] sözleşmesi, önce tasarım notu).
+- [ ] **F3-UI-12** Sekme grubunda iki sekmeyi yan yana gösterme (split view, lead isteği, 2026-12-11): aynı gruptaki iki sekme — terminal ve terminal ya da terminal ve Gezgin'den açılmış düzenleyici — içerik alanını ikiye bölerek aynı anda görünür · [[domain-window-layout]] · ⬜ · efor M · [[sdd#15.4 Bölme (split) modeli]] ^f3-ui-12
+  - Başlık çubuğundaki böl düğmesi, ⌘D (yan yana) / ⌘⇧D (alt alta) ve sekmenin bağlam menüsü; ayırıcı sürüklenerek oran değişir; odaktaki bölme işaretlidir, tıklanan bölme odağı alır.
+  - Gruptaki başka bir sekmeyi seçmek odaktaki bölmenin yerini alır; bölmedeki sekme kapanınca ya da başka gruba taşınınca bölme biter. Her grubun bölmesi kendinedir; yalnızca bellekte.
+  - İki düzenleyici yan yana yok (pencerede tek Monaco yüzeyi, [[0021-monaco-editor-tab]]); bölme ağacı, yakınlaştırma ve kalıcılık [[ROADMAP#^f3-ui-01]]'de kalır.
 - [ ] **F3-UI-01** Bölmeler: ⌘D / ⌘⇧D ile bölme, bir bölmeyi yakınlaştırma, bölme ağacının kalıcılığı; bölme içeriği terminal dışı türleri de taşıyacak biçimde (Değişiklikler, tarayıcı) · [[domain-window-layout]] · ⬜ · efor M · [[sdd#15.4 Bölme (split) modeli]] ^f3-ui-01
 - [ ] **F3-AGT-01** Yerel model profilleri (deneysel): Claude Code, Ollama (≥ 0.14) ya da LM Studio (≥ 0.4.1) Anthropic uyumlu uç noktasıyla (`ANTHROPIC_BASE_URL` + yer tutucu jeton); Codex `--oss` ile; model listesi yerel sunucudan; kullanım göstergesinde "yerel"; küçük modellerde araç çağrısının güvenilmez olduğu uyarısı. Önce ADR: yerel profil türü ve localhost isteklerinin "tek ağ çağrısı" kuralına istisnası · [[domain-accounts]] · ⬜ · efor S–M · [[sdd#7.2 Swift tipleri]] (`ProviderKind.local`) ^f3-agt-01
 - [ ] **F3-UI-02** Değişiklikler bölmesi (salt okunur): oturum dizininin `git diff`'i; dosyalar hook olaylarından oturuma atfedilir; birleşik / yan yana görünüm · [[domain-window-layout]] · ⬜ · efor M ^f3-ui-02

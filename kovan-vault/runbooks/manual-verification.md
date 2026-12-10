@@ -4,7 +4,7 @@ type: runbook
 project: workspace
 domains: [accounts, agent-adapters, session-state, window-layout, palette, terminal-core]
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: Gözetimsiz geliştirmede denenemeyen her şeyin (gerçek Claude Code, gerçek klavye / fare, macOS bildirimi, Xcode) sıralı denetim listesi; her adım bir kabul koşuluna ya da bir REVIEW NEEDED maddesine bağlanır.
 aliases: [Elle doğrulama listesi, Manuel test]
 tags: [type/runbook, status/active]
@@ -44,6 +44,7 @@ Faz 1 kodu tamam; otomatik denetimler (`scripts/gate.sh --e2e`) geçiyor. Bu lis
 20. **Markdown önizlemesi** — Gezgin'den bir `README.md` aç: başlıkta "Düzenle / Bölünmüş / Önizleme"; ⇧⌘V önizlemeye geçer ve geri döner. "Bölünmüş"te yazdıkça önizleme ~150 ms içinde güncellenir, editör kaydırılınca önizleme aynı yere gelir. Tablolar, görev listeleri, kod blokları (renkli), göreli görseller (`docs/img.png`) görünür; uzak bir görsel yerine alternatif metni görünür. `#başlık` bağlantısı önizlemede kaydırır, `docs/x.md` bağlantısı dosyayı yeni sekmede açar, `https://…` bağlantısı yalnızca tıklanınca tarayıcıda açılır. Önizlemedeyken ⌘S yine kaydeder; ikinci bir Markdown dosyası son seçilen modla açılır. — [[ROADMAP#^f3-ui-09]] — **Doğrulandı (lead, 2026-12-10).**
 21. **Paletten açık dosyaya geçiş** — İki grupta Gezgin'den birkaç dosya aç, birini kaydetmeden değiştir. ⌘K: "Dosyaya geç" bölümünde dosyalar klasörleri ve grup adlarıyla, değişen dosya "Kaydedilmedi" ile görünür; ⇥ ile "Dosyalar" kapsamı yalnızca onları gösterir. "odeme" gibi bir aramayla `Ödeme.swift` bulunur. Öteki gruptaki dosyada ⏎: sekme şeridi o gruba geçer, dosya öndedir ve hemen yazılabilir. Ardından sidebar'da seçili görünen terminale tıkla: terminal geri gelir. — [[ROADMAP#^f3-ui-10]] — **Doğrulandı (lead, 2026-12-10).**
 22. **Güncelleme penceresinde sürüm notu** — Bir sonraki sürüm (0.1.3) çıkınca Kovan menüsü → "Check for Updates…": pencerede `packaging/release-notes/0.1.3.md`'nin metni görünür — **New** / **Fixed** kalın, maddeler ayrı satırlarda; ham `**` ya da `<![CDATA[` görünmez. — [[0020-sparkle-updates#Güncelleme (2026-12-10) — sürüm notları]]
+23. **Panelleri gizle / göster** — Başlık çubuğunda trafik ışıklarının yanındaki düğme sidebar'ı, sağ uçtaki düğme sağ paneli kapatıp açar; panel açıkken düğme seçili (dolu) görünür, üzerine gelince "Kenar çubuğunu gizle (⌘0)" ipucu çıkar. ⌘0 ve ⌥⌘I aynı işi yapar; Görünüm menüsünde öğe "Gizle" / "Göster" diye duruma göre değişir; ⌘K → "kenar çubuğu" komutu da çalışır. Sağ panelin ayırıcısını sonuna kadar sürükleyip kapat: düğme seçili olmaktan çıkar, ⌥⌘I paneli eski genişliğiyle geri getirir. İkisini de kapatıp Kovan'dan çık ve yeniden aç: ikisi de kapalı gelir; açınca genişlikleri korunmuştur. Editör sekmesi öndeyken de kısayollar çalışır. — [[ROADMAP#^f3-ui-11]]
 
 ## Doğrulama
 Adım 5–8 ve 10 geçtiyse [[ROADMAP#Faz 1]] "Tamamlanma koşulları" işaretlenir; F0-AGT-01 için bu oturumlardan hook yükleri kaydedilip fikstürlere eklenir.
