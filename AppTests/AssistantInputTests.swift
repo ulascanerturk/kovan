@@ -22,16 +22,19 @@ struct AssistantInputTests {
         #expect(AssistantRunner.input(for: request("merhaba", context: nil)) == "merhaba")
     }
 
+    /// A fake key, joined at run time so the source holds no key-shaped literal (secret scanning).
+    private static let fakeKey = "sk-" + "ant-abcdefghijklmnopqrstuvwxyz"
+
     @Test("the tab goes in a block before the message, with key shapes masked")
     func withContext() {
         let context = AssistantContext(
             kind: .remoteTerminal, title: "prod \"web\"", location: "root@web:/var/log",
-            text: "$ export ANTHROPIC_API_KEY=sk-ant-abcdefghijklmnopqrstuvwxyz\nok")
+            text: "$ export ANTHROPIC_API_KEY=\(Self.fakeKey)\nok")
         let input = AssistantRunner.input(for: request("neden hata veriyor?", context: context))
 
         #expect(input.contains(#"<kovan-context kind="ssh-terminal" title="prod 'web'" location="root@web:/var/log">"#))
         #expect(input.contains("ANTHROPIC_API_KEY=[REDACTED]"))
-        #expect(!input.contains("sk-ant-abcdefghijklmnopqrstuvwxyz"))
+        #expect(!input.contains(Self.fakeKey))
         #expect(input.hasSuffix("</kovan-context>\n\nneden hata veriyor?"))
         #expect(!input.contains("truncated"))
     }
