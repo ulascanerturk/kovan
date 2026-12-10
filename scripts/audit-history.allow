@@ -5,6 +5,8 @@
 
 secret-path Packages/KovanSecurity/Tests/*
 secret-path Packages/KovanUI/Tests/*
+# AssistantInputTests: an invented key in its first version (now joined at run time)
+secret-path AppTests/AssistantInputTests.swift
 
 email-domain example.com
 email-domain example.org
