@@ -72,6 +72,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[record-hook-fixtures|Hook fikstürü kaydı]] — gerçek Claude Code / Codex hook yüklerini arındırılmış sözleşme fikstürüne çevirme (F0-AGT-01/02)
 
 ## Son çalışma
+- [[2026-12-10-chore-repo-surum-0-1-2]] — **Kovan 0.1.2**: Gezgin'den dosya düzenleyici, Markdown önizlemesi, paletten açık dosyalar; yayım adımları worklog'da
 - [[2026-12-10-feat-palette-acik-dosyalar]] — **F3-UI-10**: ⌘K paletinde açık dosyalar ("Dosyaya geç" bölümü, "Dosyalar" kapsamı); F3-UI-08 / 09 elle doğrulandı
 - [[2026-12-10-feat-window-layout-markdown-onizleme]] — **F3-UI-09**: Markdown önizlemesi (Düzenle / Bölünmüş / Önizleme, ⇧⌘V; markdown-it + DOMPurify, yerel görseller, kod renklendirme); elle doğrulama bekliyor
 - [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — **F3-UI-08**: Gezgin'de tıklanan dosya sekme grubunda düzenleyici sekmesi (Monaco, VS Code tarzı renklendirme, ⌘S, çakışma denetimi); elle doğrulama bekliyor
