@@ -71,6 +71,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[record-hook-fixtures|Hook fikstürü kaydı]] — gerçek Claude Code / Codex hook yüklerini arındırılmış sözleşme fikstürüne çevirme (F0-AGT-01/02)
 
 ## Son çalışma
+- [[2026-12-10-docs-docs-ilk-surum-v0-1-0]] — **Kovan 0.1.0 yayımlandı**: imzalı ve notarize DMG GitHub Releases'ta; appcast lead'in sitesinde; F2-OPS-03 / 04 / 05 ✅
 - [[2026-12-10-chore-repo-ilk-genel-yayin]] — genel depo açıldı (ilk push); gerçek imza ve notarization doğrulandı; ilk CI koşusunun hataları düzeltildi (`xcode-27`, IPC yarışları)
 - [[2026-12-10-chore-repo-f2-ops-05-depo-hazirligi]] — F2-OPS-05 hazırlığı: README, LICENSE, NOTICE, CONTRIBUTING, SECURITY, şablonlar, DCO denetimi; genel geçmiş tek başlangıç commit'iyle; araç içeriği özel notta
 - [[2026-12-10-feat-app-f2-ops-04-sparkle]] — F2-OPS-04: Sparkle 2.10.1, güncelleme menüsü ve beta kanalı, imza zincirinde Sparkle, `scripts/appcast.sh`; anahtar ve Pages adresi bekleniyor
@@ -85,4 +86,3 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[2026-12-09-fix-terminal-option-key-scrollbar]] — terminalde Option+sayı ile karakter girişi (⌥4 → `$`) ve sağda sürüklenebilir kaydırma çubuğu; model ve bağlamın göründüğü lead tarafından doğrulandı
 - [[2026-12-09-fix-repo-xcode-embed-kovan-hook]] — Xcode derlemesi `kovan-hook`'u pakete gömüyor: hook'lar, durum, onaylar, model ve bağlam Xcode'dan açılan uygulamada ilk kez çalışıyor
 - [[2026-12-09-fix-window-layout-inspector-oturum-bilgileri]] — inspector'da Model, Branch ve Bağlam penceresi: model ve bağlam CLI'ın oturum kaydından, branch `.git/HEAD`'den; gerçek Claude Code ve Codex doğrulaması işlendi
-- [[2026-12-09-fix-repo-bundle-date-script-sandbox]] — "Refresh Bundle Date" adımı Xcode'un betik sandbox'ında reddediliyordu; bildirilen geçici dosyayla düzeltildi

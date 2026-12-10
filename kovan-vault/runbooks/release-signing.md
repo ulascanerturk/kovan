@@ -53,7 +53,14 @@ xcrun notarytool store-credentials kovan-notary \
    ```bash
    scripts/appcast.sh --archives build/release --url-prefix https://github.com/<kullanıcı>/kovan/releases/download/v<sürüm> [--channel beta]
    ```
-   Özel anahtar Keychain'den okunur. Betik, her güncellemenin EdDSA imzası yoksa durur. Yayımlama: DMG Releases'a, `appcast.xml` Pages'e ([[ROADMAP#^f2-ops-05]]).
+   Özel anahtar Keychain'den okunur. Betik, her güncellemenin EdDSA imzası yoksa durur.
+6. **Yayımlama** (ilk sürüm `v0.1.0`, 2026-12-10 bu yolla çıktı):
+   1. Etiket, dışa aktarılmış genel commit'e konur. Kimlik açıkça verilir; dışa aktarım deposunun git kimliği yoktur:
+      `git --git-dir build/public.git -c user.name=… -c user.email=… tag -a vX.Y.Z -m "Kovan X.Y.Z" <commit>`
+   2. Etiket genel depoya push edilir; `release.yml` imzalar, notarize eder, appcast'i üretir. Yayımlanan appcast önce indirilir, eski öğeler kalır.
+   3. Artefaktlar indirilir ve yerelde doğrulanır: `stapler`, `spctl`, imza kimliği, Info.plist'teki besleme ve anahtar, appcast imzasının genel anahtarla `openssl` doğrulaması.
+   4. `gh release create vX.Y.Z` ile DMG ve `.sha256` yayımlanır.
+   5. `appcast.xml`, lead'in sitesindeki `public/projeler/kovan/appcast.xml`'in yerine konur (ayrı depo, kendi kapısı ve iş akışı); site `main`'e push edilince yayımlanır.
 
 ## 3. Doğrulama (betik de yapar)
 ```bash

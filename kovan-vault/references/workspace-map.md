@@ -142,7 +142,7 @@ Third-party dependencies named by the design: GRDB.swift, SwiftTerm, Sparkle 2, 
 | `dco` | pull requests only, Ubuntu: every non-merge commit carries `Signed-off-by` of its author ([[0017-apache-license-dco]]) |
 | `release-dry-run` | `scripts/release.sh --dry-run`: bundle (with Sparkle), ad hoc signature, DMG, mount, verify and start the app (demo snapshot) — the release chain on every pull request |
 
-`.github/workflows/release.yml` (tag `v*` or by hand; never run yet): pinned Xcode 27.2 on `xcode-27`; the Developer ID `.p12` and the App Store Connect API key go from secrets into a temporary keychain (deleted at the end, always); `scripts/release.sh`; the DMG and its SHA-256 as an artifact — [[release-signing]].
+`.github/workflows/release.yml` (tag `v*` or by hand; first run `v0.1.0`, 2026-12-10, green end to end): pinned Xcode 27.2 on `xcode-27`; the Developer ID `.p12` and the App Store Connect API key go from secrets into a temporary keychain (deleted at the end, always); `scripts/release.sh`; the DMG and its SHA-256 as an artifact — [[release-signing]].
 
 `[PLANNED]` from [[sdd#21.6 CI]]:
 
