@@ -249,13 +249,4 @@ struct ClaudeAssistantTests {
         #expect(adapter.assistantReply(from: Data(#"{"type":"result","result":""}"#.utf8)) == nil)
     }
 
-    @Test("a CLI without a print mode has no side assistant")
-    func codex() throws {
-        let codex = AccountProfile(
-            id: AccountID(), displayName: "Team", badgeLetter: "T", colorToken: "teal",
-            provider: .openai, agent: .codex, configDirectory: URL(fileURLWithPath: "/tmp/kovan-tests/codex"))
-        #expect(
-            try CodexAdapter().assistantPlan(
-                profile: codex, model: nil, turn: AssistantTurn(conversationID: "x", isFirst: true)) == nil)
-    }
 }

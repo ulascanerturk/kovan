@@ -2,8 +2,8 @@ import KovanCore
 import SwiftUI
 
 /// The inspector, in two tabs: "Oturum" — details of the active session, its context window and,
-/// filling the rest of the panel, the side assistant — and "Gezgin", the file explorer of the terminal's
-/// working directory.
+/// filling the rest of the panel, the side assistant (there even without a session) — and "Gezgin", the
+/// file explorer of the terminal's working directory.
 public struct InspectorView: View {
     @Environment(AppModel.self) private var model
 
@@ -13,20 +13,23 @@ public struct InspectorView: View {
     /// The view hierarchy.
     public var body: some View {
         VStack(spacing: 0) {
-            if let session = model.sessions.activeSession {
-                InspectorTabBar()
-                switch model.inspectorTab {
-                case .session:
+            InspectorTabBar()
+            let session = model.sessions.activeSession
+            switch model.inspectorTab {
+            case .session:
+                if let session {
                     SessionSection(session: session)
                     ContextSection(session: session)
-                    AssistantPanelView(session: session)
-                        .id(session.id)
-                case .explorer:
+                }
+                // The assistant is the window's, not the session's: it stays as tabs and groups change.
+                AssistantPanelView()
+            case .explorer:
+                if let session {
                     ExplorerView(session: session)
                         .id(session.id)
+                } else {
+                    Spacer(minLength: 0)
                 }
-            } else {
-                Spacer(minLength: 0)
             }
         }
         .font(KovanFont.interface(12.5))

@@ -263,12 +263,13 @@ case " $* " in
     exit 0
     ;;
 esac
+echo "e2e-7 terminali hazır"
 printf '%s' '{"session_id":"e2e-7","source":"startup"}' | "$KOVAN_HOOK" claude SessionStart
 sleep 30
 EOF
 chmod +x "$SEVEN/bin/claude"
 run_app "$SEVEN" PATH="$SEVEN/bin:/usr/bin:/bin:/usr/sbin:/sbin" KOVAN_AUTOSTART_AGENT=Test \
-  KOVAN_ASSISTANT_PROMPT="ilk soru|ikinci soru"
+  KOVAN_ASSISTANT_PROMPT="ilk soru|ikinci soru" KOVAN_ASSISTANT_CONTEXT=0
 
 TURNS="$SEVEN/data/profiles/test/claude"
 expect "two messages, two runs of the CLI" "$(ls "$TURNS" 2>/dev/null | grep -c '^assistant-turn-')" "2"
@@ -282,6 +283,19 @@ expect "the second message continues the conversation the CLI named" \
   "$(grep -c -- '--resume side-1' "$TURNS/assistant-turn-2" 2>/dev/null || true)" "1"
 expect "the second message" "$(grep '^stdin=' "$TURNS/assistant-turn-2" 2>/dev/null)" "stdin=ikinci soru"
 expect "the terminal's own session is untouched" "$(query "$SEVEN" "select agent || '|' || agent_session_id from session;")" "claude-code|e2e-7"
+
+echo "==> Scenario 7b: with context on, the assistant reads the terminal in front"
+SEVENB="$WORK/assistant-context"
+mkdir -p "$SEVENB/home" "$SEVENB/data"
+run_app "$SEVENB" PATH="$SEVEN/bin:/usr/bin:/bin:/usr/sbin:/sbin" KOVAN_AUTOSTART_AGENT=Test \
+  KOVAN_ASSISTANT_PROMPT="bağlamlı soru" KOVAN_ASSISTANT_CONTEXT=1
+TURNSB="$SEVENB/data/profiles/test/claude"
+expect "one message, one run of the CLI" "$(ls "$TURNSB" 2>/dev/null | grep -c '^assistant-turn-')" "1"
+expect "the message travels with a context block on standard input" \
+  "$(grep -c '<kovan-context kind="agent-terminal"' "$TURNSB/assistant-turn-1" 2>/dev/null || true)" "1"
+expect "the terminal's text is in the block" \
+  "$(grep -c '^e2e-7 terminali hazır$' "$TURNSB/assistant-turn-1" 2>/dev/null || true)" "1"
+expect "the message follows the block" "$(grep -B1 '^link=' "$TURNSB/assistant-turn-1" 2>/dev/null | head -1)" "bağlamlı soru"
 
 # --- 8. Recording hook fixtures: recorder in place of kovan-hook, then the scrubber ------------------
 echo "==> Scenario 8: recording and scrubbing hook payloads (scripts/record-hook-fixtures.sh)"

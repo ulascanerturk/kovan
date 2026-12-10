@@ -293,6 +293,7 @@ public protocol TerminalEngine: AnyObject, Sendable {
     func setInputHandler(_ handler: @escaping @Sendable ([UInt8]) -> Void)   // tuş, yapıştırma, fare, sorgu yanıtı → PTY
     @MainActor func encodePaste(_ text: String) -> [UInt8]        // composer; bracketed paste destekli
     func snapshot(rows: Range<Int>) async -> GridSnapshot         // arama / sınıflandırma için
+    func bufferText(lastLines: Int) async -> [String]             // etkin tamponun son satırları, kaydırma geçmişi dahil (yan asistanın bağlamı, 2026-12-11)
     var signals: AsyncStream<TerminalSignal> { get }              // OSC vb.
     var sizeChanges: AsyncStream<TerminalSize> { get }            // görünüm yeniden boyutlanınca → PTY
     @MainActor func makeSurface() -> TerminalSurface
@@ -847,6 +848,8 @@ statusLine.command = "<kovan-hook> claude StatusLine --chain '<kullanıcının �
 > - `notify` JSON'u **argüman** olarak geçirir (stdin değil) ve yalnızca `agent-turn-complete` içindir → `kovan-hook` ile zincirlenmez; `config.toml`'a dokunulmaz.
 > - JSON alan bir status line komutu yoktur → Codex için bağlam / kullanım olayı üretilmez. **Güncelleme (2026-12-09):** model ve bağlam oturum kaydından (`transcript_path`) okunur — §14.4.
 >
+> **Yan asistan kipi (2026-12-11, [[0015-side-assistant-headless-cli#Güncelleme (2026-12-11) — bağımsız asistan]]):** `codex exec --json --sandbox read-only --skip-git-repo-check [--model <id>] -` (ilk tur), `codex exec --json --sandbox read-only --skip-git-repo-check [--model <id>] resume <thread_id> -` (sonrakiler); mesaj standart girdiden (`-`). Yanıt JSON Lines olaylarından okunur: `thread.started.thread_id` konuşma kimliği, son `item.completed` (`item.type == "agent_message"`) metni yanıt; `turn.failed.error.message` ya da `error.message` hata. Bayraklar codex-cli 0.175.0'ın yardım metniyle doğrulandı; olay biçimi belgeden, gerçek CLI ile doğrulanacak.
+>
 > **Uygulama (2026-12-09):** `CodexAdapter` bu belgelere göre yazıldı. Kurulan olaylar: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PermissionRequest`, `PreCompact`, `Stop`, `SessionEnd` (alt ajan ve `PostCompact` olayları kurulmuyor); araç olaylarında eşleyici `".*"`; `notify` zincirlenmiyor. Ayrıntı: [[integration-map#Adapters]].
 
 ### 10.5 Gemini CLI adaptörü
@@ -1169,7 +1172,7 @@ Inspector'daki "Hesap kullanımı" ve "Bağlam penceresi" yalnızca **CLI'ın sa
 | Bölme başlığı | 64 pt | SwiftUI; model ve hesap açılır düğmeleri |
 | Terminal yüzeyi | esnek | AppKit `TerminalSurfaceView` (Metal katmanı) |
 | Hızlı giriş (composer) | 96 pt, gizlenebilir | SwiftUI `TextEditor` + gönder |
-| Inspector | 300 pt, ⌥⌘I ya da başlık çubuğu düğmesiyle aç/kapa (görünürlüğü çalışma alanı kaydında) | `NSSplitViewItem(inspectorWithViewController:)`; iki sekme (2026-12-10): "Oturum" (oturum, bağlam, yan asistan) ve "Gezgin" (çalışma dizininin ağacı; ssh'ta onayla uzak dizin) — [[0016-remote-explorer-over-ssh]] |
+| Inspector | 300 pt, ⌥⌘I ya da başlık çubuğu düğmesiyle aç/kapa (görünürlüğü çalışma alanı kaydında) | `NSSplitViewItem(inspectorWithViewController:)`; iki sekme (2026-12-10): "Oturum" (oturum, bağlam, yan asistan — 2026-12-11'den beri oturumdan bağımsız, kendi hesabı ve modeliyle) ve "Gezgin" (çalışma dizininin ağacı; ssh'ta onayla uzak dizin) — [[0016-remote-explorer-over-ssh]] |
 | Durum çubuğu | 28 pt | SwiftUI |
 
 ### 15.2 Sidebar uygulaması
@@ -1219,7 +1222,7 @@ Sekme şeridi "aktif grubun" oturumlarını gösterir; bir sekme tek bir oturum 
 ### 15.6 Hızlı giriş (composer)
 
 > [!warning] Kaldırıldı (2026-12-09) — [[0015-side-assistant-headless-cli|ADR-0015]]
-> Terminalin altındaki composer kaldırıldı. Mesajlaşma alanı sağ panelde **yan asistan** olarak yaşar: etkin oturumun hesabı ve modeliyle, terminaldeki ajandan ayrı bir sohbet; her mesaj hesabın CLI'sini başsız, salt okunur kipte çalıştırır. Aşağıdaki metin ilk tasarımı belgeler.
+> Terminalin altındaki composer kaldırıldı. Mesajlaşma alanı sağ panelde **yan asistan** olarak yaşar: kendi seçilen hesabı ve modeliyle (2026-12-11, önceden etkin oturumunkiyle), terminaldeki ajandan ayrı bir sohbet; her mesaj hesabın CLI'sini başsız, salt okunur kipte çalıştırır. Aşağıdaki metin ilk tasarımı belgeler.
 
 TUI tabanlı ajanlar kendi giriş alanlarını çizer; composer bunun yerine geçmez, **yardımcıdır**:
 

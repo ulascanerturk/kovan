@@ -53,6 +53,18 @@ struct DevelopmentScenarioTests {
         #expect(nonsense.agent == .claudeCode)
     }
 
+    @Test("the assistant's context switch is set only by 0 or 1")
+    func assistantContext() throws {
+        let base = ["KOVAN_AUTOSTART_AGENT": "A"]
+        #expect(try #require(DevelopmentScenario.current(base)).assistantContext == nil)
+        let off = base.merging(["KOVAN_ASSISTANT_CONTEXT": "0"]) { $1 }
+        #expect(try #require(DevelopmentScenario.current(off)).assistantContext == false)
+        let on = base.merging(["KOVAN_ASSISTANT_CONTEXT": "1"]) { $1 }
+        #expect(try #require(DevelopmentScenario.current(on)).assistantContext == true)
+        let nonsense = base.merging(["KOVAN_ASSISTANT_CONTEXT": "yes"]) { $1 }
+        #expect(try #require(DevelopmentScenario.current(nonsense)).assistantContext == nil)
+    }
+
     @Test("short codes of existing accounts to link are split and trimmed")
     func link() throws {
         let scenario = try #require(DevelopmentScenario.current(["KOVAN_AUTOSTART_LINK": "claude-work, claude-home"]))

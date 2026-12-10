@@ -35,6 +35,14 @@ public final class AppModel {
     }
     /// Runs the side assistant of the inspector; set by the app. Nil leaves the assistant unavailable.
     @ObservationIgnored public var assistantService: (any AssistantServicing)?
+    /// The side assistant's conversation: one per window, kept while tabs and groups change (ADR-0015).
+    public let assistant = AssistantConversation()
+    /// The account the assistant runs under; kept in `window.json`.
+    public internal(set) var assistantAccountID: AccountID? { didSet { layout.scheduleSave() } }
+    /// The catalog model the assistant uses, or nil for the CLI's default; kept in `window.json`.
+    public internal(set) var assistantModelID: String? { didSet { layout.scheduleSave() } }
+    /// Whether each message to the assistant carries the content of the tab in front.
+    public var assistantIncludesContext = true { didSet { layout.scheduleSave() } }
     /// Opens the settings of a terminal (the gear of the pane header); set by the window controller.
     @ObservationIgnored public var onOpenTerminalSettings: (@MainActor (SessionID) -> Void)?
     /// Asks the user before a session with work in progress is closed; set by the app. Without it
@@ -78,7 +86,10 @@ public final class AppModel {
         }
         editors.openExternally = { url in NSWorkspace.shared.open(url) }
         sessions.accountProfile = { [weak accounts] id in accounts?.account(id) }
-        accounts.onWillRemove = { [weak sessions] id in sessions?.accountRemoved(id) }
+        accounts.onWillRemove = { [weak self, weak sessions] id in
+            sessions?.accountRemoved(id)
+            if self?.assistantAccountID == id { self?.selectAssistantAccount(nil) }
+        }
         layout.onSave = { [weak self] in self?.saveLayout() }
         sessions.onAccountUsage = { [weak accounts] id, usage in accounts?.setUsage(usage, for: id) }
     }
@@ -118,7 +129,8 @@ public final class AppModel {
     }
 
     /// Applies the window state of the last launch: the record's inspector and sidebar width; the
-    /// sidebar's visibility, the inspector width and tab from the preferences store.
+    /// sidebar's visibility, the inspector width and tab and the assistant's choices from the preferences
+    /// store.
     private func restoreLayout(from record: WorkspaceRecord) {
         layout.isRestoring = true
         defer { layout.isRestoring = false }
@@ -127,6 +139,9 @@ public final class AppModel {
         isSidebarVisible = preferences?.sidebarVisible ?? true
         layout.restore(sidebar: record.sidebarWidth, inspector: preferences?.inspectorWidth)
         inspectorTab = preferences?.inspectorTab ?? .session
+        assistantAccountID = preferences?.assistantAccountID
+        assistantModelID = preferences?.assistantModelID
+        assistantIncludesContext = preferences?.assistantIncludesContext ?? true
         layout.onRestored?()
     }
 
@@ -134,7 +149,9 @@ public final class AppModel {
         workspace.setLayout(sidebarWidth: layout.sidebarWidth, inspectorOpen: isInspectorVisible)
         layout.preferences?.save(
             WindowPreferences(
-                inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible))
+                inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible,
+                assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
+                assistantIncludesContext: assistantIncludesContext))
     }
 
     // MARK: Reading

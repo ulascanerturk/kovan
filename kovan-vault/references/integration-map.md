@@ -4,8 +4,8 @@ type: map
 project: integration
 domains: [agent-adapters, event-bridge, approval, accounts, session-state, security]
 status: scaffolded
-updated: 2026-12-10
-source_commit: 63a9e16
+updated: 2026-12-11
+source_commit: ea89b2c
 description: Inventory of the agent integration layer — AgentAdapter contract, the four adapters, per-CLI event mapping, hook installation, IPC message schema v1, EventBridge, kovan-hook and kovan CLI, model catalog, contract fixtures. Not scaffolded; all entries planned from the SDD.
 aliases: [Entegrasyon haritası, Adaptör haritası]
 tags: [type/map, project/integration]
@@ -72,7 +72,7 @@ Tools/kovan-hook/                     depends on KovanIPCWire only; Darwin / lib
 |---|---|
 | `kind`, `minimumCLIVersion` | which agent; the CLI version the adapter was written against |
 | `matches(_:)` | recognises an agent process the user started by hand |
-| `hasAssistantMode`, `assistantPlan(profile:model:turn:) -> AgentLaunchPlan?`, `assistantReply(from:) -> AssistantReply?` | the side assistant ([[0015-side-assistant-headless-cli]]): one terminal-less run per message; defaults say "none". Claude Code: `claude --print --output-format json --permission-mode plan [--model …] (--session-id <uuid> \| --resume <id>)`, the reply read from the single JSON result (`result`, `session_id`, `is_error`); Codex: none yet |
+| `hasAssistantMode`, `assistantPlan(profile:model:turn:) -> AgentLaunchPlan?`, `assistantReply(from:) -> AssistantReply?` | the side assistant ([[0015-side-assistant-headless-cli]]): one terminal-less run per message; defaults say "none". Claude Code: `claude --print --output-format json --permission-mode plan [--model …] (--session-id <uuid> \| --resume <id>)`, the reply read from the single JSON result (`result`, `session_id`, `is_error`); Codex (2026-12-11, [[ROADMAP#^f3-agt-03]]): `codex exec --json --sandbox read-only --skip-git-repo-check [--model …] [resume <thread>] -`, the reply read from the JSON Lines events (`thread.started.thread_id`, last `item.completed` with `item.type == "agent_message"`, `turn.failed` / `error` → error); the first turn's UUID is not passed (Codex names the thread) |
 | `launchPlan(profile:model:resume:) -> AgentLaunchPlan` | command line (bare command name allowed), non-secret environment additions, secrets by `KeychainRef`, and `removedEnvironment` — variables the CLI must not inherit; `AgentLauncher` drops them from the child's environment and again with `env -u …` in front of the command, because the shell's startup files may export them |
 | `installHooks(into:options:)`, `uninstallHooks(from:options:)` → `HookInstallReport` | idempotent, reversible; `dryRun` for the diff (`before` / `after` / `isChange` / `backupFile`) |
 | `normalize(_:) -> [AgentEvent]` | raw hook event → normalized events; tolerant of unknown events and fields |

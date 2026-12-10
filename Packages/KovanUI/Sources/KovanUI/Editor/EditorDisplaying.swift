@@ -40,4 +40,6 @@ public protocol EditorDisplaying: AnyObject {
     func markSaved(_ id: EditorID, version: Int)
     /// Shows a Markdown file as text, side by side with its preview, or as the preview only.
     func setPreview(_ id: EditorID, mode: EditorPreviewMode)
+    /// The current text of a file's model, unsaved changes included; nil when it has none.
+    func text(of id: EditorID) async -> String?
 }

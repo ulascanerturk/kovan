@@ -208,6 +208,15 @@ public final class EditorStore {
         documents[id]?.notice = nil
     }
 
+    /// The current text of an editor, unsaved changes included: from the editor surface, or from the
+    /// file when the surface has no model of it. Nil when there is neither.
+    public func text(of id: EditorID) async -> String? {
+        guard let document = documents[id] else { return nil }
+        if document.phase == .ready, let text = await display.text(of: id) { return text }
+        guard let files, let contents = try? await files.read(document.url) else { return nil }
+        return contents.text
+    }
+
     /// Opens an editor's file with its default application.
     public func openWithDefaultApplication(_ id: EditorID) {
         guard let document = documents[id] else { return }

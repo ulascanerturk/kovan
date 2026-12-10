@@ -2,27 +2,78 @@ import Foundation
 import KovanAgents
 import KovanCore
 
-/// One message for the side assistant of a session.
+/// What the side assistant reads of the tab in front when its context switch is on (ADR-0015,
+/// 2026-12-11): the terminal's text, scrollback included, or the open document.
+public struct AssistantContext: Sendable, Equatable {
+    /// What kind of tab the text comes from.
+    public enum Kind: String, Sendable, Equatable {
+        /// A terminal with an agent running in it.
+        case agentTerminal = "agent-terminal"
+        /// A terminal with a plain shell (or a program in it).
+        case terminal
+        /// A terminal connected to another machine with `ssh`.
+        case remoteTerminal = "ssh-terminal"
+        /// A file open in an editor tab.
+        case document
+    }
+
+    /// The most lines of a terminal that are read.
+    public static let maxLines = 2000
+    /// The most characters sent; a longer text loses its beginning.
+    public static let maxCharacters = 100_000
+
+    /// What kind of tab it is.
+    public var kind: Kind
+    /// The tab's title, or the file's name.
+    public var title: String
+    /// The terminal's directory (`user@host:path` over ssh) or the file's path.
+    public var location: String?
+    /// The text, at most ``maxCharacters`` long.
+    public var text: String
+    /// Whether the beginning of the text was cut off.
+    public var isTruncated: Bool
+
+    /// Creates a context; a text longer than ``maxCharacters`` keeps only its end.
+    public init(kind: Kind, title: String, location: String?, text: String) {
+        self.kind = kind
+        self.title = title
+        self.location = location
+        if text.count > Self.maxCharacters {
+            self.text = String(text.suffix(Self.maxCharacters))
+            isTruncated = true
+        } else {
+            self.text = text
+            isTruncated = false
+        }
+    }
+}
+
+/// One message for the side assistant.
 public struct AssistantRequest: Sendable, Equatable {
-    /// The account the assistant runs under: the session's own.
+    /// The account the assistant runs under: the one chosen for the assistant, not a session's.
     public var profile: AccountProfile
-    /// The model of the session, or nil for the CLI's default.
+    /// The model chosen for the assistant, or nil for the CLI's default.
     public var model: ModelRef?
     /// Which of the assistant's conversations this is and whether the message opens it.
     public var turn: AssistantTurn
     /// What the user asked.
     public var message: String
-    /// Where the assistant works: the session's directory.
+    /// Where the assistant works: fixed when its conversation opened.
     public var workingDirectory: URL
+    /// The tab in front, when the context switch is on and a tab is open.
+    public var context: AssistantContext?
 
     /// Creates a request.
-    public init(profile: AccountProfile, model: ModelRef?, turn: AssistantTurn, message: String, workingDirectory: URL)
-    {
+    public init(
+        profile: AccountProfile, model: ModelRef?, turn: AssistantTurn, message: String, workingDirectory: URL,
+        context: AssistantContext? = nil
+    ) {
         self.profile = profile
         self.model = model
         self.turn = turn
         self.message = message
         self.workingDirectory = workingDirectory
+        self.context = context
     }
 }
 
@@ -34,8 +85,8 @@ public enum AssistantOutcome: Sendable, Equatable {
     case failed(String)
 }
 
-/// Runs the side assistant (ADR-0015): the session's agent CLI in its non-interactive mode, one run per
-/// message. `App/` implements it; Kovan itself never calls a model.
+/// Runs the side assistant (ADR-0015): the chosen account's agent CLI in its non-interactive mode, one
+/// run per message. `App/` implements it; Kovan itself never calls a model.
 public protocol AssistantServicing: Sendable {
     /// Whether the agent's CLI has a mode the assistant can use.
     func supports(_ agent: AgentKind) -> Bool

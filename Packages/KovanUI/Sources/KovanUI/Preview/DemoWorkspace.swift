@@ -72,16 +72,24 @@ public enum DemoWorkspace {
         }
         if let target = attention ? approvalSession : first { model.sessions.focus(target) }
         installServices(in: model)
-        if let first, let conversation = model.sessions.sessions[first]?.assistant {
-            conversation.messages = [
-                .init(role: .user, text: "PaymentValidator hangi alanları doğruluyor?"),
-                .init(
-                    role: .assistant,
-                    text: "`src/payments/validator.ts` üç alanı doğruluyor: **kart numarası** (Luhn), "
-                        + "**son kullanma tarihi** ve **CVV** uzunluğu. Hata durumunda `PaymentError` fırlatıyor."),
-            ]
-            conversation.hasStarted = true
-        }
+        showAssistant(in: model, readingFrom: first)
+    }
+
+    /// The assistant of the mockup: connected to the first Claude account with Opus, one exchange shown.
+    private static func showAssistant(in model: AppModel, readingFrom first: SessionID?) {
+        guard let first, let account = accounts.first(where: { $0.agent == .claudeCode }) else { return }
+        model.assistantAccountID = account.id
+        model.assistantModelID = "claude-opus-5-5"
+        let conversation = model.assistant
+        let title = model.sessions.sessions[first]?.meta.title
+        conversation.messages = [
+            .init(role: .user, text: "PaymentValidator hangi alanları doğruluyor?", contextLabel: title),
+            .init(
+                role: .assistant,
+                text: "`src/payments/validator.ts` üç alanı doğruluyor: **kart numarası** (Luhn), "
+                    + "**son kullanma tarihi** ve **CVV** uzunluğu. Hata durumunda `PaymentError` fırlatıyor."),
+        ]
+        conversation.hasStarted = true
     }
 
     /// Catalog identifiers of the models the demo sessions show.

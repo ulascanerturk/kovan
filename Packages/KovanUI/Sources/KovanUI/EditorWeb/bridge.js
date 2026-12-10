@@ -258,6 +258,12 @@
       updateDirty(id);
     },
 
+    /** The current text of a file's model (unsaved changes included), or null. */
+    text(id) {
+      const entry = documents.get(id);
+      return entry ? entry.model.getValue() : null;
+    },
+
     /** Asks for a `save` message with the current text. */
     requestSave(id) {
       save(id);

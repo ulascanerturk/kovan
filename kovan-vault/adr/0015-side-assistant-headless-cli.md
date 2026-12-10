@@ -4,7 +4,7 @@ type: adr
 project: app
 domains: [window-layout, agent-adapters]
 status: accepted
-updated: 2026-12-09
+updated: 2026-12-11
 description: "Terminalin altındaki hızlı giriş alanı (composer) kaldırıldı; yerine sağ panelde, oturumun hesabı ve modeliyle ayrı bir sohbet yürüten yan asistan geldi. Asistan her mesajda hesabın CLI'sini başsız (print) kipte, salt okunur çalıştırır; Kovan yine model çağırmaz."
 aliases: [Yan asistan kararı, Composer'ın kaldırılması]
 tags: [type/adr, project/app, domain/window-layout, domain/agent-adapters]
@@ -37,3 +37,16 @@ related: ["[[sdd]]", "[[app-map]]", "[[integration-map]]", "[[ui-design]]", "[[0
 
 ## Doğrulanmayanlar
 - Gerçek CLI ile: `--permission-mode plan` altında yanıtların üslubu, `--output-format json` çıktısının alanları (kurulu 2.1.340 sürümünün yardım metni bayrakları doğruluyor; çıktı biçimi belgeden), uzun yanıtlarda bekleme süresi.
+
+## Güncelleme (2026-12-11) — bağımsız asistan
+Lead isteği ([[ROADMAP#^f3-agt-03]]): asistan terminal oturumundan bağımsız, gerçek bir asistan servisi gibi çalışsın; sekme ve grup geçişi onu etkilemesin; etkin sekmeyi okuyabilsin.
+
+- **Hesap ve model asistanındır.** Asistan, kayıtlı hesaplardan kullanıcının seçtiğiyle ve o sağlayıcının katalog modellerinden seçilenle (ya da CLI'nin varsayılanıyla) çalışır; seçim pencere tercihlerinde (`window.json`) saklanır. Etkin oturumun hesabı ve modeli artık kullanılmaz. Hesap seçilmemişse panel hesap seçmeyi önerir.
+- **Tek konuşma.** Konuşma oturum başına değil penceredir: sekme, grup ya da oturum değişince sürer; yine yalnızca bellekte. Hesap değişince yeni bir CLI konuşması açılır (önceki mesajlar ekranda kalır, araya bir not düşer); model değişince aynı konuşma yeni modelle sürer. Konuşmanın çalışma dizini ilk mesajda sabitlenir (o anki sekmenin dizini, yoksa ev dizini): CLI'ler oturumlarını dizine göre sakladığından devam (`--resume`, `exec resume`) başka dizinde kopardı.
+- **Bağlam: etkin sekmeyi okuma.** Girdinin üstündeki "Bağlam" anahtarı (varsayılan açık, tercihlerde saklanır) açıkken her mesaja öndeki sekmenin içeriği eklenir: terminalde etkin tamponun son 2000 satırı (kaydırma geçmişi dahil — ajan, düz kabuk, ssh ayrımı yok), düzenleyicide belgenin güncel metni (kaydedilmemiş değişiklikler dahil); en çok 100 000 karakter, fazlası baştan kesilir. Metin standart girdide mesajın önüne, sekmenin adı ve türüyle bir blok olarak konur. Göndermeden önce `LogMasker` ile anahtar ve jeton biçimleri maskelenir (güvenlik ağı; terminaldeki her gizli bilgiyi yakalamaz — panel bunu söyler). Bağlam ekranda gösterilmez, saklanmaz; mesajın altında yalnızca hangi sekmenin okunduğu yazar.
+- **Codex:** `CodexAdapter` da asistan kipini destekler (`codex exec`, salt okunur sandbox, JSON Lines) — [[sdd#10.4 Codex CLI adaptörü]]. Claude Code yine `--permission-mode plan`.
+- **Motor sözleşmesi:** `TerminalEngine.bufferText(lastLines:)` eklendi ([[sdd#6. Teknoloji seçimleri ve mimari kararlar (ADR)]]); düzenleyici yüzeyi `EditorDisplaying.text(of:)` ile güncel metni verir.
+
+### Sonuçlar (ek)
+- Terminal içeriği hesabın sağlayıcısına gider: kullanıcı bağlamı kapatabilir; maskeleme kusursuz değildir.
+- Codex asistan kipinin olay biçimi gerçek CLI ile doğrulanmadı ([[manual-verification]]).

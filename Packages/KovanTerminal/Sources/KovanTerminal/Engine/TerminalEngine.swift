@@ -27,6 +27,11 @@ public protocol TerminalEngine: AnyObject, Sendable {
     /// Copies the text of the given visible rows, for search and classification.
     func snapshot(rows: Range<Int>) async -> GridSnapshot
 
+    /// The last lines of the active buffer, scrollback included, oldest first: one string per buffer
+    /// line, without trailing padding, and without the empty lines below the last written one. For the
+    /// side assistant's context (ADR-0015). Zero or fewer lines asked for return none.
+    func bufferText(lastLines: Int) async -> [String]
+
     /// The drawing surface of this engine. Every call returns the same surface.
     @MainActor func makeSurface() -> any TerminalSurface
 }

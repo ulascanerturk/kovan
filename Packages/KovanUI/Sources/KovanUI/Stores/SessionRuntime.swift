@@ -51,8 +51,6 @@ public final class SessionRuntime: Identifiable {
     var classifier: PurposeClassifier
     /// True for a session loaded from the last launch whose process has not been started again yet.
     var awaitsRestore = false
-    /// The side assistant's conversation of this session (in memory only).
-    @ObservationIgnored public let assistant = AssistantConversation()
     /// Until when the pending approval can be answered on Kovan's card: the hook that asked is still
     /// waiting. Nil when the decision is the CLI's own prompt's.
     public internal(set) var decisionDeadline: Date?

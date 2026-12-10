@@ -390,3 +390,83 @@ struct CodexHookInstallerTests {
         #expect(try String(contentsOf: backup, encoding: .utf8) == original)
     }
 }
+
+@Suite("Side assistant: codex exec")
+struct CodexAssistantTests {
+    private let adapter = CodexAdapter()
+    private let profile = AccountProfile(
+        id: AccountID(), displayName: "Team", badgeLetter: "T", colorToken: "teal",
+        provider: .openai, agent: .codex, configDirectory: URL(fileURLWithPath: "/tmp/kovan-tests/codex-team"),
+        secretRefs: ["OPENAI_API_KEY": KeychainRef(service: "app.kovan.account", account: "t")])
+
+    @Test("the first turn runs read-only with the message on standard input and the profile's CODEX_HOME")
+    func firstTurn() throws {
+        let plan = try #require(
+            try adapter.assistantPlan(
+                profile: profile, model: ModelRef(id: "gpt-5.5", displayName: "GPT-5.5", provider: .openai),
+                turn: AssistantTurn(conversationID: "ignored-uuid", isFirst: true)))
+        #expect(adapter.hasAssistantMode)
+        #expect(
+            plan.command == [
+                "codex", "exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check", "--model", "gpt-5.5",
+                "-",
+            ])
+        #expect(plan.environment["CODEX_HOME"] == "/tmp/kovan-tests/codex-team")
+        #expect(plan.secretEnvironment == profile.secretRefs)
+    }
+
+    @Test("a later turn resumes the thread Codex named")
+    func laterTurn() throws {
+        let plan = try #require(
+            try adapter.assistantPlan(
+                profile: profile, model: nil, turn: AssistantTurn(conversationID: "thread-7", isFirst: false)))
+        #expect(plan.command.suffix(3) == ["resume", "thread-7", "-"])
+        #expect(plan.command.contains("read-only"))
+        #expect(!plan.command.contains("--model"))
+    }
+
+    @Test("the answer is the last agent message; the thread comes from thread.started")
+    func reply() {
+        let output = Data(
+            """
+            {"type":"thread.started","thread_id":"0199-abc"}
+            {"type":"turn.started"}
+            {"type":"item.completed","item":{"id":"item_0","type":"reasoning","text":"düşünüyor"}}
+            {"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"ls"}}
+            {"type":"item.completed","item":{"id":"item_2","type":"agent_message","text":"İlk taslak"}}
+            {"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"Proje bir terminal."}}
+            {"type":"turn.completed","usage":{"input_tokens":10,"output_tokens":4}}
+            """.utf8)
+        #expect(
+            adapter.assistantReply(from: output)
+                == AssistantReply(text: "Proje bir terminal.", conversationID: "0199-abc"))
+    }
+
+    @Test("a failed turn is an error with Codex's message; noise and nothing give nothing")
+    func failures() {
+        let failed = Data(
+            """
+            {"type":"thread.started","thread_id":"t-1"}
+            {"type":"turn.failed","error":{"message":"You are not logged in"}}
+            """.utf8)
+        #expect(
+            adapter.assistantReply(from: failed)
+                == AssistantReply(text: "You are not logged in", conversationID: "t-1", isError: true))
+        #expect(
+            adapter.assistantReply(from: Data(#"{"type":"error","message":"stream disconnected"}"#.utf8))
+                == AssistantReply(text: "stream disconnected", isError: true))
+        #expect(adapter.assistantReply(from: Data("Reading prompt from stdin...\nnot json\n".utf8)) == nil)
+        #expect(adapter.assistantReply(from: Data()) == nil)
+    }
+
+    @Test("a Claude profile is refused")
+    func wrongAgent() {
+        let claude = AccountProfile(
+            id: AccountID(), displayName: "W", badgeLetter: "W", colorToken: "teal", provider: .anthropic,
+            agent: .claudeCode)
+        #expect(throws: AgentAdapterError.self) {
+            try adapter.assistantPlan(
+                profile: claude, model: nil, turn: AssistantTurn(conversationID: "x", isFirst: true))
+        }
+    }
+}

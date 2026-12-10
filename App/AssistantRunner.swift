@@ -1,12 +1,14 @@
 import Foundation
 import KovanAgents
 import KovanCore
+import KovanSecurity
 import KovanUI
 import os
 
 /// Runs the side assistant (ADR-0015): one run of the account's agent CLI per message, without a
-/// terminal. The message goes in on standard input — never on the command line — and the CLI's printed
-/// answer comes back; Kovan itself calls no model.
+/// terminal. The message — with the tab in front as context, masked, when the user lets it — goes in on
+/// standard input, never on the command line, and the CLI's printed answer comes back; Kovan itself calls
+/// no model.
 ///
 /// The run is deliberately not linked to the session's hook bridge: its hooks are no-ops, so the
 /// assistant's turns never show up as activity of the terminal's agent.
@@ -34,7 +36,7 @@ struct AssistantRunner: AssistantServicing {
         } catch {
             return .failed(error.localizedDescription)
         }
-        let run = HeadlessRun(spec: spec, input: Data(request.message.utf8), timeout: timeout)
+        let run = HeadlessRun(spec: spec, input: Data(Self.input(for: request).utf8), timeout: timeout)
         let result = await withTaskCancellationHandler {
             await run.result()
         } onCancel: {
@@ -51,6 +53,38 @@ struct AssistantRunner: AssistantServicing {
                 .split(whereSeparator: \.isNewline).last.map { String($0.prefix(300)) }
             return .failed(message ?? (status == 0 ? KovanStrings.text("assistant.error.noOutput") : "exit \(status)"))
         }
+    }
+}
+
+extension AssistantRunner {
+    /// What the CLI reads on standard input: the message alone, or — when the tab in front goes with it —
+    /// a short note on what follows, the tab's content in a delimited block, then the message. The
+    /// content is masked for key and token shapes first (`LogMasker`); it is a safety net, not a filter
+    /// for every secret a terminal can show.
+    static func input(for request: AssistantRequest) -> String {
+        guard let context = request.context else { return request.message }
+        var attributes = ["kind=\"\(context.kind.rawValue)\"", "title=\"\(attribute(context.title))\""]
+        if let location = context.location { attributes.append("location=\"\(attribute(location))\"") }
+        if context.isTruncated { attributes.append("truncated=\"true\"") }
+        let what =
+            context.kind == .document
+            ? "the file open in an editor tab" : "the terminal tab in front (its last lines, scrollback included)"
+        return """
+            The user is working in Kovan, a terminal app. Below is \(what), for reference. \
+            Secrets in it may have been replaced with \(LogMasker.placeholder). \
+            Answer the user's message that follows the block.
+
+            <kovan-context \(attributes.joined(separator: " "))>
+            \(LogMasker.mask(context.text).replacingOccurrences(of: "</kovan-context>", with: "</kovan-context >"))
+            </kovan-context>
+
+            \(request.message)
+            """
+    }
+
+    /// A value for an attribute of the context block: no quotes or line breaks that would end it.
+    private static func attribute(_ value: String) -> String {
+        value.replacingOccurrences(of: "\"", with: "'").replacingOccurrences(of: "\n", with: " ")
     }
 }
 

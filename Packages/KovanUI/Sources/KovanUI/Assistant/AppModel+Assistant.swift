@@ -2,58 +2,168 @@ import Foundation
 import KovanAgents
 import KovanCore
 
-/// Why the side assistant can or cannot be used for a session.
+/// Whether the side assistant can be used, and with which account.
 public enum AssistantAvailability: Equatable, Sendable {
     /// The assistant works with this account.
     case available(AccountProfile)
-    /// No session is open.
-    case noSession
-    /// A plain shell: no model is connected.
-    case noModel
-    /// An agent started by hand in a shell tab: Kovan does not know which account it uses.
+    /// No account is chosen for the assistant (or the chosen one was removed).
     case noAccount
-    /// The agent's CLI has no mode the assistant could use.
-    case unsupported
+    /// The chosen account's CLI has no mode the assistant could use.
+    case unsupported(AccountProfile)
 }
 
-/// The side assistant of the inspector (ADR-0015).
+/// The tab the assistant would read for its context: the one in front of the content area.
+struct AssistantContextSource: Equatable {
+    /// The tab.
+    let tab: TabRef
+    /// What kind of tab it is.
+    let kind: AssistantContext.Kind
+    /// Its title, or the file's name.
+    let title: String
+    /// Its directory (`user@host:path` over ssh) or the file's path.
+    let location: String?
+    /// Where a conversation opened from this tab runs.
+    let directory: URL
+}
+
+/// The side assistant of the inspector (ADR-0015, "Güncelleme (2026-12-11)"): one conversation per window,
+/// with an account and a model of its own, independent of the terminals; it can read the tab in front.
 extension AppModel {
-    /// Whether the assistant can be used for a session, and with which account.
-    public func assistantAvailability(for id: SessionID?) -> AssistantAvailability {
-        guard let id, let session = sessions.sessions[id] else { return .noSession }
-        guard session.meta.agent != .none else { return .noModel }
-        guard let profile = accounts.account(session.meta.accountID) else { return .noAccount }
-        guard let assistantService, assistantService.supports(profile.agent) else { return .unsupported }
-        return .available(profile)
+    // MARK: Account and model
+
+    /// The account chosen for the assistant, if it still exists.
+    public var assistantProfile: AccountProfile? {
+        assistantAccountID.flatMap { accounts.account($0) }
     }
 
-    /// Sends the session's draft to its assistant and adds the answer to the transcript.
+    /// Whether the assistant can be used, and with which account.
+    public var assistantAvailability: AssistantAvailability {
+        guard let profile = assistantProfile else { return .noAccount }
+        return supportsAssistant(profile) ? .available(profile) : .unsupported(profile)
+    }
+
+    /// Whether an account's CLI has a mode the assistant can use.
+    public func supportsAssistant(_ profile: AccountProfile) -> Bool {
+        assistantService?.supports(profile.agent) ?? false
+    }
+
+    /// The models the assistant can use with an account: its provider's catalog models.
+    public func assistantModels(for profile: AccountProfile) -> [CatalogModel] {
+        modelCatalog.models(for: profile.provider)
+    }
+
+    /// The model chosen for the assistant, or nil for the CLI's default.
+    public var assistantModel: ModelRef? {
+        guard let id = assistantModelID else { return nil }
+        if let reference = modelCatalog.reference(id: id) { return reference }
+        return assistantProfile.map { ModelRef(id: id, displayName: id, provider: $0.provider) }
+    }
+
+    /// Connects the assistant to an account (nil disconnects it). Another account cannot continue the
+    /// CLI conversation: the next message opens a new one, and the transcript says so. A model of
+    /// another provider is dropped for the CLI's default.
+    public func selectAssistantAccount(_ id: AccountID?) {
+        guard id != assistantAccountID else { return }
+        assistantAccountID = id
+        let profile = assistantProfile
+        if let modelID = assistantModelID, let profile,
+            !assistantModels(for: profile).contains(where: { $0.id == modelID })
+        {
+            assistantModelID = nil
+        } else if profile == nil {
+            assistantModelID = nil
+        }
+        guard assistant.hasStarted || !assistant.messages.isEmpty || assistant.isBusy else { return }
+        assistant.startNewCLIConversation()
+        if let profile {
+            assistant.messages.append(
+                .init(role: .notice, text: Strings.format("assistant.notice.accountChanged", profile.displayName)))
+        }
+    }
+
+    /// Chooses the assistant's model (nil for the CLI's default); the conversation goes on with it.
+    public func selectAssistantModel(_ id: String?) {
+        assistantModelID = id
+    }
+
+    // MARK: Context
+
+    /// The tab the context switch names: the terminal or the editor in front.
+    var assistantContextSource: AssistantContextSource? {
+        guard let tab = frontTab else { return nil }
+        switch tab {
+        case .session(let id):
+            guard let session = sessions.sessions[id] else { return nil }
+            let directory = session.meta.workingDirectory
+            if let remote = session.remoteTarget {
+                let location = [remote.displayName, session.remoteDirectory].compactMap { $0 }.joined(separator: ":")
+                return AssistantContextSource(
+                    tab: tab, kind: .remoteTerminal, title: session.meta.title, location: location,
+                    directory: directory)
+            }
+            return AssistantContextSource(
+                tab: tab, kind: session.meta.agent == .none ? .terminal : .agentTerminal, title: session.meta.title,
+                location: directory.path, directory: directory)
+        case .editor(let id):
+            guard let document = editors.documents[id] else { return nil }
+            return AssistantContextSource(
+                tab: tab, kind: .document, title: document.title, location: document.url.path,
+                directory: document.url.deletingLastPathComponent())
+        }
+    }
+
+    /// Reads the content of a tab: the terminal's last lines, scrollback included, or the document's
+    /// current text (unsaved changes too). Nil when the tab is gone or has nothing to read.
+    func readAssistantContext(_ source: AssistantContextSource) async -> AssistantContext? {
+        let text: String?
+        switch source.tab {
+        case .session(let id):
+            guard let session = sessions.sessions[id] else { return nil }
+            text = await session.engine.bufferText(lastLines: AssistantContext.maxLines).joined(separator: "\n")
+        case .editor(let id):
+            text = await editors.text(of: id)
+        }
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return AssistantContext(kind: source.kind, title: source.title, location: source.location, text: text)
+    }
+
+    // MARK: Conversation
+
+    /// Sends the draft to the assistant and adds the answer to the transcript.
     ///
     /// Nothing happens when the draft is empty, an answer is still awaited or the assistant is not
-    /// available. The first message opens the assistant's own CLI conversation; later ones continue it.
+    /// available. The first message opens the assistant's own CLI conversation in the directory of the
+    /// tab in front; later ones continue it. With the context switch on, the tab in front is read and
+    /// sent along.
     @discardableResult
-    public func sendToAssistant(_ id: SessionID) -> Task<Void, Never>? {
-        guard let session = sessions.sessions[id], case .available(let profile) = assistantAvailability(for: id),
-            let service = assistantService
-        else { return nil }
-        let conversation = session.assistant
+    public func sendToAssistant() -> Task<Void, Never>? {
+        guard case .available(let profile) = assistantAvailability, let service = assistantService else { return nil }
+        let conversation = assistant
         let message = conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !conversation.isBusy else { return nil }
 
-        conversation.draft = ""
-        conversation.messages.append(.init(role: .user, text: message))
-        conversation.isBusy = true
-        let model = session.meta.modelID.map {
-            ModelRef(id: $0, displayName: session.meta.modelDisplayName ?? $0, provider: profile.provider)
+        let source = assistantIncludesContext ? assistantContextSource : nil
+        if !conversation.hasStarted {
+            conversation.workingDirectory =
+                assistantContextSource?.directory ?? FileManager.default.homeDirectoryForCurrentUser
         }
-        let request = AssistantRequest(
-            profile: profile, model: model,
-            turn: AssistantTurn(conversationID: conversation.conversationID, isFirst: !conversation.hasStarted),
-            message: message, workingDirectory: session.meta.workingDirectory)
-        let task = Task { [weak conversation] in
+        let directory = conversation.workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser
+        conversation.draft = ""
+        conversation.messages.append(.init(role: .user, text: message, contextLabel: source?.title))
+        conversation.isBusy = true
+        let turn = AssistantTurn(conversationID: conversation.conversationID, isFirst: !conversation.hasStarted)
+        let model = assistantModel
+        let task = Task { [weak self, weak conversation] in
+            var context: AssistantContext?
+            if let source { context = await self?.readAssistantContext(source) }
+            let request = AssistantRequest(
+                profile: profile, model: model, turn: turn, message: message, workingDirectory: directory,
+                context: context)
+            guard !Task.isCancelled else { return }
             let outcome = await service.send(request)
-            guard let conversation, !Task.isCancelled, conversation.conversationID == request.turn.conversationID
-            else { return }
+            guard let conversation, !Task.isCancelled, conversation.conversationID == turn.conversationID else {
+                return
+            }
             conversation.isBusy = false
             conversation.task = nil
             switch outcome {
@@ -79,8 +189,9 @@ extension AppModel {
     }
 
     /// Stops waiting for the answer; the CLI run is ended.
-    public func cancelAssistant(_ id: SessionID) {
-        guard let conversation = sessions.sessions[id]?.assistant, conversation.isBusy else { return }
+    public func cancelAssistant() {
+        let conversation = assistant
+        guard conversation.isBusy else { return }
         conversation.task?.cancel()
         conversation.task = nil
         conversation.isBusy = false
@@ -89,7 +200,7 @@ extension AppModel {
     }
 
     /// Clears the transcript; the next message opens a new conversation.
-    public func resetAssistant(_ id: SessionID) {
-        sessions.sessions[id]?.assistant.reset()
+    public func resetAssistant() {
+        assistant.reset()
     }
 }

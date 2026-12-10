@@ -109,9 +109,36 @@ final class SwiftTermEngine: TerminalEngine {
         }
     }
 
+    func bufferText(lastLines: Int) async -> [String] {
+        guard lastLines > 0 else { return [] }
+        return await MainActor.run {
+            // Taken under the terminal's lock, like the visible rows.
+            let data = surface.terminalView.getBufferAsData(kind: .active, encoding: .utf8)
+            return BufferText.lastLines(of: data, count: lastLines)
+        }
+    }
+
     @MainActor
     func makeSurface() -> any TerminalSurface {
         surface
+    }
+}
+
+/// Turns a buffer dump into the lines ``TerminalEngine/bufferText(lastLines:)`` returns.
+enum BufferText {
+    /// The last `count` lines of `data` (UTF-8, one buffer line per `\n`): unwritten cells and trailing
+    /// spaces dropped, the empty lines after the last written one left out.
+    static func lastLines(of data: Data, count: Int) -> [String] {
+        guard count > 0 else { return [] }
+        var lines = (String(bytes: data, encoding: .utf8) ?? "")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { line in
+                var text = line.replacingOccurrences(of: "\u{0}", with: " ")
+                while let last = text.last, last == " " || last == "\r" { text.removeLast() }
+                return text
+            }
+        while let last = lines.last, last.isEmpty { lines.removeLast() }
+        return Array(lines.suffix(count))
     }
 }
 

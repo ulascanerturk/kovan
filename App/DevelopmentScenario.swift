@@ -21,8 +21,12 @@ struct DevelopmentScenario {
     var shells = 0
     var linkedShortCodes: [String] = []
     /// `KOVAN_ASSISTANT_PROMPT=<message>[|<message>…]`: sent, one after the other, to the side
-    /// assistant of the active session once the other sessions are open.
+    /// assistant once the other sessions are open; the assistant runs with the active session's account
+    /// when none is chosen yet.
     var assistantPrompts: [String] = []
+    /// `KOVAN_ASSISTANT_CONTEXT=0|1`: whether those messages carry the tab in front (default: the
+    /// assistant's own setting).
+    var assistantContext: Bool?
 
     /// The scenario the environment asks for, or nil.
     static func current(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> DevelopmentScenario? {
@@ -41,6 +45,7 @@ struct DevelopmentScenario {
             .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         scenario.assistantPrompts = (environment["KOVAN_ASSISTANT_PROMPT"] ?? "")
             .split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        scenario.assistantContext = environment["KOVAN_ASSISTANT_CONTEXT"].flatMap { ["0": false, "1": true][$0] }
         let isEmpty = scenario.profileNames.isEmpty && scenario.shells == 0 && scenario.linkedShortCodes.isEmpty
         return isEmpty ? nil : scenario
     }
@@ -79,16 +84,22 @@ struct DevelopmentScenario {
         }
     }
 
-    /// Sends the scenario's messages to the assistant of the active session, each after the answer
-    /// to the one before.
+    /// Sends the scenario's messages to the assistant, each after the answer to the one before.
     @MainActor
     private func askAssistant(in model: AppModel) {
-        guard !assistantPrompts.isEmpty, let id = model.sessions.activeSessionID else { return }
+        guard !assistantPrompts.isEmpty else { return }
+        if model.assistantProfile == nil, let account = model.sessions.activeSession?.meta.accountID {
+            model.selectAssistantAccount(account)
+        }
+        if let assistantContext { model.assistantIncludesContext = assistantContext }
         let prompts = assistantPrompts
+        let readsTerminal = model.assistantIncludesContext
         Task {
+            // With context on, the terminal in front gets a moment to print what the message should carry.
+            if readsTerminal { try? await Task.sleep(for: .seconds(1)) }
             for prompt in prompts {
-                model.sessions.sessions[id]?.assistant.draft = prompt
-                await model.sendToAssistant(id)?.value
+                model.assistant.draft = prompt
+                await model.sendToAssistant()?.value
             }
         }
     }

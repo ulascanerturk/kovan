@@ -1,10 +1,11 @@
 import Foundation
 import Observation
 
-/// The side assistant's conversation of one session: what was asked and answered, kept in memory only.
+/// The side assistant's conversation: what was asked and answered, kept in memory only.
 ///
-/// It is a conversation of its own — a separate CLI session next to the one in the terminal — so it
-/// neither sees nor disturbs what the agent in the terminal is doing.
+/// There is one per window (ADR-0015, 2026-12-11): switching tabs or groups keeps it. It is a
+/// conversation of its own — a separate CLI session next to the ones in the terminals — so it neither
+/// sees nor disturbs what an agent in a terminal is doing; it only reads the tab in front when asked to.
 @MainActor
 @Observable
 public final class AssistantConversation {
@@ -18,6 +19,8 @@ public final class AssistantConversation {
             case assistant
             /// Something went wrong; the text says what.
             case error
+            /// A note of Kovan's in the transcript, such as a new conversation after an account change.
+            case notice
         }
 
         /// Identifies the entry in the list.
@@ -26,12 +29,15 @@ public final class AssistantConversation {
         public let role: Role
         /// The text.
         public let text: String
+        /// For a user's message: the tab whose content went with it, if any.
+        public let contextLabel: String?
 
         /// Creates an entry.
-        public init(id: UUID = UUID(), role: Role, text: String) {
+        public init(id: UUID = UUID(), role: Role, text: String, contextLabel: String? = nil) {
             self.id = id
             self.role = role
             self.text = text
+            self.contextLabel = contextLabel
         }
     }
 
@@ -46,6 +52,9 @@ public final class AssistantConversation {
     @ObservationIgnored var conversationID = AssistantConversation.newConversationID()
     /// Whether the CLI has answered in this conversation, so the next message continues it.
     @ObservationIgnored var hasStarted = false
+    /// The directory the CLI conversation runs in, fixed by its first message: the CLIs keep their
+    /// sessions per directory, so a continuation elsewhere would not find it.
+    @ObservationIgnored var workingDirectory: URL?
     @ObservationIgnored var task: Task<Void, Never>?
 
     /// Creates an empty conversation.
@@ -56,11 +65,18 @@ public final class AssistantConversation {
 
     /// Forgets the transcript and starts a new conversation with the next message.
     func reset() {
+        startNewCLIConversation()
+        messages = []
+    }
+
+    /// Keeps the transcript on screen, but the next message opens a new CLI conversation (another
+    /// account cannot continue this one). A pending answer is dropped.
+    func startNewCLIConversation() {
         task?.cancel()
         task = nil
-        messages = []
         isBusy = false
         hasStarted = false
+        workingDirectory = nil
         conversationID = Self.newConversationID()
     }
 }

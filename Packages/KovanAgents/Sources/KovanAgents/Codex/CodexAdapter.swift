@@ -44,10 +44,59 @@ public struct CodexAdapter: AgentAdapter {
     public func launchPlan(profile: AccountProfile, model: ModelRef?, resume agentSessionID: String?) throws
         -> AgentLaunchPlan
     {
-        guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }
         var command = [Self.command]
         if let agentSessionID { command += ["resume", agentSessionID] }
         if let model { command += ["--model", model.id] }
+        return try plan(for: profile, command: command)
+    }
+
+    /// `codex exec` reads a message from standard input, prints JSON Lines events and exits.
+    public var hasAssistantMode: Bool { true }
+
+    /// `codex exec --json --sandbox read-only --skip-git-repo-check [--model <id>] -`, and for a later turn
+    /// `… resume <thread> -`: read-only, the message on standard input, events as JSON Lines. Codex names
+    /// the thread itself, so the first turn's identifier is not passed on (ADR-0015, 2026-12-11).
+    public func assistantPlan(profile: AccountProfile, model: ModelRef?, turn: AssistantTurn) throws -> AgentLaunchPlan?
+    {
+        var command = [Self.command, "exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check"]
+        if let model { command += ["--model", model.id] }
+        if !turn.isFirst { command += ["resume", turn.conversationID] }
+        command.append("-")
+        return try plan(for: profile, command: command)
+    }
+
+    /// The events `codex exec --json` printed: the thread from `thread.started`, the answer from the last
+    /// `agent_message` item, an error from `turn.failed` or `error`. Lines that do not parse are skipped.
+    public func assistantReply(from output: Data) -> AssistantReply? {
+        var thread: String?
+        var answer: String?
+        var failure: String?
+        for line in output.split(separator: UInt8(ascii: "\n")) {
+            guard let event = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any] else { continue }
+            switch event["type"] as? String {
+            case "thread.started":
+                thread = event["thread_id"] as? String ?? thread
+            case "item.completed":
+                let item = event["item"] as? [String: Any]
+                if item?["type"] as? String == "agent_message", let text = item?["text"] as? String, !text.isEmpty {
+                    answer = text
+                }
+            case "turn.failed":
+                failure = (event["error"] as? [String: Any])?["message"] as? String ?? failure
+            case "error":
+                failure = event["message"] as? String ?? failure
+            default:
+                continue
+            }
+        }
+        if let answer { return AssistantReply(text: answer, conversationID: thread) }
+        if let failure { return AssistantReply(text: failure, conversationID: thread, isError: true) }
+        return nil
+    }
+
+    /// The command with the profile's account around it: its `CODEX_HOME` and its own variables and secrets.
+    private func plan(for profile: AccountProfile, command: [String]) throws -> AgentLaunchPlan {
+        guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }
         var environment = profile.environment
         if let directory = profile.configDirectory {
             environment["CODEX_HOME"] = directory.path

@@ -71,187 +71,330 @@ struct AssistantTests {
 
     init() {
         fixture.model.assistantService = service
+        fixture.model.modelCatalog = ModelCatalog([
+            .anthropic: [
+                CatalogModel(id: "claude-opus-5-5", display: "Claude Opus 5.5", short: "Opus 5.5"),
+                CatalogModel(id: "claude-sonnet-5-5", display: "Claude Sonnet 5.5", short: "Sonnet 5.5"),
+            ],
+            .openai: [CatalogModel(id: "gpt-5.5", display: "GPT-5.5", short: "GPT-5.5")],
+        ])
     }
+
+    private var model: AppModel { fixture.model }
 
     private func profile(_ name: String = "Work", agent: AgentKind = .claudeCode) -> AccountProfile {
         let profile = AccountProfile(
             id: AccountID(), displayName: name, badgeLetter: String(name.prefix(1)), colorToken: "teal",
             provider: agent == .claudeCode ? .anthropic : .openai, agent: agent,
             configDirectory: URL(fileURLWithPath: "/tmp/kovan-tests/profiles/\(name)"))
-        fixture.model.accounts.save(profile)
-        return profile
+        model.accounts.save(profile)
+        // The store may give the profile a colour of its own.
+        return model.accounts.account(profile.id) ?? profile
     }
 
-    private func agentSession(_ profile: AccountProfile, model: ModelRef? = nil) async throws -> SessionID {
-        let group = fixture.model.workspace.groups.first?.id ?? fixture.model.workspace.createGroup(name: "g")
-        return try await fixture.model.sessions.openAgent(profile: profile, model: model, in: group, cwd: home)
+    private var group: GroupID {
+        model.workspace.groups.first?.id ?? model.workspace.createGroup(name: "g")
     }
 
-    private func ask(_ text: String, in id: SessionID) async {
-        fixture.model.sessions.sessions[id]?.assistant.draft = text
-        await fixture.model.sendToAssistant(id)?.value
+    private func shell(in directory: URL? = nil, buffer: [String] = []) async throws -> SessionID {
+        let id = try await model.sessions.openShell(in: group, cwd: directory ?? home)
+        (model.sessions.sessions[id]?.engine as? FakeEngine)?.setBuffer(buffer)
+        model.sessions.focus(id)
+        return id
     }
 
-    private func transcript(_ id: SessionID) -> [String] {
-        (fixture.model.sessions.sessions[id]?.assistant.messages ?? []).map { message in
+    private func ask(_ text: String) async {
+        model.assistant.draft = text
+        await model.sendToAssistant()?.value
+    }
+
+    private var transcript: [String] {
+        model.assistant.messages.map { message in
             switch message.role {
             case .user: "U:" + message.text
             case .assistant: "A:" + message.text
             case .error: "E:" + message.text
+            case .notice: "N:" + message.text
             }
         }
     }
 
-    @Test("the assistant is available only where a model is connected through an account")
-    func availability() async throws {
-        let model = fixture.model
-        #expect(model.assistantAvailability(for: nil) == .noSession)
-
-        let group = model.workspace.createGroup(name: "g")
-        let shell = try await model.sessions.openShell(in: group, cwd: home)
-        #expect(model.assistantAvailability(for: shell) == .noModel)
-
-        // An agent started by hand in that shell: a model, but no account Kovan knows.
-        model.sessions.apply(
-            .sessionStarted(agentSessionID: "a", model: opus, source: .startup), from: .claudeCode, to: shell)
-        #expect(model.assistantAvailability(for: shell) == .noAccount)
+    @Test("the assistant needs an account chosen for it, whose CLI has an assistant mode")
+    func availability() {
+        #expect(model.assistantAvailability == .noAccount)
 
         let work = profile()
-        let agent = try await agentSession(work)
-        #expect(model.assistantAvailability(for: agent) == .available(work))
+        model.selectAssistantAccount(work.id)
+        #expect(model.assistantAvailability == .available(work))
 
-        let codex = try await agentSession(profile("Team", agent: .codex))
-        #expect(model.assistantAvailability(for: codex) == .unsupported)
+        let team = profile("Team", agent: .codex)
+        model.selectAssistantAccount(team.id)
+        #expect(model.assistantAvailability == .unsupported(team), "the fake service only runs Claude Code")
 
+        model.selectAssistantAccount(work.id)
         model.assistantService = nil
-        #expect(model.assistantAvailability(for: agent) == .unsupported)
+        #expect(model.assistantAvailability == .unsupported(work))
     }
 
-    @Test("the first message opens the assistant's own conversation with the session's account, model and directory")
+    @Test("the first message runs with the assistant's account and model, in the directory of the tab in front")
     func firstMessage() async throws {
         let work = profile()
-        let id = try await agentSession(work, model: opus)
+        model.selectAssistantAccount(work.id)
+        model.selectAssistantModel("claude-opus-5-5")
+        let project = home.appendingPathComponent("proje")
+        _ = try await shell(in: project)
         service.queue(.reply(AssistantReply(text: "Merhaba!", conversationID: "cli-1")))
-        let conversation = try #require(fixture.model.sessions.sessions[id]?.assistant)
-        let opened = conversation.conversationID
+        let opened = model.assistant.conversationID
 
-        await ask("  bu proje ne yapıyor?  ", in: id)
+        await ask("  bu proje ne yapıyor?  ")
 
         let request = try #require(service.requests.first)
         #expect(request.profile == work)
         #expect(request.model == opus)
         #expect(request.message == "bu proje ne yapıyor?")
-        #expect(request.workingDirectory == home)
+        #expect(request.workingDirectory == project)
         #expect(request.turn == AssistantTurn(conversationID: opened, isFirst: true))
         #expect(UUID(uuidString: opened) != nil, "the CLI wants a UUID")
-        #expect(transcript(id) == ["U:bu proje ne yapıyor?", "A:Merhaba!"])
-        #expect(conversation.draft.isEmpty)
-        #expect(!conversation.isBusy)
+        #expect(transcript == ["U:bu proje ne yapıyor?", "A:Merhaba!"])
+        #expect(model.assistant.draft.isEmpty)
+        #expect(!model.assistant.isBusy)
     }
 
-    @Test("later messages continue the conversation the CLI named")
-    func laterMessages() async throws {
-        let id = try await agentSession(profile())
-        service.queue(
-            .reply(AssistantReply(text: "bir", conversationID: "cli-1")),
-            .reply(AssistantReply(text: "iki", conversationID: "cli-2")))
+    @Test("switching tabs and groups keeps the conversation, its directory and its model")
+    func independentOfTabs() async throws {
+        model.selectAssistantAccount(profile().id)
+        let first = home.appendingPathComponent("bir")
+        _ = try await shell(in: first)
+        service.queue(.reply(AssistantReply(text: "bir", conversationID: "cli-1")))
+        await ask("ilk")
 
-        await ask("ilk", in: id)
-        await ask("ikinci", in: id)
-        await ask("üçüncü", in: id)
+        let other = model.workspace.createGroup(name: "öteki")
+        let second = try await model.sessions.openShell(in: other, cwd: home.appendingPathComponent("iki"))
+        model.sessions.focus(second)
+        await ask("ikinci")
 
-        #expect(service.requests.map(\.turn.isFirst) == [true, false, false])
+        #expect(transcript == ["U:ilk", "A:bir", "U:ikinci", "A:ok"])
+        #expect(service.requests.map(\.turn.isFirst) == [true, false])
         #expect(service.requests[1].turn.conversationID == "cli-1")
-        #expect(service.requests[2].turn.conversationID == "cli-2")
-        #expect(transcript(id) == ["U:ilk", "A:bir", "U:ikinci", "A:iki", "U:üçüncü", "A:ok"])
+        #expect(service.requests[1].workingDirectory == first, "a continuation runs where the conversation opened")
+        #expect(service.requests.allSatisfy { $0.model == nil })
+    }
+
+    @Test("with context on, the terminal in front is read, scrollback included; off, nothing is sent along")
+    func terminalContext() async throws {
+        model.selectAssistantAccount(profile().id)
+        let lines = (1...2500).map { "satır \($0)" }
+        let id = try await shell(buffer: lines)
+        model.sessions.sessions[id]?.meta.title = "derleme"
+
+        await ask("hata ne?")
+        let context = try #require(service.requests.first?.context)
+        #expect(context.kind == .terminal)
+        #expect(context.title == "derleme")
+        #expect(context.location == home.path)
+        #expect(context.text.hasPrefix("satır 501\n"), "the last 2000 lines")
+        #expect(context.text.hasSuffix("satır 2500"))
+        #expect(model.assistant.messages.first?.contextLabel == "derleme")
+
+        model.assistantIncludesContext = false
+        await ask("peki şimdi?")
+        #expect(service.requests[1].context == nil)
+        #expect(model.assistant.messages[2].contextLabel == nil)
+    }
+
+    @Test("an empty terminal sends no context; no tab at all opens the conversation in the home directory")
+    func noContent() async throws {
+        model.selectAssistantAccount(profile().id)
+        await ask("merhaba")
+        #expect(service.requests[0].context == nil)
+        #expect(service.requests[0].workingDirectory == FileManager.default.homeDirectoryForCurrentUser)
+
+        model.resetAssistant()
+        _ = try await shell(buffer: ["   ", ""])
+        await ask("boş mu?")
+        #expect(service.requests[1].context == nil)
+    }
+
+    @Test("an agent tab and an ssh terminal are told apart")
+    func kinds() async throws {
+        let work = profile()
+        model.selectAssistantAccount(work.id)
+        let agent = try await model.sessions.openAgent(profile: work, model: nil, in: group, cwd: home)
+        (model.sessions.sessions[agent]?.engine as? FakeEngine)?.setBuffer(["> merhaba"])
+        model.sessions.focus(agent)
+
+        await ask("ne yapıyor?")
+        #expect(service.requests[0].context?.kind == .agentTerminal)
+    }
+
+    @Test("an editor in front sends its current text, unsaved changes included")
+    func documentContext() async throws {
+        model.selectAssistantAccount(profile().id)
+        _ = try await shell(buffer: ["kabuk"])
+        let files = FakeTextFiles()
+        let display = FakeEditorDisplay()
+        model.textFiles = files
+        model.editors.makeDisplay = { display }
+        await files.put("diskteki\n", at: "/kovan-assistant-tests/notlar.md")
+        let editor = model.editors.open(URL(fileURLWithPath: "/kovan-assistant-tests/notlar.md"), in: group)
+        #expect(await eventually { model.editors.documents[editor]?.phase == .ready })
+        display.texts[editor] = "kaydedilmemiş değişiklik"
+
+        await ask("özetle")
+        let context = try #require(service.requests.first?.context)
+        #expect(context.kind == .document)
+        #expect(context.title == "notlar.md")
+        #expect(context.location == "/kovan-assistant-tests/notlar.md")
+        #expect(context.text == "kaydedilmemiş değişiklik")
+        #expect(service.requests[0].workingDirectory.path == "/kovan-assistant-tests")
+    }
+
+    @Test("another account opens a new conversation and says so; a model of another provider is dropped")
+    func accountChange() async throws {
+        let work = profile()
+        model.selectAssistantAccount(work.id)
+        model.selectAssistantModel("claude-sonnet-5-5")
+        service.queue(.reply(AssistantReply(text: "bir", conversationID: "cli-1")))
+        await ask("ilk")
+
+        let personal = profile("Kişisel")
+        model.selectAssistantAccount(personal.id)
+        #expect(model.assistantModelID == "claude-sonnet-5-5", "same provider: the model stays")
+        await ask("ikinci")
+
+        #expect(
+            transcript == [
+                "U:ilk", "A:bir", "N:" + Strings.format("assistant.notice.accountChanged", "Kişisel"), "U:ikinci",
+                "A:ok",
+            ])
+        #expect(service.requests[1].turn.isFirst)
+        #expect(service.requests[1].turn.conversationID != "cli-1")
+        #expect(service.requests[1].profile == personal)
+
+        model.selectAssistantAccount(profile("Team", agent: .codex).id)
+        #expect(model.assistantModelID == nil)
+    }
+
+    @Test("another model goes on with the same conversation")
+    func modelChange() async throws {
+        model.selectAssistantAccount(profile().id)
+        service.queue(.reply(AssistantReply(text: "bir", conversationID: "cli-1")))
+        await ask("ilk")
+        model.selectAssistantModel("claude-opus-5-5")
+        await ask("ikinci")
+
+        #expect(!service.requests[1].turn.isFirst)
+        #expect(service.requests[1].turn.conversationID == "cli-1")
+        #expect(service.requests[1].model == opus)
+        #expect(!transcript.contains { $0.hasPrefix("N:") })
+    }
+
+    @Test("removing the assistant's account disconnects it")
+    func accountRemoved() {
+        let work = profile()
+        model.selectAssistantAccount(work.id)
+        model.accounts.remove(work.id)
+        #expect(model.assistantAccountID == nil)
+        #expect(model.assistantAvailability == .noAccount)
     }
 
     @Test("a failure is shown in the transcript; a conversation that never got going is opened afresh")
     func failures() async throws {
-        let id = try await agentSession(profile())
+        model.selectAssistantAccount(profile().id)
         service.queue(
             .failed("claude bulunamadı"),
             .reply(AssistantReply(text: "Not logged in", isError: true)),
             .reply(AssistantReply(text: "tamam", conversationID: "cli-9")))
 
-        await ask("bir", in: id)
-        await ask("iki", in: id)
-        await ask("üç", in: id)
+        await ask("bir")
+        await ask("iki")
+        await ask("üç")
 
-        #expect(transcript(id) == ["U:bir", "E:claude bulunamadı", "U:iki", "E:Not logged in", "U:üç", "A:tamam"])
+        #expect(transcript == ["U:bir", "E:claude bulunamadı", "U:iki", "E:Not logged in", "U:üç", "A:tamam"])
         #expect(service.requests.map(\.turn.isFirst) == [true, true, true])
         #expect(Set(service.requests.map(\.turn.conversationID)).count == 3)
     }
 
-    @Test("nothing is sent for an empty draft, while an answer is awaited, or where the assistant is unavailable")
+    @Test("nothing is sent for an empty draft, while an answer is awaited, or without an account")
     func notSent() async throws {
-        let model = fixture.model
-        let id = try await agentSession(profile())
-        let conversation = try #require(model.sessions.sessions[id]?.assistant)
+        let conversation = model.assistant
+        conversation.draft = "merhaba"
+        #expect(model.sendToAssistant() == nil)
 
+        model.selectAssistantAccount(profile().id)
         conversation.draft = "  \n "
-        #expect(model.sendToAssistant(id) == nil)
+        #expect(model.sendToAssistant() == nil)
 
         service.hold()
         conversation.draft = "bir"
-        let first = try #require(model.sendToAssistant(id))
+        let first = try #require(model.sendToAssistant())
         #expect(conversation.isBusy)
         conversation.draft = "iki"
-        #expect(model.sendToAssistant(id) == nil)
+        #expect(model.sendToAssistant() == nil)
         #expect(conversation.draft == "iki", "the draft stays for when the answer has come")
         service.release()
         await first.value
         #expect(!conversation.isBusy)
         #expect(service.requests.count == 1)
-
-        let shell = try await model.sessions.openShell(in: try #require(model.workspace.groups.first?.id), cwd: home)
-        model.sessions.sessions[shell]?.assistant.draft = "merhaba"
-        #expect(model.sendToAssistant(shell) == nil)
     }
 
     @Test("stopping ends the wait; an answer that arrives afterwards is not shown")
     func cancel() async throws {
-        let model = fixture.model
-        let id = try await agentSession(profile())
-        let conversation = try #require(model.sessions.sessions[id]?.assistant)
+        model.selectAssistantAccount(profile().id)
         service.hold()
-        conversation.draft = "uzun soru"
-        let task = try #require(model.sendToAssistant(id))
+        model.assistant.draft = "uzun soru"
+        let task = try #require(model.sendToAssistant())
 
-        model.cancelAssistant(id)
-        #expect(!conversation.isBusy)
+        model.cancelAssistant()
+        #expect(!model.assistant.isBusy)
         service.release()
         await task.value
 
-        #expect(transcript(id) == ["U:uzun soru", "E:" + Strings.text("assistant.cancelled")])
+        #expect(transcript == ["U:uzun soru", "E:" + Strings.text("assistant.cancelled")])
     }
 
     @Test("a new chat clears the transcript and opens a new conversation")
     func reset() async throws {
-        let model = fixture.model
-        let id = try await agentSession(profile())
+        model.selectAssistantAccount(profile().id)
         service.queue(.reply(AssistantReply(text: "bir", conversationID: "cli-1")))
-        await ask("ilk", in: id)
+        await ask("ilk")
 
-        model.resetAssistant(id)
-        #expect(transcript(id).isEmpty)
-        await ask("yeniden", in: id)
+        model.resetAssistant()
+        #expect(transcript.isEmpty)
+        await ask("yeniden")
 
         #expect(service.requests[1].turn.isFirst)
         #expect(service.requests[1].turn.conversationID != "cli-1")
     }
 
-    @Test("every session has a conversation of its own")
-    func perSession() async throws {
-        let work = profile()
-        let one = try await agentSession(work)
-        let two = try await agentSession(work)
+    @Test("the assistant's choices survive a relaunch")
+    func preferences() async {
+        let storage = MemoryStorage()
+        let preferences = MemoryWindowPreferences()
+        let (first, _) = makeModel(storage)
+        first.layout.preferences = preferences
+        await first.restore()
+        let work = AccountID()
+        first.assistantAccountID = work
+        first.assistantModelID = "claude-opus-5-5"
+        first.assistantIncludesContext = false
+        await first.shutdown()
 
-        await ask("bir", in: one)
-        await ask("iki", in: two)
+        let (second, _) = makeModel(storage)
+        second.layout.preferences = preferences
+        await second.restore()
+        #expect(second.assistantAccountID == work)
+        #expect(second.assistantModelID == "claude-opus-5-5")
+        #expect(!second.assistantIncludesContext)
+    }
 
-        #expect(transcript(one) == ["U:bir", "A:ok"])
-        #expect(transcript(two) == ["U:iki", "A:ok"])
-        #expect(service.requests[0].turn.conversationID != service.requests[1].turn.conversationID)
+    @Test("a context longer than the limit keeps its end")
+    func truncation() {
+        let long = String(repeating: "a", count: AssistantContext.maxCharacters) + "SON"
+        let context = AssistantContext(kind: .terminal, title: "t", location: nil, text: long)
+        #expect(context.isTruncated)
+        #expect(context.text.count == AssistantContext.maxCharacters)
+        #expect(context.text.hasSuffix("SON"))
+        #expect(!AssistantContext(kind: .document, title: "d", location: nil, text: "kısa").isTruncated)
     }
 }

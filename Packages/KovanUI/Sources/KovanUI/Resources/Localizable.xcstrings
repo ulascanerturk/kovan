@@ -1364,6 +1364,125 @@
         }
       }
     },
+    "assistant.account.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap ekle"
+          }
+        }
+      }
+    },
+    "assistant.account.choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap seç"
+          }
+        }
+      }
+    },
+    "assistant.account.disconnect" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect the assistant"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistanın bağlantısını kes"
+          }
+        }
+      }
+    },
+    "assistant.account.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant account"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistanın hesabı"
+          }
+        }
+      }
+    },
+    "assistant.account.manage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage accounts…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesapları yönet…"
+          }
+        }
+      }
+    },
+    "assistant.account.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account profiles"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap profili yok"
+          }
+        }
+      }
+    },
+    "assistant.account.unsupported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no assistant mode"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "asistan kipi yok"
+          }
+        }
+      }
+    },
     "assistant.busy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1415,6 +1534,108 @@
         }
       }
     },
+    "assistant.context.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, each message also carries the tab in front: the terminal's last 2,000 lines (scrollback included) or the open document. It goes to the account's provider through its CLI; key and token shapes are masked first, but other secrets on screen are not. Click to turn it off."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açıkken her mesaj öndeki sekmeyi de taşır: terminalin son 2.000 satırı (kaydırma geçmişi dahil) ya da açık belge. Hesabın CLI'si üzerinden sağlayıcısına gider; anahtar ve jeton biçimleri önce maskelenir, ekrandaki başka gizli bilgiler maskelenmez. Kapatmak için tıkla."
+          }
+        }
+      }
+    },
+    "assistant.context.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the tab in front as context"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öndeki sekmeyi bağlam olarak gönder"
+          }
+        }
+      }
+    },
+    "assistant.context.noTab" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context: no tab open"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlam: açık sekme yok"
+          }
+        }
+      }
+    },
+    "assistant.context.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context off"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlam kapalı"
+          }
+        }
+      }
+    },
+    "assistant.context.on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlam: %@"
+          }
+        }
+      }
+    },
+    "assistant.context.sent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okundu: %@"
+          }
+        }
+      }
+    },
     "assistant.defaultModel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1438,13 +1659,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is the demo workspace: the assistant answers from a script here. In a real agent tab your account's CLI answers."
+            "value" : "This is the demo workspace: the assistant answers from a script here. With a real account its CLI answers."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burası demo çalışma alanı: asistan burada hazır bir metinle yanıt verir. Gerçek bir ajan sekmesinde hesabının CLI'si yanıtlar."
+            "value" : "Burası demo çalışma alanı: asistan burada hazır bir metinle yanıt verir. Gerçek bir hesapla o hesabın CLI'si yanıtlar."
           }
         }
       }
@@ -1506,13 +1727,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask about this project while the agent in the terminal works. The assistant is a conversation of its own with the same account and model; it starts with your first message."
+            "value" : "Ask anything. The assistant has its own account and model, apart from the terminals; switching tabs or groups keeps the conversation. With context on, it reads the tab in front."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminaldeki ajan çalışırken bu proje hakkında soru sor. Asistan, aynı hesap ve modelle ayrı bir sohbettir; ilk mesajınla başlar."
+            "value" : "İstediğini sor. Asistanın terminallerden ayrı kendi hesabı ve modeli var; sekme ya da grup değiştirmek konuşmayı bozmaz. Bağlam açıkken öndeki sekmeyi okur."
+          }
+        }
+      }
+    },
+    "assistant.model.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant model"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistanın modeli"
           }
         }
       }
@@ -1530,6 +1768,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni sohbet"
+          }
+        }
+      }
+    },
+    "assistant.notice.accountChanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New conversation with %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile yeni konuşma"
           }
         }
       }
@@ -1591,30 +1846,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This agent was started by hand, so Kovan does not know its account. Open the agent with an account (⌘T) to use the assistant."
+            "value" : "Connect an account to the assistant: choose one above. Each message runs that account's CLI once, read-only."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ajan elle başlatıldı; Kovan hangi hesabı kullandığını bilmiyor. Asistan için ajanı bir hesapla aç (⌘T)."
+            "value" : "Asistana bir hesap bağla: yukarıdan birini seç. Her mesaj o hesabın CLI'sini bir kez, salt okunur çalıştırır."
           }
         }
       }
     },
-    "assistant.unavailable.noModel" : {
+    "assistant.unavailable.noAccounts" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No AI model is connected in this tab. Open an agent tab (⌘T) to use the assistant."
+            "value" : "No account profile yet. Add one to use the assistant."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sekmede bağlı bir yapay zekâ modeli yok. Asistanı kullanmak için bir ajan sekmesi aç (⌘T)."
+            "value" : "Henüz hesap profili yok. Asistanı kullanmak için bir hesap ekle."
           }
         }
       }
@@ -1625,13 +1880,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The assistant is not available for this agent yet."
+            "value" : "This account's CLI has no mode the assistant can use. Choose a Claude Code or Codex account."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asistan bu ajan için henüz kullanılamıyor."
+            "value" : "Bu hesabın CLI'sinin asistanın kullanabileceği bir kipi yok. Bir Claude Code ya da Codex hesabı seç."
           }
         }
       }

@@ -4,8 +4,8 @@ type: map
 project: terminal
 domains: [terminal-core, session-state, agent-adapters, security]
 status: scaffolded
-updated: 2026-12-10
-source_commit: 320ce47
+updated: 2026-12-11
+source_commit: ea89b2c
 description: Inventory of KovanTerminal — TerminalEngine abstraction and engine adapters, TerminalSignal cases, PTY and process types, injected environment variables, process inspector, shell integration, emulation coverage, performance targets. Not scaffolded; all entries planned from the SDD.
 aliases: [Terminal haritası]
 tags: [type/map, project/terminal]
@@ -79,6 +79,7 @@ Packages/KovanTerminal/
 | | `sizeChanges: AsyncStream<TerminalSize>` | grid size after a surface resize; newest only |
 | | `@MainActor encodePaste(_:)` | wraps in bracketed-paste markers when the program enabled mode 2004 |
 | | `snapshot(rows:) async -> GridSnapshot` | text of visible rows (clamped to the grid) |
+| | `bufferText(lastLines:) async -> [String]` | the last lines of the active buffer, scrollback included (SwiftTerm `getBufferAsData` under the terminal lock; padding, NUL cells and trailing empty lines dropped — `BufferText.lastLines`); the side assistant's context (2026-12-11, [[ROADMAP#^f3-agt-03]]) |
 | | `@MainActor makeSurface()` | the one surface of the engine |
 | `TerminalSurface` (`@MainActor`) | `view`, `isRenderingPaused`, `apply(_:)`, `requestImmediateFrame()`, `focus()` | opaque `NSView` for the UI |
 | `TerminalProcess`, `TerminalHosting` | `write`, `resize`, `exit`, `foregroundProcess() -> ProcessInfoSnapshot?` (nil while the shell itself is in the foreground), `hasRunningChildren`, `watchForeground(mode:) -> any ForegroundWatching` (`changes`, `noteActivity()`, `setMode(_:)`, `stop()`; `ForegroundWatchMode{active, background}`); `start(_:onOutput:onExit:)`, `stop(_:grace:)` | what the UI depends on instead of `PTYHandle` / `PTYHost` ([[0009-stores-in-kovanui]]) |

@@ -17,12 +17,24 @@ public struct WindowPreferences: Equatable, Sendable {
     public var inspectorTab: InspectorTab
     /// Whether the sidebar is shown. The inspector's visibility lives in the workspace record.
     public var sidebarVisible: Bool
+    /// The account the side assistant runs under.
+    public var assistantAccountID: AccountID?
+    /// The side assistant's model, or nil for the CLI's default.
+    public var assistantModelID: String?
+    /// Whether the side assistant reads the tab in front.
+    public var assistantIncludesContext: Bool
 
     /// Creates the preferences.
-    public init(inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true) {
+    public init(
+        inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true,
+        assistantAccountID: AccountID? = nil, assistantModelID: String? = nil, assistantIncludesContext: Bool = true
+    ) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
         self.sidebarVisible = sidebarVisible
+        self.assistantAccountID = assistantAccountID
+        self.assistantModelID = assistantModelID
+        self.assistantIncludesContext = assistantIncludesContext
     }
 }
 
@@ -58,14 +70,20 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         return WindowPreferences(
             inspectorWidth: stored.inspectorWidth.flatMap { $0 > 0 ? $0 : nil } ?? Double(KovanMetrics.inspectorWidth),
             inspectorTab: stored.inspectorTab.flatMap(InspectorTab.init(rawValue:)) ?? .session,
-            sidebarVisible: stored.sidebarVisible ?? true)
+            sidebarVisible: stored.sidebarVisible ?? true,
+            assistantAccountID: stored.assistantAccount.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)),
+            assistantModelID: stored.assistantModel,
+            assistantIncludesContext: stored.assistantContext ?? true)
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
     public func save(_ preferences: WindowPreferences) {
         let stored = Stored(
             inspectorWidth: preferences.inspectorWidth, inspectorTab: preferences.inspectorTab.rawValue,
-            sidebarVisible: preferences.sidebarVisible)
+            sidebarVisible: preferences.sidebarVisible,
+            assistantAccount: preferences.assistantAccountID?.raw.uuidString,
+            assistantModel: preferences.assistantModelID,
+            assistantContext: preferences.assistantIncludesContext)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -79,6 +97,10 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var inspectorTab: String?
         /// Absent in files of versions before the panel toggles: the sidebar is shown.
         var sidebarVisible: Bool?
+        /// The assistant's choices; absent in files of versions before the independent assistant.
+        var assistantAccount: String?
+        var assistantModel: String?
+        var assistantContext: Bool?
     }
 }
 

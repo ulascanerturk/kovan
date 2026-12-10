@@ -55,6 +55,8 @@ final class FakeEditorDisplay: EditorDisplaying {
 
     func setPreview(_ id: EditorID, mode: EditorPreviewMode) { calls.append(.setPreview(id, mode)) }
 
+    func text(of id: EditorID) async -> String? { texts[id] }
+
     /// The user types: the text changes and the page reports unsaved changes.
     func type(_ text: String, in id: EditorID) {
         texts[id] = text

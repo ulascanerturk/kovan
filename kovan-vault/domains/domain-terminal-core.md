@@ -4,7 +4,7 @@ type: domain
 project: shared
 domains: [terminal-core]
 status: active
-updated: 2026-12-10
+updated: 2026-12-11
 description: PTY ve süreç yönetimi, terminal emülasyonu ve render, süreç denetleyici, OSC sinyalleri ve kabuk entegrasyonu.
 aliases: [PTY, Emülasyon, Kabuk entegrasyonu]
 tags: [type/domain, domain/terminal-core]
@@ -67,6 +67,7 @@ Kovan önce iyi bir terminaldir: her oturum bir PTY ve içinde çalışan süre�
 - [ ] [REVIEW NEEDED] `session.git_branch` değerinin nasıl elde edileceği (hangi katman, ne sıklıkla) tasarımda belirtilmemiş.
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-feat-agent-adapters-bagimsiz-asistan]] — `TerminalEngine.bufferText(lastLines:)`: kaydırma geçmişi dahil tampon metni (yan asistanın bağlamı)
 - 2026-12-10 [[2026-12-10-fix-window-layout-ssh-kullanici-gecisi-klavye]] — ssh içinde istem başlığından uzak kullanıcı ve dizin; uzak okuyucuda `sudo -n` / doğrudan erişim, `~kullanıcı` çözümü
 - 2026-12-10 [[2026-12-10-feat-window-layout-sag-panel-sekmeleri-gezgin]] — uzak OSC 7 ayrımı, ssh hedefi ayrıştırma, yerel ve uzak (BatchMode ssh) dizin okuyucuları
 - 2026-12-09 [[2026-12-09-fix-terminal-option-key-scrollbar]] — Option klavye düzeninin karakterini yazıyor (⌥4 → `$`), yazı üretmeyen tuşlarda Meta; sağda sürekli görünen, sürüklenebilir kaydırma çubuğu
@@ -76,4 +77,3 @@ Kovan önce iyi bir terminaldir: her oturum bir PTY ve içinde çalışan süre�
 - 2026-12-09 [[2026-12-09-feat-on-plan-sureci-ve-alternatif-ekran]] — ön plan süreci ve alternatif ekran bilgisi arayüz katmanına açıldı
 - 2026-12-08 [[2026-12-08-feat-f1-term-04-05-surec-ve-kabuk]] — `ProcessInspector`, kabuk entegrasyonu, PTY çıkış yolu
 - 2026-12-08 [[2026-12-08-feat-f1-term-02-03-pty-ve-motor]] — `PTYHost`, oturum ortamı, motor sözleşmesi ve SwiftTerm uyarlayıcısı
-- 2026-12-08 [[2026-12-08-feat-f0-term-01-swiftterm-spike]] — SwiftTerm spike'ı: Q5 kapandı, yüzey kararı (ADR-0012)

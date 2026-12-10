@@ -143,6 +143,7 @@ final class FakeEngine: TerminalEngine {
     private struct State {
         var fed: [UInt8] = []
         var inputHandler: (@Sendable ([UInt8]) -> Void)?
+        var bufferLines: [String] = []
     }
 
     @MainActor
@@ -181,6 +182,15 @@ final class FakeEngine: TerminalEngine {
 
     func snapshot(rows: Range<Int>) async -> GridSnapshot {
         GridSnapshot(size: .standard, firstRow: rows.lowerBound, lines: [])
+    }
+
+    func bufferText(lastLines: Int) async -> [String] {
+        Array(state.withLock { $0.bufferLines }.suffix(max(lastLines, 0)))
+    }
+
+    /// Sets what ``bufferText(lastLines:)`` reads, as if the program had printed it.
+    func setBuffer(_ lines: [String]) {
+        state.withLock { $0.bufferLines = lines }
     }
 
     @MainActor func makeSurface() -> any TerminalSurface { fakeSurface }

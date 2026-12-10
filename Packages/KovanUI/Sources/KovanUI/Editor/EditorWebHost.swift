@@ -81,6 +81,18 @@ final class EditorWebHost: NSObject, EditorDisplaying {
         call("kovan.setPreview(id, mode)", ["id": id.description, "mode": mode.rawValue])
     }
 
+    func text(of id: EditorID) async -> String? {
+        guard isReady else { return nil }
+        // The completion-handler form: the async overload traps when the result does not bridge.
+        return await withCheckedContinuation { continuation in
+            webView.callAsyncJavaScript(
+                "return kovan.text(id)", arguments: ["id": id.description], in: nil, in: .page
+            ) { result in
+                continuation.resume(returning: (try? result.get()) as? String)
+            }
+        }
+    }
+
     /// Runs a script in the page and returns its result as JSON text; for tests that look at what the
     /// page shows.
     func evaluateJSON(_ script: String) async -> String? {

@@ -1,19 +1,20 @@
+import KovanAgents
 import KovanCore
 import SwiftUI
 
-/// The side assistant of the inspector (ADR-0015): a conversation of its own with the model of the
-/// active session, next to — not inside — the terminal.
+/// The side assistant of the inspector (ADR-0015, "Güncelleme (2026-12-11)"): a conversation of its own
+/// with an account and a model chosen here, independent of the terminals — switching tabs or groups keeps
+/// it. With the context switch on, every message carries the content of the tab in front.
 ///
-/// It is active when the session has a model connected through an account profile. Each message runs
-/// the account's CLI once in its non-interactive, read-only mode; the answer is shown here.
+/// Each message runs the account's CLI once in its non-interactive, read-only mode; the answer is shown
+/// here.
 struct AssistantPanelView: View {
     @Environment(AppModel.self) private var model
-    let session: SessionRuntime
 
     var body: some View {
-        let availability = model.assistantAvailability(for: session.id)
+        let availability = model.assistantAvailability
         VStack(alignment: .leading, spacing: 0) {
-            header(availability)
+            header
             if case .available = availability {
                 transcript
                 input
@@ -27,26 +28,28 @@ struct AssistantPanelView: View {
 
     // MARK: Header
 
-    private func header(_ availability: AssistantAvailability) -> some View {
-        HStack(spacing: 8) {
-            SectionLabel(key: "assistant.title")
-            if case .available(let profile) = availability {
-                AccountBadge(letter: profile.badgeLetter, color: KovanColor.account(profile.colorToken))
-                Text(verbatim: session.meta.shortModelName ?? Strings.text("assistant.defaultModel"))
-                    .font(KovanFont.interface(11))
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                SectionLabel(key: "assistant.title")
+                Spacer(minLength: 4)
+                if !model.assistant.messages.isEmpty {
+                    Button {
+                        model.resetAssistant()
+                    } label: {
+                        Text(kv: "assistant.newChat").font(KovanFont.interface(11)).underline()
+                    }
+                    .buttonStyle(.plain)
+                    .kovanPointerCursor()
                     .foregroundStyle(KovanColor.inkSecondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 4)
-            if !session.assistant.messages.isEmpty {
-                Button {
-                    model.resetAssistant(session.id)
-                } label: {
-                    Text(kv: "assistant.newChat").font(KovanFont.interface(11)).underline()
                 }
-                .buttonStyle(.plain)
-                .kovanPointerCursor()
-                .foregroundStyle(KovanColor.inkSecondary)
+            }
+            HStack(spacing: 6) {
+                accountMenu
+                if let profile = model.assistantProfile, model.supportsAssistant(profile) {
+                    modelMenu(profile)
+                }
+                Spacer(minLength: 0)
             }
         }
         .padding(.horizontal, KovanSpace.s4)
@@ -54,53 +57,163 @@ struct AssistantPanelView: View {
         .padding(.bottom, 10)
     }
 
+    private var accountMenu: some View {
+        let profile = model.assistantProfile
+        return Menu {
+            if model.accounts.accounts.isEmpty {
+                Text(kv: "assistant.account.none")
+            }
+            ForEach(model.accounts.accounts) { account in
+                Button {
+                    model.selectAssistantAccount(account.id)
+                } label: {
+                    let supported = model.supportsAssistant(account)
+                    let title =
+                        [account.displayName, account.planLabel, account.provider.displayName]
+                        .compactMap { $0 }.joined(separator: "  ·  ")
+                        + (supported ? "" : "  —  " + Strings.text("assistant.account.unsupported"))
+                    if account.id == profile?.id {
+                        Label(title, systemImage: "checkmark")
+                    } else {
+                        Text(verbatim: title)
+                    }
+                }
+                .disabled(!model.supportsAssistant(account))
+            }
+            Divider()
+            if profile != nil {
+                Button(Strings.text("assistant.account.disconnect")) { model.selectAssistantAccount(nil) }
+            }
+            Button(Strings.text("assistant.account.manage")) { model.onOpenAccounts?() }
+        } label: {
+            HStack(spacing: 6) {
+                if let profile {
+                    AccountBadge(letter: profile.badgeLetter, color: KovanColor.account(profile.colorToken))
+                    Text(verbatim: profile.displayName).lineLimit(1)
+                } else {
+                    IconView(.account, size: 13).foregroundStyle(KovanColor.inkSecondary)
+                    Text(kv: "assistant.account.choose").lineLimit(1)
+                }
+                IconView(.chevronDown, size: 11, lineWidth: IconView.arrowLineWidth)
+                    .foregroundStyle(KovanColor.inkMuted)
+            }
+            .compactPicker()
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .kovanPointerCursor()
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(Text(kv: "assistant.account.label"))
+        .accessibilityValue(profile?.displayName ?? Strings.text("assistant.account.choose"))
+    }
+
+    private func modelMenu(_ profile: AccountProfile) -> some View {
+        let current = model.assistantModel
+        let name = current.map {
+            model.modelCatalog.shortName(id: $0.id, displayName: $0.displayName) ?? $0.displayName
+        }
+        return Menu {
+            Button {
+                model.selectAssistantModel(nil)
+            } label: {
+                if current == nil {
+                    Label(Strings.text("assistant.defaultModel"), systemImage: "checkmark")
+                } else {
+                    Text(kv: "assistant.defaultModel")
+                }
+            }
+            let models = model.assistantModels(for: profile)
+            if !models.isEmpty { Divider() }
+            ForEach(models) { entry in
+                Button {
+                    model.selectAssistantModel(entry.id)
+                } label: {
+                    if entry.id == current?.id {
+                        Label(entry.display, systemImage: "checkmark")
+                    } else {
+                        Text(verbatim: entry.display)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                IconView(.model, size: 13).foregroundStyle(KovanColor.inkSecondary)
+                Text(verbatim: name ?? Strings.text("assistant.defaultModel")).lineLimit(1)
+                IconView(.chevronDown, size: 11, lineWidth: IconView.arrowLineWidth)
+                    .foregroundStyle(KovanColor.inkMuted)
+            }
+            .compactPicker()
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .kovanPointerCursor()
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(Text(kv: "assistant.model.label"))
+        .accessibilityValue(name ?? Strings.text("assistant.defaultModel"))
+    }
+
+    @ViewBuilder
     private func unavailable(_ availability: AssistantAvailability) -> some View {
         let key =
             switch availability {
-            case .noModel, .noSession: "assistant.unavailable.noModel"
-            case .noAccount: "assistant.unavailable.noAccount"
+            case .noAccount:
+                model.accounts.accounts.isEmpty ? "assistant.unavailable.noAccounts" : "assistant.unavailable.noAccount"
             case .unsupported: "assistant.unavailable.unsupported"
             case .available: "assistant.hint"
             }
-        return Text(kv: key)
-            .font(KovanFont.interface(11.5))
-            .lineSpacing(2)
-            .foregroundStyle(KovanColor.inkMuted)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, KovanSpace.s4)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(kv: key)
+                .font(KovanFont.interface(11.5))
+                .lineSpacing(2)
+                .foregroundStyle(KovanColor.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            if model.accounts.accounts.isEmpty {
+                Button {
+                    model.onOpenAccounts?()
+                } label: {
+                    Text(kv: "assistant.account.add")
+                }
+                .buttonStyle(KovanButtonStyle(kind: .secondary, size: .sm))
+            }
+        }
+        .padding(.horizontal, KovanSpace.s4)
     }
 
     // MARK: Transcript
 
     private var transcript: some View {
-        ScrollViewReader { proxy in
+        let conversation = model.assistant
+        return ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    if session.assistant.messages.isEmpty {
+                    if conversation.messages.isEmpty {
                         Text(kv: "assistant.hint")
                             .font(KovanFont.interface(11.5))
                             .lineSpacing(2)
                             .foregroundStyle(KovanColor.inkMuted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    ForEach(session.assistant.messages) { message in
+                    ForEach(conversation.messages) { message in
                         AssistantMessageView(message: message).id(message.id)
                     }
-                    if session.assistant.isBusy { busyRow.id("busy") }
+                    if conversation.isBusy { busyRow.id("busy") }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, KovanSpace.s4)
                 .padding(.bottom, 10)
             }
-            .onChange(of: session.assistant.messages.count) { scrollToEnd(proxy) }
-            .onChange(of: session.assistant.isBusy) { scrollToEnd(proxy) }
+            .onChange(of: conversation.messages.count) { scrollToEnd(proxy) }
+            .onChange(of: conversation.isBusy) { scrollToEnd(proxy) }
+            .onAppear { scrollToEnd(proxy) }
         }
     }
 
     private func scrollToEnd(_ proxy: ScrollViewProxy) {
-        if session.assistant.isBusy {
+        if model.assistant.isBusy {
             proxy.scrollTo("busy", anchor: .bottom)
-        } else if let last = session.assistant.messages.last {
+        } else if let last = model.assistant.messages.last {
             proxy.scrollTo(last.id, anchor: .bottom)
         }
     }
@@ -111,7 +224,7 @@ struct AssistantPanelView: View {
             Text(kv: "assistant.busy").font(KovanFont.interface(11.5)).foregroundStyle(KovanColor.inkSecondary)
             Spacer(minLength: 4)
             Button {
-                model.cancelAssistant(session.id)
+                model.cancelAssistant()
             } label: {
                 Text(kv: "assistant.cancel").font(KovanFont.interface(11)).underline()
             }
@@ -124,16 +237,17 @@ struct AssistantPanelView: View {
     // MARK: Input
 
     private var input: some View {
-        let conversation = session.assistant
+        let conversation = model.assistant
         let canSend =
             !conversation.isBusy && !conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return VStack(alignment: .leading, spacing: 6) {
+            ContextToggle()
             HStack(alignment: .bottom, spacing: 8) {
                 ComposerTextView(
                     text: Binding(get: { conversation.draft }, set: { conversation.draft = $0 }),
                     isEnabled: true,
-                    onSend: { model.sendToAssistant(session.id) },
-                    onEscape: { focusTerminal() }
+                    onSend: { model.sendToAssistant() },
+                    onEscape: { focusFrontTab() }
                 )
                 .overlay(alignment: .topLeading) {
                     if conversation.draft.isEmpty {
@@ -145,7 +259,7 @@ struct AssistantPanelView: View {
                     }
                 }
                 Button {
-                    model.sendToAssistant(session.id)
+                    model.sendToAssistant()
                 } label: {
                     IconView(.send)
                 }
@@ -169,10 +283,70 @@ struct AssistantPanelView: View {
         .overlay(alignment: .top) { KovanColor.lineSubtle.frame(height: 1) }
     }
 
-    /// `esc` in the input gives the keyboard back to the terminal.
-    private func focusTerminal() {
-        let view = session.surface.view
-        view.window?.makeFirstResponder(view)
+    /// `esc` in the input gives the keyboard back to the tab in front: the terminal or the editor.
+    private func focusFrontTab() {
+        if model.editors.activeEditorID != nil {
+            model.editors.focusActive()
+        } else if let session = model.sessions.activeSession {
+            let view = session.surface.view
+            view.window?.makeFirstResponder(view)
+        }
+    }
+}
+
+/// The switch above the input: whether messages carry the content of the tab in front, and which tab
+/// that is.
+private struct ContextToggle: View {
+    @Environment(AppModel.self) private var model
+    @State private var hovering = false
+
+    var body: some View {
+        let isOn = model.assistantIncludesContext
+        let source = model.assistantContextSource
+        let label =
+            if !isOn {
+                Strings.text("assistant.context.off")
+            } else if let source {
+                Strings.format("assistant.context.on", source.title)
+            } else {
+                Strings.text("assistant.context.noTab")
+            }
+        Button {
+            model.assistantIncludesContext.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                IconView(icon(for: source?.kind, isOn: isOn), size: 12)
+                Text(verbatim: label).lineLimit(1).truncationMode(.middle)
+            }
+            .font(KovanFont.interface(11))
+            .foregroundStyle(isOn && source != nil ? KovanColor.ink : KovanColor.inkMuted)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .background(
+                isOn ? KovanColor.surfaceSelected : (hovering ? KovanColor.surfaceHover : .clear),
+                in: RoundedRectangle(cornerRadius: KovanRadius.sm)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: KovanRadius.sm)
+                    .strokeBorder(isOn ? KovanColor.lineStrong : KovanColor.lineSubtle)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: KovanRadius.sm))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .kovanPointerCursor()
+        .help(Strings.text("assistant.context.help"))
+        .accessibilityLabel(Text(kv: "assistant.context.label"))
+        .accessibilityValue(Text(verbatim: label))
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+
+    private func icon(for kind: AssistantContext.Kind?, isOn: Bool) -> KovanIcon {
+        guard isOn, let kind else { return .close }
+        switch kind {
+        case .document: return .docs
+        case .agentTerminal, .terminal, .remoteTerminal: return .shell
+        }
     }
 }
 
@@ -183,14 +357,23 @@ private struct AssistantMessageView: View {
     var body: some View {
         switch message.role {
         case .user:
-            Text(verbatim: message.text)
-                .font(KovanFont.interface(12.5))
-                .foregroundStyle(KovanColor.inkStrong)
-                .textSelection(.enabled)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(KovanColor.surfaceSelected, in: RoundedRectangle(cornerRadius: KovanRadius.md))
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(verbatim: message.text)
+                    .font(KovanFont.interface(12.5))
+                    .foregroundStyle(KovanColor.inkStrong)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(KovanColor.surfaceSelected, in: RoundedRectangle(cornerRadius: KovanRadius.md))
+                if let label = message.contextLabel {
+                    Text(verbatim: Strings.format("assistant.context.sent", label))
+                        .font(KovanFont.interface(10.5))
+                        .foregroundStyle(KovanColor.inkMuted)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
         case .assistant:
             Text(Self.formatted(message.text))
                 .font(KovanFont.interface(12.5))
@@ -204,6 +387,12 @@ private struct AssistantMessageView: View {
                 .foregroundStyle(KovanColor.statusFailed)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        case .notice:
+            Text(verbatim: message.text)
+                .font(KovanFont.interface(11))
+                .foregroundStyle(KovanColor.inkMuted)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 2)
         }
     }
 
@@ -212,5 +401,17 @@ private struct AssistantMessageView: View {
     static func formatted(_ text: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    }
+}
+
+extension View {
+    /// A 28-point picker button: the look of the pane header's pickers, smaller for the inspector.
+    fileprivate func compactPicker() -> some View {
+        padding(.horizontal, 8)
+            .frame(height: KovanSize.controlSm)
+            .font(KovanFont.interface(11.5))
+            .foregroundStyle(KovanColor.ink)
+            .background(KovanColor.surfaceRaised, in: RoundedRectangle(cornerRadius: KovanRadius.sm))
+            .overlay { RoundedRectangle(cornerRadius: KovanRadius.sm).strokeBorder(KovanColor.lineStrong) }
     }
 }

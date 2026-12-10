@@ -4,7 +4,7 @@ type: map
 project: workspace
 domains: [security]
 status: scaffolded
-updated: 2026-12-10
+updated: 2026-12-11
 source_commit: 1cc3e2e
 description: Repository root inventory — actual top-level layout, planned Xcode project and package graph, root configuration, CI, signing and distribution, Sparkle updates, performance harness, the Obsidian vault and the AI agent tooling.
 aliases: [Çalışma alanı haritası, Depo haritası]
@@ -53,7 +53,7 @@ kovan-terminal/
 ├── scripts/update-feed.json          the update feed URL and EdDSA public key baked into the app (not secret; empty → no updater)
 ├── scripts/adhoc.entitlements        library validation relaxed for ad hoc builds only (an ad hoc app cannot load ad hoc Sparkle otherwise)
 ├── scripts/release.sh                the distributed build: `make-app.sh` bundle → Developer ID signature inside out (Hardened Runtime, secure timestamp) → notarized and stapled app → signed, notarized, stapled DMG → verification; `--dry-run` runs the chain ad hoc without credentials — [[0019-release-from-swiftpm-build]], [[release-signing]]
-├── scripts/e2e-agent.sh              end-to-end check of hook → bridge → store → SQLite with a stand-in `claude` script, in a temporary directory (eight scenarios: profile tab, hand-started agent, 3 groups × 3 tabs with two accounts, approval decision, Codex, linked account, side assistant, hook fixture recording)
+├── scripts/e2e-agent.sh              end-to-end check of hook → bridge → store → SQLite with a stand-in `claude` script, in a temporary directory (eight scenarios: profile tab, hand-started agent, 3 groups × 3 tabs with two accounts, approval decision, Codex, linked account, side assistant — 7b with the terminal as context, hook fixture recording)
 ├── scripts/measure-nfr.sh            launch → first prompt (NFR-02), new tab (NFR-03) and memory per idle session (NFR-05) on the release build
 ├── scripts/record-hook-fixtures.sh   records a real agent CLI's hook payloads through scripts/hook-recorder.sh (KOVAN_HOOK stand-in) and scrubs them into contract fixtures with scripts/scrub-hook-fixtures.py — run by the lead only ([[record-hook-fixtures]], [[domain-agent-adapters]])
 ├── .github/workflows/build-test.yml  CI

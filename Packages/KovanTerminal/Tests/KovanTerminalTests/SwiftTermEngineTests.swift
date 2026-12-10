@@ -97,6 +97,28 @@ struct SwiftTermEngineTests {
         #expect(await engine.snapshot(rows: 500..<600).lines.isEmpty)
     }
 
+    @Test("the buffer text reaches into the scrollback and ends at the last written line")
+    func bufferText() async {
+        let engine = TerminalEngines.makeDefault()
+        let rows = (1...120).map { "satır \($0)" }.joined(separator: "\r\n")
+        _ = await signals(from: engine, feeding: rows + "\(escape)]2;done\(bell)", count: 1)
+
+        let all = await engine.bufferText(lastLines: 1000)
+        #expect(all.first == "satır 1", "lines that scrolled out of view are included")
+        #expect(all.last == "satır 120")
+        #expect(all.count == 120)
+        #expect(await engine.bufferText(lastLines: 3) == ["satır 118", "satır 119", "satır 120"])
+        #expect(await engine.bufferText(lastLines: 0).isEmpty)
+    }
+
+    @Test("a buffer dump loses its padding, unwritten cells and the empty lines at its end")
+    func bufferDump() {
+        let dump = Data("bir  \nik\u{0}\u{0}i\n\n üç\n   \n\n".utf8)
+        #expect(BufferText.lastLines(of: dump, count: 10) == ["bir", "ik  i", "", " üç"])
+        #expect(BufferText.lastLines(of: dump, count: 1) == [" üç"])
+        #expect(BufferText.lastLines(of: Data(), count: 5).isEmpty)
+    }
+
     @Test("paste is wrapped only while the program has bracketed paste enabled")
     func encodePaste() async {
         let engine = TerminalEngines.makeDefault()
