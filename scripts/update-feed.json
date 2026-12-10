@@ -1,5 +1,5 @@
 {
   "comment": "Where the distributed app looks for updates (ADR-0020). Not secret. feedURL: the appcast on GitHub Pages; publicEDKey: the public half of the EdDSA key made with Sparkle's generate_keys. Both empty: the app is built without an updater. KOVAN_APPCAST_URL / KOVAN_SPARKLE_PUBLIC_KEY override them.",
-  "feedURL": "",
-  "publicEDKey": ""
+  "feedURL": "https://ulascanerturk.github.io/projeler/kovan/appcast.xml",
+  "publicEDKey": "Jl90ww+5YiTyuefUD22n2tpA1JFYNdT6qbQc9N0kwSw="
 }

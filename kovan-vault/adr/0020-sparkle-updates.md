@@ -36,6 +36,9 @@ related: ["[[ROADMAP#^f2-ops-04]]", "[[0007-developer-id-distribution]]", "[[001
   - Ad-hoc imzalı yerel ve kuru çalıştırma paketleri Hardened Runtime'ı korur, ama kitaplık doğrulamasını `scripts/adhoc.entitlements` ile gevşetir. Ad-hoc bir süreç ad-hoc gömülü bir framework'ü başka türlü yükleyemez. Developer ID sürümü istisnasızdır ve betik bunu denetler.
 - **Xcode projesi** değişmedi: `App/` kodu `#if canImport(Sparkle)` ile korunur, Xcode geliştirme derlemesinde güncelleyici olmaz.
 
+## Güncelleme (2026-12-10) — besleme adresi
+Lead kararı: appcast, lead'in var olan kişisel sitesinde Kovan'ın proje sayfasının altında durur: `https://ulascanerturk.github.io/projeler/kovan/appcast.xml`. O site ayrı bir depodur (`ulascanerturk/ulascanerturk.github.io`, Astro, kendi iş akışıyla yayımlanır); appcast oraya statik dosya olarak (`public/projeler/kovan/appcast.xml`) girer. Her sürümde appcast o depoda güncellenir. Genel anahtar `scripts/update-feed.json`'da.
+
 ## Sonuçlar
 - Kovan'ın kendi başına yaptığı tek ağ çağrısı güncelleme denetimidir ve kullanıcının izniyle başlar.
 - Uygulama paketi yaklaşık 3 MB büyür (Sparkle.framework).
