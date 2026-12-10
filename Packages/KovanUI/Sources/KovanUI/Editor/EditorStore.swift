@@ -36,6 +36,8 @@ public final class EditorStore {
     @ObservationIgnored private var closeAfterSave: Set<EditorID> = []
     /// Editors whose next save writes whatever is on disk.
     @ObservationIgnored private var overwriteOnSave: Set<EditorID> = []
+    /// The mode chosen last for a Markdown file; the next one opens in it (in memory only).
+    public private(set) var lastPreviewMode: EditorPreviewMode = .editor
 
     /// Creates an empty store.
     public init() {}
@@ -181,6 +183,21 @@ public final class EditorStore {
         }
     }
 
+    /// Shows a Markdown file as text, side by side with its preview, or as the preview only. The mode
+    /// becomes the one the next Markdown file opens in.
+    public func setPreviewMode(_ id: EditorID, _ mode: EditorPreviewMode) {
+        guard let document = documents[id], document.supportsPreview else { return }
+        document.previewMode = mode
+        lastPreviewMode = mode
+        if document.phase == .ready { display.setPreview(id, mode: mode) }
+    }
+
+    /// ⇧⌘V: the preview of a Markdown file, or its text again.
+    public func togglePreview(_ id: EditorID) {
+        guard let document = documents[id], document.supportsPreview else { return }
+        setPreviewMode(id, document.previewMode == .preview ? .editor : .preview)
+    }
+
     /// Hides the notice of an editor.
     public func dismissNotice(_ id: EditorID) {
         documents[id]?.notice = nil
@@ -194,7 +211,7 @@ public final class EditorStore {
 
     // MARK: Loading and saving
 
-    private func load(_ document: EditorDocument, focus: Bool) {
+    private func load(_ document: EditorDocument, focus: Bool, reopening: Bool = false) {
         guard let files else {
             document.phase = .failed(.failed(Strings.text("editor.error.unavailable")))
             return
@@ -207,6 +224,10 @@ public final class EditorStore {
                 document.hasByteOrderMark = contents.hasByteOrderMark
                 document.phase = .ready
                 display.open(document.id, path: document.resolvedPath, text: contents.text)
+                if document.supportsPreview {
+                    if !reopening { document.previewMode = lastPreviewMode }
+                    if document.previewMode != .editor { display.setPreview(document.id, mode: document.previewMode) }
+                }
                 if activeEditorID == document.id {
                     display.show(document.id)
                     if focus { display.focus() }
@@ -264,9 +285,47 @@ public final class EditorStore {
             documents[id]?.cursor = (line, column)
         case .save(let id, let text, let version):
             write(id, text: text, version: version)
+        case .openLink(let id, let href):
+            follow(href, from: id)
         case .restarted:
             reopenAll()
         }
+    }
+
+    /// Follows a link clicked in a preview: a web or mail address opens in its default application (the
+    /// browser makes the request, not Kovan), a relative or absolute path opens in an editor tab of the
+    /// same group; anything else is ignored.
+    func follow(_ href: String, from id: EditorID) {
+        guard let document = documents[id] else { return }
+        if let target = Self.linkTarget(href, from: document) {
+            switch target {
+            case .external(let url): openExternally?(url)
+            case .file(let url): open(url, in: document.groupID, focus: true)
+            }
+        }
+    }
+
+    /// Where a preview link leads.
+    enum LinkTarget: Equatable {
+        case external(URL)
+        case file(URL)
+    }
+
+    /// Resolves a preview link of a document; nil for links Kovan does not follow.
+    static func linkTarget(_ href: String, from document: EditorDocument) -> LinkTarget? {
+        let trimmed = href.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, !trimmed.hasPrefix("#") else { return nil }
+        if let url = URL(string: trimmed), let scheme = url.scheme?.lowercased() {
+            return ["http", "https", "mailto"].contains(scheme) ? .external(url) : nil
+        }
+        guard !trimmed.hasPrefix("//") else { return nil }
+        let pathPart = String(trimmed.prefix { $0 != "#" && $0 != "?" })
+        guard !pathPart.isEmpty, let decoded = pathPart.removingPercentEncoding else { return nil }
+        let directory = URL(fileURLWithPath: document.resolvedPath).deletingLastPathComponent()
+        let url =
+            decoded.hasPrefix("/")
+            ? URL(fileURLWithPath: decoded) : directory.appendingPathComponent(decoded)
+        return .file(url.standardizedFileURL)
     }
 
     /// The page started again: every file is read and opened anew; unsaved changes are gone.
@@ -276,7 +335,7 @@ public final class EditorStore {
             if document.isDirty { document.notice = .editorRestarted }
             document.isDirty = false
             document.phase = .loading
-            load(document, focus: false)
+            load(document, focus: false, reopening: true)
         }
     }
 

@@ -16,6 +16,7 @@ final class FakeEditorDisplay: EditorDisplaying {
         case replace(EditorID, text: String)
         case requestSave(EditorID)
         case markSaved(EditorID, version: Int)
+        case setPreview(EditorID, EditorPreviewMode)
     }
 
     let view = NSView()
@@ -51,6 +52,8 @@ final class FakeEditorDisplay: EditorDisplaying {
         calls.append(.markSaved(id, version: version))
         if versions[id] == version { onEvent?(.dirty(id, false)) }
     }
+
+    func setPreview(_ id: EditorID, mode: EditorPreviewMode) { calls.append(.setPreview(id, mode)) }
 
     /// The user types: the text changes and the page reports unsaved changes.
     func type(_ text: String, in id: EditorID) {
@@ -380,6 +383,100 @@ struct EditorStoreTests {
     }
 }
 
+@Suite("Markdown preview")
+@MainActor
+struct MarkdownPreviewTests {
+    private let root = "/kovan-preview-tests"
+
+    private func model() async -> (AppModel, GroupID, FakeEditorDisplay) {
+        let fixture = StoreFixture()
+        let model = fixture.model
+        let files = FakeTextFiles()
+        let display = FakeEditorDisplay()
+        model.textFiles = files
+        model.editors.makeDisplay = { display }
+        let group = model.newGroup(named: "proje")
+        await files.put("# Başlık\n", at: "\(root)/docs/README.md")
+        await files.put("# Mimari\n", at: "\(root)/docs/architecture.md")
+        await files.put("let a = 1\n", at: "\(root)/a.swift")
+        return (model, group, display)
+    }
+
+    @Test("only Markdown files have a preview")
+    func supports() {
+        let group = GroupID()
+        for name in ["README.md", "notes.MARKDOWN", "page.mdx", "x.mdown", "y.mkd"] {
+            #expect(EditorDocument(url: URL(fileURLWithPath: "/p/\(name)"), groupID: group).supportsPreview, "\(name)")
+        }
+        for name in ["a.swift", "md", "README.txt", "readme.md.bak"] {
+            #expect(!EditorDocument(url: URL(fileURLWithPath: "/p/\(name)"), groupID: group).supportsPreview, "\(name)")
+        }
+    }
+
+    @Test("the mode reaches the page; ⇧⌘V switches between text and preview; the last mode carries over")
+    func modes() async throws {
+        let (model, group, display) = await model()
+        let readme = model.editors.open(URL(fileURLWithPath: "\(root)/docs/README.md"), in: group)
+        #expect(await eventually { model.editors.documents[readme]?.phase == .ready })
+        #expect(model.editors.documents[readme]?.previewMode == .editor)
+        #expect(!display.calls.contains { if case .setPreview = $0 { true } else { false } })
+
+        model.togglePreviewOfActiveEditor()
+        #expect(model.editors.documents[readme]?.previewMode == .preview)
+        #expect(display.calls.last == .setPreview(readme, .preview))
+        model.editors.setPreviewMode(readme, .split)
+        #expect(display.calls.last == .setPreview(readme, .split))
+        model.togglePreviewOfActiveEditor()
+        #expect(model.editors.documents[readme]?.previewMode == .preview)
+
+        let other = model.editors.open(URL(fileURLWithPath: "\(root)/docs/architecture.md"), in: group)
+        #expect(await eventually { model.editors.documents[other]?.phase == .ready })
+        #expect(model.editors.documents[other]?.previewMode == .preview)
+        #expect(display.calls.contains(.setPreview(other, .preview)))
+        #expect(model.canTogglePreview)
+
+        let code = model.editors.open(URL(fileURLWithPath: "\(root)/a.swift"), in: group)
+        #expect(await eventually { model.editors.documents[code]?.phase == .ready })
+        #expect(!model.canTogglePreview)
+        model.togglePreviewOfActiveEditor()
+        #expect(model.editors.documents[code]?.previewMode == .editor)
+    }
+
+    @Test("links: web and mail open outside, paths open in an editor tab, anchors and other schemes stay")
+    func links() async throws {
+        let group = GroupID()
+        let document = EditorDocument(url: URL(fileURLWithPath: "\(root)/docs/README.md"), groupID: group)
+        func target(_ href: String) -> EditorStore.LinkTarget? { EditorStore.linkTarget(href, from: document) }
+
+        #expect(target("https://example.com/a?b=1") == .external(URL(string: "https://example.com/a?b=1")!))
+        #expect(target("mailto:dev@example.com") == .external(URL(string: "mailto:dev@example.com")!))
+        #expect(target("architecture.md#katmanlar") == .file(URL(fileURLWithPath: "\(root)/docs/architecture.md")))
+        #expect(target("../a.swift") == .file(URL(fileURLWithPath: "\(root)/a.swift")))
+        #expect(target("/etc/hosts") == .file(URL(fileURLWithPath: "/etc/hosts")))
+        #expect(target("%C3%B6rnek%20dosya.md") == .file(URL(fileURLWithPath: "\(root)/docs/örnek dosya.md")))
+        for ignored in [
+            "#yapılacaklar", "", "javascript:alert(1)", "file:///etc/passwd", "ftp://x/y", "//evil.example/x",
+        ] {
+            #expect(target(ignored) == nil, "\(ignored)")
+        }
+    }
+
+    @Test("a clicked link is followed from the page's event")
+    func followsFromPage() async throws {
+        let (model, group, display) = await model()
+        var opened: [URL] = []
+        model.editors.openExternally = { opened.append($0) }
+        let readme = model.editors.open(URL(fileURLWithPath: "\(root)/docs/README.md"), in: group)
+        #expect(await eventually { model.editors.documents[readme]?.phase == .ready })
+
+        display.onEvent?(.openLink(readme, href: "https://example.com"))
+        #expect(opened == [URL(string: "https://example.com")!])
+        display.onEvent?(.openLink(readme, href: "architecture.md"))
+        #expect(model.editors.activeDocument?.title == "architecture.md")
+        #expect(model.editors.activeDocument?.groupID == group)
+    }
+}
+
 @Suite("Editor key policy")
 struct EditorKeyPolicyTests {
     @Test("editing keys stay with the editor")
@@ -429,6 +526,32 @@ struct EditorSchemeHandlerTests {
         ] {
             #expect(EditorSchemeHandler.file(for: URL(string: raw)!, root: editorRoot) == nil, "\(raw)")
         }
+    }
+
+    @Test("preview images come only from the open Markdown files' folders, and only images")
+    func localImages() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("kovan-images-\(UUID())")
+        let fileManager = FileManager.default
+        try fileManager.createDirectory(at: folder.appendingPathComponent("img"), withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: folder) }
+        for name in ["img/logo.png", "secret.txt", "img/plan.SVG"] {
+            try Data([0x89]).write(to: folder.appendingPathComponent(name))
+        }
+        try fileManager.createSymbolicLink(
+            at: folder.appendingPathComponent("img/escape.png"), withDestinationURL: URL(fileURLWithPath: "/etc/hosts"))
+        let roots: Set<String> = [folder.path]
+        func url(_ path: String) -> URL { URL(string: "kovan-editor://local" + path)! }
+
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/img/logo.png"), roots: roots) != nil)
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/img/plan.SVG"), roots: roots) != nil)
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/secret.txt"), roots: roots) == nil)
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/img/escape.png"), roots: roots) == nil)
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/img/../img/logo.png"), roots: roots) == nil)
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/img/logo.png"), roots: []) == nil)
+        #expect(EditorSchemeHandler.image(for: url(folder.path + "/img/missing.png"), roots: roots) == nil)
+        let other = URL(string: "kovan-editor://app" + folder.path + "/img/logo.png")!
+        #expect(EditorSchemeHandler.image(for: other, roots: roots) == nil)
+        #expect(EditorSchemeHandler.mimeType(of: "png") == "image/png")
     }
 
     @Test("served types")

@@ -6,10 +6,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src kovan-editor:; style-src kovan-editor: 'unsafe-inline'; font-src kovan-editor:; img-src kovan-editor: data:; worker-src kovan-editor: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="editor.css">
 <link rel="stylesheet" href="monaco/vs/editor/editor.main.css">
+<link rel="stylesheet" href="preview.css">
 </head>
 <body>
+<div id="panes">
 <div id="editor"></div>
+<div id="preview" class="markdown-body" tabindex="-1"></div>
+</div>
+<!-- Before the AMD loader: loaded after it, these register as anonymous AMD modules instead of globals. -->
+<script src="vendor/markdown-it.min.js"></script>
+<script src="vendor/purify.min.js"></script>
 <script src="monaco/vs/loader.js"></script>
+<script src="preview.js"></script>
 <script src="bridge.js"></script>
 </body>
 </html>

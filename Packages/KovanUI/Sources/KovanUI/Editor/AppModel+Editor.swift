@@ -27,6 +27,17 @@ extension AppModel {
         editors.activeDocument?.phase == .ready
     }
 
+    /// ⇧⌘V: switches the Markdown file in front between its text and its preview.
+    public func togglePreviewOfActiveEditor() {
+        guard let id = editors.activeEditorID else { return }
+        editors.togglePreview(id)
+    }
+
+    /// Whether a Markdown file is in front.
+    public var canTogglePreview: Bool {
+        editors.activeDocument.map { $0.supportsPreview && $0.phase == .ready } ?? false
+    }
+
     /// The tabs of a group in strip order: its terminals, then its editors.
     func tabs(in group: GroupID) -> [TabRef] {
         sessions.sessions(in: group).map { .session($0.id) } + editors.documents(in: group).map { .editor($0.id) }

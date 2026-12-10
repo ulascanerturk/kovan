@@ -64,6 +64,7 @@ Oturum satırları `session` tablosundan gelir ([[domain-session-state]]). Ayrı
 - [ ] [REVIEW NEEDED] Çalışma alanı tekil mi (v1'de tek pencere) yoksa birden çok çalışma alanı mı destekleniyor, tasarımda açık değil.
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-feat-window-layout-markdown-onizleme]] — Markdown dosyalarında Düzenle / Bölünmüş / Önizleme ve ⇧⌘V; önizleme yazarken güncelleniyor ve editörün kaydırmasını izliyor
 - 2026-12-10 [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — Gezgin'de tıklanan dosya sekme grubunda düzenleyici sekmesi olarak açılıyor (Monaco, VS Code tarzı; ⌘S ile kaydetme, çakışma denetimi)
 - 2026-12-10 [[2026-12-10-fix-window-layout-ssh-kullanici-gecisi-klavye]] — gezgin `su` / `sudo -i` sonrası uzak kullanıcıyı izliyor (onayla root olarak listeleme); ağaçta klavye ile gezinme
 - 2026-12-10 [[2026-12-10-feat-window-layout-sag-panel-sekmeleri-gezgin]] — sağ panel iki sekme: "Oturum" ve "Gezgin" (VS Code Explorer gibi ağaç; ssh'ta onayla uzak dizin)
@@ -73,4 +74,3 @@ Oturum satırları `session` tablosundan gelir ([[domain-session-state]]). Ayrı
 - 2026-12-09 [[2026-12-09-fix-repo-bundle-date-script-sandbox]] — Xcode derlemesini kıran betik sandbox hatası giderildi; Dock ikonu düzeltmesi sandbox içinde çalışıyor
 - 2026-12-09 [[2026-12-09-fix-repo-dock-icon-bundle-date]] — Dock ikonu: her Xcode derlemesi paketin tarihini yeniliyor (Dock önbelleği)
 - 2026-12-09 [[2026-12-09-fix-window-layout-cursor-dock-icon-titlebar]] — butonlarda işaret eden el, başlık çubuğundan sürükleme ve çift tıklamayla büyütme, Dock ikonunun önbellek düzeltmesi
-- 2026-12-09 [[2026-12-09-feat-app-design-system-alignment]] — tasarım sistemine uyum: token'lar, bileşen ölçüleri, durum glifleri, logo ve uygulama ikonu

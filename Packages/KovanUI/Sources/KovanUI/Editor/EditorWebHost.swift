@@ -10,6 +10,8 @@ import WebKit
 final class EditorWebHost: NSObject, EditorDisplaying {
     private let webView: EditorWebView
     private var isReady = false
+    /// The folder of each open Markdown file: the preview may show images from these.
+    private var imageRoots: [EditorID: String] = [:]
     private var pending: [(script: String, arguments: [String: Any])] = []
 
     var onEvent: (@MainActor (EditorDisplayEvent) -> Void)?
@@ -19,12 +21,14 @@ final class EditorWebHost: NSObject, EditorDisplaying {
     override init() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        configuration.setURLSchemeHandler(EditorSchemeHandler(), forURLScheme: EditorSchemeHandler.scheme)
+        let schemeHandler = EditorSchemeHandler()
+        configuration.setURLSchemeHandler(schemeHandler, forURLScheme: EditorSchemeHandler.scheme)
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         configuration.suppressesIncrementalRendering = true
         webView = EditorWebView(frame: .zero, configuration: configuration)
         super.init()
         configuration.userContentController.add(WeakMessageHandler(self), name: "kovan")
+        schemeHandler.imageRoots = { [weak self] in Set(self?.imageRoots.values.map { $0 } ?? []) }
         webView.navigationDelegate = self
         webView.underPageBackgroundColor = NSColor(KovanColor.surfaceGround)
         // Transparent until the page paints, so no white flash shows before the editor's own background.
@@ -37,6 +41,8 @@ final class EditorWebHost: NSObject, EditorDisplaying {
     }
 
     func open(_ id: EditorID, path: String, text: String) {
+        let url = URL(fileURLWithPath: path)
+        if EditorDocument.isMarkdown(url) { imageRoots[id] = url.deletingLastPathComponent().path }
         call("kovan.open(id, path, text)", ["id": id.description, "path": path, "text": text])
     }
 
@@ -55,6 +61,7 @@ final class EditorWebHost: NSObject, EditorDisplaying {
     }
 
     func close(_ id: EditorID) {
+        imageRoots[id] = nil
         call("kovan.close(id)", ["id": id.description])
     }
 
@@ -68,6 +75,23 @@ final class EditorWebHost: NSObject, EditorDisplaying {
 
     func markSaved(_ id: EditorID, version: Int) {
         call("kovan.markSaved(id, version)", ["id": id.description, "version": version])
+    }
+
+    func setPreview(_ id: EditorID, mode: EditorPreviewMode) {
+        call("kovan.setPreview(id, mode)", ["id": id.description, "mode": mode.rawValue])
+    }
+
+    /// Runs a script in the page and returns its result as JSON text; for tests that look at what the
+    /// page shows.
+    func evaluateJSON(_ script: String) async -> String? {
+        // The completion-handler form: the async overload traps when the result does not bridge.
+        await withCheckedContinuation { continuation in
+            webView.callAsyncJavaScript(
+                "return JSON.stringify((() => { \(script) })())", arguments: [:], in: nil, in: .page
+            ) { result in
+                continuation.resume(returning: (try? result.get()) as? String)
+            }
+        }
     }
 
     private func call(_ script: String, _ arguments: [String: Any]) {
@@ -104,6 +128,9 @@ final class EditorWebHost: NSObject, EditorDisplaying {
             onEvent?(.dirty(id, message["dirty"] as? Bool ?? false))
         case "cursor":
             onEvent?(.cursor(id, line: Self.int(message["line"]), column: Self.int(message["column"])))
+        case "openLink":
+            guard let href = message["href"] as? String else { return }
+            onEvent?(.openLink(id, href: href))
         case "save":
             guard let text = message["text"] as? String else { return }
             onEvent?(.save(id, text: text, version: Self.int(message["version"])))

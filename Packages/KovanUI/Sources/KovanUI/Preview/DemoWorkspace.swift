@@ -286,6 +286,38 @@ actor DemoTextFiles: TextFileStoring {
         return stamp
     }
 
+    /// The Markdown sample: headings, a task list, a table, code and links, for the preview.
+    private static let markdownSample = """
+        # Checkout servisi
+
+        Ödeme akışı **üç adımdan** oluşur:
+
+        1. Sepet doğrulanır (`validateCard`).
+        2. Tutar ve para birimi denetlenir.
+        3. Onay `Router.confirm` ile döner.
+
+        > Not: Testler `tests/checkout.test.ts` içinde.
+
+        ## Yapılacaklar
+
+        - [x] Kart doğrulaması
+        - [ ] Taksit desteği
+        - [ ] İade akışı
+
+        | Alan | Tür | Zorunlu |
+        |---|---|---|
+        | `cartId` | `string` | evet |
+        | `amount` | `number` | evet |
+        | `currency` | `"TRY" \\| "EUR" \\| "USD"` | evet |
+
+        ```ts
+        const id = await handleCheckout({ cartId: "c-42", amount: 120, currency: "TRY" });
+        ```
+
+        Ayrıntılar için [mimari notu](docs/architecture.md) ve [Yapılacaklar](#yapılacaklar).
+
+        """
+
     private static func sample(for url: URL) -> String {
         switch url.pathExtension {
         case "ts":
@@ -309,18 +341,7 @@ actor DemoTextFiles: TextFileStoring {
 
             """
         case "md":
-            """
-            # Checkout servisi
-
-            Ödeme akışı **üç adımdan** oluşur:
-
-            1. Sepet doğrulanır (`validateCard`).
-            2. Tutar ve para birimi denetlenir.
-            3. Onay `Router.confirm` ile döner.
-
-            > Not: Testler `tests/checkout.test.ts` içinde.
-
-            """
+            markdownSample
         case "json":
             """
             {

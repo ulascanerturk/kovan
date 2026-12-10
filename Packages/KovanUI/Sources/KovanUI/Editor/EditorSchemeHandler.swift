@@ -16,6 +16,10 @@ final class EditorSchemeHandler: NSObject, WKURLSchemeHandler {
 
     /// The folder the page is served from; nil when the bundle lacks it.
     private let root: URL?
+    /// The folders whose images the Markdown preview may show: those of the open Markdown files.
+    var imageRoots: @MainActor () -> Set<String> = { [] }
+    /// File extensions the preview may load as images.
+    nonisolated static let imageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "svg", "webp"]
 
     /// The `EditorWeb` folder of KovanUI's bundle.
     nonisolated static var bundledRoot: URL? {
@@ -27,7 +31,8 @@ final class EditorSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
-        guard let url = urlSchemeTask.request.url, let file = Self.file(for: url, root: root),
+        guard let url = urlSchemeTask.request.url,
+            let file = Self.file(for: url, root: root) ?? Self.image(for: url, roots: imageRoots()),
             let data = try? Data(contentsOf: file)
         else {
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
@@ -73,6 +78,25 @@ final class EditorSchemeHandler: NSObject, WKURLSchemeHandler {
         return file
     }
 
+    /// The local image a preview request names (`kovan-editor://local/<absolute path>`), or nil unless
+    /// it is an image file inside one of `roots` — after following symbolic links.
+    nonisolated static func image(for url: URL, roots: Set<String>) -> URL? {
+        guard url.scheme == scheme, url.host == "local" else { return nil }
+        let path = url.path
+        guard path.hasPrefix("/"), !path.split(separator: "/").contains(".."),
+            imageExtensions.contains((path as NSString).pathExtension.lowercased())
+        else { return nil }
+        let file = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL
+        let resolvedRoots = roots.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().standardizedFileURL.path }
+        guard resolvedRoots.contains(where: { file.path.hasPrefix($0 == "/" ? "/" : $0 + "/") }),
+            imageExtensions.contains(file.pathExtension.lowercased())
+        else { return nil }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: file.path, isDirectory: &isDirectory), !isDirectory.boolValue
+        else { return nil }
+        return file
+    }
+
     /// The content type of a served file.
     nonisolated static func mimeType(of pathExtension: String) -> String {
         switch pathExtension.lowercased() {
@@ -82,6 +106,10 @@ final class EditorSchemeHandler: NSObject, WKURLSchemeHandler {
         case "ttf": "font/ttf"
         case "json": "application/json"
         case "svg": "image/svg+xml"
+        case "png": "image/png"
+        case "jpg", "jpeg": "image/jpeg"
+        case "gif": "image/gif"
+        case "webp": "image/webp"
         default: "application/octet-stream"
         }
     }

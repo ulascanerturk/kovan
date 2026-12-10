@@ -1297,11 +1297,18 @@ protocol TextFileStoring: Sendable {                    // KovanCore
   | JS → Swift | `dirty` | `id`, `dirty` |
   | JS → Swift | `cursor` | `id`, `line`, `column` (en çok 10 Hz) |
   | JS → Swift | `save` | `id`, `text`, `version` |
+  | Swift → JS | `setPreview` | `id`, `mode` (`editor` · `split` · `preview`) |
+  | JS → Swift | `openLink` | `id`, `href` (önizlemede tıklanan bağlantı) |
 
 - **Kaydetme:**
   - ⌘S, Dosya → Kaydet ya da kapatma onayındaki "Kaydet", JS'ten metni ister ve `TextFileStoring.write(…, expecting: stamp)` ile yazar.
   - Başarıda JS'e `markSaved` gönderilir.
   - `changedOnDisk` hatasında uyarı şeridi açılır: "Üzerine yaz" damgasız yazar, "Diskten yükle" `replace` gönderir.
+- **Markdown önizlemesi** ([[ROADMAP#^f3-ui-09]]):
+  - `EditorDocument.previewMode` (`EditorPreviewMode`: editor / split / preview) yalnızca Markdown dosyalarında vardır (`supportsPreview`).
+  - Başlıktaki seçici ve ⇧⌘V (`AppModel.togglePreviewOfActiveEditor()`) modu değiştirir; son seçilen mod yeni Markdown dosyalarına geçer.
+  - Önizlemedeki bağlantılar `openLink` ile gelir: `#` sayfada kalır, göreli yol düzenleyici sekmesinde açılır, `http(s)` / `mailto` varsayılan uygulamada açılır.
+  - Yerel görseller açık Markdown dosyalarının klasörlerinden `kovan-editor://local/` ile sunulur ([[0021-monaco-editor-tab#Güncelleme (2026-12-10) — Markdown önizlemesi]]).
 - **Kapatma:**
   - Kaydedilmemiş değişiklik varsa uygulama "Kaydet / Kaydetme / Vazgeç" diye sorar (`AppModel.onConfirmEditorClose`).
   - Grup silinirken bu editörler meşgul sekme gibi sayılır.

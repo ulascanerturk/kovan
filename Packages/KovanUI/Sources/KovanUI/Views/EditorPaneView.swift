@@ -61,6 +61,10 @@ private struct EditorHeaderView: View {
 
             Spacer(minLength: 0)
 
+            if document.phase == .ready, document.supportsPreview {
+                PreviewModePicker(document: document)
+            }
+
             if document.phase == .ready {
                 HStack(spacing: 12) {
                     if let language = document.language, !language.isEmpty {
@@ -88,6 +92,43 @@ private struct EditorHeaderView: View {
         .frame(height: KovanMetrics.paneHeaderHeight)
         .background(KovanColor.surfaceGround)
         .overlay(alignment: .bottom) { KovanColor.lineSubtle.frame(height: 1) }
+    }
+}
+
+/// "Düzenle | Bölünmüş | Önizleme" for a Markdown file (⇧⌘V switches between the first and the last).
+private struct PreviewModePicker: View {
+    @Environment(AppModel.self) private var model
+    let document: EditorDocument
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(EditorPreviewMode.allCases, id: \.self) { mode in
+                let isSelected = document.previewMode == mode
+                Button {
+                    model.editors.setPreviewMode(document.id, mode)
+                } label: {
+                    Text(kv: "editor.preview.\(mode.rawValue)")
+                        .font(KovanFont.interface(12, .medium))
+                        .foregroundStyle(isSelected ? KovanColor.inkStrong : KovanColor.inkMuted)
+                        .padding(.horizontal, 10)
+                        .frame(height: 24)
+                        .background(
+                            isSelected ? KovanColor.surfaceSelected : .clear,
+                            in: RoundedRectangle(cornerRadius: KovanRadius.sm)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .kovanPointerCursor()
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(3)
+        .background(KovanColor.surfaceTile, in: RoundedRectangle(cornerRadius: KovanRadius.md))
+        .overlay { RoundedRectangle(cornerRadius: KovanRadius.md).strokeBorder(KovanColor.line) }
+        .help(Strings.text("editor.preview.help"))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(kv: "editor.preview.label"))
     }
 }
 

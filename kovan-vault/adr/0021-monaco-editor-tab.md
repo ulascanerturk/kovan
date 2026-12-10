@@ -68,6 +68,30 @@ Değerlendirilen seçenekler:
   - Bağlam menüsünde "Düzenleyicide aç" ve "Varsayılan uygulamayla aç" bulunur.
   - Uzak dosyalar açılmaz ve düzenlenmez.
 
+## Güncelleme (2026-12-10) — Markdown önizlemesi
+Lead isteği ([[ROADMAP#^f3-ui-09]]).
+- **Kütüphaneler:**
+  - `markdown-it` 15.0.3 (MIT) ve `DOMPurify` 3.5.1 (Apache-2.0 / MPL-2.0, Apache-2.0 altında kullanılır). İkisinin de UMD derlemesi `EditorWeb/vendor/`'a gömülür.
+  - İkisi de Monaco'nun AMD yükleyicisinden önce yüklenir; sonra yüklenirlerse kendilerini anonim AMD modülü olarak kaydeder ve global olmazlar.
+  - Sürüm ve SHA-512 `scripts/update-monaco.sh`'ta sabittir.
+- **Modlar:**
+  - Markdown dosyasında (`.md`, `.markdown`, `.mdx`, `.mdown`, `.mkd`) Düzenle / Bölünmüş / Önizleme. ⇧⌘V düzenle ile önizleme arasında geçer.
+  - Son seçilen mod sonraki Markdown dosyalarına geçer; yalnızca bellekte tutulur.
+- **Görüntüleme:**
+  - Önizleme 150 ms gecikmeyle güncellenir. Blok öğeleri `data-line` taşır; bölünmüş modda önizleme editörün üst satırını izler.
+  - Kod blokları Monaco'nun kendi renklendiricisiyle (`monaco.editor.colorize`) boyanır.
+- **Güvenlik:**
+  - Markdown içindeki HTML'e izin verilir, ama DOMPurify ile temizlenir. Sayfanın CSP'si satır içi betik ve olay işleyicisi çalıştırmaz.
+  - **Görseller:**
+    - Göreli ve mutlak yerel yollar `kovan-editor://local/<yol>` biçimine çevrilir.
+    - Şema işleyici yalnızca açık Markdown dosyalarının klasörleri altındaki `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp` dosyalarını sunar.
+    - Uzak görseller CSP'ye takılır ve yalnızca alternatif metni görünür. Kovan ağa çıkmaz.
+  - **Bağlantılar:**
+    - `#başlık` önizlemede kaydırır.
+    - Göreli bir dosya bağlantısı dosyayı Kovan'ın düzenleyici sekmesinde açar.
+    - `http(s)` ve `mailto` yalnızca kullanıcı tıklayınca varsayılan uygulamada (tarayıcıda) açılır; isteği Kovan değil o uygulama yapar (lead onayı, 2026-12-10).
+    - Başka şemalar açılmaz.
+
 ## Sonuçlar
 - Uygulama paketi yaklaşık 14 MB büyür (Monaco, `nls` hariç). Bunun yaklaşık 7 MB'ı TypeScript dil servisidir. JS / TS dosyalarında yalnızca sözdizimi denetimi açıktır; tek dosyada içe aktarmalar çözülemediği için anlamsal denetim kapalıdır.
 - İlk editör açılışı WebKit içerik sürecini başlatır (yaklaşık 100–200 ms). Sonraki sekmeler yalnızca model değiştirir. Terminal sıcak yoluna dokunulmaz.

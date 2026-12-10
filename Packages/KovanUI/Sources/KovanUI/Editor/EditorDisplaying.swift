@@ -10,6 +10,8 @@ public enum EditorDisplayEvent: Equatable, Sendable {
     case cursor(EditorID, line: Int, column: Int)
     /// The user saved (⌘S) or a save was requested: the text to write and the version it is.
     case save(EditorID, text: String, version: Int)
+    /// A link in the preview was clicked; the text is its `href` as written.
+    case openLink(EditorID, href: String)
     /// The page was started again (its process ended); every file has to be opened anew.
     case restarted
 }
@@ -36,4 +38,6 @@ public protocol EditorDisplaying: AnyObject {
     func requestSave(_ id: EditorID)
     /// Records that the given version of the text is on disk.
     func markSaved(_ id: EditorID, version: Int)
+    /// Shows a Markdown file as text, side by side with its preview, or as the preview only.
+    func setPreview(_ id: EditorID, mode: EditorPreviewMode)
 }

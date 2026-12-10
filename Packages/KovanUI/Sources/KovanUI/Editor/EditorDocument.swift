@@ -14,6 +14,16 @@ public struct EditorID: Hashable, Sendable, CustomStringConvertible {
     public var description: String { raw.uuidString }
 }
 
+/// What an editor tab of a Markdown file shows (design §15.9, "Markdown önizlemesi").
+public enum EditorPreviewMode: String, CaseIterable, Sendable {
+    /// The editor only.
+    case editor
+    /// The editor and the preview side by side.
+    case split
+    /// The preview only.
+    case preview
+}
+
 /// One file open in an editor tab (design §15.9).
 @MainActor
 @Observable
@@ -58,6 +68,8 @@ public final class EditorDocument: Identifiable {
     public internal(set) var cursor = (line: 1, column: 1)
     /// What the user has to decide or know, if anything.
     public internal(set) var notice: Notice?
+    /// What the tab shows; anything but ``EditorPreviewMode/editor`` only for Markdown files.
+    public internal(set) var previewMode: EditorPreviewMode = .editor
     /// The file's stamp when it was read or last written.
     var stamp: TextFileStamp?
     /// Whether the file started with a byte order mark.
@@ -72,6 +84,14 @@ public final class EditorDocument: Identifiable {
 
     /// The tab title: the file name.
     public var title: String { url.lastPathComponent }
+
+    /// Whether the file is Markdown and can be previewed.
+    public var supportsPreview: Bool { Self.isMarkdown(url) }
+
+    /// Whether a file name is Markdown's.
+    static func isMarkdown(_ url: URL) -> Bool {
+        ["md", "markdown", "mdx", "mdown", "mkd"].contains(url.pathExtension.lowercased())
+    }
 
     /// The file's directory with the home directory abbreviated to `~`.
     public var directoryLine: String { url.deletingLastPathComponent().abbreviatedPath }

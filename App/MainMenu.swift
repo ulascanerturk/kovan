@@ -112,6 +112,10 @@ enum MainMenu {
                 "menu.view.switchAccount", #selector(AppCommands.openAccountPalette(_:)), "a",
                 modifiers: [.command, .shift]),
             .separator(),
+            item(
+                "menu.view.markdownPreview", #selector(AppCommands.toggleMarkdownPreview(_:)), "v",
+                modifiers: [.command, .shift]),
+            .separator(),
             item("menu.view.toggleSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
             item(
                 "menu.view.toggleInspector", #selector(MainWindowController.toggleInspector(_:)), "i",
@@ -165,6 +169,7 @@ enum MainMenu {
     func newGroup(_ sender: Any?)
     func closeTab(_ sender: Any?)
     func saveFile(_ sender: Any?)
+    func toggleMarkdownPreview(_ sender: Any?)
     func selectTab(_ sender: Any?)
     func openPalette(_ sender: Any?)
     func openModelPalette(_ sender: Any?)

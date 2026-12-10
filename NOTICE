@@ -19,6 +19,9 @@ Bundled with the app
 --------------------
 Monaco Editor        https://github.com/microsoft/monaco-editor        MIT (and the licences listed in
                                                                        its ThirdPartyNotices.txt)
+markdown-it          https://github.com/markdown-it/markdown-it        MIT
+DOMPurify            https://github.com/cure53/DOMPurify               Apache License 2.0 (dual-licensed
+                                                                       with MPL 2.0; used under Apache-2.0)
 
 Bundled fonts
 -------------

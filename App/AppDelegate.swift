@@ -195,6 +195,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.saveActiveEditor()
     }
 
+    /// ⇧⌘V: a Markdown file's preview, or its text again.
+    @objc func toggleMarkdownPreview(_ sender: Any?) {
+        model?.togglePreviewOfActiveEditor()
+    }
+
     @objc func previousTab(_ sender: Any?) { model?.focusAdjacentTab(-1) }
 
     @objc func nextTab(_ sender: Any?) { model?.focusAdjacentTab(1) }
@@ -422,6 +427,9 @@ extension AppDelegate: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(saveFile(_:)) {
             return model?.canSaveActiveEditor == true
+        }
+        if menuItem.action == #selector(toggleMarkdownPreview(_:)) {
+            return model?.canTogglePreview == true
         }
         return true
     }

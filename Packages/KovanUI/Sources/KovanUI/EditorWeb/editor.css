@@ -17,7 +17,52 @@ html, body {
   overflow: hidden;
   background: #0e0f12;
 }
-#editor {
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  src: url("fonts/Inter-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 500;
+  src: url("fonts/Inter-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 600;
+  src: url("fonts/Inter-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 700;
+  src: url("fonts/Inter-Bold.ttf") format("truetype");
+}
+/* The editor and the Markdown preview side by side; the body's mode class picks what shows. */
+#panes {
   position: absolute;
   inset: 0;
+  display: flex;
+}
+#editor {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+}
+#preview {
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  overflow: auto;
+  outline: none;
+}
+body.mode-split #preview {
+  display: block;
+  border-left: 1px solid #24262b;
+}
+body.mode-preview #editor {
+  display: none;
+}
+body.mode-preview #preview {
+  display: block;
 }

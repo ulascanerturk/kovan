@@ -10,6 +10,8 @@ Thumbs.db
 # Dependencies and build output (sub-projects add their own rules)
 node_modules/
 vendor/
+# The editor tab's vendored Markdown libraries are part of the source (ADR-0021, scripts/update-monaco.sh).
+!Packages/KovanUI/Sources/KovanUI/EditorWeb/vendor/
 dist/
 coverage/
 

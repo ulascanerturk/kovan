@@ -16,6 +16,8 @@
   let editor = null;
   let current = null;
   let cursorTimer = null;
+  let previewTimer = null;
+  const preview = window.kovanPreview.create(window.document.getElementById("preview"), post);
 
   // Names Monaco has no language for, mapped to the closest one it has.
   const extraExtensions = {
@@ -113,6 +115,37 @@
     });
   }
 
+  /** Shows the mode of the file in front (editor, split, preview) and renders its preview when shown. */
+  function applyMode() {
+    const entry = current && documents.get(current);
+    const mode = (entry && entry.mode) || "editor";
+    window.document.body.className = "mode-" + mode;
+    if (entry && mode !== "editor") {
+      preview.render(current, entry);
+      if (mode === "split") syncPreview();
+    }
+  }
+
+  /** In the split mode the preview follows the editor's top line. */
+  function syncPreview() {
+    const entry = current && documents.get(current);
+    if (!editor || !entry || entry.mode !== "split") return;
+    const ranges = editor.getVisibleRanges();
+    if (ranges.length) preview.scrollToLine(ranges[0].startLineNumber - 1);
+  }
+
+  function schedulePreview(id) {
+    const entry = documents.get(id);
+    if (id !== current || !entry || entry.mode === "editor") return;
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => {
+      if (current === id && documents.has(id)) {
+        preview.render(id, entry);
+        syncPreview();
+      }
+    }, 150);
+  }
+
   function wordWrapFor(language) {
     return language === "markdown" || language === "mdx" || language === "plaintext" ? "on" : "off";
   }
@@ -144,10 +177,13 @@
         viewState: null,
         language,
         replacing: false,
+        path,
+        mode: "editor",
       };
       documents.set(id, entry);
       model.onDidChangeContent(() => {
         if (!entry.replacing) updateDirty(id);
+        schedulePreview(id);
       });
       post({ type: "opened", id, language: languageName(language) });
     },
@@ -163,13 +199,32 @@
       editor.setModel(entry.model);
       editor.updateOptions({ wordWrap: wordWrapFor(entry.language) });
       if (entry.viewState) editor.restoreViewState(entry.viewState);
-      editor.focus();
+      preview.forget();
+      applyMode();
+      if (entry.mode !== "preview") editor.focus();
       postCursor();
     },
 
-    /** Gives the editor the keyboard. */
+    /** Gives the keyboard to the editor, or to the preview when only it shows. */
     focus() {
-      if (editor) editor.focus();
+      const entry = current && documents.get(current);
+      if (entry && entry.mode === "preview") {
+        window.document.getElementById("preview").focus();
+      } else if (editor) {
+        editor.focus();
+      }
+    },
+
+    /** Sets a Markdown file's mode: `editor`, `split` or `preview`. */
+    setPreview(id, mode) {
+      const entry = documents.get(id);
+      if (!entry || !["editor", "split", "preview"].includes(mode)) return;
+      entry.mode = mode;
+      if (id === current) {
+        applyMode();
+        if (mode === "preview") window.document.getElementById("preview").focus();
+        else if (editor) editor.focus();
+      }
     },
 
     /** Disposes a file's model. */
@@ -179,6 +234,8 @@
       if (current === id) {
         current = null;
         if (editor) editor.setModel(null);
+        preview.forget();
+        applyMode();
       }
       entry.model.dispose();
       documents.delete(id);
@@ -253,6 +310,7 @@
     editor.onDidChangeCursorPosition(() => {
       if (!cursorTimer) cursorTimer = setTimeout(postCursor, 100);
     });
+    editor.onDidScrollChange(syncPreview);
     post({ type: "ready" });
   });
 })();
