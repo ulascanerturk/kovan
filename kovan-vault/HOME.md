@@ -62,6 +62,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[0018-public-repository-export|ADR-0018]] — genel depo filtrelenmiş dışa aktarımdır: lead kimliği ve imzası, özel dosyalar ve worklog'lar dışarıda, push öncesi denetim
 - [[0019-release-from-swiftpm-build|ADR-0019]] — sürüm paketi SwiftPM yolundan; Developer ID imzası, uygulama ve DMG notarization (ADR-0014'ün dağıtım sonucunu değiştirir)
 - [[0020-sparkle-updates|ADR-0020]] — güncellemeler Sparkle 2.10.1 ile; appcast GitHub Pages'te, EdDSA imzalı, kararlı / beta; yalnızca yapılandırılmış paketli derlemede ve izinle
+- [[0021-monaco-editor-tab|ADR-0021]] — dosya düzenleyici sekmesi: WKWebView içinde gömülü Monaco 0.58.0; ağsız (`kovan-editor://`, CSP), güvenli kaydetme, editörler bellekte
 - Açık adaylar: [[ROADMAP#Faz 0]] · [[project-overview#Açık kararlar (ADR adayları)]] · durum tablosu: [[methodology#Architecture Decisions]]
 
 ## Operasyon
@@ -71,6 +72,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[record-hook-fixtures|Hook fikstürü kaydı]] — gerçek Claude Code / Codex hook yüklerini arındırılmış sözleşme fikstürüne çevirme (F0-AGT-01/02)
 
 ## Son çalışma
+- [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — **F3-UI-08**: Gezgin'de tıklanan dosya sekme grubunda düzenleyici sekmesi (Monaco, VS Code tarzı renklendirme, ⌘S, çakışma denetimi); elle doğrulama bekliyor
 - [[2026-12-10-chore-repo-surum-0-1-1]] — **Kovan 0.1.1 yayımlandı**: GitHub Release, appcast, tap 0.1.1; Sparkle ile 0.1.0 → 0.1.1 güncellemesi doğrulandı (Faz 2 dağıtım koşulu ✅)
 - [[2026-12-10-test-app-kosul-tabanli-bekleme]] — **Test hijyeni**: CI'da kırılan onay testleri koşul tabanlı beklemede; testler gerçek tercihlere ve kurulum yoluna dokunmuyor; secret scanning uyarısı (sahte anahtar) kapatıldı
 - [[2026-12-10-chore-repo-homebrew-tap]] — **Kendi Homebrew tap'i**: `brew install --cask ulascanerturk/kovan/kovan`; style, audit, livecheck ve fetch temiz; F2-OPS-06 ✅

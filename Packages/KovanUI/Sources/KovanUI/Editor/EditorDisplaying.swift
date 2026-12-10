@@ -1,0 +1,39 @@
+import AppKit
+
+/// What the editor page reports (design §15.9, "Köprü").
+public enum EditorDisplayEvent: Equatable, Sendable {
+    /// A file's model exists; the language is the editor's name for it.
+    case opened(EditorID, language: String)
+    /// The text differs from what is on disk, or no longer does.
+    case dirty(EditorID, Bool)
+    /// The cursor moved.
+    case cursor(EditorID, line: Int, column: Int)
+    /// The user saved (⌘S) or a save was requested: the text to write and the version it is.
+    case save(EditorID, text: String, version: Int)
+    /// The page was started again (its process ended); every file has to be opened anew.
+    case restarted
+}
+
+/// The surface that edits the files of the editor tabs: one per window, one model per file.
+/// `EditorWebHost` is the real one (Monaco in a web view, ADR-0021); tests use a fake.
+@MainActor
+public protocol EditorDisplaying: AnyObject {
+    /// The view to put in the content area.
+    var view: NSView { get }
+    /// Receives what the page reports.
+    var onEvent: (@MainActor (EditorDisplayEvent) -> Void)? { get set }
+    /// Creates the model of a file.
+    func open(_ id: EditorID, path: String, text: String)
+    /// Shows a file's model.
+    func show(_ id: EditorID)
+    /// Gives the editor the keyboard.
+    func focus()
+    /// Disposes a file's model.
+    func close(_ id: EditorID)
+    /// Replaces the text with the file's contents on disk; the result counts as saved.
+    func replace(_ id: EditorID, text: String)
+    /// Asks for a ``EditorDisplayEvent/save(_:text:version:)`` with the current text.
+    func requestSave(_ id: EditorID)
+    /// Records that the given version of the text is on disk.
+    func markSaved(_ id: EditorID, version: Int)
+}

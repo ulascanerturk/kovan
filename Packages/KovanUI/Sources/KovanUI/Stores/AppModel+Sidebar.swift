@@ -1,12 +1,14 @@
 import KovanCore
 
 extension AppModel {
-    /// Number of sessions of a group that would lose work in progress, for close confirmations.
+    /// Number of tabs of a group that would lose work in progress, for close confirmations: sessions
+    /// with work in progress and editors with unsaved changes.
     public func busySessionCount(in group: GroupID) -> Int {
         sessions.sessions(in: group).count { sessions.needsCloseConfirmation($0.id) }
+            + editors.documents(in: group).count(where: \.isDirty)
     }
 
-    /// Closes every session of a group, then removes the group.
+    /// Closes every session and editor of a group (unsaved changes are dropped), then removes the group.
     ///
     /// The active session moves to a session of another group when it was inside the removed one.
     public func removeGroup(_ id: GroupID) async {
@@ -18,6 +20,7 @@ extension AppModel {
                 await sessions.close(session.id)
             }
         }
+        editors.closeAll(in: id)
         workspace.removeGroup(id)
     }
 }

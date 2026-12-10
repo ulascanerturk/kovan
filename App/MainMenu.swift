@@ -68,12 +68,18 @@ enum MainMenu {
             item("menu.file.newShell", #selector(AppCommands.newShellTab(_:)), "t", modifiers: [.command, .shift]),
             item("menu.file.newGroup", #selector(AppCommands.newGroup(_:)), "n", modifiers: [.command, .shift]),
             .separator(),
+            item("menu.file.save", #selector(AppCommands.saveFile(_:)), "s"),
             item("menu.file.closeTab", #selector(AppCommands.closeTab(_:)), "w"),
         ]
     }
 
     private static func editItems() -> [NSMenuItem] {
         [
+            // Undo and redo reach the text views and the editor tab; the terminal answers neither.
+            item("menu.edit.undo", Selector(("undo:")), "z"),
+            item("menu.edit.redo", Selector(("redo:")), "z", modifiers: [.command, .shift]),
+            .separator(),
+            item("menu.edit.cut", #selector(NSText.cut(_:)), "x"),
             item("menu.edit.copy", #selector(NSText.copy(_:)), "c"),
             item("menu.edit.paste", #selector(NSText.paste(_:)), "v"),
             item("menu.edit.selectAll", #selector(NSText.selectAll(_:)), "a"),
@@ -158,6 +164,7 @@ enum MainMenu {
     func newShellTab(_ sender: Any?)
     func newGroup(_ sender: Any?)
     func closeTab(_ sender: Any?)
+    func saveFile(_ sender: Any?)
     func selectTab(_ sender: Any?)
     func openPalette(_ sender: Any?)
     func openModelPalette(_ sender: Any?)

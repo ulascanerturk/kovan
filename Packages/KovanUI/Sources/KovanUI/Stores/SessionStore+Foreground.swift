@@ -68,6 +68,16 @@ extension SessionStore {
         if let watcher { Task { await watcher.stop() } }
     }
 
+    /// Sends the active session to the background while something else (an editor tab) fills the content
+    /// area: it stops drawing and counts as not viewed, so attention marks and notifications apply to it.
+    /// ``focus(_:)`` shows it again.
+    public func conceal() {
+        guard let runtime = activeSession, runtime.isVisible else { return }
+        runtime.isVisible = false
+        setWatchMode(runtime)
+        runtime.surface.isRenderingPaused = true
+    }
+
     /// Makes the watcher scan at the pace that matches the visibility of the session.
     func setWatchMode(_ runtime: SessionRuntime) {
         guard let watcher = runtime.foregroundWatcher else { return }

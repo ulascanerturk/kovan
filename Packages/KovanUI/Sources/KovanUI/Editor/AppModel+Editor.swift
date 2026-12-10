@@ -1,0 +1,48 @@
+import Foundation
+import KovanCore
+
+/// A tab of the tab strip: a terminal session or an editor (design §15.9).
+enum TabRef: Equatable {
+    case session(SessionID)
+    case editor(EditorID)
+}
+
+extension AppModel {
+    /// Opens a local file of a session's explorer in an editor tab of the session's group (design §15.9).
+    /// - Parameter focus: give the editor the keyboard (a double click, ⏎); a single click leaves it in
+    ///   the explorer.
+    public func openInEditor(_ path: String, from session: SessionID, focus: Bool = false) {
+        guard let runtime = sessions.sessions[session], !runtime.explorerLocation.isRemote else { return }
+        editors.open(URL(fileURLWithPath: path), in: runtime.meta.groupID, focus: focus)
+    }
+
+    /// Saves the editor in front (File → Save, ⌘S outside the editor).
+    public func saveActiveEditor() {
+        guard let id = editors.activeEditorID else { return }
+        editors.save(id)
+    }
+
+    /// Whether an editor is in front and can be saved.
+    public var canSaveActiveEditor: Bool {
+        editors.activeDocument?.phase == .ready
+    }
+
+    /// The tabs of a group in strip order: its terminals, then its editors.
+    func tabs(in group: GroupID) -> [TabRef] {
+        sessions.sessions(in: group).map { .session($0.id) } + editors.documents(in: group).map { .editor($0.id) }
+    }
+
+    /// The tab in front of the content area.
+    var frontTab: TabRef? {
+        if let editor = editors.activeEditorID { return .editor(editor) }
+        return sessions.activeSessionID.map { .session($0) }
+    }
+
+    /// Brings a tab to the front.
+    func focus(_ tab: TabRef) {
+        switch tab {
+        case .session(let id): sessions.focus(id)
+        case .editor(let id): editors.activate(id, focus: true)
+        }
+    }
+}

@@ -53,11 +53,15 @@ struct ExplorerTreeList: View {
         case .leftArrow: tree.collapseOrParent()
         case .return, .space:
             if let file = tree.activateSelection(), !session.explorerLocation.isRemote {
-                model.openLocalFile(file.path)
+                model.openInEditor(file.path, from: session.id, focus: true)
             }
         case .escape:
-            let view = session.surface.view
-            view.window?.makeFirstResponder(view)
+            if model.editors.activeEditorID != nil {
+                model.editors.focusActive()
+            } else {
+                let view = session.surface.view
+                view.window?.makeFirstResponder(view)
+            }
         default:
             return false
         }
@@ -138,29 +142,27 @@ struct ExplorerRowView: View {
         .accessibilityAction { activate(entry) }
     }
 
-    /// A folder opens or closes on a single click; a local file opens on a double click. Either gives the
-    /// list the keyboard.
+    /// A folder opens or closes on a single click. A local file opens in an editor tab on a single click,
+    /// the list keeping the keyboard; a double click gives the editor the keyboard (design §15.9).
     private func primaryGesture(_ entry: ExplorerEntry) -> some Gesture {
         TapGesture(count: 2)
             .onEnded {
                 guard !entry.isDirectory else { return }
-                activate(entry)
+                activate(entry, focusEditor: true)
             }
             .exclusively(
                 before: TapGesture().onEnded {
-                    session.explorer.select(row.path)
-                    focusList()
-                    if entry.isDirectory { session.explorer.toggle(row.path) }
+                    activate(entry, focusEditor: false)
                 })
     }
 
-    private func activate(_ entry: ExplorerEntry) {
+    private func activate(_ entry: ExplorerEntry, focusEditor: Bool = true) {
         session.explorer.select(row.path)
-        focusList()
+        if !focusEditor || entry.isDirectory { focusList() }
         if entry.isDirectory {
             session.explorer.toggle(row.path)
         } else if !session.explorerLocation.isRemote {
-            model.openLocalFile(row.path)
+            model.openInEditor(row.path, from: session.id, focus: focusEditor)
         }
     }
 
@@ -181,6 +183,11 @@ struct ExplorerRowView: View {
         if isLocal {
             Divider()
             if !entry.isDirectory {
+                Button {
+                    model.openInEditor(row.path, from: session.id, focus: true)
+                } label: {
+                    Text(kv: "explorer.menu.openInEditor")
+                }
                 Button {
                     model.openLocalFile(row.path)
                 } label: {

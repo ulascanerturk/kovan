@@ -1,0 +1,2 @@
+# Vendored Monaco editor (ADR-0021): refreshed only by scripts/update-monaco.sh.
+Packages/KovanUI/Sources/KovanUI/EditorWeb/monaco/** linguist-vendored -diff

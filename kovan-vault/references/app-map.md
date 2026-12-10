@@ -5,7 +5,7 @@ project: app
 domains: [window-layout, palette, approval, settings, purpose, accounts, session-state, terminal-core]
 status: scaffolded
 updated: 2026-12-10
-source_commit: eced3f3
+source_commit: 320ce47
 description: Inventory of the macOS app target (App/) and KovanUI — window regions, stores and services, views, AppKit bridges, shortcuts, palette, design tokens, localisation, accessibility. Not scaffolded; all entries planned from the SDD.
 aliases: [Uygulama haritası, UI haritası]
 tags: [type/map, project/app]
@@ -57,10 +57,13 @@ Packages/KovanUI/Sources/KovanUI/
 ├── Theme/      DesignTokens (KovanColor, KovanMetrics), KovanFont, KovanIcon + SVGPath, TerminalTheme, KovanStrings
 ├── Stores/     AppModel, WorkspaceStore + AccountStore, SessionStore (+Preview), SessionRuntime, SessionDependencies
 ├── Views/      TitlebarView, SidebarView, TabStripView, PaneHeaderView, TerminalHostView, ContentAreaView,
+│               EditorPaneView (header, notice, failure), EditorHostView,
 │               InspectorView (tabs), ExplorerView (+ elevation card), ExplorerTreeList (+ ExplorerRowView), StatusBarView, Components (AccountBadge, StatusDot, SectionLabel, GhostButtonStyle)
 ├── Accounts/   ProfileServicing (port), AgentLauncherModel / View, AccountsScreenModel / AccountsView, ProfileFormModel / View, HookDiff, OverlayComponents, OverlayKey (+ OverlayKeyMonitor), AppModel+Agents
 ├── Switching/  SwitchingChoices, SwitchingMenus
 ├── Assistant/  AssistantServicing (port), AssistantConversation, AppModel+Assistant
+├── Editor/     EditorStore + EditorDocument (editor tabs, ADR-0021), EditorDisplaying (port to the page), EditorWebHost + EditorWebView (WKWebView, key policy), EditorSchemeHandler (`kovan-editor://`), EditorKeyPolicy, EditorTheme, AppModel+Editor (`TabRef`, `openInEditor`)
+├── EditorWeb/  index.html, bridge.js, editor.css, monaco/ (vendored Monaco 0.58.0 `min/vs`; `.copy` resource, refreshed only by `scripts/update-monaco.sh`)
 ├── Explorer/   ExplorerTree (per-session tree state, ExplorerNode, ExplorerRow), AppModel+Explorer (show / hide, copy / insert path, Finder), ExplorerTree+Elevation (user switch: `RemoteGrant`, `ElevationState`), ExplorerTree+Selection (keyboard), SessionStore+Explorer (remote target, user and directory)
 ├── TerminalSettings/  TerminalSettingsModel, TerminalSettingsView
 ├── Notifications/  NotificationService (executes side effects), SystemNotifying (port), AttentionMark (derived row / tab / group mark)
@@ -84,12 +87,13 @@ From [[sdd#15.1 Pencere yapısı (tasarımla eşleme)]]; values from the main-wi
 | Window | `MainWindowController` + `MainViewController` (`NSSplitViewController` between title bar and status bar) | AppKit | 1440 × 900 default, min 960 × 600 | implemented | [[domain-window-layout]] |
 | Titlebar | `TitlebarView` — `KovanLockup` (mark + wordmark), workspace, ⌘K button, split, "Yeni ajan"; `TitlebarDragArea` behind the controls (drag moves the window, double click zooms) | SwiftUI in `NSHostingView` | 48 pt | implemented; split has no action yet | [[domain-window-layout]] |
 | Sidebar | `SidebarView` — filter chips, groups, session rows, group actions | SwiftUI | 288 pt (220–420) | implemented in SwiftUI; `NSOutlineView`, drag and drop and rename are [PLANNED] ([[ROADMAP#^f1-ui-04]]) | [[domain-window-layout]] |
-| Tab strip | `TabStripView` | SwiftUI | 40 pt | implemented; drag and drop [PLANNED] | [[domain-window-layout]] |
+| Tab strip | `TabStripView` — the group's terminals, then its editor tabs (`EditorTabButton`: code icon, file name, × on hover / in front, a dot while unsaved) | SwiftUI | 40 pt | implemented; drag and drop of terminal tabs | [[domain-window-layout]] |
+| Editor tab | `EditorPaneView` — 64-pt header (code tile, file name, "Kaydedilmedi", directory; language, `Sat n, Süt n`, "Kaydet ⌘S"), the notice line (changed on disk: "Üzerine yaz" / "Diskten yükle"; save failed; editor restarted), then `EditorHostView` → `EditorContainerView` holding the window's one `EditorWebView` (Monaco); loading / failure states ("Varsayılan uygulamayla aç", "Sekmeyi kapat") | SwiftUI + AppKit (`WKWebView`) | fills the content area | implemented ([[0021-monaco-editor-tab]], [[ROADMAP#^f3-ui-08]]) | [[domain-window-layout]] |
 | Pane header | `PaneHeaderView` — purpose tile, title, `StatusPill`, directory and branch, model and account controls | SwiftUI | 64 pt | implemented; the model and account menus are display-only | [[domain-accounts]] |
 | Terminal surface | `TerminalHostView` → `TerminalContainerView` embedding the engine's surface | AppKit | flexible, insets 20 / 24 / 12 / 24 | implemented | [[domain-terminal-core]] |
 | Assistant | `AssistantPanelView` in the inspector; input is `ComposerTextView` (AppKit text view: ⏎ sends, ⇧⏎ newline, esc back to the terminal) | SwiftUI + AppKit | fills the inspector below the context section | implemented ([[0015-side-assistant-headless-cli]]); streaming answers [PLANNED] | [[domain-window-layout]] |
 | Inspector | `InspectorView` — a 40-pt tab bar (`InspectorTabBar`: honey underline, strong ink for the chosen tab) over "Oturum" (session, context window, side assistant) or "Gezgin" (`ExplorerView`); `AppModel.inspectorTab`, kept in `window.json` | SwiftUI in `NSSplitViewItem` | 300 pt (260–420), ⌥⌘I | implemented | [[domain-window-layout]] |
-| Explorer | `ExplorerView` — header (root folder name, path or `destination:path`, SSH badge, refresh), the tree as a lazy list of 24-pt rows (12 pt indent per level, chevron, `folder` / `docs` icon, hidden names in secondary ink, symlinks in italics), the remote consent card, loading / empty / failure / truncated notes; click toggles a folder, double click opens a local file; context menu: copy path, insert path in terminal, open, reveal in Finder (local); the SSH badge names the listing user (`SSH · root · sudo`); the user-switch card ("root olarak listele" / "dev olarak devam et", trying, failure). `ExplorerTreeList` is focusable: ↑ ↓, → expand / enter, ← collapse / parent, ⏎ / space open, Home / End, Page Up / Down, esc back to the terminal; a click focuses it; the focused selection has a `lineSelected` outline and is kept in view (`ScrollViewReader`) | SwiftUI (`onKeyPress`, macOS 14) | fills the inspector | implemented ([[0016-remote-explorer-over-ssh]], [[ROADMAP#^f3-ui-07]]) | [[domain-window-layout]] |
+| Explorer | `ExplorerView` — header (root folder name, path or `destination:path`, SSH badge, refresh), the tree as a lazy list of 24-pt rows (12 pt indent per level, chevron, `folder` / `docs` icon, hidden names in secondary ink, symlinks in italics), the remote consent card, loading / empty / failure / truncated notes; click toggles a folder; a click on a local file opens it in an editor tab (the list keeps the keyboard), a double click or ⏎ / space also gives the editor the keyboard ([[0021-monaco-editor-tab]]); context menu: copy path, insert path in terminal, open in editor, open with the default app, reveal in Finder (local); esc gives the keyboard to the editor in front, otherwise the terminal; the SSH badge names the listing user (`SSH · root · sudo`); the user-switch card ("root olarak listele" / "dev olarak devam et", trying, failure). `ExplorerTreeList` is focusable: ↑ ↓, → expand / enter, ← collapse / parent, ⏎ / space open, Home / End, Page Up / Down, esc back to the terminal; a click focuses it; the focused selection has a `lineSelected` outline and is kept in view (`ScrollViewReader`) | SwiftUI (`onKeyPress`, macOS 14) | fills the inspector | implemented ([[0016-remote-explorer-over-ssh]], [[ROADMAP#^f3-ui-07]]) | [[domain-window-layout]] |
 | Status bar | `StatusBarView` | SwiftUI | 28 pt | implemented | [[domain-session-state]] |
 | Command palette | `PaletteView` + `PaletteModel` in an overlay owned by `App/PaletteController` | SwiftUI in a full-window `NSHostingView` | 640-pt panel over a scrim | implemented for terminals and commands; model and account scopes show an empty state | [[domain-palette]] |
 | Approval card | card under the terminal output | SwiftUI | — | [PLANNED] | [[domain-approval]] |
@@ -97,6 +101,8 @@ From [[sdd#15.1 Pencere yapısı (tasarımla eşleme)]]; values from the main-wi
 ## Stores & Services
 
 All in `Packages/KovanUI/Sources/KovanUI/Stores/` ([[0009-stores-in-kovanui]]); `@MainActor @Observable`.
+
+**Editor tabs** ([[0021-monaco-editor-tab]], [[sdd#15.9 Dosya düzenleyici sekmesi]]; `Editor/`). `AppModel.editors` is an `EditorStore`: `documents` (`EditorDocument`: `url`, `groupID`, `resolvedPath`, `phase` loading / ready / failed(`TextFileError`), `isDirty`, `isSaving`, `language`, `cursor`, `notice` changedOnDisk / saveFailed / editorRestarted, `stamp`), opening `order`, `activeEditorID`; in memory only. Intents: `open(_:in:focus:)` (a file already open in the group — same resolved path — comes to the front), `activate(_:focus:)` (re-reads a clean file that changed on disk), `deactivate()`, `focusActive()`, `requestClose(_:)` (unsaved → `onConfirmClose`), `close(_:)` (the previous editor of the group takes the front, else `onFrontReleased`), `closeAll(in:)`, `save(_:)`, `saveAndClose(_:)`, `overwrite(_:)`, `reload(_:)`, `dismissNotice(_:)`, `openWithDefaultApplication(_:)`; reads `documents(in:)`, `activeDocument`, `unsavedDocuments`. The page is behind the `EditorDisplaying` port (`makeDisplay`, default `EditorWebHost`; tests use a fake) and reports `EditorDisplayEvent`s (opened, dirty, cursor, save, restarted). Files go through the `TextFileStoring` port (`AppModel.textFiles`; `App/` injects `LocalTextFileStore`, the demo `DemoTextFiles`). Wiring in `AppModel`: an editor coming to the front calls `SessionStore.conceal()` (the active terminal stops drawing and counts as not viewed); any `SessionStore.focus` sends the editor to the background; `activeGroup` follows the editor in front; ⌘W closes it (`closeActiveSession`); `openInEditor(_:from:focus:)` opens a local explorer file in the session's group (never a remote one); `saveActiveEditor()`, `canSaveActiveEditor`; `removeGroup` closes the group's editors and `busySessionCount` counts its unsaved ones. `EditorWebHost`: one `WKWebView` per window (non-persistent data store, `kovan-editor://` only via `EditorSchemeHandler`, CSP on every response, navigation to anything else cancelled, inspector in debug builds), calls queued until the page reports `ready`, then `kovan.configure` with `EditorTheme.colors` (design tokens over VS Code dark); a web-content crash reloads the page and the store opens every file again.
 
 | Type | State | Intent methods | Domain |
 |---|---|---|---|
@@ -172,9 +178,11 @@ Menu commands are built in `App/MainMenu.swift` (selectors in `AppCommands`, imp
 | Shortcut | Action | State |
 |---|---|---|
 | ⌘T / ⌘⇧T | New agent (launcher) / new plain shell tab | implemented |
-| ⌘W | Close tab (asks when work is in progress) | implemented |
+| ⌘W | Close tab (asks when work is in progress; an editor with unsaved changes asks "Kaydet / Kaydetme / Vazgeç") | implemented |
+| ⌘S | Save the editor in front — the page handles it itself; File → "Kaydet" (`AppCommands.saveFile`, enabled while an editor is ready) when the page does not have the keyboard | implemented |
+| ⌘Z / ⇧⌘Z / ⌘X | Edit menu Undo / Redo (`undo:` / `redo:`) and Cut, for text views and the editor | implemented |
 | ⌘1 … ⌘9 | Go to the n-th session in sidebar order | implemented |
-| ⌘[ / ⌘] | Previous / next tab in group, wrapping — `AppModel.focusAdjacentTab(_:)` | implemented |
+| ⌘[ / ⌘] | Previous / next tab in group — terminals and editors alike (`TabRef`), wrapping — `AppModel.focusAdjacentTab(_:)` | implemented |
 | ⌥⌘↑ / ⌥⌘↓ | Previous / next group that has tabs, to the tab used last there (`group.previous`, `group.next`) — `AppModel.focusAdjacentGroup(_:)` | implemented |
 | ⌘K | Command palette (`palette.open`) | implemented |
 | — | Kovan menu: "Güncellemeleri Denetle…", "Güncellemeleri Otomatik Denetle" (Sparkle's own setting), "Beta Sürümlerini Al" — disabled without an updater ([[0020-sparkle-updates]]) | implemented |
@@ -186,6 +194,8 @@ Menu commands are built in `App/MainMenu.swift` (selectors in `AppCommands`, imp
 | ⌘D / ⌘⇧D | Split vertically / horizontally | `[PLANNED]` (phase 2) |
 | ⌘F / ⌘G / ⌘⇧G / ⌘E | Find, find next / previous, use selection for find — the standard find actions (`performFindPanelAction:`), answered by the engine's surface with its own find bar | implemented |
 | ⌘↑ / ⌘↓ | Previous / next command (OSC 133) | `[PLANNED]` |
+
+**In an editor tab** (`EditorKeyPolicy`, [[0021-monaco-editor-tab]]): ⌘Z, ⇧⌘Z, ⌘S, ⌘F, ⌥⌘F, ⌘G / ⇧⌘G, ⌘E, ⌘D, ⌘L / ⇧⌘L, ⌘/, ⌘C / ⌘X / ⌘V / ⌘A, ⌥⌘[ / ⌥⌘], ⌘ / ⇧⌘ arrows and ⌘⌫ go to Monaco; every other ⌘ key reaches the menu first (`EditorWebView.performKeyEquivalent`), so ⌘K, ⌘T, ⌘W, ⌘1…9, ⌘[ / ⌘], ⌥⌘I, ⌘0 work as in a terminal; Monaco's ⌘K chords do not.
 
 Action ids exist in the design only for the five `[keys]` entries of [[sdd#19. Yapılandırma]]; the rest are assigned at implementation.
 
@@ -231,7 +241,7 @@ Tests: `Tests/KovanUITests/DesignSystemTests.swift` — account token mapping, W
 
 ## Accessibility
 
-Explorer rows are single elements: the name as label, "klasör" / "açık klasör" / "dosya" as value, button trait (plus selected for the keyboard selection), the default action toggles a folder or opens a local file; the selected inspector tab carries the selected trait. Otherwise none yet. `[PLANNED]`: sidebar row label "title, account, model, status" ([[sdd#15.2 Sidebar uygulaması]]); VoiceOver navigation of sidebar / tabs / inspector and contrast ≥ 4.5:1 (NFR-11); automated contrast tests ([[sdd#15.7 Tema ve tasarım token'ları]]).
+Editor tabs are single elements: the file name as label, "Kaydedilmedi" as value while unsaved, button trait (plus selected in front), the default action brings it to the front, a named action closes it. Explorer rows are single elements: the name as label, "klasör" / "açık klasör" / "dosya" as value, button trait (plus selected for the keyboard selection), the default action toggles a folder or opens a local file; the selected inspector tab carries the selected trait. Otherwise none yet. `[PLANNED]`: sidebar row label "title, account, model, status" ([[sdd#15.2 Sidebar uygulaması]]); VoiceOver navigation of sidebar / tabs / inspector and contrast ≥ 4.5:1 (NFR-11); automated contrast tests ([[sdd#15.7 Tema ve tasarım token'ları]]).
 
 ## Quality Gate
 
@@ -251,6 +261,7 @@ xcodebuild -project Kovan.xcodeproj -scheme Kovan -destination 'platform=macOS,a
 ## Known Issues / Gotchas
 
 - [x] The package that holds the stores and services: `KovanUI` — [[0009-stores-in-kovanui]].
+- [ ] [REVIEW NEEDED] The editor tab was exercised with a real `WKWebView` in `EditorPageTests` (Monaco loads through `kovan-editor://`, opens, reports the language, saves, replaces) but not with real key or mouse input: whether WebKit hands ⌘Z / ⌘F / ⌘S to the page and other ⌘ keys to the menu as `EditorKeyPolicy` expects, IME (Turkish dead keys), and whether the language workers (JSON, CSS, HTML, TS) start from the custom scheme or fall back to the main thread — [[manual-verification]] step 19.
 - [ ] [REVIEW NEEDED] A window cannot be captured from the screen without the Screen Recording permission; `WindowSnapshot` renders the layer tree in software, so the GPU path is not what the reference image shows.
 - [ ] [REVIEW NEEDED] When the app is started from a shell whose environment sets `ZDOTDIR` (some tools do), Kovan's shells read the startup files from there, as zsh would — automated runs clear it (`env -u ZDOTDIR`) to keep to a temporary home.
 - [ ] [REVIEW NEEDED] Deciding on the card was verified end to end with the stand-in CLI only (`scripts/e2e-agent.sh`, scenario 4: the waiting hook prints the decision JSON). Whether Claude Code accepts that output, what it does with a hook that waits 60 s, and "allow for this session" need a real CLI ([[ROADMAP#^f0-agt-01]]). The buttons are mouse-only.

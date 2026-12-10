@@ -5,7 +5,7 @@ project: workspace
 domains: [security]
 status: scaffolded
 updated: 2026-12-10
-source_commit: cd65f50
+source_commit: 320ce47
 description: Repository root inventory — actual top-level layout, planned Xcode project and package graph, root configuration, CI, signing and distribution, Sparkle updates, performance harness, the Obsidian vault and the AI agent tooling.
 aliases: [Çalışma alanı haritası, Depo haritası]
 tags: [type/map, project/workspace]
@@ -26,6 +26,7 @@ Actual tree:
 
 ```
 kovan-terminal/
+├── .gitattributes                    the vendored Monaco is `linguist-vendored -diff`
 ├── README.md, LICENSE, NOTICE        project introduction (English), Apache-2.0 text, copyright and third-party list — [[0017-apache-license-dco]]
 ├── CONTRIBUTING.md, SECURITY.md      DCO sign-off, build and conventions; private vulnerability reporting
 ├── .github/                          workflows (`build-test.yml`, `release.yml`), issue templates (bug, feature; blank issues off), pull request template
@@ -43,10 +44,11 @@ kovan-terminal/
 ├── scripts/export-public.py          builds the public repository as a deterministic filtered export into `build/public.git` (identity, sign-off, message rules, excluded paths from `scripts/public-export.private.json`, which is never exported) — [[0018-public-repository-export]]
 ├── scripts/audit-history.py          audits a whole history (secrets, personal e-mails and home paths; with `--public`: excluded paths, identity, sign-off, message rules); masked output; allow list `scripts/audit-history.allow` — [[public-export]]
 ├── scripts/test-public-export.sh     tests both tools on a throwaway repository with seeded problems
-├── scripts/make-app.sh               builds with SwiftPM and assembles an ad-hoc signed `build/Kovan.app` (version and build number from `Kovan.xcodeproj`; `Contents/Resources/Acknowledgements.txt` with the licences of SwiftTerm, GRDB, Inter and JetBrains Mono)
+├── scripts/make-app.sh               builds with SwiftPM and assembles an ad-hoc signed `build/Kovan.app` (version and build number from `Kovan.xcodeproj`; `Contents/Resources/Acknowledgements.txt` with the licences of SwiftTerm, GRDB, Inter, JetBrains Mono, Sparkle and the Monaco Editor with its third-party notices)
 ├── scripts/appcast.sh                Sparkle's pinned release tools (checksum verified, `--fetch-tools`) and the EdDSA-signed appcast for a directory of DMGs; refuses an appcast with an unsigned update — [[0020-sparkle-updates]]
 ├── packaging/homebrew/kovan.rb       the Homebrew cask, copied to the tap `ulascanerturk/homebrew-kovan` for each release
 ├── scripts/cask.sh                   writes a released DMG's version and SHA-256 into the cask (refuses a pre-release or a checksum mismatch); `--tap DIR` copies it to a tap checkout
+├── scripts/update-monaco.sh          vendors the Monaco editor (pinned npm version + SHA-512 integrity) into `Packages/KovanUI/Sources/KovanUI/EditorWeb/monaco/` (`min/vs` without `nls/lang`, LICENSE, ThirdPartyNotices); the only way it is refreshed — the build never downloads it — [[0021-monaco-editor-tab]]
 ├── scripts/update-feed.json          the update feed URL and EdDSA public key baked into the app (not secret; empty → no updater)
 ├── scripts/adhoc.entitlements        library validation relaxed for ad hoc builds only (an ad hoc app cannot load ad hoc Sparkle otherwise)
 ├── scripts/release.sh                the distributed build: `make-app.sh` bundle → Developer ID signature inside out (Hardened Runtime, secure timestamp) → notarized and stapled app → signed, notarized, stapled DMG → verification; `--dry-run` runs the chain ad hoc without credentials — [[0019-release-from-swiftpm-build]], [[release-signing]]
@@ -126,7 +128,7 @@ Third-party dependencies named by the design: GRDB.swift, SwiftTerm, Sparkle 2, 
 | File | Purpose | Status |
 |---|---|---|
 | `.gitignore` | OS files, secrets, signing / notarization / Sparkle keys (`*.p12`, `*.p8`, `*.cer`, provisioning profiles, keychains, `*ed25519*`, `sparkle_private_key*`), build output, Obsidian UI state, local tool state; keeps `Design/**/vendor/` | exists |
-| `LICENSE`, `NOTICE` | Apache-2.0 (official text, unchanged); copyright "Ulaşcan Ertürk", the name and logo excluded, third-party components (SwiftTerm, GRDB, Sparkle — MIT; Inter, JetBrains Mono — OFL; in `Design/`: React — MIT, Google Fonts — OFL) | exists |
+| `LICENSE`, `NOTICE` | Apache-2.0 (official text, unchanged); copyright "Ulaşcan Ertürk", the name and logo excluded, third-party components (SwiftTerm, GRDB, Sparkle — MIT; bundled Monaco Editor — MIT; Inter, JetBrains Mono — OFL; in `Design/`: React — MIT, Google Fonts — OFL) | exists |
 | `README.md`, `CONTRIBUTING.md`, `SECURITY.md` | English; README covers status (pre-1.0), build, what the hooks change and how to remove them, privacy, licence and trademark note | exists |
 | `.swift-format` | swift-format rules: toolchain defaults with 4-space indentation, 120 columns, `AllPublicDeclarationsHaveDocumentation` on | exists |
 | `.swiftlint.yml` | SwiftLint rules: lints `App`, `Packages`, `Tools` (not `Spikes`); `opening_brace`, `trailing_comma` and `todo` off because swift-format owns formatting; thresholds — line 120, function body 60, type body 400, file 600, complexity 15 | exists |

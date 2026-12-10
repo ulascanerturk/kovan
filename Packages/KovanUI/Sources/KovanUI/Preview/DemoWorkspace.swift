@@ -9,6 +9,14 @@ import KovanCore
 /// their terminals show canned transcripts.
 @MainActor
 public enum DemoWorkspace {
+    /// The demo's stand-ins for the app's services: nothing reaches a CLI or a file of this machine.
+    private static func installServices(in model: AppModel) {
+        // The side assistant of the demo answers from a script, so the panel can be seen and tried.
+        model.assistantService = DemoAssistantService()
+        model.explorerService = DemoExplorerService()
+        model.textFiles = DemoTextFiles()
+    }
+
     /// Fills the stores of `model` with the mockup's accounts, groups and sessions.
     /// - Parameter attention: also puts a session that waits for approval and one that failed into the
     ///   collapsed group, and shows the waiting-approval card of the mockup, to exercise the attention marks.
@@ -63,9 +71,7 @@ public enum DemoWorkspace {
             if session.title == "API testleri" { approvalSession = id }
         }
         if let target = attention ? approvalSession : first { model.sessions.focus(target) }
-        // The side assistant of the demo answers from a script, so the panel can be seen and tried.
-        model.assistantService = DemoAssistantService()
-        model.explorerService = DemoExplorerService()
+        installServices(in: model)
         if let first, let conversation = model.sessions.sessions[first]?.assistant {
             conversation.messages = [
                 .init(role: .user, text: "PaymentValidator hangi alanları doğruluyor?"),
@@ -258,5 +264,75 @@ struct DemoExplorerService: DirectoryListing {
         let key = parts.joined(separator: "/")
         let entries = Self.tree[key] ?? []
         return ExplorerListing(path: path, entries: entries.sorted(by: ExplorerEntry.explorerOrder))
+    }
+}
+
+/// The files of the demo explorer for the editor tab: a short sample by file type, kept in memory, so a
+/// capture never shows or changes a file of the machine it was taken on.
+actor DemoTextFiles: TextFileStoring {
+    private var saved: [String: String] = [:]
+    private let stamp = TextFileStamp(modified: Date(timeIntervalSince1970: 1_765_000_000), size: 0)
+
+    func read(_ url: URL) throws(TextFileError) -> TextFileContents {
+        TextFileContents(text: saved[url.path] ?? Self.sample(for: url), stamp: stamp)
+    }
+
+    func stamp(of url: URL) -> TextFileStamp? { stamp }
+
+    func write(_ text: String, to url: URL, byteOrderMark: Bool, expecting expected: TextFileStamp?)
+        throws(TextFileError) -> TextFileStamp
+    {
+        saved[url.path] = text
+        return stamp
+    }
+
+    private static func sample(for url: URL) -> String {
+        switch url.pathExtension {
+        case "ts":
+            """
+            import { Router } from "./routes";
+            import { validateCard, PaymentError } from "../payments/validator";
+
+            export interface CheckoutRequest {
+              cartId: string;
+              amount: number;
+              currency: "TRY" | "EUR" | "USD";
+            }
+
+            export async function handleCheckout(request: CheckoutRequest): Promise<string> {
+              if (request.amount <= 0) {
+                throw new PaymentError("amount must be positive");
+              }
+              const card = await validateCard(request.cartId);
+              return Router.confirm(card, request.amount, request.currency);
+            }
+
+            """
+        case "md":
+            """
+            # Checkout servisi
+
+            Ödeme akışı **üç adımdan** oluşur:
+
+            1. Sepet doğrulanır (`validateCard`).
+            2. Tutar ve para birimi denetlenir.
+            3. Onay `Router.confirm` ile döner.
+
+            > Not: Testler `tests/checkout.test.ts` içinde.
+
+            """
+        case "json":
+            """
+            {
+              "name": "checkout-service",
+              "version": "1.4.0",
+              "scripts": { "test": "vitest run", "build": "tsc -p ." },
+              "dependencies": { "zod": "^3.23.0" }
+            }
+
+            """
+        default:
+            "PAYMENTS_API_URL=http://localhost:8080\nCHECKOUT_TIMEOUT_MS=5000\n"
+        }
     }
 }

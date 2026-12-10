@@ -16,6 +16,9 @@ struct TabStripView: View {
                         ForEach(model.sessions.sessions(in: group.id)) { session in
                             TabButton(session: session, drag: drag)
                         }
+                        ForEach(model.editors.documents(in: group.id)) { document in
+                            EditorTabButton(document: document)
+                        }
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -101,7 +104,7 @@ private struct TabButton: View {
     @State private var hovering = false
 
     var body: some View {
-        let isActive = model.sessions.activeSessionID == session.id
+        let isActive = model.editors.activeEditorID == nil && model.sessions.activeSessionID == session.id
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         Button {
             model.sessions.focus(session.id)
@@ -161,6 +164,72 @@ private struct TabButton: View {
             let here = order.firstIndex(of: session.id)
         else { return .leading }
         return from < here ? .trailing : .leading
+    }
+}
+
+/// The tab of a file open in the editor (design §15.9): file icon, name, and a close button that shows
+/// a dot while the file has unsaved changes.
+private struct EditorTabButton: View {
+    @Environment(AppModel.self) private var model
+    let document: EditorDocument
+    @State private var hovering = false
+    @State private var hoveringClose = false
+
+    var body: some View {
+        let isActive = model.editors.activeEditorID == document.id
+        let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
+        HStack(spacing: KovanSpace.s2) {
+            IconView(.code, size: 14)
+                .foregroundStyle(KovanColor.purpose(.code))
+            Text(verbatim: document.title)
+                .font(KovanFont.interface(12.5))
+                .italic(document.phase != .ready)
+                .lineLimit(1)
+            closeButton(isActive: isActive)
+        }
+        .padding(.leading, KovanSpace.s3)
+        .padding(.trailing, KovanSpace.s2)
+        .frame(height: 33)
+        .frame(maxWidth: 220)
+        .foregroundStyle(isActive ? KovanColor.inkStrong : KovanColor.inkSecondary)
+        .background(isActive ? KovanColor.surfaceGround : (hovering ? KovanColor.surfaceHover : .clear), in: shape)
+        .overlay {
+            if isActive { TabOutline().stroke(KovanColor.line, lineWidth: 1) }
+        }
+        .contentShape(shape)
+        .onTapGesture { model.editors.activate(document.id, focus: true) }
+        .onHover { hovering = $0 }
+        .kovanPointerCursor()
+        .help(document.url.path)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: document.title))
+        .accessibilityValue(document.isDirty ? Text(kv: "editor.unsaved") : Text(verbatim: ""))
+        .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { model.editors.activate(document.id, focus: true) }
+        .accessibilityAction(named: Text(kv: "editor.tab.close")) { model.editors.requestClose(document.id) }
+    }
+
+    /// × on hover or in front; a dot instead while there are unsaved changes and the pointer is elsewhere.
+    @ViewBuilder
+    private func closeButton(isActive: Bool) -> some View {
+        let showsDot = document.isDirty && !hoveringClose
+        Button {
+            model.editors.requestClose(document.id)
+        } label: {
+            ZStack {
+                if showsDot {
+                    Circle().fill(KovanColor.inkSecondary).frame(width: 7, height: 7)
+                } else {
+                    IconView(.close, size: 11)
+                        .opacity(hovering || isActive || hoveringClose ? 1 : 0)
+                }
+            }
+            .frame(width: 18, height: 18)
+            .background(hoveringClose ? KovanColor.surfaceSelected : .clear, in: RoundedRectangle(cornerRadius: 4))
+        }
+        .buttonStyle(.plain)
+        .onHover { hoveringClose = $0 }
+        .accessibilityHidden(true)
     }
 }
 

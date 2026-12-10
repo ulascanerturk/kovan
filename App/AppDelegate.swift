@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = makeModel()
         self.model = model
         model.onConfirmClose = { [weak self] id in self?.confirmClose(id) }
+        model.editors.onConfirmClose = { [weak self] id in self?.confirmEditorClose(id) }
         notifications = NotificationComposition(model: model)
 
         let updates = UpdateController(isBundled: locations.isBundled, isDemo: launchMode.isDemo)
@@ -89,6 +90,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// themselves stay stored for the next launch.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model else { return .terminateNow }
+        // Editors are not kept between launches (ADR-0021): unsaved changes are asked about first.
+        let unsaved = model.editors.unsavedDocuments.count
+        if unsaved > 0 {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = KovanStrings.format("editor.quitConfirm.title", unsaved)
+            alert.informativeText = KovanStrings.text("editor.quitConfirm.message")
+            alert.addButton(withTitle: KovanStrings.text("editor.quitConfirm.quit"))
+            alert.addButton(withTitle: KovanStrings.text("sidebar.confirm.cancel"))
+            guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
+        }
         Task {
             await model.shutdown()
             await agents?.stop()
@@ -151,6 +163,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard response == .alertFirstButtonReturn else { return }
             Task { @MainActor in await model.sessions.close(id) }
         }
+    }
+
+    /// The question asked before an editor with unsaved changes closes: save, don't save, or cancel.
+    private func confirmEditorClose(_ id: EditorID) {
+        guard let model, let document = model.editors.documents[id] else { return }
+        guard let window = mainWindowController?.window else {
+            model.editors.close(id)
+            return
+        }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = KovanStrings.format("editor.closeConfirm.title", document.title)
+        alert.informativeText = KovanStrings.text("editor.closeConfirm.message")
+        alert.addButton(withTitle: KovanStrings.text("editor.closeConfirm.save"))
+        alert.addButton(withTitle: KovanStrings.text("editor.closeConfirm.discard"))
+        alert.addButton(withTitle: KovanStrings.text("sidebar.confirm.cancel"))
+        alert.beginSheetModal(for: window) { response in
+            Task { @MainActor in
+                switch response {
+                case .alertFirstButtonReturn: model.editors.saveAndClose(id)
+                case .alertSecondButtonReturn: model.editors.close(id)
+                default: break
+                }
+            }
+        }
+    }
+
+    /// ⌘S outside the editor page (the page saves on its own ⌘S), and File → Save.
+    @objc func saveFile(_ sender: Any?) {
+        model?.saveActiveEditor()
     }
 
     @objc func previousTab(_ sender: Any?) { model?.focusAdjacentTab(-1) }
@@ -244,6 +286,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.assistantService = agents.map { AssistantRunner(agents: $0) }
         // The inspector's explorer: local directories, and remote ones over the user's ssh (ADR-0016).
         model.explorerService = FileSystemExplorer()
+        // Files opened from the explorer in editor tabs (ADR-0021).
+        model.textFiles = LocalTextFileStore()
         return model
     }
 
@@ -371,5 +415,14 @@ struct LaunchMode {
                 $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
             },
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all)
+    }
+}
+
+extension AppDelegate: NSMenuItemValidation {
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(saveFile(_:)) {
+            return model?.canSaveActiveEditor == true
+        }
+        return true
     }
 }

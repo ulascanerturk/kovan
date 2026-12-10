@@ -5,7 +5,7 @@ project: core
 domains: [session-state, purpose, accounts, security, window-layout, settings]
 status: scaffolded
 updated: 2026-12-10
-source_commit: ccba367
+source_commit: 320ce47
 description: Inventory of the UI-free packages — domain types, AgentEvent / TerminalSignal cases, state machine transitions, purpose classifier signals, repositories, Keychain and masking. Not scaffolded; all entries planned from the SDD.
 aliases: [Çekirdek haritası, Alan modeli haritası]
 tags: [type/map, project/core]
@@ -45,7 +45,8 @@ Packages/KovanCore/                 no dependencies; Foundation only
     ├── Explorer/      ExplorerTypes: ExplorerLocation, ExplorerEntry(Kind), ExplorerListing, ExplorerError, ExplorerPath,
                        DirectoryListing (port)
     └── Ports/         WorkspaceRepository (+ WorkspaceRecord, WindowFrame), SessionRepository, AccountRepository,
-                       AgentEventLog (+ AgentEventRecord, AgentEventRetention), SecretStore
+                       AgentEventLog (+ AgentEventRecord, AgentEventRetention), SecretStore,
+                       TextFileStoring (+ TextFileStamp, TextFileContents, TextFileError, TextFileLimits — editor tab, ADR-0021)
 Packages/KovanPersistence/          KovanCore + GRDB.swift 7.12.1 (exact)
 └── Sources/KovanPersistence/
     ├── KovanDatabase.swift, PersistenceError.swift

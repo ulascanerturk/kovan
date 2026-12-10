@@ -2,13 +2,14 @@ import KovanCore
 
 /// Keyboard navigation between tabs and groups (design §15.8).
 extension AppModel {
-    /// Goes to the previous (`-1`) or next (`+1`) tab of the active group, wrapping around (⌘[ / ⌘]).
+    /// Goes to the previous (`-1`) or next (`+1`) tab of the active group, terminals and editors alike,
+    /// wrapping around (⌘[ / ⌘]).
     public func focusAdjacentTab(_ offset: Int) {
-        guard let active = sessions.activeSession else { return }
-        let tabs = sessions.sessions(in: active.meta.groupID)
-        guard tabs.count > 1, let index = tabs.firstIndex(where: { $0.id == active.id }) else { return }
+        guard let group = activeGroup, let front = frontTab else { return }
+        let tabs = tabs(in: group.id)
+        guard tabs.count > 1, let index = tabs.firstIndex(of: front) else { return }
         let next = ((index + offset) % tabs.count + tabs.count) % tabs.count
-        sessions.focus(tabs[next].id)
+        focus(tabs[next])
     }
 
     /// Goes to the previous (`-1`) or next (`+1`) group that has tabs, wrapping around, and to the

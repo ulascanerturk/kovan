@@ -15,6 +15,11 @@ GRDB.swift           https://github.com/groue/GRDB.swift               MIT
 Sparkle              https://github.com/sparkle-project/Sparkle        MIT (and the BSD-style licences
                                                                        of its bundled components)
 
+Bundled with the app
+--------------------
+Monaco Editor        https://github.com/microsoft/monaco-editor        MIT (and the licences listed in
+                                                                       its ThirdPartyNotices.txt)
+
 Bundled fonts
 -------------
 Inter                https://github.com/rsms/inter                     SIL Open Font License 1.1

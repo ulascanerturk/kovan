@@ -5,7 +5,7 @@ project: terminal
 domains: [terminal-core, session-state, agent-adapters, security]
 status: scaffolded
 updated: 2026-12-10
-source_commit: ccba367
+source_commit: 320ce47
 description: Inventory of KovanTerminal — TerminalEngine abstraction and engine adapters, TerminalSignal cases, PTY and process types, injected environment variables, process inspector, shell integration, emulation coverage, performance targets. Not scaffolded; all entries planned from the SDD.
 aliases: [Terminal haritası]
 tags: [type/map, project/terminal]
@@ -65,6 +65,7 @@ Packages/KovanTerminal/
 | `RemoteDirectoryReader.list(_:path:)` | one `/usr/bin/ssh` run: Kovan's options first (`-T -q`, `BatchMode=yes`, `ConnectTimeout=8`, `ControlMaster=no`, `ClearAllForwardings=yes`, `ForwardAgent=no`, `ForwardX11=no`, `PermitLocalCommand=no`, `RemoteCommand=none`, `RequestTTY=no`), then the user's connection options, `--`, destination, `sh -s`; the POSIX listing script on stdin (path single-quoted; nil = `$HOME`); output: marker `KOVAN-LIST-1`, the resolved path, `d` / `l` / `f` + name records, NUL-separated; exit 12 not found, 13 denied; ssh's messages → `authenticationRequired` / `connectionFailed`. 10 s, 4 MB. Access (2026-12-10): `.login` runs `sh -s`; `.sudo(user:)` runs `sudo -n -H -u <user> sh -s` on the login connection; `.direct(user:)` logs in as the user (`SSHTarget.replacingUser`); invalid user names are refused before ssh runs. The script resolves `~` / `~user/…` (user name checked, unknown user → 12) and reports `id -un` after the marker (`ExplorerListing.user`); a refused sudo (any non-255 failure under `.sudo`) or a refused direct login → `elevationFailed` |
 | `BoundedProcess` | runs a helper with its input at once; stdout / stderr read on utility queues, stopped at the byte limit or the timeout |
 | `FileSystemExplorer` | the port: local listings on a detached task, remote ones through `RemoteDirectoryReader`; injected by `App/` |
+| `LocalTextFileStore` | actor, the `TextFileStoring` port of `KovanCore` for the editor tab ([[0021-monaco-editor-tab]]): reads UTF-8 only (BOM remembered), NUL in the first 8 KB or invalid UTF-8 → `notText`, over 10 MB → `tooLarge`; writes through symbolic links to the target with a temporary file on the same volume and `FileManager.replaceItemAt` (permissions and xattrs kept; a missing file is written atomically); a write that expects a stamp (modification date + size) stops with `changedOnDisk`. Tests: `TextFileStoreTests` (temporary directories only) |
 
 ## Engine Abstraction
 

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import KovanAgents
 import KovanCore
@@ -13,6 +14,8 @@ public final class AppModel {
     public let sessions: SessionStore
     /// Account profiles.
     public let accounts: AccountStore
+    /// Files open in editor tabs (design §15.9).
+    public let editors = EditorStore()
     /// Whether the inspector is shown.
     public var isInspectorVisible = true { didSet { layout.scheduleSave() } }
     /// The tab the inspector shows.
@@ -23,6 +26,11 @@ public final class AppModel {
     @ObservationIgnored public var modelCatalog = ModelCatalog()
     /// Lists directories for the inspector's explorer; set by the app. Nil leaves the explorer empty.
     @ObservationIgnored public var explorerService: (any DirectoryListing)?
+    /// Reads and writes the files of the editor tabs; set by the app. Nil opens nothing.
+    public var textFiles: (any TextFileStoring)? {
+        get { editors.files }
+        set { editors.files = newValue }
+    }
     /// Runs the side assistant of the inspector; set by the app. Nil leaves the assistant unavailable.
     @ObservationIgnored public var assistantService: (any AssistantServicing)?
     /// Opens the settings of a terminal (the gear of the pane header); set by the window controller.
@@ -55,7 +63,16 @@ public final class AppModel {
         self.accounts = accounts
         self.persistence = persistence
         writer.onError = { [weak self] error in self?.lastError = error.localizedDescription }
-        sessions.onActiveSessionChanged = { [weak workspace] id in workspace?.setActiveSession(id) }
+        sessions.onActiveSessionChanged = { [weak workspace, weak editors] id in
+            workspace?.setActiveSession(id)
+            // A terminal that is focused takes the content area from an editor.
+            if id != nil { editors?.deactivate() }
+        }
+        editors.onActivate = { [weak sessions] _ in sessions?.conceal() }
+        editors.onFrontReleased = { [weak sessions] in
+            if let id = sessions?.activeSessionID { sessions?.focus(id) }
+        }
+        editors.openExternally = { url in NSWorkspace.shared.open(url) }
         sessions.accountProfile = { [weak accounts] id in accounts?.account(id) }
         accounts.onWillRemove = { [weak sessions] id in sessions?.accountRemoved(id) }
         layout.onSave = { [weak self] in self?.saveLayout() }
@@ -139,8 +156,11 @@ public final class AppModel {
         workspace.groups.reduce(0) { $0 + visibleSessions(in: $1.id).count }
     }
 
-    /// The group of the active session, or the first group.
+    /// The group of the editor in front, or of the active session, or the first group.
     public var activeGroup: TabGroup? {
+        if let editor = editors.activeDocument, let group = workspace.group(editor.groupID) {
+            return group
+        }
         if let active = sessions.activeSession, let group = workspace.group(active.meta.groupID) {
             return group
         }
@@ -189,8 +209,12 @@ public final class AppModel {
         sessions.focus(ordered[position - 1].id)
     }
 
-    /// Closes the active session.
+    /// Closes the tab in front: the editor when one is, otherwise the active session (⌘W).
     public func closeActiveSession() {
+        if let editor = editors.activeEditorID {
+            editors.requestClose(editor)
+            return
+        }
         guard let id = sessions.activeSessionID else { return }
         requestClose(id)
     }

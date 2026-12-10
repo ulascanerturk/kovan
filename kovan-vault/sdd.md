@@ -1202,7 +1202,7 @@ indirect enum PaneNode: Codable {
 }
 ```
 
-Sekme şeridi "aktif grubun" oturumlarını gösterir; bir sekme tek bir oturum ya da bir bölme ağacı olabilir (v1: bölmeler tek sekme içinde).
+Sekme şeridi "aktif grubun" oturumlarını gösterir; bir sekme tek bir oturum ya da bir bölme ağacı olabilir (v1: bölmeler tek sekme içinde). Bir sekme ayrıca bir dosya düzenleyici olabilir ([[#15.9 Dosya düzenleyici sekmesi]]); düzenleyiciler bellekte, oturum değildir.
 
 ### 15.5 Onay kartı
 
@@ -1254,6 +1254,58 @@ Token'ların kaynağı tasarım sistemidir (`Design/design-system/`, [[ui-design
 | ⌘↑ / ⌘↓ | Önceki/sonraki komut (OSC 133) |
 
 Tüm kısayollar `config.toml` ile yeniden atanabilir; çakışmalar ayarlar ekranında uyarılır.
+
+### 15.9 Dosya düzenleyici sekmesi
+
+Karar ve gerekçe: [[0021-monaco-editor-tab]] · paket [[ROADMAP#^f3-ui-08]].
+
+- **Açma:** Gezgin'de yerel bir dosyaya tıklamak (tek ya da çift), ⏎ / boşluk ya da bağlam menüsündeki "Düzenleyicide aç" dosyayı etkin sekme grubunda bir düzenleyici sekmesinde açar. Aynı (sembolik bağı çözülmüş) yol o grupta zaten açıksa o sekme öne gelir. Uzak dosya açılmaz.
+- **Sekme:** düzenleyici bir oturum değildir; `SessionMeta` ve şema değişmez.
+
+```swift
+@MainActor @Observable final class EditorDocument {   // KovanUI
+    let id: EditorID; let url: URL; let groupID: GroupID
+    var phase: Phase          // loading · ready · failed(TextFileError)
+    var isDirty: Bool; var cursor: (line: Int, column: Int); var language: String?
+    var conflict: Conflict?   // changedOnDisk · saveFailed(String)
+}
+@MainActor @Observable final class EditorStore {        // KovanUI
+    private(set) var documents: [EditorID: EditorDocument]; private(set) var activeEditorID: EditorID?
+    func documents(in: GroupID) -> [EditorDocument]
+    // open · activate · deactivate · close · save · overwrite · reload
+}
+protocol TextFileStoring: Sendable {                    // KovanCore
+    func read(_ url: URL) async throws(TextFileError) -> TextFileContents
+    func write(_ text: String, to url: URL, byteOrderMark: Bool, expecting: TextFileStamp?) async throws(TextFileError) -> TextFileStamp
+}
+```
+
+- **Sekme şeridi:** önce grubun terminalleri, sonra editörleri. Editör sekmesinde dil ikonu, dosya adı, kaydedilmemiş değişiklik için ● ve fareyle üstüne gelince × gösterilir.
+- **Etkin sekme:** `EditorStore.activeEditorID` doluysa içerik alanında editör gösterilir. Bu sırada grubun etkin terminali arka plandadır: `SessionStore.conceal()` ile `isVisible = false` olur ve çizim durur. `SessionStore.focus` (sidebar, palet, ⌘1…9, bildirim) editörü arka plana alır.
+- **Sekme geçişi ve kapatma:** ⌘[ ⌘] grubun terminal ve editör sekmelerini sırayla dolaşır. ⌘W öndeki sekmeyi kapatır.
+- **İçerik alanı:** başlık satırında yol, dil, satır : sütun ve kaydedilmemiş değişiklik görünür. Altında Monaco (`EditorHostView`) ve gerektiğinde uyarı şeridi (`EditorNoticeView`) bulunur.
+- **Köprü (`EditorWebHost`):** pencere başına bir `WKWebView`, editör başına bir Monaco modeli.
+
+  | Yön | Mesaj | İçerik |
+  |---|---|---|
+  | Swift → JS | `open` | `id`, `path`, `text` (model kurulur, dil dosya adından seçilir) |
+  | Swift → JS | `show` / `close` | `id` |
+  | Swift → JS | `replace` | `id`, `text` (diskten yükleme; model kaydedilmiş sayılır) |
+  | Swift → JS | `requestSave` / `markSaved` | `id` / `id`, `version` |
+  | JS → Swift | `ready` | — |
+  | JS → Swift | `opened` | `id`, `language` |
+  | JS → Swift | `dirty` | `id`, `dirty` |
+  | JS → Swift | `cursor` | `id`, `line`, `column` (en çok 10 Hz) |
+  | JS → Swift | `save` | `id`, `text`, `version` |
+
+- **Kaydetme:**
+  - ⌘S, Dosya → Kaydet ya da kapatma onayındaki "Kaydet", JS'ten metni ister ve `TextFileStoring.write(…, expecting: stamp)` ile yazar.
+  - Başarıda JS'e `markSaved` gönderilir.
+  - `changedOnDisk` hatasında uyarı şeridi açılır: "Üzerine yaz" damgasız yazar, "Diskten yükle" `replace` gönderir.
+- **Kapatma:**
+  - Kaydedilmemiş değişiklik varsa uygulama "Kaydet / Kaydetme / Vazgeç" diye sorar (`AppModel.onConfirmEditorClose`).
+  - Grup silinirken bu editörler meşgul sekme gibi sayılır.
+  - Çıkışta kaydedilmemiş dosya varsa onay istenir.
 
 ---
 

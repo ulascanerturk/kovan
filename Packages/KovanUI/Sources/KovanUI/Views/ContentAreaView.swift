@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The centre of the window: tab strip, pane header and the terminal of the active session.
+/// The centre of the window: tab strip, then the editor in front (design §15.9) or the pane header and
+/// terminal of the active session.
 public struct ContentAreaView: View {
     @Environment(AppModel.self) private var model
 
@@ -11,7 +12,10 @@ public struct ContentAreaView: View {
     public var body: some View {
         VStack(spacing: 0) {
             TabStripView()
-            if let session = model.sessions.activeSession {
+            if let editor = model.editors.activeDocument {
+                EditorPaneView(document: editor)
+                    .id(editor.id)
+            } else if let session = model.sessions.activeSession {
                 PaneHeaderView(session: session)
                 TerminalHostView(session: session)
                     .id(session.id)

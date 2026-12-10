@@ -56,7 +56,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 | Katman | Durum | Bağlantılar |
 |---|---|---|
 | Şema | — | [[schema]] |
-| App | yok | [[app-map]] |
+| App | düzenleyici sayfası ağsız: yalnızca `kovan-editor://`, CSP, kalıcı olmayan veri deposu ([[0021-monaco-editor-tab]]) | [[app-map#Stores & Services]] |
 | Core | var — `KeychainSecretStore`, `LogMasker`, olay özeti arındırma ve saklama politikası | [[core-map#Security]] |
 | Terminal | yok | [[terminal-map]] |
 | Integration | yok | [[integration-map]] |
@@ -70,6 +70,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - [ ] [REVIEW NEEDED] Çok hesap kullanımına ilişkin sağlayıcı koşulları bilgi notu yazılmadı — [[domain-accounts]].
 
 ## Son değişiklikler
+- 2026-12-10 [[2026-12-10-feat-window-layout-gezginden-dosya-editoru]] — düzenleyici sekmesi (Monaco) ağa çıkmaz ve diske önbellek yazmaz; kullanıcı dosyasına güvenli kaydetme ve çakışma denetimi
 - 2026-12-10 [[2026-12-10-chore-repo-surum-0-1-1]] — Kovan 0.1.1: sürümden sürüme Sparkle güncellemesi (EdDSA imzalı appcast) gerçek kurulumda doğrulandı
 - 2026-12-10 [[2026-12-10-test-app-kosul-tabanli-bekleme]] — GitHub secret scanning uyarısı (#1, "Google API Key") sahte test değeri çıktı, "used in tests" ile kapatıldı; sahte anahtarlar artık çalışma anında birleştiriliyor
 - 2026-12-10 [[2026-12-10-chore-repo-homebrew-tap]] — kendi Homebrew tap'i; `zap` ajan hesap dizinlerini (`~/.kovan`) ve Keychain'i bilerek tutar; tap trust
@@ -79,9 +80,3 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - 2026-12-10 [[2026-12-10-feat-app-f2-ops-04-sparkle]] — güncelleme denetimi Sparkle ile: yalnızca yapılandırılmış paketli derlemede ve kullanıcının izniyle; EdDSA imzası zorunlu
 - 2026-12-10 [[2026-12-10-feat-ci-f2-ops-03-imza-notarization]] — Developer ID imzası ve notarization zinciri (`scripts/release.sh`, ADR-0019); sırlar yalnızca Keychain ve CI sırlarında
 - 2026-12-10 [[2026-12-10-chore-repo-f2-ops-02-gecmis-denetimi]] — geçmiş denetimi; genel depo filtrelenmiş dışa aktarım ve push öncesi denetim (ADR-0018); anahtar dosyaları .gitignore'da
-- 2026-12-10 [[2026-12-10-docs-docs-f2-ops-01-lisans-adr]] — lisans kararı: Apache-2.0 + DCO; dağıtım kanallarının sırası ADR-0007'de
-- 2026-12-10 [[2026-12-10-fix-window-layout-ssh-kullanici-gecisi-klavye]] — başka uzak kullanıcı olarak listeleme yalnızca ikinci onayla, parolasız sudo ya da o kullanıcının anahtarıyla; parola asla
-- 2026-12-10 [[2026-12-10-feat-window-layout-sag-panel-sekmeleri-gezgin]] — uzak gezgin için ağ kuralına onaylı, salt okunur ssh istisnası (ADR-0016)
-- 2026-12-09 [[2026-12-09-feat-f2-ui-03-mevcut-hesabi-bagla]] — bağlanan hesabın dizini silinmez; durum dosyasından yalnızca e-posta ve kuruluş okunur
-- 2026-12-08 [[2026-12-08-feat-f1-core-04-05-kalicilik-guvenlik]] — kalıcılık ve güvenlik paketleri
-- 2026-12-08 [[2026-12-08-docs-init-references]] — alan notu oluşturuldu

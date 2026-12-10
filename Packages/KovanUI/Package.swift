@@ -22,7 +22,11 @@ let package = Package(
                 .product(name: "KovanAgents", package: "KovanAgents"),
                 .product(name: "KovanTerminal", package: "KovanTerminal"),
             ],
-            resources: [.process("Resources")]
+            resources: [
+                .process("Resources"),
+                // The editor page and the vendored Monaco keep their folder layout (ADR-0021).
+                .copy("EditorWeb"),
+            ]
         ),
         .testTarget(
             name: "KovanUITests",

@@ -120,7 +120,9 @@ ACK="$BUNDLE/Contents/Resources/Acknowledgements.txt"
   for component in "SwiftTerm:.build/checkouts/SwiftTerm/LICENSE" "GRDB.swift:.build/checkouts/GRDB.swift/LICENSE" \
     "Inter (font):Packages/KovanUI/Sources/KovanUI/Resources/Fonts/Inter-LICENSE.txt" \
     "JetBrains Mono (font):Packages/KovanUI/Sources/KovanUI/Resources/Fonts/JetBrainsMono-OFL.txt" \
-    "Sparkle:.build/artifacts/sparkle/Sparkle/LICENSE"; do
+    "Sparkle:.build/artifacts/sparkle/Sparkle/LICENSE" \
+    "Monaco Editor:Packages/KovanUI/Sources/KovanUI/EditorWeb/monaco/LICENSE" \
+    "Monaco Editor third-party notices:Packages/KovanUI/Sources/KovanUI/EditorWeb/monaco/ThirdPartyNotices.txt"; do
     name="${component%%:*}"
     file="$ROOT/${component#*:}"
     [ -f "$file" ] || { echo "make-app: licence missing for $name: $file" >&2; exit 1; }

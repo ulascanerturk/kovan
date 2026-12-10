@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- The page of Kovan's file editor tab (ADR-0021). Served only from kovan-editor:// by EditorSchemeHandler. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src kovan-editor:; style-src kovan-editor: 'unsafe-inline'; font-src kovan-editor:; img-src kovan-editor: data:; worker-src kovan-editor: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="monaco/vs/editor/editor.main.css">
+</head>
+<body>
+<div id="editor"></div>
+<script src="monaco/vs/loader.js"></script>
+<script src="bridge.js"></script>
+</body>
+</html>
