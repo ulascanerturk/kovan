@@ -139,10 +139,16 @@ final class ComposerScrollView: NSScrollView {
     /// The height of the text at a width: one line is as tall as the send button, and the height stops
     /// growing at the largest line count.
     func fittingHeight(forWidth width: CGFloat) -> CGFloat {
-        guard let container = textView.textContainer, let layout = textView.layoutManager else {
-            return KovanMetrics.composerSendSize
-        }
-        container.containerSize = NSSize(width: max(width, 1), height: .greatestFiniteMagnitude)
+        guard let storage = textView.textStorage else { return KovanMetrics.composerSendSize }
+        // Measured on a copy of the text: laying the live container out at another width reflows the
+        // field, which puts its scroll position back at the top while its height stays the same — and
+        // with no size change, nothing scrolls the insertion point back into view.
+        let measured = NSTextStorage(attributedString: storage)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: NSSize(width: max(width, 1), height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = textView.textContainer?.lineFragmentPadding ?? 0
+        layout.addTextContainer(container)
+        measured.addLayoutManager(layout)
         layout.ensureLayout(for: container)
         let lines = max(layout.usedRect(for: container).height, lineHeight)
         let capped = min(lines, lineHeight * CGFloat(maxLines))

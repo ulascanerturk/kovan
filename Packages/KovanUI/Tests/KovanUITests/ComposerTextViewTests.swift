@@ -95,8 +95,12 @@ struct ComposerTextViewTests {
         let caret = try #require(scroll.textView.layoutManager).boundingRect(
             forGlyphRange: NSRange(location: max(0, scroll.textView.string.utf16.count - 1), length: 1),
             in: try #require(scroll.textView.textContainer))
-        #expect(scroll.contentView.bounds.maxY >= caret.maxY - 1, "the end of the text is in view")
-        #expect(scroll.contentView.bounds.origin.y > 0, "the field scrolled")
+        // The field scrolls to the insertion point asynchronously, after the last layout pass above.
+        let scrolled = await eventually {
+            host.layoutSubtreeIfNeeded()
+            return scroll.contentView.bounds.origin.y > 0 && scroll.contentView.bounds.maxY >= caret.maxY - 1
+        }
+        #expect(scrolled, "the field scrolled so the end of the text is in view")
     }
 
     private static func composer(in view: NSView) -> ComposerScrollView? {
