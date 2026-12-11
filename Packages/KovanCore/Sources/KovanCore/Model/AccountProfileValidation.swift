@@ -10,6 +10,10 @@ public enum AccountProfileIssue: Equatable, Sendable {
     case duplicateBadgeLetter(usedBy: String)
     /// Another profile already has this name.
     case duplicateName
+    /// The local model server is not at a loopback address of this Mac (ADR-0022).
+    case localServerNotLoopback
+    /// A local profile names no model; its CLI would ask the server for one it does not have.
+    case localModelMissing
 }
 
 extension AccountProfile {
@@ -20,6 +24,12 @@ extension AccountProfile {
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.isEmpty { issues.append(.emptyName) }
         if badgeLetter.isEmpty { issues.append(.emptyBadgeLetter) }
+        if let localServer {
+            if !localServer.isLoopback { issues.append(.localServerNotLoopback) }
+            if (defaultModelID ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                issues.append(.localModelMissing)
+            }
+        }
         let locale = Locale(identifier: "tr_TR")
         for other in others where other.id != id {
             if !badgeLetter.isEmpty, other.badgeLetter.uppercased(with: locale) == badgeLetter.uppercased(with: locale)

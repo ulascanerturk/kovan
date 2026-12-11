@@ -39,8 +39,16 @@ final class FakeProfileServices: ProfileServicing {
     let resolvable = OSAllocatedUnfairLock(initialState: [ExistingClaudeAccount]())
     /// When set, a preview with decisions in Kovan reports no change (the profile is installed that way).
     let unchangedWhenDeciding = OSAllocatedUnfairLock(initialState: false)
-    let supportedAgents: Set<AgentKind> = [.claudeCode]
+    let supportedAgents: Set<AgentKind>
+    /// What a model server on this Mac answers, and the servers that were asked.
+    let localModelResult = OSAllocatedUnfairLock<Result<[CatalogModel], LocalModelListError>>(
+        initialState: .failure(.unreachable))
+    let localModelRequests = OSAllocatedUnfairLock(initialState: [LocalModelServer]())
     static let base = URL(fileURLWithPath: "/tmp/kovan-tests/profiles")
+
+    init(supportedAgents: Set<AgentKind> = [.claudeCode]) {
+        self.supportedAgents = supportedAgents
+    }
 
     var calls: [Call] { state.withLock { $0.calls } }
     var secrets: [KeychainRef: String] { state.withLock { $0.secrets } }
@@ -136,6 +144,11 @@ final class FakeProfileServices: ProfileServicing {
             ModelRef(id: "claude-opus-5-5", displayName: "Claude Opus 5.5", provider: .anthropic),
             ModelRef(id: "claude-sonnet-5-5", displayName: "Claude Sonnet 5.5", provider: .anthropic),
         ]
+    }
+
+    func localModels(on server: LocalModelServer) async -> Result<[CatalogModel], LocalModelListError> {
+        localModelRequests.withLock { $0.append(server) }
+        return localModelResult.withLock { $0 }
     }
 
     func checkVersion(of profile: AccountProfile) async -> CLIVersionResult {

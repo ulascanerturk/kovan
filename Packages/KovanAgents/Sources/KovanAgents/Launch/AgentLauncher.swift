@@ -29,6 +29,7 @@ public struct AgentLauncher: Sendable {
     ) throws -> SpawnSpec {
         var environment = baseEnvironment.merging(plan.environment) { _, added in added }
         for name in plan.removedEnvironment { environment[name] = nil }
+        environment.merge(plan.pinnedEnvironment) { _, pinned in pinned }
         for (name, reference) in plan.secretEnvironment.sorted(by: { $0.key < $1.key }) {
             guard let value = try secrets.read(reference), !value.isEmpty else {
                 throw AgentLaunchError.missingSecret(variable: name)
@@ -36,9 +37,12 @@ public struct AgentLauncher: Sendable {
             environment[name] = value
         }
         // The shell reads the user's startup files before it runs the command, and those may export
-        // the very variables the plan removes: `env -u` drops them again right before the CLI starts.
+        // the very variables the plan removes or pins: `env` drops and sets them again right before the
+        // CLI starts.
         let removals = plan.removedEnvironment.sorted().flatMap { ["-u", $0] }
-        let command = removals.isEmpty ? plan.command : ["env"] + removals + plan.command
+        let pins = plan.pinnedEnvironment.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+        let adjustments = removals + pins
+        let command = adjustments.isEmpty ? plan.command : ["env"] + adjustments + plan.command
         let commandLine = "exec " + command.map(Self.shellQuoted).joined(separator: " ")
         let shellName = URL(fileURLWithPath: shellPath).lastPathComponent
         return SpawnSpec(

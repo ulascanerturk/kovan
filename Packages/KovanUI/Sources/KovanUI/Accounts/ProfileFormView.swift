@@ -29,7 +29,12 @@ struct ProfileFormView: View {
             ) { EmptyView() }
             VStack(alignment: .leading, spacing: 16) {
                 if form.mode == .create { agentField }
-                if form.offersLinking { ExistingAccountSection(form: form) }
+                if form.offersSource { ExistingAccountSection(form: form) }
+                if form.isLocal {
+                    LocalServerSection(
+                        form: form.local, addressIssue: form.localAddressIssue?.message,
+                        modelIssue: form.localModelIssue?.message)
+                }
                 nameField
                 HStack(alignment: .top, spacing: 20) {
                     letterField

@@ -23,23 +23,26 @@ public struct GRDBAccountRepository: AccountRepository {
     public func upsert(_ account: AccountProfile) async throws {
         let environment = try RowCoding.json(account.environment)
         let refs = try RowCoding.json(account.secretRefs)
+        let localServer = try account.localServer.map { try RowCoding.json($0) }
         try await writer.write { db in
             try db.execute(
                 sql: """
                     INSERT INTO account_profile (id, display_name, badge_letter, color_token, provider, agent,
-                      plan_label, config_dir, env_json, secret_refs_json, default_model, sort_index)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      plan_label, config_dir, env_json, secret_refs_json, default_model, sort_index,
+                      local_server_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET display_name = excluded.display_name,
                       badge_letter = excluded.badge_letter, color_token = excluded.color_token,
                       provider = excluded.provider, agent = excluded.agent, plan_label = excluded.plan_label,
                       config_dir = excluded.config_dir, env_json = excluded.env_json,
                       secret_refs_json = excluded.secret_refs_json, default_model = excluded.default_model,
-                      sort_index = excluded.sort_index
+                      sort_index = excluded.sort_index, local_server_json = excluded.local_server_json
                     """,
                 arguments: [
                     account.id.raw.uuidString, account.displayName, account.badgeLetter, account.colorToken,
                     account.provider.rawValue, account.agent.rawValue, account.planLabel,
                     account.configDirectory?.path, environment, refs, account.defaultModelID, account.sortIndex,
+                    localServer,
                 ])
         }
     }
@@ -53,6 +56,7 @@ public struct GRDBAccountRepository: AccountRepository {
 
     private static func account(from row: Row) throws -> AccountProfile {
         let config: String? = row["config_dir"]
+        let localServer: String? = row["local_server_json"]
         return AccountProfile(
             id: AccountID(raw: try RowCoding.uuid(row["id"], column: "account_profile.id")),
             displayName: row["display_name"],
@@ -66,7 +70,11 @@ public struct GRDBAccountRepository: AccountRepository {
             secretRefs: try RowCoding.decode(
                 [String: KeychainRef].self, from: row["secret_refs_json"], column: "secret_refs_json"),
             defaultModelID: row["default_model"],
-            sortIndex: row["sort_index"]
+            sortIndex: row["sort_index"],
+            // A value this version cannot read (a server kind added later) leaves a cloud profile.
+            localServer: localServer.flatMap {
+                try? RowCoding.decode(LocalModelServer.self, from: $0, column: "local_server_json")
+            }
         )
     }
 }

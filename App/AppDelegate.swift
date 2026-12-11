@@ -431,7 +431,8 @@ struct LaunchMode {
     var opensTerminalSettings: Bool
     /// `KOVAN_OPEN_FIND=1`: open the terminal's find bar after launch (for captures).
     var opensFind: Bool
-    /// `KOVAN_OPEN_ACCOUNTS=<list|create|invalid|review|saved|remove|tested>` (`1` is `list`): open the
+    /// `KOVAN_OPEN_ACCOUNTS=<list|create|invalid|review|saved|remove|tested|local|local-lmstudio>` (`1` is
+    /// `list`): open the
     /// account profiles screen in that state at launch.
     var accountsStage: AccountsPreviewStage?
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.

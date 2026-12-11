@@ -2,7 +2,8 @@ import KovanAgents
 import SwiftUI
 
 /// The part of the new-account form that chooses where the account comes from: an account that
-/// already exists on this Mac — picked from the list or named by its short code — or a new profile.
+/// already exists on this Mac — picked from the list or named by its short code — a new profile, or a
+/// model server on this Mac instead of an account (ADR-0022).
 struct ExistingAccountSection: View {
     let form: ProfileFormModel
 
@@ -10,8 +11,9 @@ struct ExistingAccountSection: View {
         VStack(alignment: .leading, spacing: 8) {
             FieldLabel(key: "accounts.link.source")
             HStack(spacing: 8) {
-                sourceChoice(.existing, "accounts.link.existing")
+                if form.offersLinking { sourceChoice(.existing, "accounts.link.existing") }
                 sourceChoice(.new, "accounts.link.new")
+                if form.offersLocal { sourceChoice(.local, "accounts.local.source") }
             }
             if form.isLinking {
                 accountList

@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import KovanCore
 import Testing
 
 @testable import KovanPersistence
@@ -19,7 +20,7 @@ struct MigrationTests {
         }
     }
 
-    @Test("Migration v1 creates exactly the six tables")
+    @Test("The migrations create exactly the six tables")
     func migrationCreatesSixTables() throws {
         let database = try KovanDatabase.inMemory()
         #expect(try tableNames(database.writer) == Self.tables.sorted())
@@ -34,7 +35,7 @@ struct MigrationTests {
         #expect(Set(indexes) == ["idx_session_group", "idx_event_session_ts"])
     }
 
-    @Test("Migration v1 columns match the design")
+    @Test("The columns match the design (v1 plus the local model server of v2)")
     func migrationColumns() throws {
         let database = try KovanDatabase.inMemory()
         let expected: [String: [String]] = [
@@ -42,7 +43,7 @@ struct MigrationTests {
             "tab_group": ["id", "workspace_id", "name", "root_dir", "color_token", "is_collapsed", "sort_index"],
             "account_profile": [
                 "id", "display_name", "badge_letter", "color_token", "provider", "agent", "plan_label", "config_dir",
-                "env_json", "secret_refs_json", "default_model", "sort_index",
+                "env_json", "secret_refs_json", "default_model", "sort_index", "local_server_json",
             ],
             "session": SessionColumns.all,
             "pane_layout": ["workspace_id", "tree_json"],
@@ -64,7 +65,7 @@ struct MigrationTests {
         let applied = try second.writer.read { db in
             try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations")
         }
-        #expect(applied == ["v1_initial_schema"])
+        #expect(applied.sorted() == ["v1_initial_schema", "v2_local_model_server"])
     }
 
     @Test("Migration enables WAL and foreign keys")
@@ -79,21 +80,82 @@ struct MigrationTests {
         #expect(foreignKeys == 1)
     }
 
-    @Test("Migration v1 can be rolled back and applied again", arguments: KovanMigrations.all.map(\.name))
+    @Test(
+        "Every migration can be rolled back, with those after it, and applied again",
+        arguments: KovanMigrations.all.map(\.name))
     func migrationRollback(name: String) throws {
         let database = try KovanDatabase.inMemory()
-        let migration = try #require(KovanMigrations.all.first { $0.name == name })
+        let index = try #require(KovanMigrations.all.firstIndex { $0.name == name })
+        // Newest first: a migration is only ever undone after the ones that build on it.
         try database.writer.write { db in
-            try KovanMigrations.revert(migration, in: db)
+            for migration in KovanMigrations.all[index...].reversed() {
+                try KovanMigrations.revert(migration, in: db)
+            }
         }
-        #expect(try tableNames(database.writer).isEmpty)
-        let remaining = try database.writer.read { db in
-            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM grdb_migrations WHERE identifier = ?", arguments: [name])
+        let applied = try database.writer.read { db in
+            try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations")
         }
-        #expect(remaining == 0)
+        #expect(Set(applied) == Set(KovanMigrations.all[..<index].map(\.name)))
+        if index == 0 {
+            #expect(try tableNames(database.writer).isEmpty)
+        } else {
+            #expect(try tableNames(database.writer) == Self.tables.sorted(), "earlier migrations stay")
+        }
         // Applying the migrator again brings the schema back.
         try KovanMigrations.makeMigrator().migrate(database.writer)
         #expect(try tableNames(database.writer) == Self.tables.sorted())
+        let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
+        #expect(columns.last == "local_server_json")
+    }
+
+    @Test("Rolling back v2 removes only its column")
+    func v2Rollback() throws {
+        let database = try KovanDatabase.inMemory()
+        try database.writer.write { db in try KovanMigrations.revert(.v2, in: db) }
+        let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
+        #expect(!columns.contains("local_server_json"))
+        #expect(columns.last == "sort_index")
+    }
+
+    /// What a released 0.1.x left behind: schema v1 and one profile.
+    private func writeV1Database(at url: URL, account id: AccountID) throws {
+        let queue = try DatabaseQueue(path: url.path)
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration(Migration.v1.name, migrate: Migration.v1.up)
+        try migrator.migrate(queue)
+        try queue.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO account_profile (id, display_name, badge_letter, color_token, provider, agent,
+                      sort_index) VALUES (?, 'Şirket', 'Ş', 'account.teal', 'anthropic', 'claude-code', 0)
+                    """,
+                arguments: [id.raw.uuidString])
+        }
+        try queue.close()
+    }
+
+    @Test("A database written by a v1 build upgrades and keeps its profiles as cloud profiles")
+    func upgradeFromV1() async throws {
+        let directory = try Fixtures.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("kovan.sqlite")
+        let id = AccountID()
+        try writeV1Database(at: url, account: id)
+
+        let database = try KovanDatabase(fileURL: url)
+        let repository = GRDBAccountRepository(database: database)
+        let loaded = try await repository.loadAccounts()
+        #expect(loaded.map(\.id) == [id])
+        #expect(loaded.first?.localServer == nil)
+        #expect(loaded.first?.displayName == "Şirket")
+
+        // The upgraded file takes a local profile.
+        var local = try #require(loaded.first)
+        local.provider = .local
+        local.localServer = LocalModelServer(kind: .ollama)
+        local.defaultModelID = "qwen-test"
+        try await repository.upsert(local)
+        #expect(try await repository.loadAccounts() == [local])
     }
 
     @Test("Migration names are unique and ordered")

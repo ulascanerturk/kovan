@@ -24,7 +24,10 @@ public struct StatusBarView: View {
                 if let summary = accountSummary(active) {
                     Text(verbatim: summary).lineLimit(1)
                 }
-                if let id = active.meta.accountID,
+                if model.accounts.account(active.meta.accountID)?.isLocal == true {
+                    // A local server has no account limits: the gauge's place says so (ADR-0022).
+                    Text(kv: "usage.local").kovanText(.monoSmall)
+                } else if let id = active.meta.accountID,
                     let usage = UsagePresentation.compact(for: model.accounts.usage[id])
                 {
                     StatusBarUsage(gauge: usage, account: model.accounts.account(id))

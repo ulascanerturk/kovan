@@ -73,7 +73,17 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     public var modelChoices: [ModelChoice] {
         var choices = [ModelChoice(id: Self.defaultChoiceID, title: Strings.text("launcher.model.default"), model: nil)]
         if let account = selectedAccount {
-            choices += services.models(for: account).map { ModelChoice(id: $0.id, title: $0.displayName, model: $0) }
+            if account.isLocal {
+                // The local server's models; until it listed them, the profile's own (ADR-0022).
+                choices += app.models(for: account).map {
+                    let model = ModelRef(id: $0.id, displayName: $0.display, provider: account.provider)
+                    return ModelChoice(id: $0.id, title: $0.display, model: model)
+                }
+            } else {
+                choices += services.models(for: account).map {
+                    ModelChoice(id: $0.id, title: $0.displayName, model: $0)
+                }
+            }
         }
         return choices
     }
@@ -102,6 +112,8 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         directory = app.defaultAgentDirectory
         selectedGroupID = app.activeGroup?.id
         resetModel()
+        // Opening the launcher asks a local profile's server for its models again.
+        if let account = selectedAccount, account.isLocal { app.loadModels(for: account, again: true) }
     }
 
     /// Chooses an account; the model falls back to the account's default.
@@ -109,6 +121,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         guard let account = app.accounts.account(id), isSupported(account), id != selectedAccountID else { return }
         selectedAccountID = id
         resetModel()
+        if account.isLocal { app.loadModels(for: account) }
     }
 
     /// Chooses a model entry.

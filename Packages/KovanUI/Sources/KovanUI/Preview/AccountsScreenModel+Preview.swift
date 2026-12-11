@@ -16,6 +16,10 @@ public enum AccountsPreviewStage: String, Sendable, CaseIterable {
     case remove
     /// The list after a connection test of every profile.
     case tested
+    /// The create form with a local model server chosen (Ollama); it asks the server for its models.
+    case local
+    /// The same with LM Studio.
+    case localLMStudio = "local-lmstudio"
 }
 
 extension AccountsScreenModel {
@@ -28,6 +32,11 @@ extension AccountsScreenModel {
             break
         case .create:
             beginCreate()
+        case .local, .localLMStudio:
+            beginCreate()
+            form?.setName("Yerel")
+            form?.setSource(.local)
+            if stage == .localLMStudio { form?.local.setKind(.lmStudio) }
         case .invalid:
             beginCreate()
             form?.setName(accounts.first?.displayName ?? "")

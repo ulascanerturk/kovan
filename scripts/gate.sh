@@ -70,6 +70,12 @@ fi
 if grep -rlnE "^import (KovanPersistence|KovanSecurity|KovanIPC|GRDB|SwiftTerm|UserNotifications)" Packages/KovanUI/Sources; then
   fail "KovanUI imports infrastructure"
 fi
+# ADR-0022: Kovan's one HTTP request (a local model server's list, loopback only) lives in one file.
+if grep -rlnE "URLSession|NWConnection|CFNetwork|^import Network" App Packages Tools --include='*.swift' \
+  --exclude-dir=.build --exclude-dir=Tests |
+  grep -v "^Packages/KovanAgents/Sources/KovanAgents/Local/LocalModelClient.swift$"; then
+  fail "network code outside LocalModelClient.swift (ADR-0022)"
+fi
 
 step "Xcode project embeds kovan-hook"
 # The Xcode build is what the lead runs: without the helper in Contents/Helpers no hook reaches the app.

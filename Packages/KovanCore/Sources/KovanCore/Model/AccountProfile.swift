@@ -29,6 +29,9 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
     public var defaultModelID: String?
     /// Position in the profile list (`account_profile.sort_index`).
     public var sortIndex: Int
+    /// The model server on this Mac the profile runs against instead of a cloud account (ADR-0022);
+    /// nil for a cloud profile. A profile with one has the provider ``ProviderKind/local``.
+    public var localServer: LocalModelServer?
 
     /// Creates a profile. `badgeLetter` is reduced to its first grapheme cluster.
     public init(
@@ -43,7 +46,8 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         environment: [String: String] = [:],
         secretRefs: [String: KeychainRef] = [:],
         defaultModelID: String? = nil,
-        sortIndex: Int = 0
+        sortIndex: Int = 0,
+        localServer: LocalModelServer? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -57,5 +61,9 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         self.secretRefs = secretRefs
         self.defaultModelID = defaultModelID
         self.sortIndex = sortIndex
+        self.localServer = localServer
     }
+
+    /// Whether the profile runs against a model server on this Mac.
+    public var isLocal: Bool { localServer != nil }
 }

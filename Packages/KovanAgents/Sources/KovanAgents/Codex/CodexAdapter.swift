@@ -46,7 +46,8 @@ public struct CodexAdapter: AgentAdapter {
     {
         var command = [Self.command]
         if let agentSessionID { command += ["resume", agentSessionID] }
-        if let model { command += ["--model", model.id] }
+        command += Self.localArguments(for: profile)
+        command += Self.modelArguments(model, for: profile)
         return try plan(for: profile, command: command)
     }
 
@@ -59,7 +60,8 @@ public struct CodexAdapter: AgentAdapter {
     public func assistantPlan(profile: AccountProfile, model: ModelRef?, turn: AssistantTurn) throws -> AgentLaunchPlan?
     {
         var command = [Self.command, "exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check"]
-        if let model { command += ["--model", model.id] }
+        command += Self.localArguments(for: profile)
+        command += Self.modelArguments(model, for: profile)
         if !turn.isFirst { command += ["resume", turn.conversationID] }
         command.append("-")
         return try plan(for: profile, command: command)
@@ -110,9 +112,25 @@ public struct CodexAdapter: AgentAdapter {
         }
     }
 
-    /// `codex debug models`: the CLI's own model catalog for this account (codex-cli 0.175.0).
+    /// `codex debug models`: the CLI's own model catalog for this account (codex-cli 0.175.0). A local
+    /// profile has none: its models are the local server's (ADR-0022).
     public func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan? {
-        try plan(for: profile, command: [Self.command, "debug", "models"])
+        guard !profile.isLocal else { return nil }
+        return try plan(for: profile, command: [Self.command, "debug", "models"])
+    }
+
+    /// `--oss --local-provider <ollama|lmstudio>` for a local profile (codex-cli 0.175.0): the provider
+    /// is always named, because without it `codex` asks and `codex exec` fails.
+    static func localArguments(for profile: AccountProfile) -> [String] {
+        guard let server = profile.localServer else { return [] }
+        return ["--oss", "--local-provider", server.kind.codexProviderName]
+    }
+
+    /// `--model <id>` for the chosen model, or for a local profile's own when none was chosen.
+    static func modelArguments(_ model: ModelRef?, for profile: AccountProfile) -> [String] {
+        let id = model?.id ?? (profile.isLocal ? profile.defaultModelID : nil)
+        guard let id, !id.isEmpty else { return [] }
+        return ["--model", id]
     }
 
     /// The models the CLI lists (`visibility == "list"`), in its order (`priority`); hidden ones are left out.

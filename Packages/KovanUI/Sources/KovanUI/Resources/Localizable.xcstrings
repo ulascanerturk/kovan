@@ -769,6 +769,40 @@
         }
       }
     },
+    "accounts.issue.localAddress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address must be a server on this Mac, such as http://localhost:11434."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres bu Mac'teki bir sunucu olmalı; örnek: http://localhost:11434."
+          }
+        }
+      }
+    },
+    "accounts.issue.localModel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose or type a model; a local profile cannot start without one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir model seç ya da yaz; yerel profil modelsiz başlatılamaz."
+          }
+        }
+      }
+    },
     "accounts.link.alreadyLinked" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -952,6 +986,244 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesap"
+          }
+        }
+      }
+    },
+    "accounts.local.address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres"
+          }
+        }
+      }
+    },
+    "accounts.local.address.codex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex reaches the local server at its default address."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex yerel sunucuya varsayılan adresinden bağlanır."
+          }
+        }
+      }
+    },
+    "accounts.local.address.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only a server on this Mac (localhost)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu Mac'teki sunucu (localhost)."
+          }
+        }
+      }
+    },
+    "accounts.local.list.badResponse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server answered, but not with a list of models."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu yanıt verdi ama model listesi vermedi."
+          }
+        }
+      }
+    },
+    "accounts.local.list.loaded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld models on the server."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda %lld model var."
+          }
+        }
+      }
+    },
+    "accounts.local.list.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking the server…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuya soruluyor…"
+          }
+        }
+      }
+    },
+    "accounts.local.list.unreachable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ does not answer at this address. Is it running? You can still type the model name."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu adreste yanıt vermiyor. Çalışıyor mu? Model adını elle de yazabilirsin."
+          }
+        }
+      }
+    },
+    "accounts.local.model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        }
+      }
+    },
+    "accounts.local.model.choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from the server's models"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunun modellerinden seç"
+          }
+        }
+      }
+    },
+    "accounts.local.model.fetch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fetch models"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelleri getir"
+          }
+        }
+      }
+    },
+    "accounts.local.model.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model name, e.g. qwen3-coder"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model adı, örn. qwen3-coder"
+          }
+        }
+      }
+    },
+    "accounts.local.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental. Needs %1$@ %2$@ or later. Small models call tools unreliably; a context of at least %3$lldk is recommended."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneysel. %1$@ %2$@ ya da sonrası gerekir. Küçük modellerde araç çağrıları güvenilmezdir; en az %3$lldk bağlam önerilir."
+          }
+        }
+      }
+    },
+    "accounts.local.server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu"
+          }
+        }
+      }
+    },
+    "accounts.local.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local model (experimental)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel model (deneysel)"
           }
         }
       }
@@ -7293,6 +7565,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bölmeyi böl"
+          }
+        }
+      }
+    },
+    "usage.local" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel"
           }
         }
       }

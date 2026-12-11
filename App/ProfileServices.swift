@@ -148,8 +148,16 @@ struct ProfileServices: ProfileServicing {
 
     // MARK: Models and version
 
+    func localModels(on server: LocalModelServer) async -> Result<[CatalogModel], LocalModelListError> {
+        await LocalModelClient().models(on: server)
+    }
+
     func models(for profile: AccountProfile) -> [ModelRef] {
-        catalog.models(for: profile.provider).map {
+        // A local profile's models are its server's; the launcher reads them from the app model.
+        if profile.isLocal {
+            return profile.defaultModelID.map { [ModelRef(id: $0, displayName: $0, provider: profile.provider)] } ?? []
+        }
+        return catalog.models(for: profile.provider).map {
             ModelRef(id: $0.id, displayName: $0.display, provider: profile.provider)
         }
     }

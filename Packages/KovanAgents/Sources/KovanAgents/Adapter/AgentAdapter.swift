@@ -169,16 +169,22 @@ public struct AgentLaunchPlan: Sendable, Equatable {
     /// user's shell startup files — because they would make it use another account or endpoint than
     /// the profile's.
     public var removedEnvironment: [String]
+    /// Non-secret variables the CLI must see with exactly these values, whatever the user's shell
+    /// startup files export: the launcher sets them again right before the CLI starts. A local model
+    /// profile pins its endpoint this way (ADR-0022). The values appear in the process arguments, so a
+    /// secret never goes here.
+    public var pinnedEnvironment: [String: String]
 
     /// Creates a launch plan.
     public init(
         command: [String], environment: [String: String] = [:], secretEnvironment: [String: KeychainRef] = [:],
-        removedEnvironment: [String] = []
+        removedEnvironment: [String] = [], pinnedEnvironment: [String: String] = [:]
     ) {
         self.command = command
         self.environment = environment
         self.secretEnvironment = secretEnvironment
         self.removedEnvironment = removedEnvironment
+        self.pinnedEnvironment = pinnedEnvironment
     }
 }
 

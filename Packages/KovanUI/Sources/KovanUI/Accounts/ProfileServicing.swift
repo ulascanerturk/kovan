@@ -69,4 +69,8 @@ public protocol ProfileServicing: Sendable {
 
     /// Runs the CLI's `--version` with the profile's environment through the login shell.
     func checkVersion(of profile: AccountProfile) async -> CLIVersionResult
+
+    /// The models a model server on this Mac lists (ADR-0022). The one request Kovan makes itself: a
+    /// `GET` to a loopback address; any other address is refused without a request.
+    func localModels(on server: LocalModelServer) async -> Result<[CatalogModel], LocalModelListError>
 }

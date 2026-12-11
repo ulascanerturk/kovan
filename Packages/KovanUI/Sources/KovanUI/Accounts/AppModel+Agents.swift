@@ -32,6 +32,9 @@ extension AgentKind {
     /// Whether accounts that already exist on this Mac can be linked for this agent.
     var linksExistingAccounts: Bool { self == .claudeCode }
 
+    /// Whether the agent can run against a model server on this Mac (ADR-0022).
+    var runsLocalModels: Bool { self == .claudeCode || self == .codex }
+
     var defaultProvider: ProviderKind {
         switch self {
         case .claudeCode: .anthropic

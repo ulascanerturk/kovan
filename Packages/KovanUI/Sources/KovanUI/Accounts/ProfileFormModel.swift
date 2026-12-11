@@ -28,6 +28,8 @@ public final class ProfileFormModel {
         case new
         /// An account that already exists on this Mac, linked by its short code.
         case existing
+        /// A model server on this Mac instead of an account (experimental, ADR-0022).
+        case local
     }
 
     /// Whether the form creates a profile or edits one.
@@ -74,11 +76,14 @@ public final class ProfileFormModel {
     @ObservationIgnored private var letterWasEdited = false
     @ObservationIgnored private var nameWasEdited = false
     @ObservationIgnored private var draft: AccountProfile?
+    /// The fields of a local model profile: server, address and model.
+    public let local: LocalServerForm
 
     /// Starts a form for a new profile.
     public init(app: AppModel, services: any ProfileServicing) {
         self.app = app
         self.services = services
+        local = LocalServerForm(services: services)
         original = nil
         accountID = AccountID()
         mode = .create
@@ -94,6 +99,7 @@ public final class ProfileFormModel {
     public init(app: AppModel, services: any ProfileServicing, reinstallingHooksOf profile: AccountProfile) {
         self.app = app
         self.services = services
+        local = LocalServerForm(services: services)
         original = profile
         accountID = profile.id
         mode = .reinstallHooks(profile.id)
@@ -121,6 +127,7 @@ public final class ProfileFormModel {
     public init(app: AppModel, services: any ProfileServicing, editing profile: AccountProfile) {
         self.app = app
         self.services = services
+        local = LocalServerForm(services: services)
         original = profile
         accountID = profile.id
         mode = .edit(profile.id)
@@ -129,6 +136,8 @@ public final class ProfileFormModel {
         colorToken = profile.colorToken
         agent = profile.agent
         letterWasEdited = true
+        local.load(from: profile)
+        if profile.isLocal { local.loadModels() }
     }
 
     // MARK: Reading
@@ -138,13 +147,31 @@ public final class ProfileFormModel {
 
     /// Whether an API key can be entered: the agent has a variable for one, and the account is not an
     /// existing one (that one is signed in already).
-    public var acceptsAPIKey: Bool { services.apiKeyVariable(for: agent) != nil && !isLinking }
+    public var acceptsAPIKey: Bool { services.apiKeyVariable(for: agent) != nil && !isLinking && !isLocal }
 
     /// Whether the form offers linking an existing account at all.
     public var offersLinking: Bool { mode == .create && agent.linksExistingAccounts }
 
     /// Whether the new profile will link an existing account.
     public var isLinking: Bool { offersLinking && source == .existing }
+
+    /// Whether the form offers a model server on this Mac instead of an account.
+    public var offersLocal: Bool { mode == .create && agent.runsLocalModels }
+
+    /// Whether the form asks where the account comes from at all.
+    public var offersSource: Bool { offersLinking || offersLocal }
+
+    /// Whether the profile runs against a model server on this Mac: chosen in a new profile, a fact of
+    /// an existing one.
+    public var isLocal: Bool {
+        mode == .create ? (offersLocal && source == .local) : (original?.isLocal ?? false)
+    }
+
+    /// The inline message for the local server's address.
+    public var localAddressIssue: AccountProfileIssue? { issues.first { $0 == .localServerNotLoopback } }
+
+    /// The inline message for the local model.
+    public var localModelIssue: AccountProfileIssue? { issues.first { $0 == .localModelMissing } }
 
     /// Whether the agent can be chosen today.
     public func isSupported(_ agent: AgentKind) -> Bool { services.supportedAgents.contains(agent) }
@@ -184,9 +211,17 @@ public final class ProfileFormModel {
 
     /// Chooses between linking an existing account and a new directory.
     public func setSource(_ source: Source) {
-        guard offersLinking else { return }
+        switch source {
+        case .new: guard offersSource else { return }
+        case .existing: guard offersLinking else { return }
+        case .local: guard offersLocal else { return }
+        }
+        guard source != self.source else { return }
         self.source = source
         errorMessage = nil
+        issues = []
+        // Choosing the local server is what asks it for its models (ADR-0022).
+        if source == .local, local.listState == .idle { local.loadModels() }
     }
 
     /// Chooses the existing account to link; its short code suggests the name until the user typed one.
@@ -249,10 +284,16 @@ public final class ProfileFormModel {
     /// Chooses the agent; an unsupported one is ignored.
     public func setAgent(_ kind: AgentKind) {
         guard isSupported(kind) else { return }
+        let wasLocal = source == .local
         agent = kind
         selectedExisting = nil
         loadExistingAccounts()
-        source = offersLinking && !existingAccounts.isEmpty ? .existing : .new
+        local.setAgent(kind)
+        if wasLocal, offersLocal {
+            source = .local
+        } else {
+            source = offersLinking && !existingAccounts.isEmpty ? .existing : .new
+        }
     }
 
     /// Sets the API key.
@@ -268,6 +309,11 @@ public final class ProfileFormModel {
         errorMessage = nil
         if isLinking, selectedExisting == nil {
             errorMessage = Strings.text("accounts.link.chooseFirst")
+            return
+        }
+        if isLocal, local.server == nil {
+            // An address that is not this Mac's cannot be stored: the profile would not validate.
+            issues = [.localServerNotLoopback]
             return
         }
         let profile = makeProfile()
@@ -362,6 +408,12 @@ public final class ProfileFormModel {
         profile.displayName = trimmed
         profile.badgeLetter = badgeLetter.first.map(String.init) ?? ""
         profile.colorToken = colorToken
+        if isLocal, let server = local.server {
+            profile.provider = .local
+            profile.localServer = server
+            profile.defaultModelID = local.chosenModelID
+            profile.planLabel = server.kind.productName
+        }
         return profile
     }
 
@@ -382,6 +434,7 @@ public final class ProfileFormModel {
         }
         let problems = app.accounts.save(updated)
         if problems.isEmpty {
+            app.forgetModels(of: updated.id)
             apiKey = ""
             step = .saved(updated)
         } else {
@@ -434,6 +487,8 @@ extension AccountProfileIssue {
         case .emptyBadgeLetter: Strings.text("accounts.issue.emptyLetter")
         case .duplicateBadgeLetter(let owner): Strings.format("accounts.issue.duplicateLetter", owner)
         case .duplicateName: Strings.text("accounts.issue.duplicateName")
+        case .localServerNotLoopback: Strings.text("accounts.issue.localAddress")
+        case .localModelMissing: Strings.text("accounts.issue.localModel")
         }
     }
 }

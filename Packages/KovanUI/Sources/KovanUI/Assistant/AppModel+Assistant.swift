@@ -47,24 +47,52 @@ extension AppModel {
         assistantService?.supports(profile.agent) ?? false
     }
 
-    /// The models the assistant can use with an account: the ones its CLI listed, or else its
-    /// provider's catalog models.
+    /// The models the assistant can use with an account: see ``models(for:)``.
     public func assistantModels(for profile: AccountProfile) -> [CatalogModel] {
-        assistantModelLists[profile.id] ?? modelCatalog.models(for: profile.provider)
+        models(for: profile)
     }
 
-    /// Asks the chosen account's CLI for its models, once per account and launch; the menu shows the
-    /// catalog until the answer is there, and keeps it when the CLI has no listing.
+    /// The models an account offers: the ones its CLI or its local model server listed, or else its
+    /// provider's catalog models. A local profile has no catalog (ADR-0022): until its server listed
+    /// its models, the profile's own model is the one choice.
+    public func models(for profile: AccountProfile) -> [CatalogModel] {
+        if let listed = assistantModelLists[profile.id] { return listed }
+        guard profile.isLocal else { return modelCatalog.models(for: profile.provider) }
+        return profile.defaultModelID.map {
+            [CatalogModel(id: $0, display: $0, short: LocalModelListing.shortName(of: $0))]
+        } ?? []
+    }
+
+    /// Asks the chosen account's CLI for its models; the menu shows the catalog until the answer is
+    /// there, and keeps it when the CLI has no listing.
     public func loadAssistantModels() {
-        guard let profile = assistantProfile, supportsAssistant(profile), let service = assistantService,
-            assistantModelLists[profile.id] == nil, !assistantModelsLoading.contains(profile.id)
-        else { return }
+        guard let profile = assistantProfile, supportsAssistant(profile) else { return }
+        loadModels(for: profile)
+    }
+
+    /// Asks for an account's models: its CLI, or — for a local profile — the model server on this Mac.
+    /// A local server is asked once per launch by itself (a server that is down is not polled); `again`
+    /// asks once more, for a picker the user opened.
+    public func loadModels(for profile: AccountProfile, again: Bool = false) {
+        guard let service = assistantService, !assistantModelsLoading.contains(profile.id) else { return }
+        if profile.isLocal {
+            guard again || !localModelListsAsked.contains(profile.id) else { return }
+            localModelListsAsked.insert(profile.id)
+        } else {
+            guard assistantModelLists[profile.id] == nil else { return }
+        }
         assistantModelsLoading.insert(profile.id)
         Task {
             let listed = await service.models(for: profile)
             assistantModelsLoading.remove(profile.id)
             if let listed, !listed.isEmpty { assistantModelLists[profile.id] = listed }
         }
+    }
+
+    /// Forgets what an account listed; called when its profile changed (another server, another CLI).
+    func forgetModels(of id: AccountID) {
+        assistantModelLists[id] = nil
+        localModelListsAsked.remove(id)
     }
 
     /// The model chosen for the assistant, or nil for the CLI's default.

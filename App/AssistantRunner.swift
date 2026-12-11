@@ -66,7 +66,12 @@ struct AssistantRunner: AssistantServicing {
 extension AssistantRunner {
     /// The models the account's CLI lists (Codex: `codex debug models`); nil when it has none or the run
     /// failed. The listing may contact the provider: it is the CLI's own run, as in a terminal tab.
+    /// A local profile's models come from its model server on this Mac instead — Kovan's own request,
+    /// to a loopback address only (ADR-0022).
     func models(for profile: AccountProfile) async -> [CatalogModel]? {
+        if let server = profile.localServer {
+            return try? await LocalModelClient().models(on: server).get()
+        }
         guard let spec = try? agents.modelListSpec(for: profile) else { return nil }
         let run = HeadlessRun(spec: spec, input: Data(), timeout: 30)
         let result = await withTaskCancellationHandler {

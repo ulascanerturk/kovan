@@ -61,6 +61,44 @@ struct RepositoryTests {
         #expect(try await Fixtures.count(database, "account_profile") == 2)
     }
 
+    @Test("a local profile round-trips with its model server; a cloud profile stores none")
+    func localAccountRoundTrip() async throws {
+        let database = try KovanDatabase.inMemory()
+        let repository = GRDBAccountRepository(database: database)
+        var local = Fixtures.account(sortIndex: 0)
+        local.provider = .local
+        local.secretRefs = [:]
+        local.defaultModelID = "qwen-test"
+        local.localServer = LocalModelServer(kind: .lmStudio, baseURL: URL(string: "http://127.0.0.1:4321"))
+        let cloud = Fixtures.account(sortIndex: 1)
+        try await repository.upsert(local)
+        try await repository.upsert(cloud)
+        #expect(try await repository.loadAccounts() == [local, cloud])
+
+        let stored = try await database.writer.read { db in
+            try String?.fetchAll(db, sql: "SELECT local_server_json FROM account_profile ORDER BY sort_index")
+        }
+        #expect(stored.first??.contains("lm-studio") == true)
+        #expect(stored.last == .some(nil))
+
+        // Back to a cloud profile: the column is cleared.
+        local.localServer = nil
+        try await repository.upsert(local)
+        #expect(try await repository.loadAccounts().first?.localServer == nil)
+    }
+
+    @Test("a server value this version cannot read leaves a cloud profile instead of failing the load")
+    func unreadableLocalServer() async throws {
+        let database = try KovanDatabase.inMemory()
+        let repository = GRDBAccountRepository(database: database)
+        let account = Fixtures.account()
+        try await repository.upsert(account)
+        try await database.writer.write { db in
+            try db.execute(sql: "UPDATE account_profile SET local_server_json = '{\"kind\":\"llama-cpp\"}'")
+        }
+        #expect(try await repository.loadAccounts() == [account])
+    }
+
     @Test("account secret references are stored as references, not values")
     func accountStoresReferencesOnly() async throws {
         let database = try KovanDatabase.inMemory()

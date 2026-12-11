@@ -70,7 +70,13 @@ struct SwitchingChoices {
         var choices: [ModelChoice] = []
         for profile in profiles {
             guard let provider = profile?.provider ?? Self.provider(of: session.meta.agent) else { continue }
-            for entry in app.modelCatalog.models(for: provider) {
+            // A local profile's models are its server's, not the catalog's (ADR-0022).
+            var entries = app.modelCatalog.models(for: provider)
+            if let profile, profile.isLocal {
+                app.loadModels(for: profile)
+                entries = app.models(for: profile)
+            }
+            for entry in entries {
                 let model = ModelRef(id: entry.id, displayName: entry.display, provider: provider)
                 let sameAccount = profile?.id == session.meta.accountID
                 let plan =
@@ -91,9 +97,12 @@ struct SwitchingChoices {
         let currentID = target?.meta.accountID
         return app.accounts.accounts.map { profile in
             let used = app.accounts.usage[profile.id]?.mostUsed
-            return AccountChoice(
-                profile: profile, isCurrent: profile.id == currentID,
-                usageText: used.map { Strings.format("switch.usage", Int($0.usedPercent.rounded())) })
+            // A local server has no account limits to report.
+            let usage =
+                profile.isLocal
+                ? Strings.text("usage.local")
+                : used.map { Strings.format("switch.usage", Int($0.usedPercent.rounded())) }
+            return AccountChoice(profile: profile, isCurrent: profile.id == currentID, usageText: usage)
         }
     }
 

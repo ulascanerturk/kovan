@@ -41,7 +41,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         -> AgentLaunchPlan
     {
         var command = [Self.command]
-        if let model { command += ["--model", model.id] }
+        command += Self.modelArguments(model, for: profile)
         if let agentSessionID { command += ["--resume", agentSessionID] }
         return try plan(for: profile, command: command)
     }
@@ -65,7 +65,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
             Self.command, "--print", "--output-format", "stream-json", "--verbose", "--tools", Self.assistantTools,
             "--strict-mcp-config",
         ]
-        if let model { command += ["--model", model.id] }
+        command += Self.modelArguments(model, for: profile)
         command += [turn.isFirst ? "--session-id" : "--resume", turn.conversationID]
         return try plan(for: profile, command: command)
     }
@@ -119,6 +119,8 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }
         var environment = profile.environment
         var removed = Self.accountOverridingVariables
+        // A local profile's endpoint; what the profile sets itself wins.
+        let pinned = (profile.localServer.map(Self.localEnvironment) ?? [:]).filter { environment[$0.key] == nil }
         if let directory = profile.configDirectory {
             let home = FileManager.default.homeDirectoryForCurrentUser
             if ClaudeAccountDiscovery.isDefaultDirectory(directory, home: home) {
@@ -130,10 +132,31 @@ public struct ClaudeCodeAdapter: AgentAdapter {
             }
         }
         // What the profile sets itself (an API key, a custom endpoint) is of course kept.
-        let provided = Set(environment.keys).union(profile.secretRefs.keys)
+        let provided = Set(environment.keys).union(profile.secretRefs.keys).union(pinned.keys)
         return AgentLaunchPlan(
             command: command, environment: environment, secretEnvironment: profile.secretRefs,
-            removedEnvironment: removed.filter { !provided.contains($0) })
+            removedEnvironment: removed.filter { !provided.contains($0) }, pinnedEnvironment: pinned)
+    }
+
+    /// `--model <id>` for the chosen model. A local profile always names one — its own when none was
+    /// chosen — because the CLI's default is a Claude model the local server does not have (ADR-0022).
+    static func modelArguments(_ model: ModelRef?, for profile: AccountProfile) -> [String] {
+        let id = model?.id ?? (profile.isLocal ? profile.defaultModelID : nil)
+        guard let id, !id.isEmpty else { return [] }
+        return ["--model", id]
+    }
+
+    /// What points Claude Code at a model server on this Mac, as the servers' own guides give it: the
+    /// address, a placeholder token the server ignores and an empty API key; LM Studio's guide also
+    /// switches the attribution header off.
+    static func localEnvironment(for server: LocalModelServer) -> [String: String] {
+        var environment = [
+            "ANTHROPIC_BASE_URL": server.baseURL.absoluteString,
+            "ANTHROPIC_AUTH_TOKEN": server.kind.placeholderToken,
+            "ANTHROPIC_API_KEY": "",
+        ]
+        if server.kind == .lmStudio { environment["CLAUDE_CODE_ATTRIBUTION_HEADER"] = "0" }
+        return environment
     }
 
     /// Variables that make Claude Code use an account or an endpoint other than the one signed in in
