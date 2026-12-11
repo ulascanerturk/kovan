@@ -47,14 +47,32 @@ extension AppModel {
         assistantService?.supports(profile.agent) ?? false
     }
 
-    /// The models the assistant can use with an account: its provider's catalog models.
+    /// The models the assistant can use with an account: the ones its CLI listed, or else its
+    /// provider's catalog models.
     public func assistantModels(for profile: AccountProfile) -> [CatalogModel] {
-        modelCatalog.models(for: profile.provider)
+        assistantModelLists[profile.id] ?? modelCatalog.models(for: profile.provider)
+    }
+
+    /// Asks the chosen account's CLI for its models, once per account and launch; the menu shows the
+    /// catalog until the answer is there, and keeps it when the CLI has no listing.
+    public func loadAssistantModels() {
+        guard let profile = assistantProfile, supportsAssistant(profile), let service = assistantService,
+            assistantModelLists[profile.id] == nil, !assistantModelsLoading.contains(profile.id)
+        else { return }
+        assistantModelsLoading.insert(profile.id)
+        Task {
+            let listed = await service.models(for: profile)
+            assistantModelsLoading.remove(profile.id)
+            if let listed, !listed.isEmpty { assistantModelLists[profile.id] = listed }
+        }
     }
 
     /// The model chosen for the assistant, or nil for the CLI's default.
     public var assistantModel: ModelRef? {
         guard let id = assistantModelID else { return nil }
+        if let profile = assistantProfile, let listed = assistantModels(for: profile).first(where: { $0.id == id }) {
+            return ModelRef(id: id, displayName: listed.display, provider: profile.provider)
+        }
         if let reference = modelCatalog.reference(id: id) { return reference }
         return assistantProfile.map { ModelRef(id: id, displayName: id, provider: $0.provider) }
     }
@@ -65,6 +83,7 @@ extension AppModel {
     public func selectAssistantAccount(_ id: AccountID?) {
         guard id != assistantAccountID else { return }
         assistantAccountID = id
+        loadAssistantModels()
         let profile = assistantProfile
         if let modelID = assistantModelID, let profile,
             !assistantModels(for: profile).contains(where: { $0.id == modelID })
@@ -151,6 +170,8 @@ extension AppModel {
         conversation.draft = ""
         conversation.messages.append(.init(role: .user, text: message, contextLabel: source?.title))
         conversation.isBusy = true
+        conversation.busySince = Date()
+        conversation.progress = nil
         let turn = AssistantTurn(conversationID: conversation.conversationID, isFirst: !conversation.hasStarted)
         let model = assistantModel
         let task = Task { [weak self, weak conversation] in
@@ -160,11 +181,17 @@ extension AppModel {
                 profile: profile, model: model, turn: turn, message: message, workingDirectory: directory,
                 context: context)
             guard !Task.isCancelled else { return }
-            let outcome = await service.send(request)
+            let outcome = await service.send(request) { [weak conversation] step in
+                Task { @MainActor [weak conversation] in
+                    guard let conversation, conversation.isBusy, conversation.conversationID == turn.conversationID
+                    else { return }
+                    conversation.progress = step
+                }
+            }
             guard let conversation, !Task.isCancelled, conversation.conversationID == turn.conversationID else {
                 return
             }
-            conversation.isBusy = false
+            conversation.finishWaiting()
             conversation.task = nil
             switch outcome {
             case .reply(let reply):
@@ -194,7 +221,7 @@ extension AppModel {
         guard conversation.isBusy else { return }
         conversation.task?.cancel()
         conversation.task = nil
-        conversation.isBusy = false
+        conversation.finishWaiting()
         conversation.messages.append(.init(role: .error, text: Strings.text("assistant.cancelled")))
         if !conversation.hasStarted { conversation.conversationID = AssistantConversation.newConversationID() }
     }

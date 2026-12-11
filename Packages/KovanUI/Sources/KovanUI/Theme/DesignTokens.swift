@@ -387,6 +387,8 @@ public enum KovanMetrics {
     public static let composerSendSize: CGFloat = KovanSize.control
     /// Largest number of text lines the composer grows to.
     public static let composerMaxLines = 5
+    /// The side assistant's input grows to this many lines, then scrolls.
+    public static let assistantInputMaxLines = 10
     /// Padding around the terminal grid.
     public static let terminalInsets = EdgeInsets(top: 20, leading: 24, bottom: 12, trailing: 24)
 }

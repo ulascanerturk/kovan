@@ -66,6 +66,7 @@ Kovan modelleri çağırmaz; Claude Code, Codex CLI ve Gemini CLI gibi ajan CLI'
 - [ ] [REVIEW NEEDED] Adaptör başına minimum CLI sürümü tasarımda verilmemiş.
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-fix-agent-adapters-asistan-modeller-yanit-girdi]] — asistan: Codex modelleri CLI'nin kendi listesinden (`codex debug models`), katalogda güncel OpenAI modelleri; Claude yalnızca okuma araçlarıyla ve MCP'siz (plan kipi yok); akan ilerleme ve süre
 - 2026-12-11 [[2026-12-11-feat-agent-adapters-bagimsiz-asistan]] — yan asistan oturumdan bağımsız: kendi hesabı ve modeli, tek konuşma, öndeki sekmeyi (terminal kaydırma geçmişi ya da belge) maskeli bağlam olarak okuyor; Codex asistan kipi (`codex exec`)
 - 2026-12-09 [[2026-12-09-test-integration-f0-hook-fixture-recording]] — gerçek CLI'dan hook fikstürü kaydetme aracı (yapılandırmaya dokunmadan, arındırarak) ve kayıtlı fikstür sözleşme testi; kayıt lead'de
 - 2026-12-09 [[2026-12-09-docs-hook-log-findings]] — köprü günlüğü: iki CLI'ın hook'ları geliyor; Claude `SessionStart` gelmiyor, Codex `SessionStart` ilk istemle geliyor
@@ -75,4 +76,3 @@ Kovan modelleri çağırmaz; Claude Code, Codex CLI ve Gemini CLI gibi ajan CLI'
 - 2026-12-09 [[2026-12-09-fix-window-layout-cursor-dock-icon-titlebar]] — Gemini / Antigravity sonraki fazlara ertelendi; öncelik Claude Code ve Codex'in gerçek CLI ile doğrulanması
 - 2026-12-09 [[2026-12-09-feat-f2-ui-04-asistan-paneli-ve-terminal-ayarlari]] — adaptör sözleşmesine yan asistan kipi (`assistantPlan`, `assistantReply`)
 - 2026-12-09 [[2026-12-09-feat-f2-ui-03-mevcut-hesabi-bagla]] — mevcut hesap keşfi; başlatmada hesabı değiştiren değişkenlerin kaldırılması
-- 2026-12-09 [[2026-12-09-fix-ikinci-inceleme-bulgulari]] — ikinci inceleme bulgularının düzeltilmesi

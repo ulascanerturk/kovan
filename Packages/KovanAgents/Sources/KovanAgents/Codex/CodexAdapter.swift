@@ -94,6 +94,46 @@ public struct CodexAdapter: AgentAdapter {
         return nil
     }
 
+    /// An item that started or completed: reasoning, a command, a tool call or the answer.
+    public func assistantProgress(fromLine line: Data) -> AssistantProgress? {
+        guard let event = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+            ["item.started", "item.updated", "item.completed"].contains(event["type"] as? String ?? ""),
+            let item = event["item"] as? [String: Any]
+        else { return nil }
+        switch item["type"] as? String {
+        case "reasoning": return .thinking
+        case "agent_message": return .answering
+        case "command_execution": return .running(item["command"] as? String ?? "")
+        case "mcp_tool_call": return .tool(item["tool"] as? String ?? "MCP")
+        case "web_search": return .searching(item["query"] as? String ?? "")
+        default: return nil
+        }
+    }
+
+    /// `codex debug models`: the CLI's own model catalog for this account (codex-cli 0.175.0).
+    public func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan? {
+        try plan(for: profile, command: [Self.command, "debug", "models"])
+    }
+
+    /// The models the CLI lists (`visibility == "list"`), in its order (`priority`); hidden ones are left out.
+    public func models(fromListing output: Data) -> [CatalogModel] {
+        guard let root = try? JSONSerialization.jsonObject(with: output) as? [String: Any],
+            let entries = root["models"] as? [[String: Any]]
+        else { return [] }
+        let listed = entries.enumerated().compactMap { index, entry -> (Int, CatalogModel)? in
+            guard let slug = entry["slug"] as? String, !slug.isEmpty,
+                (entry["visibility"] as? String ?? "list") == "list"
+            else { return nil }
+            let name = (entry["display_name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? slug
+            let order = entry["priority"] as? Int ?? index
+            return (
+                order,
+                CatalogModel(id: slug, display: name, short: name, contextWindow: entry["context_window"] as? Int)
+            )
+        }
+        return listed.sorted { $0.0 < $1.0 }.map(\.1)
+    }
+
     /// The command with the profile's account around it: its `CODEX_HOME` and its own variables and secrets.
     private func plan(for profile: AccountProfile, command: [String]) throws -> AgentLaunchPlan {
         guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }

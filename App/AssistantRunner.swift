@@ -26,7 +26,9 @@ struct AssistantRunner: AssistantServicing {
         agents.supportsAssistant(agent)
     }
 
-    func send(_ request: AssistantRequest) async -> AssistantOutcome {
+    func send(_ request: AssistantRequest, progress: @escaping @Sendable (AssistantProgress) -> Void) async
+        -> AssistantOutcome
+    {
         let spec: SpawnSpec
         do {
             guard let planned = try agents.assistantSpec(for: request) else {
@@ -36,7 +38,12 @@ struct AssistantRunner: AssistantServicing {
         } catch {
             return .failed(error.localizedDescription)
         }
-        let run = HeadlessRun(spec: spec, input: Data(Self.input(for: request).utf8), timeout: timeout)
+        let agent = request.profile.agent
+        let agents = agents
+        // The CLI writes its events as lines while it works: each one may say what it is doing.
+        let run = HeadlessRun(spec: spec, input: Data(Self.input(for: request).utf8), timeout: timeout) { line in
+            if let step = agents.assistantProgress(for: agent, fromLine: line) { progress(step) }
+        }
         let result = await withTaskCancellationHandler {
             await run.result()
         } onCancel: {
@@ -48,7 +55,7 @@ struct AssistantRunner: AssistantServicing {
         case .launchFailed(let reason):
             return .failed(reason)
         case .finished(let status, let output, let errors):
-            if let reply = agents.assistantReply(for: request.profile.agent, from: output) { return .reply(reply) }
+            if let reply = agents.assistantReply(for: agent, from: output) { return .reply(reply) }
             let message = String(bytes: errors, encoding: .utf8)?
                 .split(whereSeparator: \.isNewline).last.map { String($0.prefix(300)) }
             return .failed(message ?? (status == 0 ? KovanStrings.text("assistant.error.noOutput") : "exit \(status)"))
@@ -57,6 +64,21 @@ struct AssistantRunner: AssistantServicing {
 }
 
 extension AssistantRunner {
+    /// The models the account's CLI lists (Codex: `codex debug models`); nil when it has none or the run
+    /// failed. The listing may contact the provider: it is the CLI's own run, as in a terminal tab.
+    func models(for profile: AccountProfile) async -> [CatalogModel]? {
+        guard let spec = try? agents.modelListSpec(for: profile) else { return nil }
+        let run = HeadlessRun(spec: spec, input: Data(), timeout: 30)
+        let result = await withTaskCancellationHandler {
+            await run.result()
+        } onCancel: {
+            run.cancel()
+        }
+        guard case .finished(0, let output, _) = result else { return nil }
+        let models = agents.models(for: profile.agent, fromListing: output)
+        return models.isEmpty ? nil : models
+    }
+
     /// What the CLI reads on standard input: the message alone, or — when the tab in front goes with it —
     /// a short note on what follows, the tab's content in a delimited block, then the message. The
     /// content is masked for key and token shapes first (`LogMasker`); it is a safety net, not a filter
@@ -99,12 +121,15 @@ final class HeadlessRun: Sendable {
     private let spec: SpawnSpec
     private let input: Data
     private let timeout: TimeInterval
+    private let onLine: (@Sendable (Data) -> Void)?
     private let process = OSAllocatedUnfairLock<Process?>(initialState: nil)
 
-    init(spec: SpawnSpec, input: Data, timeout: TimeInterval) {
+    /// - Parameter onLine: called with each line of standard output as it arrives (without the newline).
+    init(spec: SpawnSpec, input: Data, timeout: TimeInterval, onLine: (@Sendable (Data) -> Void)? = nil) {
         self.spec = spec
         self.input = input
         self.timeout = timeout
+        self.onLine = onLine
     }
 
     /// Ends the run, if it is still going.
@@ -134,13 +159,31 @@ final class HeadlessRun: Sendable {
         let output = OSAllocatedUnfairLock(initialState: Data())
         let errors = OSAllocatedUnfairLock(initialState: Data())
         let drained = DispatchGroup()
-        for (pipe, sink) in [(stdout, output), (stderr, errors)] {
-            drained.enter()
-            DispatchQueue.global(qos: .userInitiated).async {
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                sink.withLock { $0 = data }
-                drained.leave()
+        drained.enter()
+        let onLine = onLine
+        DispatchQueue.global(qos: .userInitiated).async {
+            // Read as it comes, so each line can be reported while the CLI still works.
+            let handle = stdout.fileHandleForReading
+            var pending = Data()
+            while true {
+                let chunk = handle.availableData
+                if chunk.isEmpty { break }
+                output.withLock { $0.append(chunk) }
+                guard let onLine else { continue }
+                pending.append(chunk)
+                while let newline = pending.firstIndex(of: 10) {
+                    let line = pending[pending.startIndex..<newline]
+                    if !line.isEmpty { onLine(Data(line)) }
+                    pending.removeSubrange(pending.startIndex...newline)
+                }
             }
+            drained.leave()
+        }
+        drained.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let data = stderr.fileHandleForReading.readDataToEndOfFile()
+            errors.withLock { $0 = data }
+            drained.leave()
         }
         let finished = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in finished.signal() }

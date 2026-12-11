@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The multi-line input of the composer: `⏎` sends, `⇧⏎` inserts a newline, and the view grows with
-/// its text up to ``KovanMetrics/composerMaxLines`` lines, then scrolls.
+/// its text up to `maxLines` lines, then scrolls and keeps the insertion point in view.
 ///
 /// AppKit, not SwiftUI's `TextField`, because the send key has to be decided in `insertNewline(_:)`,
 /// after the input method has had its turn: a return that commits a composition (Turkish dead keys,
@@ -10,11 +10,13 @@ import SwiftUI
 struct ComposerTextView: NSViewRepresentable {
     @Binding var text: String
     let isEnabled: Bool
+    var maxLines = KovanMetrics.composerMaxLines
     let onSend: () -> Void
     let onEscape: () -> Void
 
     func makeNSView(context: Context) -> ComposerScrollView {
         let scrollView = ComposerScrollView()
+        scrollView.maxLines = maxLines
         scrollView.textView.delegate = context.coordinator
         scrollView.textView.onSend = { context.coordinator.parent.onSend() }
         scrollView.textView.onEscape = { context.coordinator.parent.onEscape() }
@@ -23,6 +25,7 @@ struct ComposerTextView: NSViewRepresentable {
 
     func updateNSView(_ scrollView: ComposerScrollView, context: Context) {
         context.coordinator.parent = self
+        scrollView.maxLines = maxLines
         let textView = scrollView.textView
         if textView.string != text {
             textView.string = text
@@ -51,6 +54,12 @@ struct ComposerTextView: NSViewRepresentable {
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
             parent.text = textView.string
+            // The field may change its height after this; once it has, the insertion point is
+            // scrolled into view — a long, wrapped line used to disappear below the last visible line.
+            DispatchQueue.main.async { [weak textView] in
+                guard let textView else { return }
+                textView.scrollRangeToVisible(textView.selectedRange())
+            }
         }
     }
 }
@@ -58,6 +67,8 @@ struct ComposerTextView: NSViewRepresentable {
 /// A scroll view around the composer's text view; it reports the height its text needs.
 final class ComposerScrollView: NSScrollView {
     let textView = ComposerNSTextView(usingTextLayoutManager: false)
+    /// The most lines the field grows to before it scrolls.
+    var maxLines = KovanMetrics.composerMaxLines
 
     private static let fontSize: CGFloat = 13
     private var lineHeight: CGFloat {
@@ -119,6 +130,10 @@ final class ComposerScrollView: NSScrollView {
         super.layout()
         textView.textContainer?.containerSize = NSSize(
             width: max(contentSize.width, 1), height: .greatestFiniteMagnitude)
+        // While typing, the insertion point stays visible as the field reaches its largest height.
+        if window?.firstResponder === textView {
+            textView.scrollRangeToVisible(textView.selectedRange())
+        }
     }
 
     /// The height of the text at a width: one line is as tall as the send button, and the height stops
@@ -130,7 +145,7 @@ final class ComposerScrollView: NSScrollView {
         container.containerSize = NSSize(width: max(width, 1), height: .greatestFiniteMagnitude)
         layout.ensureLayout(for: container)
         let lines = max(layout.usedRect(for: container).height, lineHeight)
-        let capped = min(lines, lineHeight * CGFloat(KovanMetrics.composerMaxLines))
+        let capped = min(lines, lineHeight * CGFloat(maxLines))
         return max(KovanMetrics.composerSendSize, capped + 2 * verticalInset)
     }
 }

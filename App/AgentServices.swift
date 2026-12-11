@@ -188,6 +188,26 @@ final class AgentServices {
         adapters.adapter(for: agent)?.assistantReply(from: output)
     }
 
+    /// What one line an agent's CLI printed during an assistant turn says it is doing.
+    nonisolated func assistantProgress(for agent: AgentKind, fromLine line: Data) -> AssistantProgress? {
+        adapters.adapter(for: agent)?.assistantProgress(fromLine: line)
+    }
+
+    /// The process specification of the run that lists the models an account's CLI offers, or nil.
+    nonisolated func modelListSpec(for profile: AccountProfile) throws -> SpawnSpec? {
+        guard let adapter = adapters.adapter(for: profile.agent), let plan = try adapter.modelListPlan(profile: profile)
+        else { return nil }
+        let environment = SessionEnvironment.make(inherited: inherited, link: nil, appVersion: appVersion)
+        return try launcher.spawnSpec(
+            for: plan, shellPath: LoginShell.path(), baseEnvironment: environment,
+            workingDirectory: FileManager.default.homeDirectoryForCurrentUser)
+    }
+
+    /// The models in what that run printed.
+    nonisolated func models(for agent: AgentKind, fromListing output: Data) -> [CatalogModel] {
+        adapters.adapter(for: agent)?.models(fromListing: output) ?? []
+    }
+
     /// The environment of a session's process. Every session is linked to the bridge, a plain shell
     /// too: an agent the user starts by hand in it reports through the same hooks.
     nonisolated func environment(for session: SessionID) -> [String: String] {

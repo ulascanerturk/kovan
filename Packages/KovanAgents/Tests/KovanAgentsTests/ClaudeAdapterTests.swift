@@ -82,7 +82,10 @@ struct ModelCatalogTests {
     func bundled() throws {
         let catalog = try ModelCatalog.bundled()
         #expect(catalog.models(for: .anthropic).map(\.short) == ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"])
-        #expect(catalog.reference(id: "gpt-5") == ModelRef(id: "gpt-5", displayName: "GPT-5", provider: .openai))
+        #expect(
+            catalog.reference(id: "gpt-6.2-sol")
+                == ModelRef(id: "gpt-6.2-sol", displayName: "GPT-6.2-Sol", provider: .openai))
+        #expect(catalog.model(id: "gpt-6.2-sol")?.model.contextWindow == 500_000)
         #expect(catalog.model(id: "claude-opus-5-5")?.model.contextWindow == 200_000)
         #expect(catalog.reference(id: "unknown-model") == nil)
         #expect(catalog.models(for: .local).isEmpty)

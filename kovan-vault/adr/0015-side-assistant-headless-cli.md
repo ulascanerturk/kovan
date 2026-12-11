@@ -50,3 +50,12 @@ Lead isteği ([[ROADMAP#^f3-agt-03]]): asistan terminal oturumundan bağımsız,
 ### Sonuçlar (ek)
 - Terminal içeriği hesabın sağlayıcısına gider: kullanıcı bağlamı kapatabilir; maskeleme kusursuz değildir.
 - Codex asistan kipinin olay biçimi gerçek CLI ile doğrulanmadı ([[manual-verification]]).
+
+## Düzeltme (2026-12-11) — güncel modeller, hız, ilerleme
+Lead'in ilk kullanımı ([[ROADMAP#^f3-agt-03]]): Codex'te modeller eskiydi (GPT-5 "desteklenmiyor"), Claude ve Codex yanıtları çok uzun sürüyor ve beklerken hiçbir şey görünmüyordu. Tanılama (lead izniyle, gerçek hesaplarla, bağlamsız kısa mesaj): iki CLI de 5 sn'de yanıt veriyor; Claude her çağrıda 81 araç ve kullanıcının 9 MCP sunucusuyla açılıyordu.
+
+- **Claude Code:** `claude --print --output-format stream-json --verbose --tools Read,Glob,Grep --strict-mcp-config [--model …] (--session-id | --resume)`. `--permission-mode plan` kalktı: plan kipi modeli uzun bir araştırmaya ve sonunda onaylanamayan `ExitPlanMode`'a yönlendiriyordu. Salt okunurluk artık araç kümesinden gelir: yalnızca okuma ve arama araçları var, yazma ya da komut aracı yok; kullanıcının MCP sunucuları yüklenmez.
+- **Codex:** komut aynı (`codex exec --json --sandbox read-only …`).
+- **İlerleme:** iki CLI de olayları satır satır yazar; Kovan çıktıyı akarken okur ve bekleme satırında geçen süreyle CLI'nin o an ne yaptığını gösterir ("Düşünüyor", "Okuyor: dosya", "Arıyor: desen", "Komut: …", "Yanıtı yazıyor"). Olaylardan yalnızca aracın adı ve hedefi okunur; içerik saklanmaz.
+- **Modeller:** adaptör CLI'nin kendi model listesini verebilir (`modelListPlan(profile:)`, `models(fromListing:)`). Codex: `codex debug models` — görünür (`visibility: list`) modeller, CLI'nin sırasıyla. Asistanın model menüsü hesap başına bu listeyi (bellekte) kullanır; alınamazsa katalog. Paketlenmiş katalogdaki OpenAI listesi de güncellendi.
+- **Bağlam:** son 1000 satır, en çok 50 000 karakter (önceden 2000 / 100 000).

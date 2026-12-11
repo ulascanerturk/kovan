@@ -117,7 +117,8 @@ struct CodexNormalizerTests {
 
     @Test("session start carries the CLI session, the model and the source")
     func sessionStart() throws {
-        let known = ModelRef(id: "gpt-5", displayName: "GPT-5", provider: .openai)
+        // The fixture's model is no longer in the catalog: it keeps the name the CLI gave.
+        let known = ModelRef(id: "gpt-5", displayName: "gpt-5", provider: .openai)
         #expect(
             adapter.normalize(try codexFixture("SessionStart"))
                 == [.sessionStarted(agentSessionID: "019a-codex-session", model: known, source: .startup)])
@@ -457,6 +458,43 @@ struct CodexAssistantTests {
                 == AssistantReply(text: "stream disconnected", isError: true))
         #expect(adapter.assistantReply(from: Data("Reading prompt from stdin...\nnot json\n".utf8)) == nil)
         #expect(adapter.assistantReply(from: Data()) == nil)
+    }
+
+    @Test("items say what the turn is doing: reasoning, a command, the answer")
+    func progress() {
+        func line(_ type: String, _ item: String) -> Data { Data(#"{"type":"\#(type)","item":\#(item)}"#.utf8) }
+        #expect(adapter.assistantProgress(fromLine: line("item.started", #"{"type":"reasoning"}"#)) == .thinking)
+        #expect(
+            adapter.assistantProgress(
+                fromLine: line("item.started", #"{"type":"command_execution","command":"ls -la"}"#))
+                == .running("ls -la"))
+        #expect(
+            adapter.assistantProgress(fromLine: line("item.completed", #"{"type":"agent_message","text":"x"}"#))
+                == .answering)
+        #expect(adapter.assistantProgress(fromLine: Data(#"{"type":"turn.started"}"#.utf8)) == nil)
+    }
+
+    @Test("the CLI lists its models: visible ones in its order, hidden ones left out")
+    func models() throws {
+        let plan = try #require(try adapter.modelListPlan(profile: profile))
+        #expect(plan.command == ["codex", "debug", "models"])
+        #expect(plan.environment["CODEX_HOME"] == "/tmp/kovan-tests/codex-team")
+        let listing = Data(
+            """
+            {"models":[
+              {"slug":"gpt-hidden","display_name":"Hidden","visibility":"hide","priority":1},
+              {"slug":"gpt-b","display_name":"GPT B","visibility":"list","priority":3,"context_window":272000},
+              {"slug":"gpt-a","display_name":"GPT A","visibility":"list","priority":2,"context_window":500000},
+              {"slug":"gpt-c","visibility":"list","priority":4}
+            ]}
+            """.utf8)
+        #expect(
+            adapter.models(fromListing: listing) == [
+                CatalogModel(id: "gpt-a", display: "GPT A", short: "GPT A", contextWindow: 500_000),
+                CatalogModel(id: "gpt-b", display: "GPT B", short: "GPT B", contextWindow: 272_000),
+                CatalogModel(id: "gpt-c", display: "gpt-c", short: "gpt-c"),
+            ])
+        #expect(adapter.models(fromListing: Data("error: not logged in".utf8)).isEmpty)
     }
 
     @Test("a Claude profile is refused")

@@ -201,7 +201,7 @@ struct ClaudeAssistantTests {
         provider: .anthropic, agent: .claudeCode, configDirectory: URL(fileURLWithPath: "/tmp/kovan-tests/.claude-work")
     )
 
-    @Test("the first turn opens a conversation of its own; it reads, plans and prints one JSON result")
+    @Test("the first turn opens a conversation of its own: read-only tools, no MCP servers, events as JSON Lines")
     func firstTurn() throws {
         let plan = try #require(
             try adapter.assistantPlan(
@@ -210,8 +210,9 @@ struct ClaudeAssistantTests {
 
         #expect(
             plan.command == [
-                "claude", "--print", "--output-format", "json", "--permission-mode", "plan", "--model",
-                "claude-opus-5-5", "--session-id", "11111111-2222-3333-4444-555555555555",
+                "claude", "--print", "--output-format", "stream-json", "--verbose", "--tools", "Read,Glob,Grep",
+                "--strict-mcp-config", "--model", "claude-opus-5-5", "--session-id",
+                "11111111-2222-3333-4444-555555555555",
             ])
         #expect(plan.environment["CLAUDE_CONFIG_DIR"] == "/tmp/kovan-tests/.claude-work")
         #expect(plan.removedEnvironment.contains("ANTHROPIC_API_KEY"))
@@ -236,6 +237,41 @@ struct ClaudeAssistantTests {
         let array = Data(
             #"[{"type":"system"},{"type":"assistant"},{"type":"result","result":"Tamam","session_id":"s-2"}]"#.utf8)
         #expect(adapter.assistantReply(from: array) == AssistantReply(text: "Tamam", conversationID: "s-2"))
+    }
+
+    @Test("the answer is the result event at the end of the JSON Lines stream")
+    func streamReply() {
+        let output = Data(
+            """
+            {"type":"system","subtype":"init","session_id":"s-4","model":"claude-opus-5-5"}
+            {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"a"}}]}}
+            {"type":"assistant","message":{"content":[{"type":"text","text":"Merhaba"}]}}
+            {"type":"result","subtype":"success","is_error":false,"result":"Merhaba","session_id":"s-4"}
+            """.utf8)
+        #expect(adapter.assistantReply(from: output) == AssistantReply(text: "Merhaba", conversationID: "s-4"))
+        let unfinished = Data(#"{"type":"system","subtype":"init","session_id":"s-5"}"#.utf8 + [10])
+        #expect(adapter.assistantReply(from: unfinished) == nil, "events without a result are no answer")
+    }
+
+    @Test("each assistant event says what the turn is doing: thinking, reading, searching, a tool, the answer")
+    func progress() {
+        func line(_ block: String) -> Data {
+            Data(#"{"type":"assistant","message":{"content":[\#(block)]}}"#.utf8)
+        }
+        #expect(adapter.assistantProgress(fromLine: line(#"{"type":"thinking","thinking":"…"}"#)) == .thinking)
+        #expect(
+            adapter.assistantProgress(
+                fromLine: line(#"{"type":"tool_use","name":"Read","input":{"file_path":"/p/a.swift"}}"#))
+                == .reading("/p/a.swift"))
+        #expect(
+            adapter.assistantProgress(fromLine: line(#"{"type":"tool_use","name":"Grep","input":{"pattern":"TODO"}}"#))
+                == .searching("TODO"))
+        #expect(
+            adapter.assistantProgress(fromLine: line(#"{"type":"tool_use","name":"Task","input":{}}"#)) == .tool("Task")
+        )
+        #expect(adapter.assistantProgress(fromLine: line(#"{"type":"text","text":"Mer"}"#)) == .answering)
+        #expect(adapter.assistantProgress(fromLine: Data(#"{"type":"result","result":"x"}"#.utf8)) == nil)
+        #expect(adapter.assistantProgress(fromLine: Data("not json".utf8)) == nil)
     }
 
     @Test("a failed turn is an error with the CLI's message; plain text is taken as it is; nothing is nothing")

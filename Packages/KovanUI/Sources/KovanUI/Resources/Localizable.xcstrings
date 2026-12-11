@@ -1540,13 +1540,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When on, each message also carries the tab in front: the terminal's last 2,000 lines (scrollback included) or the open document. It goes to the account's provider through its CLI; key and token shapes are masked first, but other secrets on screen are not. Click to turn it off."
+            "value" : "When on, each message also carries the tab in front: the terminal's last 1,000 lines (scrollback included) or the open document. It goes to the account's provider through its CLI; key and token shapes are masked first, but other secrets on screen are not. Click to turn it off."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açıkken her mesaj öndeki sekmeyi de taşır: terminalin son 2.000 satırı (kaydırma geçmişi dahil) ya da açık belge. Hesabın CLI'si üzerinden sağlayıcısına gider; anahtar ve jeton biçimleri önce maskelenir, ekrandaki başka gizli bilgiler maskelenmez. Kapatmak için tıkla."
+            "value" : "Açıkken her mesaj öndeki sekmeyi de taşır: terminalin son 1.000 satırı (kaydırma geçmişi dahil) ya da açık belge. Hesabın CLI'si üzerinden sağlayıcısına gider; anahtar ve jeton biçimleri önce maskelenir, ekrandaki başka gizli bilgiler maskelenmez. Kapatmak için tıkla."
           }
         }
       }
@@ -1666,6 +1666,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Burası demo çalışma alanı: asistan burada hazır bir metinle yanıt verir. Gerçek bir hesapla o hesabın CLI'si yanıtlar."
+          }
+        }
+      }
+    },
+    "assistant.elapsed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d s"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d sn"
           }
         }
       }
@@ -1802,6 +1819,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asistana sor…"
+          }
+        }
+      }
+    },
+    "assistant.progress.answering" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing the answer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtı yazıyor"
+          }
+        }
+      }
+    },
+    "assistant.progress.reading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuyor: %@"
+          }
+        }
+      }
+    },
+    "assistant.progress.running" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut: %@"
+          }
+        }
+      }
+    },
+    "assistant.progress.searching" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arıyor: %@"
+          }
+        }
+      }
+    },
+    "assistant.progress.thinking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşünüyor"
+          }
+        }
+      }
+    },
+    "assistant.progress.tool" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araç: %@"
           }
         }
       }

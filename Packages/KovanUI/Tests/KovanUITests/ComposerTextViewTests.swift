@@ -1,4 +1,6 @@
 import AppKit
+import KovanCore
+import SwiftUI
 import Testing
 
 @testable import KovanUI
@@ -58,5 +60,47 @@ struct ComposerTextViewTests {
         #expect(!scrollView.textView.isAutomaticTextReplacementEnabled)
         #expect(!scrollView.textView.isAutomaticSpellingCorrectionEnabled)
         #expect(scrollView.textView.enabledTextCheckingTypes == 0)
+    }
+
+    @Test("in the assistant panel a long wrapped message grows the field, then keeps the insertion point in view")
+    func wrappedTextStaysVisible() async throws {
+        let fixture = StoreFixture()
+        let model = fixture.model
+        model.assistantService = FakeAssistantService()
+        let profile = AccountProfile(
+            id: AccountID(), displayName: "W", badgeLetter: "W", colorToken: "teal", provider: .anthropic,
+            agent: .claudeCode)
+        model.accounts.save(profile)
+        model.selectAssistantAccount(profile.id)
+        let host = NSHostingView(rootView: AssistantPanelView().environment(model).frame(width: 300, height: 700))
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 700), styleMask: [.titled], backing: .buffered,
+            defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        let scroll = try #require(Self.composer(in: host))
+        window.makeFirstResponder(scroll.textView)
+
+        var heights: [CGFloat] = []
+        for round in 0..<12 {
+            for word in 0..<6 {
+                scroll.textView.insertText("kelime\(round)-\(word) ", replacementRange: scroll.textView.selectedRange())
+            }
+            try await Task.sleep(for: .milliseconds(40))
+            host.layoutSubtreeIfNeeded()
+            heights.append(scroll.frame.height)
+        }
+        #expect(heights[1] > heights[0], "the field grows with a wrapped line")
+        #expect(heights.last == heights.max(), "and stops at its largest height")
+        let caret = try #require(scroll.textView.layoutManager).boundingRect(
+            forGlyphRange: NSRange(location: max(0, scroll.textView.string.utf16.count - 1), length: 1),
+            in: try #require(scroll.textView.textContainer))
+        #expect(scroll.contentView.bounds.maxY >= caret.maxY - 1, "the end of the text is in view")
+        #expect(scroll.contentView.bounds.origin.y > 0, "the field scrolled")
+    }
+
+    private static func composer(in view: NSView) -> ComposerScrollView? {
+        if let scroll = view as? ComposerScrollView { return scroll }
+        return view.subviews.lazy.compactMap { composer(in: $0) }.first
     }
 }

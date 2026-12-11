@@ -237,7 +237,10 @@ public enum DemoWorkspace {
 struct DemoAssistantService: AssistantServicing {
     func supports(_ agent: AgentKind) -> Bool { agent == .claudeCode }
 
-    func send(_ request: AssistantRequest) async -> AssistantOutcome {
+    func send(_ request: AssistantRequest, progress: @escaping @Sendable (AssistantProgress) -> Void) async
+        -> AssistantOutcome
+    {
+        progress(.thinking)
         try? await Task.sleep(for: .milliseconds(600))
         return .reply(AssistantReply(text: Strings.text("assistant.demoReply")))
     }

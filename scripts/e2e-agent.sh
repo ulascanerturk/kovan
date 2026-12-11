@@ -14,7 +14,7 @@
 #   6. an existing Claude account (`~/.claude-<name>` in the temporary home) linked by its short code: the
 #      session runs for that account without inheriting API keys or endpoints, and the account's own
 #      hooks and status line survive the installation.
-#   7. the side assistant: two messages run the account's CLI in print mode — read-only, the message on
+#   7. the side assistant: two messages run the account's CLI in print mode — read-only tools, the message on
 #      standard input, a conversation of its own that the second message resumes, no link to the hooks.
 #   8. recording hook fixtures: scripts/hook-recorder.sh in place of kovan-hook records what a stand-in CLI
 #      sends, scripts/scrub-hook-fixtures.py leaves no home path, login name, e-mail address or prompt in
@@ -273,8 +273,8 @@ run_app "$SEVEN" PATH="$SEVEN/bin:/usr/bin:/bin:/usr/sbin:/sbin" KOVAN_AUTOSTART
 
 TURNS="$SEVEN/data/profiles/test/claude"
 expect "two messages, two runs of the CLI" "$(ls "$TURNS" 2>/dev/null | grep -c '^assistant-turn-')" "2"
-expect "print mode, one JSON result, read-only" \
-  "$(grep -c -- '--print --output-format json --permission-mode plan' "$TURNS/assistant-turn-1" 2>/dev/null || true)" "1"
+expect "print mode, events as JSON Lines, read-only tools, no MCP servers" \
+  "$(grep -c -- '--print --output-format stream-json --verbose --tools Read,Glob,Grep --strict-mcp-config' "$TURNS/assistant-turn-1" 2>/dev/null || true)" "1"
 expect "the first message opens a conversation of its own" "$(grep -c -- '--session-id ' "$TURNS/assistant-turn-1" 2>/dev/null || true)" "1"
 expect "the message travels on standard input" "$(grep '^stdin=' "$TURNS/assistant-turn-1" 2>/dev/null)" "stdin=ilk soru"
 expect "the message is not on the command line" "$(grep '^args=' "$TURNS/assistant-turn-1" 2>/dev/null | grep -c 'ilk soru' || true)" "0"

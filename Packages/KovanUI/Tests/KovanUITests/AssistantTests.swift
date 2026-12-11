@@ -13,6 +13,9 @@ final class FakeAssistantService: AssistantServicing {
         var outcomes: [AssistantOutcome] = []
         var waiters: [CheckedContinuation<Void, Never>] = []
         var holds = false
+        var steps: [AssistantProgress] = []
+        var models: [AgentKind: [CatalogModel]] = [:]
+        var modelRequests = 0
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -22,6 +25,21 @@ final class FakeAssistantService: AssistantServicing {
     /// The answers to give, in order; after them a plain "ok".
     func queue(_ outcomes: AssistantOutcome...) {
         state.withLock { $0.outcomes.append(contentsOf: outcomes) }
+    }
+
+    /// What every turn reports while it works.
+    func report(_ steps: AssistantProgress...) { state.withLock { $0.steps = steps } }
+
+    /// The models the CLI of an agent lists.
+    func list(_ models: [CatalogModel], for agent: AgentKind) { state.withLock { $0.models[agent] = models } }
+
+    var modelRequests: Int { state.withLock { $0.modelRequests } }
+
+    func models(for profile: AccountProfile) async -> [CatalogModel]? {
+        state.withLock { state in
+            state.modelRequests += 1
+            return state.models[profile.agent]
+        }
     }
 
     /// Makes every answer wait until ``release()``.
@@ -38,11 +56,14 @@ final class FakeAssistantService: AssistantServicing {
 
     func supports(_ agent: AgentKind) -> Bool { agent == .claudeCode }
 
-    func send(_ request: AssistantRequest) async -> AssistantOutcome {
-        let holds = state.withLock { state in
+    func send(_ request: AssistantRequest, progress: @escaping @Sendable (AssistantProgress) -> Void) async
+        -> AssistantOutcome
+    {
+        let (holds, steps) = state.withLock { state in
             state.requests.append(request)
-            return state.holds
+            return (state.holds, state.steps)
         }
+        for step in steps { progress(step) }
         if holds {
             await withCheckedContinuation { continuation in
                 let resumeNow = state.withLock { state in
@@ -183,7 +204,7 @@ struct AssistantTests {
     @Test("with context on, the terminal in front is read, scrollback included; off, nothing is sent along")
     func terminalContext() async throws {
         model.selectAssistantAccount(profile().id)
-        let lines = (1...2500).map { "satır \($0)" }
+        let lines = (1...1500).map { "satır \($0)" }
         let id = try await shell(buffer: lines)
         model.sessions.sessions[id]?.meta.title = "derleme"
 
@@ -192,8 +213,8 @@ struct AssistantTests {
         #expect(context.kind == .terminal)
         #expect(context.title == "derleme")
         #expect(context.location == home.path)
-        #expect(context.text.hasPrefix("satır 501\n"), "the last 2000 lines")
-        #expect(context.text.hasSuffix("satır 2500"))
+        #expect(context.text.hasPrefix("satır 501\n"), "the last 1000 lines")
+        #expect(context.text.hasSuffix("satır 1500"))
         #expect(model.assistant.messages.first?.contextLabel == "derleme")
 
         model.assistantIncludesContext = false
@@ -365,6 +386,49 @@ struct AssistantTests {
 
         #expect(service.requests[1].turn.isFirst)
         #expect(service.requests[1].turn.conversationID != "cli-1")
+    }
+
+    @Test("the CLI's own model list replaces the catalog for its account, asked once; the catalog stays without one")
+    func cliModels() async throws {
+        let listed = [
+            CatalogModel(id: "gpt-6.2-sol", display: "GPT-6.2-Sol", short: "GPT-6.2-Sol"),
+            CatalogModel(id: "gpt-6-luna", display: "GPT-6-Luna", short: "GPT-6-Luna"),
+        ]
+        service.list(listed, for: .claudeCode)
+        let work = profile()
+        model.selectAssistantAccount(work.id)
+        #expect(await eventually { model.assistantModelLists[work.id] != nil })
+        #expect(model.assistantModels(for: work) == listed)
+        model.loadAssistantModels()
+        #expect(service.modelRequests == 1, "asked once per account")
+
+        model.selectAssistantModel("gpt-6-luna")
+        #expect(model.assistantModel == ModelRef(id: "gpt-6-luna", displayName: "GPT-6-Luna", provider: .anthropic))
+
+        service.list([], for: .claudeCode)
+        let other = profile("Diğer")
+        model.selectAssistantAccount(other.id)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(model.assistantModels(for: other).map(\.id) == ["claude-opus-5-5", "claude-sonnet-5-5"])
+    }
+
+    @Test("while the answer is awaited the transcript knows since when and what the CLI is doing")
+    func progress() async throws {
+        model.selectAssistantAccount(profile().id)
+        service.report(.thinking, .reading("/p/README.md"))
+        service.hold()
+        model.assistant.draft = "ne var?"
+        let task = try #require(model.sendToAssistant())
+        #expect(model.assistant.busySince != nil)
+        #expect(await eventually { model.assistant.progress == .reading("/p/README.md") })
+        #expect(
+            AssistantPanelView.describe(.reading("/p/README.md"))
+                == Strings.format("assistant.progress.reading", "README.md"))
+
+        service.release()
+        await task.value
+        #expect(model.assistant.progress == nil)
+        #expect(model.assistant.busySince == nil)
     }
 
     @Test("the assistant's choices survive a relaunch")

@@ -24,6 +24,8 @@ struct AssistantPanelView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // The chosen account's CLI is asked for its models once.
+        .task(id: model.assistantAccountID) { model.loadAssistantModels() }
     }
 
     // MARK: Header
@@ -219,9 +221,16 @@ struct AssistantPanelView: View {
     }
 
     private var busyRow: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             ProgressView().controlSize(.small)
-            Text(kv: "assistant.busy").font(KovanFont.interface(11.5)).foregroundStyle(KovanColor.inkSecondary)
+            // The elapsed time and what the CLI says it is doing: a long answer is visibly at work.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(verbatim: busyLine(at: context.date))
+                    .font(KovanFont.interface(11.5))
+                    .foregroundStyle(KovanColor.inkSecondary)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+            }
             Spacer(minLength: 4)
             Button {
                 model.cancelAssistant()
@@ -231,6 +240,28 @@ struct AssistantPanelView: View {
             .buttonStyle(.plain)
             .kovanPointerCursor()
             .foregroundStyle(KovanColor.inkSecondary)
+        }
+    }
+
+    private func busyLine(at date: Date) -> String {
+        var line = Strings.text("assistant.busy")
+        if let since = model.assistant.busySince {
+            line += " " + Strings.format("assistant.elapsed", max(0, Int(date.timeIntervalSince(since))))
+        }
+        if let step = model.assistant.progress { line += " · " + Self.describe(step) }
+        return line
+    }
+
+    /// A short line for a step of the CLI; paths are shortened to the file's name.
+    static func describe(_ step: AssistantProgress) -> String {
+        func name(_ path: String) -> String { URL(fileURLWithPath: path).lastPathComponent }
+        switch step {
+        case .thinking: return Strings.text("assistant.progress.thinking")
+        case .reading(let path): return Strings.format("assistant.progress.reading", name(path))
+        case .searching(let pattern): return Strings.format("assistant.progress.searching", pattern)
+        case .running(let command): return Strings.format("assistant.progress.running", command)
+        case .tool(let tool): return Strings.format("assistant.progress.tool", tool)
+        case .answering: return Strings.text("assistant.progress.answering")
         }
     }
 
@@ -246,6 +277,7 @@ struct AssistantPanelView: View {
                 ComposerTextView(
                     text: Binding(get: { conversation.draft }, set: { conversation.draft = $0 }),
                     isEnabled: true,
+                    maxLines: KovanMetrics.assistantInputMaxLines,
                     onSend: { model.sendToAssistant() },
                     onEscape: { focusFrontTab() }
                 )

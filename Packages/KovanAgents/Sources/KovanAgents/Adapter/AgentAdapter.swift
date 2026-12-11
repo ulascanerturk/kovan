@@ -56,6 +56,17 @@ public protocol AgentAdapter: Sendable {
     /// Reads what the CLI printed for a side-assistant turn. Nil when nothing usable was printed.
     func assistantReply(from output: Data) -> AssistantReply?
 
+    /// What one line the CLI printed during a side-assistant turn says it is doing, or nil. Only the
+    /// kind of step and its target (a file, a pattern, a command) are read.
+    func assistantProgress(fromLine line: Data) -> AssistantProgress?
+
+    /// The plan of a run that prints the models the CLI offers to this account, or nil when the CLI has
+    /// no such listing.
+    func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan?
+
+    /// The models in what that run printed, in the CLI's order; empty when nothing usable was printed.
+    func models(fromListing output: Data) -> [CatalogModel]
+
     /// The CLI's own session transcript (JSON Lines) a hook payload points at, or nil (sdd 14.4).
     func transcriptPath(in raw: RawHookEvent) -> URL?
 
@@ -76,6 +87,15 @@ extension AgentAdapter {
 
     /// By default nothing is read.
     public func assistantReply(from output: Data) -> AssistantReply? { nil }
+
+    /// By default nothing is read.
+    public func assistantProgress(fromLine line: Data) -> AssistantProgress? { nil }
+
+    /// By default the CLI lists no models; the bundled catalog is used.
+    public func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan? { nil }
+
+    /// By default nothing is read.
+    public func models(fromListing output: Data) -> [CatalogModel] { [] }
 
     /// By default the CLI has no transcript Kovan reads.
     public func transcriptPath(in raw: RawHookEvent) -> URL? { nil }
@@ -114,6 +134,22 @@ public struct AssistantReply: Sendable, Equatable {
         self.conversationID = conversationID
         self.isError = isError
     }
+}
+
+/// What a side-assistant turn is doing while the answer is awaited.
+public enum AssistantProgress: Sendable, Equatable {
+    /// The model is thinking.
+    case thinking
+    /// It reads a file; the path as the CLI gave it.
+    case reading(String)
+    /// It searches; the pattern.
+    case searching(String)
+    /// It runs a command (read-only); the command line.
+    case running(String)
+    /// It uses another tool; the tool's name.
+    case tool(String)
+    /// It writes the answer.
+    case answering
 }
 
 /// How to start an agent CLI.

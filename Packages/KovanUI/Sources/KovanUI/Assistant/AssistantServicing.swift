@@ -18,9 +18,9 @@ public struct AssistantContext: Sendable, Equatable {
     }
 
     /// The most lines of a terminal that are read.
-    public static let maxLines = 2000
+    public static let maxLines = 1000
     /// The most characters sent; a longer text loses its beginning.
-    public static let maxCharacters = 100_000
+    public static let maxCharacters = 50_000
 
     /// What kind of tab it is.
     public var kind: Kind
@@ -90,6 +90,16 @@ public enum AssistantOutcome: Sendable, Equatable {
 public protocol AssistantServicing: Sendable {
     /// Whether the agent's CLI has a mode the assistant can use.
     func supports(_ agent: AgentKind) -> Bool
-    /// Sends one message and waits for the answer. Cancelling the task ends the CLI run.
-    func send(_ request: AssistantRequest) async -> AssistantOutcome
+    /// Sends one message and waits for the answer, reporting what the CLI is doing on the way.
+    /// Cancelling the task ends the CLI run.
+    func send(_ request: AssistantRequest, progress: @escaping @Sendable (AssistantProgress) -> Void) async
+        -> AssistantOutcome
+    /// The models the account's CLI offers, from the CLI itself; nil when it has no listing or the
+    /// listing failed (the bundled catalog is used then).
+    func models(for profile: AccountProfile) async -> [CatalogModel]?
+}
+
+extension AssistantServicing {
+    /// By default the CLI lists no models.
+    public func models(for profile: AccountProfile) async -> [CatalogModel]? { nil }
 }

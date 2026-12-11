@@ -1,4 +1,5 @@
 import Foundation
+import KovanAgents
 import Observation
 
 /// The side assistant's conversation: what was asked and answered, kept in memory only.
@@ -47,6 +48,10 @@ public final class AssistantConversation {
     public var draft = ""
     /// Whether an answer is being waited for.
     public internal(set) var isBusy = false
+    /// What the CLI said it is doing last while the answer is awaited.
+    public internal(set) var progress: AssistantProgress?
+    /// When the awaited message was sent.
+    public internal(set) var busySince: Date?
 
     /// The CLI conversation the next message belongs to.
     @ObservationIgnored var conversationID = AssistantConversation.newConversationID()
@@ -74,9 +79,16 @@ public final class AssistantConversation {
     func startNewCLIConversation() {
         task?.cancel()
         task = nil
-        isBusy = false
+        finishWaiting()
         hasStarted = false
         workingDirectory = nil
         conversationID = Self.newConversationID()
+    }
+
+    /// The answer came, failed or was stopped: nothing is awaited any more.
+    func finishWaiting() {
+        isBusy = false
+        progress = nil
+        busySince = nil
     }
 }

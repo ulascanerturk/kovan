@@ -91,7 +91,7 @@ struct TranscriptTests {
         let transcript = lines(
             """
             {"timestamp":"2026-12-09T05:00:00Z","type":"session_meta","payload":{"id":"s","cwd":"/tmp"}}
-            {"timestamp":"2026-12-09T05:00:01Z","type":"turn_context","payload":{"cwd":"/tmp","model":"gpt-5","approval_policy":"on-request"}}
+            {"timestamp":"2026-12-09T05:00:01Z","type":"turn_context","payload":{"cwd":"/tmp","model":"gpt-6.2-sol","approval_policy":"on-request"}}
             {"timestamp":"2026-12-09T05:00:02Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":null}}
             {"timestamp":"2026-12-09T05:00:03Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":90000,"cached_input_tokens":80000,"output_tokens":2000,"reasoning_output_tokens":500,"total_tokens":92000},"last_token_usage":{"input_tokens":30000,"cached_input_tokens":28000,"output_tokens":800,"reasoning_output_tokens":100,"total_tokens":30800},"model_context_window":272000}}}
             """)
@@ -100,7 +100,7 @@ struct TranscriptTests {
             Issue.record("unexpected events \(events)")
             return
         }
-        #expect(model.id == "gpt-5" && model.displayName == "GPT-5")
+        #expect(model.id == "gpt-6.2-sol" && model.displayName == "GPT-6.2-Sol")
         #expect(usage.usedTokens == 30_800)
         #expect(usage.windowTokens == 272_000)
     }

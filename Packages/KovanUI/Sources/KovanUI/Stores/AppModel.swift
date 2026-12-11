@@ -45,6 +45,10 @@ public final class AppModel {
     public internal(set) var assistantModelID: String? { didSet { layout.scheduleSave() } }
     /// Whether each message to the assistant carries the content of the tab in front.
     public var assistantIncludesContext = true { didSet { layout.scheduleSave() } }
+    /// The models each account's CLI listed for the assistant, in memory for this launch.
+    public internal(set) var assistantModelLists: [AccountID: [CatalogModel]] = [:]
+    /// Accounts whose model listing is under way.
+    @ObservationIgnored var assistantModelsLoading: Set<AccountID> = []
     /// Opens the settings of a terminal (the gear of the pane header); set by the window controller.
     @ObservationIgnored public var onOpenTerminalSettings: (@MainActor (SessionID) -> Void)?
     /// Asks the user before a session with work in progress is closed; set by the app. Without it

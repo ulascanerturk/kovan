@@ -49,25 +49,37 @@ public struct ClaudeCodeAdapter: AgentAdapter {
     /// Claude Code's print mode serves the side assistant.
     public var hasAssistantMode: Bool { true }
 
-    /// One turn of the side assistant: print mode, a single JSON result, read-only.
+    /// The tools the side assistant has: reading and searching only, so it cannot change a file or run
+    /// a command.
+    public static let assistantTools = "Read,Glob,Grep"
+
+    /// One turn of the side assistant: print mode, events as JSON Lines, read-only.
     ///
-    /// `--permission-mode plan` keeps the assistant from changing files or running commands: it works
-    /// next to the agent in the terminal, on the same directory, with nobody to approve its actions.
+    /// Read-only comes from the tool set — reading and searching, nothing that writes or runs — and the
+    /// user's MCP servers are not loaded (`--strict-mcp-config`): the assistant works next to the agent
+    /// in the terminal, on the same directory, with nobody to approve its actions. Plan mode is not used:
+    /// it steered the model into long research ending in a plan nobody could approve.
     public func assistantPlan(profile: AccountProfile, model: ModelRef?, turn: AssistantTurn) throws -> AgentLaunchPlan?
     {
-        var command = [Self.command, "--print", "--output-format", "json", "--permission-mode", "plan"]
+        var command = [
+            Self.command, "--print", "--output-format", "stream-json", "--verbose", "--tools", Self.assistantTools,
+            "--strict-mcp-config",
+        ]
         if let model { command += ["--model", model.id] }
         command += [turn.isFirst ? "--session-id" : "--resume", turn.conversationID]
         return try plan(for: profile, command: command)
     }
 
-    /// The CLI's single JSON result: `{"type":"result","result":"…","session_id":"…","is_error":false}`
-    /// (an array of messages ending in that object is read too). Anything else that was printed is
-    /// taken as the answer text as it is.
+    /// The CLI's result event: `{"type":"result","result":"…","session_id":"…","is_error":false}` — the last
+    /// one of the JSON Lines events, or the single JSON value of `--output-format json` (an array of
+    /// messages ending in it is read too). Anything else that was printed is taken as the answer text.
     public func assistantReply(from output: Data) -> AssistantReply? {
-        let parsed = try? JSONSerialization.jsonObject(with: output)
+        let lines = output.split(separator: UInt8(ascii: "\n"))
+        let events = lines.compactMap { try? JSONSerialization.jsonObject(with: Data($0)) as? [String: Any] }
+        let parsed = events.isEmpty ? try? JSONSerialization.jsonObject(with: output) : nil
         let result =
-            (parsed as? [String: Any])
+            events.last { $0["type"] as? String == "result" }
+            ?? (parsed as? [String: Any])
             ?? (parsed as? [[String: Any]])?.last { $0["type"] as? String == "result" }
         if let result {
             let text = (result["result"] as? String) ?? (result["error"] as? String) ?? ""
@@ -75,8 +87,30 @@ public struct ClaudeCodeAdapter: AgentAdapter {
             guard !text.isEmpty || isError else { return nil }
             return AssistantReply(text: text, conversationID: result["session_id"] as? String, isError: isError)
         }
+        guard events.isEmpty else { return nil }
         let text = (String(bytes: output, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : AssistantReply(text: text)
+    }
+
+    /// The last block of an `assistant` event: thinking, a tool call (its name and target) or text.
+    public func assistantProgress(fromLine line: Data) -> AssistantProgress? {
+        guard let event = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+            event["type"] as? String == "assistant",
+            let block = ((event["message"] as? [String: Any])?["content"] as? [[String: Any]])?.last
+        else { return nil }
+        switch block["type"] as? String {
+        case "thinking", "redacted_thinking": return .thinking
+        case "text": return .answering
+        case "tool_use":
+            let name = block["name"] as? String ?? ""
+            let input = block["input"] as? [String: Any] ?? [:]
+            switch name {
+            case "Read": return .reading(input["file_path"] as? String ?? "")
+            case "Glob", "Grep": return .searching(input["pattern"] as? String ?? "")
+            default: return .tool(name)
+            }
+        default: return nil
+        }
     }
 
     /// The command with the profile's account around it: its configuration directory, its own
