@@ -15,6 +15,8 @@ public struct AssistantContext: Sendable, Equatable {
         case remoteTerminal = "ssh-terminal"
         /// A file open in an editor tab.
         case document
+        /// The changes of a session's working tree (design §15.10).
+        case changes
     }
 
     /// The most lines of a terminal that are read.

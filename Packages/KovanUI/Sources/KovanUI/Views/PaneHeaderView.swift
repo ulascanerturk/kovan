@@ -95,6 +95,21 @@ struct PaneHeaderView: View {
                 .accessibilityValue(account?.displayName ?? Strings.text("session.noAccount"))
             }
 
+            // The changes of this terminal's working tree, in a pane beside it (⌥⌘G).
+            if density < .minimal {
+                let showsChanges = model.isChangesVisible(session.id)
+                Button {
+                    if model.frontTab != .session(session.id), !showsChanges { model.sessions.focus(session.id) }
+                    if showsChanges { model.changes.close(session.id) } else { model.toggleChanges() }
+                } label: {
+                    IconView(.gitBranch)
+                }
+                .buttonStyle(KovanIconButtonStyle(kind: .secondary, size: .lg, isOn: showsChanges))
+                .help(Text(verbatim: Strings.text("pane.changes") + " (⌥⌘G)"))
+                .accessibilityLabel(Text(kv: "pane.changes"))
+                .accessibilityAddTraits(showsChanges ? [.isSelected] : [])
+            }
+
             // The gear opens the settings of this terminal: its name, icon and group.
             Button {
                 model.onOpenTerminalSettings?(session.id)

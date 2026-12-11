@@ -221,11 +221,20 @@ public final class PaletteModel {
         case .closeTab: app.closeActiveSession()
         case .toggleInspector: app.toggleInspector()
         case .toggleSidebar: app.toggleSidebar()
+        case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges: performPaneCommand(command)
+        case .goToTab(let position): app.focusSession(at: position)
+        }
+    }
+
+    /// The commands that arrange the panes of the content area (design §15.4, §15.10).
+    private func performPaneCommand(_ command: PaletteCommand) {
+        switch command {
         case .split(let axis): app.splitPane(axis)
         case .closePane: app.closePane()
         case .togglePaneZoom: app.togglePaneZoom()
         case .nextPane: app.focusAdjacentPane(1)
-        case .goToTab(let position): app.focusSession(at: position)
+        case .toggleChanges: app.toggleChanges()
+        default: break
         }
     }
 

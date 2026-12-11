@@ -16,6 +16,13 @@ public final class AppModel {
     public let accounts: AccountStore
     /// Files open in editor tabs (design §15.9).
     public let editors = EditorStore()
+    /// The changes tabs of the sessions (design §15.10).
+    public let changes = ChangesStore()
+    /// Reads working trees for the changes tabs; set by the app. Nil leaves them without content.
+    public var workingTrees: (any WorkingTreeDiffing)? {
+        get { changes.service }
+        set { changes.service = newValue }
+    }
     /// Whether the inspector (the right panel) is shown.
     public var isInspectorVisible = true { didSet { layout.scheduleSave() } }
     /// Whether the sidebar (the left panel) is shown.
@@ -94,11 +101,32 @@ public final class AppModel {
         sessions.onActiveSessionChanged = { [weak self, weak workspace, weak editors] id in
             workspace?.setActiveSession(id)
             // A terminal that is focused takes the content area from an editor.
-            if id != nil { editors?.deactivate() }
+            if id != nil {
+                editors?.deactivate()
+                self?.changes.deactivate()
+            }
             self?.syncPanes()
         }
         // The terminal behind an editor goes to the background, unless it is a pane beside it.
-        editors.onActivate = { [weak self] _ in self?.syncPanes() }
+        editors.onActivate = { [weak self] _ in
+            self?.changes.deactivate()
+            self?.syncPanes()
+        }
+        // A changes tab in front takes the place of an editor in front, and the other way round.
+        changes.onActivate = { [weak self] _ in
+            self?.editors.deactivate()
+            self?.syncPanes()
+        }
+        changes.onClosed = { [weak self] _ in self?.panesChanged() }
+        changes.onFrontReleased = { [weak sessions] in
+            if let id = sessions?.activeSessionID { sessions?.focus(id) }
+        }
+        changes.focusSuccessor = { [weak self] session in
+            guard let self, let group = self.sessions.sessions[session]?.meta.groupID else { return false }
+            return self.takeFocusAfterClose(in: group)
+        }
+        changes.directory = { [weak sessions] id in sessions?.sessions[id]?.meta.workingDirectory }
+        sessions.onWorkingTreeMayHaveChanged = { [weak self] id in self?.changesMayBeStale(id) }
         editors.onClosed = { [weak self] _ in self?.panesChanged() }
         sessions.onMembershipChanged = { [weak self] in self?.panesChanged() }
         // The tab in front closed: the pane beside it takes the focus before a tab from outside does.
@@ -213,6 +241,11 @@ public final class AppModel {
         if let editor = editors.activeDocument, let group = workspace.group(editor.groupID) {
             return group
         }
+        if let session = changes.activeID.flatMap({ sessions.sessions[$0] }),
+            let group = workspace.group(session.meta.groupID)
+        {
+            return group
+        }
         if let active = sessions.activeSession, let group = workspace.group(active.meta.groupID) {
             return group
         }
@@ -270,6 +303,10 @@ public final class AppModel {
     public func closeActiveSession() {
         if let editor = editors.activeEditorID {
             editors.requestClose(editor)
+            return
+        }
+        if let session = changes.activeID {
+            changes.close(session)
             return
         }
         guard let id = sessions.activeSessionID else { return }

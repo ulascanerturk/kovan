@@ -39,6 +39,10 @@ public final class SessionRuntime: Identifiable {
     @ObservationIgnored var lastPromptIdentity: RemotePromptIdentity?
     /// The explorer of the inspector for this session (in memory only).
     @ObservationIgnored public let explorer = ExplorerTree()
+    /// The files the agent's tools wrote, as the hook events named them: standardized absolute paths, and
+    /// those with symbolic links resolved. The changes pane attributes files by them (design §15.10).
+    /// In memory only (§18.3): never stored or logged.
+    public internal(set) var writtenFiles: Set<String> = []
     /// Whether a full-screen program (vim, less, htop) owns the alternate screen right now.
     public internal(set) var isAlternateScreenActive = false
     /// Whether the session is shown in the window right now.

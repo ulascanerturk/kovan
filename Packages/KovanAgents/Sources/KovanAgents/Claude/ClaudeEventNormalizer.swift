@@ -72,8 +72,32 @@ enum ClaudeEventNormalizer {
         let fileExtension = path.map { URL(fileURLWithPath: $0).pathExtension.lowercased() }
         return ToolInputSummary(
             commandPrefix: prefix.map { String($0.prefix(80)) },
-            fileExtension: fileExtension.flatMap { $0.isEmpty ? nil : $0 }
+            fileExtension: fileExtension.flatMap { $0.isEmpty ? nil : $0 },
+            writtenPaths: writtenPaths(tool: payload["tool_name"] as? String ?? "", input: input, path: path)
         )
+    }
+
+    /// Tools that write the one file their input names.
+    static let writingTools: Set<String> = ["Edit", "Write", "MultiEdit", "NotebookEdit", "write_file", "replace"]
+
+    /// The files a tool is about to write (design §10.2): the file of a writing tool, or the files a
+    /// patch names. A tool that only reads names none. The paths stay in memory (§18.3).
+    static func writtenPaths(tool: String, input: [String: Any], path: String?) -> [String] {
+        var paths: [String] = []
+        if writingTools.contains(tool), let path {
+            paths = [path]
+        } else if tool == "apply_patch" {
+            // Codex's patch format names each file on a line of its own. From the documentation; no
+            // recorded payload yet — an input of another shape simply names no file.
+            let patch = input["input"] as? String ?? input["patch"] as? String ?? input["command"] as? String ?? ""
+            for line in patch.split(whereSeparator: \.isNewline) {
+                for marker in ["*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: "]
+                where line.hasPrefix(marker) {
+                    paths.append(String(line.dropFirst(marker.count)).trimmingCharacters(in: .whitespaces))
+                }
+            }
+        }
+        return Array(paths.filter { !$0.isEmpty && $0.count <= 4096 }.prefix(100))
     }
 
     /// The card's one-line command: the shell command, the file path, or the tool's first string argument.

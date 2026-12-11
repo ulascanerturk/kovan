@@ -377,6 +377,7 @@ private struct ContextToggle: View {
         guard isOn, let kind else { return .close }
         switch kind {
         case .document: return .docs
+        case .changes: return .gitBranch
         case .agentTerminal, .terminal, .remoteTerminal: return .shell
         }
     }

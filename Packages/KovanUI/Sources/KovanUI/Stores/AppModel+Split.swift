@@ -35,6 +35,8 @@ extension AppModel {
         switch tab {
         case .session(let id): sessions.sessions[id]?.meta.groupID
         case .editor(let id): editors.documents[id]?.groupID
+        // A changes tab lives where its session does.
+        case .changes(let id): changes.panes[id] != nil ? sessions.sessions[id]?.meta.groupID : nil
         }
     }
 
@@ -164,8 +166,10 @@ extension AppModel {
         }
         let onScreen = visibleLayout?.sessionsOnScreen ?? []
         sessions.setShownBeside(onScreen)
-        // With an editor in front, the active terminal is on screen only as a pane beside it.
-        if editors.activeEditorID != nil, let active = sessions.activeSession {
+        refreshVisibleChanges()
+        // With an editor or a changes tab in front, the active terminal is on screen only as a pane
+        // beside it.
+        if isTerminalBehind, let active = sessions.activeSession {
             if onScreen.contains(active.id) {
                 if !active.isVisible { sessions.show(active) }
             } else {
@@ -176,6 +180,8 @@ extension AppModel {
 
     /// A tab closed or changed its group: the panes follow, and a focus nobody took is forgotten.
     func panesChanged() {
+        // A changes tab goes with its session.
+        changes.closeOrphans { sessions.sessions[$0] != nil }
         syncPanes()
         paneFocusAfterClose.removeAll()
     }
@@ -224,7 +230,7 @@ extension AppModel {
     }
 
     /// Splits the pane of `target` and puts `tab` in the new half; a group without a layout gets one.
-    private func addPane(
+    func addPane(
         _ tab: TabRef, beside target: TabRef, axis: SplitAxis, in group: GroupID, focusingNew: Bool = false
     ) {
         var layout = paneLayouts[group] ?? PaneLayout(root: .leaf(target), focused: target)

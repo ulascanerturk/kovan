@@ -74,6 +74,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case togglePaneZoom
     /// Give the focus to the next pane.
     case nextPane
+    /// Show the changes of the active terminal's working tree beside it, or close them (design §15.10).
+    case toggleChanges
     /// Jump to the n-th session in sidebar order (1-based).
     case goToTab(Int)
 }

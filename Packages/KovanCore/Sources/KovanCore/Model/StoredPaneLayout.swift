@@ -8,7 +8,10 @@ public struct StoredPane: Codable, Hashable, Sendable {
     /// The kind of a terminal pane; its identifier is the session's.
     public static let sessionKind = "session"
 
-    /// What the pane shows: ``sessionKind`` today; `changes` and `browser` are reserved.
+    /// The kind of a changes pane (design §15.10); its identifier is its session's.
+    public static let changesKind = "changes"
+
+    /// What the pane shows: ``sessionKind`` or ``changesKind``; `browser` is reserved.
     public var kind: String
     /// The identifier of the content, as its kind defines it.
     public var id: UUID
@@ -24,9 +27,19 @@ public struct StoredPane: Codable, Hashable, Sendable {
         self.init(kind: Self.sessionKind, id: session.raw)
     }
 
+    /// The stored form of the changes pane of a session.
+    public init(changesOf session: SessionID) {
+        self.init(kind: Self.changesKind, id: session.raw)
+    }
+
     /// The session of a terminal pane; nil for every other kind.
     public var sessionID: SessionID? {
         kind == Self.sessionKind ? SessionID(raw: id) : nil
+    }
+
+    /// The session a changes pane belongs to; nil for every other kind.
+    public var changesSessionID: SessionID? {
+        kind == Self.changesKind ? SessionID(raw: id) : nil
     }
 }
 

@@ -19,6 +19,9 @@ struct TabStripView: View {
                         ForEach(model.editors.documents(in: group.id)) { document in
                             EditorTabButton(document: document)
                         }
+                        ForEach(model.sessions.sessions(in: group.id).filter { model.changes.panes[$0.id] != nil }) {
+                            ChangesTabButton(session: $0)
+                        }
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -120,7 +123,7 @@ private struct TabButton: View {
     @State private var hovering = false
 
     var body: some View {
-        let isActive = model.editors.activeEditorID == nil && model.sessions.activeSessionID == session.id
+        let isActive = model.frontTab == .session(session.id)
         let isBeside = !isActive && model.isOnScreen(.session(session.id))
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         Button {
@@ -237,6 +240,53 @@ private struct EditorTabButton: View {
         .buttonStyle(.plain)
         .onHover { hoveringClose = $0 }
         .accessibilityHidden(true)
+    }
+}
+
+/// The changes tab of a session (design §15.10): branch icon, "Değişiklikler · <session>", and a close
+/// button on hover or in front.
+private struct ChangesTabButton: View {
+    @Environment(AppModel.self) private var model
+    let session: SessionRuntime
+    @State private var hovering = false
+    @State private var hoveringClose = false
+
+    var body: some View {
+        let tab = TabRef.changes(session.id)
+        let isActive = model.frontTab == tab
+        let isBeside = !isActive && model.isOnScreen(tab)
+        let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
+        let title = Strings.format("changes.tab.title", session.meta.title)
+        HStack(spacing: KovanSpace.s2) {
+            IconView(.gitBranch, size: 14)
+            Text(verbatim: title).font(KovanFont.interface(12.5)).lineLimit(1)
+            Button {
+                model.changes.close(session.id)
+            } label: {
+                IconView(.close, size: 11)
+                    .opacity(hovering || isActive || hoveringClose ? 1 : 0)
+                    .frame(width: 18, height: 18)
+                    .background(
+                        hoveringClose ? KovanColor.surfaceSelected : .clear, in: RoundedRectangle(cornerRadius: 4))
+            }
+            .buttonStyle(.plain)
+            .onHover { hoveringClose = $0 }
+            .accessibilityHidden(true)
+        }
+        .padding(.leading, KovanSpace.s3)
+        .padding(.trailing, KovanSpace.s2)
+        .frame(height: 33)
+        .frame(maxWidth: 220)
+        .tabLook(isActive: isActive, isBeside: isBeside, hovering: hovering, shape: shape)
+        .onTapGesture { model.focus(tab) }
+        .contextMenu { SplitMenuItems(tab: tab) }
+        .onHover { hovering = $0 }
+        .kovanPointerCursor()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { model.focus(tab) }
+        .accessibilityAction(named: Text(kv: "changes.tab.close")) { model.changes.close(session.id) }
     }
 }
 

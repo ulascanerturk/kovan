@@ -20,6 +20,7 @@ extension SessionStore {
             }
         case .commandFinished:
             runtime.explorer.contentMayHaveChanged()
+            onWorkingTreeMayHaveChanged?(runtime.id)
         default:
             break
         }

@@ -1,10 +1,13 @@
 import Foundation
 import KovanCore
 
-/// A tab of the tab strip: a terminal session or an editor (design §15.9).
+/// A tab of the tab strip: a terminal session, an editor (design §15.9) or the changes of a session's
+/// working tree (design §15.10).
 enum TabRef: Hashable {
     case session(SessionID)
     case editor(EditorID)
+    /// The changes tab of a session; there is at most one per session.
+    case changes(SessionID)
 }
 
 extension AppModel {
@@ -38,15 +41,25 @@ extension AppModel {
         editors.activeDocument.map { $0.supportsPreview && $0.phase == .ready } ?? false
     }
 
-    /// The tabs of a group in strip order: its terminals, then its editors.
+    /// The tabs of a group in strip order: its terminals, then its editors, then the changes tabs of
+    /// its terminals.
     func tabs(in group: GroupID) -> [TabRef] {
-        sessions.sessions(in: group).map { .session($0.id) } + editors.documents(in: group).map { .editor($0.id) }
+        let terminals = sessions.sessions(in: group)
+        return terminals.map { .session($0.id) } + editors.documents(in: group).map { .editor($0.id) }
+            + terminals.filter { changes.panes[$0.id] != nil }.map { .changes($0.id) }
     }
 
-    /// The tab in front of the content area.
+    /// The tab in front of the content area: an editor or a changes tab when one is, else the active
+    /// terminal.
     var frontTab: TabRef? {
         if let editor = editors.activeEditorID { return .editor(editor) }
+        if let session = changes.activeID, changes.panes[session] != nil { return .changes(session) }
         return sessions.activeSessionID.map { .session($0) }
+    }
+
+    /// Whether a tab that is not a terminal fills the front; the active terminal is then behind it.
+    public var isTerminalBehind: Bool {
+        editors.activeEditorID != nil || changes.activePane != nil
     }
 
     /// Brings a tab to the front.
@@ -54,6 +67,7 @@ extension AppModel {
         switch tab {
         case .session(let id): sessions.focus(id)
         case .editor(let id): editors.activate(id, focus: true)
+        case .changes(let id): changes.activate(id)
         }
     }
 }

@@ -18,6 +18,9 @@ public struct ContentAreaView: View {
             } else if let editor = model.editors.activeDocument {
                 EditorPaneView(document: editor)
                     .id(editor.id)
+            } else if let pane = model.changes.activePane {
+                ChangesPaneView(pane: pane)
+                    .id(pane.id)
             } else if let session = model.sessions.activeSession {
                 TerminalPaneView(session: session)
             } else {

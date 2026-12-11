@@ -65,13 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let id = model.sessions.activeSessionID { controller.openTerminalSettings(for: id) }
             }
         }
-        // After the demo sessions or the restored ones are there; one split after the other.
-        Task { [axes = launchMode.splits] in
-            for axis in axes {
-                try? await Task.sleep(for: .milliseconds(600))
-                model.splitPane(axis)
-            }
-        }
+        arrangePanes(of: model, as: launchMode)
         if launchMode.opensFind {
             // Once the shell is up and the terminal has the focus, as ⌘F would find it.
             Task {
@@ -197,6 +191,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// `KOVAN_SPLIT` / `KOVAN_CHANGES`: splits and the changes pane for captures, once the demo sessions
+    /// or the restored ones are there; one step after the other.
+    private func arrangePanes(of model: AppModel, as launchMode: LaunchMode) {
+        Task { [axes = launchMode.splits, changesMode = launchMode.changesMode] in
+            for axis in axes {
+                try? await Task.sleep(for: .milliseconds(600))
+                model.splitPane(axis)
+            }
+            if let changesMode {
+                try? await Task.sleep(for: .milliseconds(600))
+                model.showDemoChanges(mode: changesMode)
+            }
+        }
+    }
+
     /// ⌘S outside the editor page (the page saves on its own ⌘S), and File → Save.
     @objc func saveFile(_ sender: Any?) {
         model?.saveActiveEditor()
@@ -225,6 +234,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// ⌥⌘W: takes the focused pane out of the layout; its tab stays in the strip.
     @objc func closePane(_ sender: Any?) {
         model?.closePane()
+    }
+
+    /// ⌥⌘G: the changes of the active terminal's working tree, in a pane beside it; again, closed.
+    @objc func toggleChanges(_ sender: Any?) {
+        model?.toggleChanges()
     }
 
     @objc func previousPane(_ sender: Any?) { model?.focusAdjacentPane(-1) }
@@ -322,6 +336,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.assistantService = agents.map { AssistantRunner(agents: $0) }
         // The inspector's explorer: local directories, and remote ones over the user's ssh (ADR-0016).
         model.explorerService = FileSystemExplorer()
+        // The changes tabs read working trees through the user's git; the demo shows a fixed example.
+        model.workingTrees = launchMode.isDemo ? DemoChangesService() : GitWorkingTreeReader()
         // Files opened from the explorer in editor tabs (ADR-0021).
         model.textFiles = LocalTextFileStore()
         return model
@@ -440,6 +456,9 @@ struct LaunchMode {
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
     /// captures).
     var splits: [SplitAxis]
+    /// `KOVAN_CHANGES=<1|unified|sideBySide>`: open the changes of the active session in that layout
+    /// after launch (for captures).
+    var changesMode: ChangesViewMode?
 
     static var current: LaunchMode {
         let environment = ProcessInfo.processInfo.environment
@@ -456,7 +475,8 @@ struct LaunchMode {
             },
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
             splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
-                .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) })
+                .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },
+            changesMode: environment["KOVAN_CHANGES"].flatMap { $0 == "1" ? .unified : ChangesViewMode(rawValue: $0) })
     }
 }
 
@@ -470,6 +490,10 @@ extension AppDelegate: NSMenuItemValidation {
         }
         if menuItem.action == #selector(splitSideBySide(_:)) || menuItem.action == #selector(splitStacked(_:)) {
             return model?.canSplit == true
+        }
+        if menuItem.action == #selector(toggleChanges(_:)) {
+            menuItem.state = model?.isChangesOnScreen == true ? .on : .off
+            return model?.canToggleChanges == true
         }
         if menuItem.action == #selector(togglePaneZoom(_:)) {
             menuItem.state = model?.isPaneZoomed == true ? .on : .off

@@ -122,6 +122,7 @@ enum MainMenu {
             item(
                 "menu.view.zoomPane", #selector(AppCommands.togglePaneZoom(_:)), "\r", modifiers: [.command, .shift]),
             item("menu.view.closePane", #selector(AppCommands.closePane(_:)), "w", modifiers: [.command, .option]),
+            item("menu.view.changes", #selector(AppCommands.toggleChanges(_:)), "g", modifiers: [.command, .option]),
             .separator(),
             // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
             item("menu.view.hideSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
@@ -188,6 +189,7 @@ enum MainMenu {
     func splitStacked(_ sender: Any?)
     func togglePaneZoom(_ sender: Any?)
     func closePane(_ sender: Any?)
+    func toggleChanges(_ sender: Any?)
     func previousPane(_ sender: Any?)
     func nextPane(_ sender: Any?)
     func selectTab(_ sender: Any?)

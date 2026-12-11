@@ -37,3 +37,18 @@ extension AgentEvent {
         }
     }
 }
+
+extension SessionStore {
+    /// Remembers the files a tool is about to write (design §15.10). A relative path is taken from the
+    /// session's directory; each file is kept under its standardized path and under that with symbolic
+    /// links resolved, so that it matches however git names it. In memory only.
+    func noteWrittenFiles(_ paths: [String], in runtime: SessionRuntime) {
+        for path in paths where runtime.writtenFiles.count < Self.writtenFilesLimit {
+            let url =
+                path.hasPrefix("/")
+                ? URL(fileURLWithPath: path)
+                : runtime.meta.workingDirectory.appendingPathComponent(path)
+            for form in ChangesPresentation.pathForms(of: url) { runtime.writtenFiles.insert(form) }
+        }
+    }
+}

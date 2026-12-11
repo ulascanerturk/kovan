@@ -94,8 +94,12 @@ extension AssistantRunner {
         if let location = context.location { attributes.append("location=\"\(attribute(location))\"") }
         if context.isTruncated { attributes.append("truncated=\"true\"") }
         let what =
-            context.kind == .document
-            ? "the file open in an editor tab" : "the terminal tab in front (its last lines, scrollback included)"
+            switch context.kind {
+            case .document: "the file open in an editor tab"
+            case .changes: "the uncommitted changes of the working tree (a diff against the last commit)"
+            case .agentTerminal, .terminal, .remoteTerminal:
+                "the terminal tab in front (its last lines, scrollback included)"
+            }
         return """
             The user is working in Kovan, a terminal app. Below is \(what), for reference. \
             Secrets in it may have been replaced with \(LogMasker.placeholder). \

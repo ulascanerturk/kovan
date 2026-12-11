@@ -138,7 +138,7 @@ struct CodexNormalizerTests {
                 == [.promptSubmitted(text: "checkout akışı için testleri yaz")])
     }
 
-    @Test("tool events carry only a command prefix or a file extension")
+    @Test("tool events carry a command prefix or a file extension, and the file a writing tool names")
     func tools() throws {
         #expect(
             adapter.normalize(try codexFixture("PreToolUse"))
@@ -146,9 +146,10 @@ struct CodexNormalizerTests {
                     .toolWillRun(
                         name: "Bash", input: ToolInputSummary(commandPrefix: "npm test --", fileExtension: nil))
                 ])
+        // The path as the CLI gave it, relative to the session's directory; never the new content.
+        let edited = ToolInputSummary(commandPrefix: nil, fileExtension: "ts", writtenPaths: ["src/Checkout.TS"])
         #expect(
-            adapter.normalize(try codexFixture("PreToolUse.edit"))
-                == [.toolWillRun(name: "Edit", input: ToolInputSummary(commandPrefix: nil, fileExtension: "ts"))])
+            adapter.normalize(try codexFixture("PreToolUse.edit")) == [.toolWillRun(name: "Edit", input: edited)])
         #expect(adapter.normalize(try codexFixture("PostToolUse")) == [.toolDidRun(name: "Bash", ok: true)])
     }
 

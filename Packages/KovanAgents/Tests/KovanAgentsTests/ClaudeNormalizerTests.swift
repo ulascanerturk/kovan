@@ -40,7 +40,7 @@ struct ClaudeNormalizerTests {
                 == [.promptSubmitted(text: "checkout akışı için testleri yaz")])
     }
 
-    @Test("tool events carry only a command prefix or a file extension")
+    @Test("tool events carry a command prefix or a file extension, and the file a writing tool names")
     func tools() throws {
         #expect(
             adapter.normalize(try Fixture.claude("PreToolUse"))
@@ -48,9 +48,13 @@ struct ClaudeNormalizerTests {
                     .toolWillRun(
                         name: "Bash", input: ToolInputSummary(commandPrefix: "npm test --", fileExtension: nil))
                 ])
+        // The path is for the changes pane's attribution (design §10.2); the strings being replaced are
+        // not in the summary.
+        let edited = ToolInputSummary(
+            commandPrefix: nil, fileExtension: "ts",
+            writtenPaths: ["/home/user/my-project/src/checkout/Handler.test.TS"])
         #expect(
-            adapter.normalize(try Fixture.claude("PreToolUse.edit"))
-                == [.toolWillRun(name: "Edit", input: ToolInputSummary(commandPrefix: nil, fileExtension: "ts"))])
+            adapter.normalize(try Fixture.claude("PreToolUse.edit")) == [.toolWillRun(name: "Edit", input: edited)])
         #expect(adapter.normalize(try Fixture.claude("PostToolUse")) == [.toolDidRun(name: "Bash", ok: true)])
     }
 

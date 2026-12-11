@@ -67,11 +67,21 @@ public struct ToolInputSummary: Codable, Sendable, Hashable {
     public var commandPrefix: String?
     /// Extension of the file a tool touches, with or without the dot.
     public var fileExtension: String?
+    /// The files the tool is about to write, as the CLI named them (absolute, or relative to the
+    /// session's directory). The changes pane attributes a file to its session by these (design §15.10).
+    /// In memory only: never stored, logged or put into an event summary (§18.3) — the coding keys leave
+    /// them out, so an encoded summary does not carry them either.
+    public var writtenPaths: [String] = []
 
     /// Creates a summary.
-    public init(commandPrefix: String? = nil, fileExtension: String? = nil) {
+    public init(commandPrefix: String? = nil, fileExtension: String? = nil, writtenPaths: [String] = []) {
         self.commandPrefix = commandPrefix
         self.fileExtension = fileExtension
+        self.writtenPaths = writtenPaths
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case commandPrefix, fileExtension
     }
 }
 

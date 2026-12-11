@@ -112,6 +112,10 @@ private struct PaneView: View {
                     .id(document.id)
                     .onAppear { model.editors.present(document.id) }
             }
+        case .changes(let id):
+            if let pane = model.changes.panes[id] {
+                ChangesPaneView(pane: pane, onClick: focus).id(pane.id)
+            }
         }
     }
 }

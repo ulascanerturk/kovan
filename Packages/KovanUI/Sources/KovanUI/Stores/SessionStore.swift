@@ -140,6 +140,10 @@ public final class SessionStore {
     /// Asked when the active session of a group closed, before the store chooses the tab that comes to
     /// the front: true when someone else — the pane beside it (design §15.4) — took the focus.
     @ObservationIgnored var focusSuccessor: (@MainActor (GroupID) -> Bool)?
+    /// Called when a session's working tree may have changed: a tool ran, a turn or a shell command ended.
+    @ObservationIgnored var onWorkingTreeMayHaveChanged: (@MainActor (SessionID) -> Void)?
+    /// The most written files remembered per session.
+    static let writtenFilesLimit = 2000
     /// Sessions on screen beside the tab in front — the two tabs of a split (design §15.4): they stay
     /// visible and drawing when the other pane takes the focus. Set through ``setShownBeside(_:)``.
     public internal(set) var shownBeside: Set<SessionID> = []
@@ -502,7 +506,11 @@ public final class SessionStore {
         // own "needs your permission" notification) must not replace what the buttons answer.
         if case .approvalRequested = event, runtime.decisionDeadline != nil { return }
         record(event, in: runtime)
-        if event.mayChangeGitBranch { refreshGitBranch(runtime) }
+        if case .toolWillRun(_, let input) = event { noteWrittenFiles(input.writtenPaths, in: runtime) }
+        if event.mayChangeGitBranch {
+            refreshGitBranch(runtime)
+            onWorkingTreeMayHaveChanged?(id)
+        }
         runtime.meta.lastActivityAt = dependencies.now()
         if case .sessionEnded = event, runtime.meta.accountID == nil {
             detachHandStartedAgent(runtime)

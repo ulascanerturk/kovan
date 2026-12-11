@@ -156,6 +156,12 @@ extension AppModel {
             return AssistantContextSource(
                 tab: tab, kind: .document, title: document.title, location: document.url.path,
                 directory: document.url.deletingLastPathComponent())
+        case .changes(let id):
+            guard let session = sessions.sessions[id], changes.panes[id] != nil else { return nil }
+            let directory = changes.panes[id]?.snapshot?.root ?? session.meta.workingDirectory
+            return AssistantContextSource(
+                tab: tab, kind: .changes, title: Strings.format("changes.tab.title", session.meta.title),
+                location: directory.path, directory: directory)
         }
     }
 
@@ -169,6 +175,10 @@ extension AppModel {
             text = await session.engine.bufferText(lastLines: AssistantContext.maxLines).joined(separator: "\n")
         case .editor(let id):
             text = await editors.text(of: id)
+        case .changes(let id):
+            text = changes.panes[id]?.snapshot.map {
+                ChangesPresentation.text(of: $0, maxLines: AssistantContext.maxLines)
+            }
         }
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return AssistantContext(kind: source.kind, title: source.title, location: source.location, text: text)

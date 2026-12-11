@@ -20,13 +20,17 @@ extension AppModel {
         var restored: [GroupID: PaneLayout] = [:]
         for (group, panes) in stored?.groups ?? [:] {
             let tab: (StoredPane) -> TabRef? = { pane in
-                guard let id = pane.sessionID, self.sessions.sessions[id]?.meta.groupID == group else { return nil }
-                return .session(id)
+                let inGroup: (SessionID) -> Bool = { self.sessions.sessions[$0]?.meta.groupID == group }
+                if let id = pane.sessionID, inGroup(id) { return .session(id) }
+                // A changes pane comes back with its session (design §15.10).
+                if let id = pane.changesSessionID, inGroup(id) { return .changes(id) }
+                return nil
             }
             guard let root = panes.root.compactMapLeaves(tab), root.count >= 2,
                 root.count <= PaneLayout.maxPanes, Set(root.leaves).count == root.count
             else { continue }
             let focused = panes.focus.flatMap(tab).flatMap { root.contains($0) ? $0 : nil } ?? root.leaves[0]
+            for case .changes(let session) in root.leaves { changes.open(for: session) }
             restored[group] = PaneLayout(root: root, focused: focused)
         }
         paneLayouts = restored

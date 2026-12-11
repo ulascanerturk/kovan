@@ -320,7 +320,7 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
             // Focus here as well as from the selection change: a click must switch sessions even when
             // the outline reports no selection change for it. The highlighted session is focused again
             // while an editor is in front, so the click brings the terminal back.
-            if model.sessions.activeSessionID != id || model.editors.activeEditorID != nil {
+            if model.sessions.activeSessionID != id || model.isTerminalBehind {
                 model.sessions.focus(id)
             }
             if count == 2 {

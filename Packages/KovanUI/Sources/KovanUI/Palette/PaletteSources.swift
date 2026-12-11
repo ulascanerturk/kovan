@@ -67,6 +67,10 @@ struct CommandItemSource: PaletteItemSource {
             commands.append(CommandSpec(.nextWaiting, "palette.command.nextWaiting", .shieldAlert, "⌘⇧U"))
         }
         commands.append(CommandSpec(.openAccounts, "palette.command.accounts", .settings, "⌘,"))
+        if app.canToggleChanges {
+            let changesKey = app.isChangesOnScreen ? "palette.command.hideChanges" : "palette.command.showChanges"
+            commands.append(CommandSpec(.toggleChanges, changesKey, .gitBranch, "⌥⌘G"))
+        }
         if app.canSplit {
             commands.append(CommandSpec(.split(.sideBySide), "palette.command.splitSideBySide", .splitVertical, "⌘D"))
             commands.append(CommandSpec(.split(.stacked), "palette.command.splitStacked", .splitHorizontal, "⌘⇧D"))
