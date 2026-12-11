@@ -40,6 +40,9 @@ public final class EditorStore {
     @ObservationIgnored private var shownOnSurface: EditorID?
     /// An editor was closed.
     @ObservationIgnored var onClosed: (@MainActor (EditorID) -> Void)?
+    /// Asked when the editor in front of a group closed, before another editor takes its place: true
+    /// when someone else — the pane beside it (design §15.4) — took the focus.
+    @ObservationIgnored var focusSuccessor: (@MainActor (GroupID) -> Bool)?
     /// The mode chosen last for a Markdown file; the next one opens in it (in memory only).
     public private(set) var lastPreviewMode: EditorPreviewMode = .editor
 
@@ -151,6 +154,8 @@ public final class EditorStore {
         if shownOnSurface == id { shownOnSurface = nil }
         defer { onClosed?(id) }
         guard activeEditorID == id else { return }
+        activeEditorID = nil
+        if focusSuccessor?(document.groupID) == true { return }
         let remaining = siblings.filter { $0.id != id }
         if !remaining.isEmpty {
             activate(remaining[max(0, min(index - 1, remaining.count - 1))].id)

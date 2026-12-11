@@ -2,7 +2,7 @@ import Foundation
 import KovanCore
 
 /// A tab of the tab strip: a terminal session or an editor (design §15.9).
-enum TabRef: Equatable {
+enum TabRef: Hashable {
     case session(SessionID)
     case editor(EditorID)
 }

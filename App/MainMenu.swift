@@ -119,6 +119,9 @@ enum MainMenu {
             item("menu.view.splitSideBySide", #selector(AppCommands.splitSideBySide(_:)), "d"),
             item(
                 "menu.view.splitStacked", #selector(AppCommands.splitStacked(_:)), "d", modifiers: [.command, .shift]),
+            item(
+                "menu.view.zoomPane", #selector(AppCommands.togglePaneZoom(_:)), "\r", modifiers: [.command, .shift]),
+            item("menu.view.closePane", #selector(AppCommands.closePane(_:)), "w", modifiers: [.command, .option]),
             .separator(),
             // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
             item("menu.view.hideSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
@@ -137,6 +140,12 @@ enum MainMenu {
             NSMenuItem.separator(),
             item("menu.window.previousTab", #selector(AppCommands.previousTab(_:)), "["),
             item("menu.window.nextTab", #selector(AppCommands.nextTab(_:)), "]"),
+            item(
+                "menu.window.previousPane", #selector(AppCommands.previousPane(_:)), arrow(NSLeftArrowFunctionKey),
+                modifiers: [.command, .option]),
+            item(
+                "menu.window.nextPane", #selector(AppCommands.nextPane(_:)), arrow(NSRightArrowFunctionKey),
+                modifiers: [.command, .option]),
             item(
                 "menu.window.previousGroup", #selector(AppCommands.previousGroup(_:)), arrow(NSUpArrowFunctionKey),
                 modifiers: [.command, .option]),
@@ -177,6 +186,10 @@ enum MainMenu {
     func toggleMarkdownPreview(_ sender: Any?)
     func splitSideBySide(_ sender: Any?)
     func splitStacked(_ sender: Any?)
+    func togglePaneZoom(_ sender: Any?)
+    func closePane(_ sender: Any?)
+    func previousPane(_ sender: Any?)
+    func nextPane(_ sender: Any?)
     func selectTab(_ sender: Any?)
     func openPalette(_ sender: Any?)
     func openModelPalette(_ sender: Any?)

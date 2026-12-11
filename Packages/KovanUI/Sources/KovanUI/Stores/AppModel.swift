@@ -22,8 +22,16 @@ public final class AppModel {
     public var isSidebarVisible = true { didSet { layout.scheduleSave() } }
     /// The tab the inspector shows.
     public var inspectorTab: InspectorTab = .session { didSet { layout.scheduleSave() } }
-    /// Each group's split of two tabs (design §15.4), in memory only.
-    var splits: [GroupID: TabSplit] = [:]
+    /// Each split group's tree of panes (design §15.4); written with the window state.
+    var paneLayouts: [GroupID: PaneLayout] = [:] {
+        didSet { if paneLayouts != oldValue { layout.scheduleSave() } }
+    }
+    /// The pane to focus in a group after the tab of its focused pane closed; see ``syncPanes()``.
+    @ObservationIgnored var paneFocusAfterClose: [GroupID: TabRef] = [:]
+    /// The shell that ⌘D is opening for a new pane.
+    @ObservationIgnored var pendingPane: PendingPane?
+    /// The pane layouts as they were last read or written; nil before the restore.
+    @ObservationIgnored var lastStoredPaneLayout: StoredPaneLayout?
     /// Pane widths and the debounced writing of the window state (inspector, composer, widths).
     public let layout = WindowLayout()
     /// The model catalog the palette and the pane header menus offer models from; set by the app.
@@ -65,8 +73,8 @@ public final class AppModel {
     /// Shows or hides the sidebar pane; set by the window controller, which owns the split view.
     @ObservationIgnored public var onToggleSidebar: (@MainActor () -> Void)?
 
-    @ObservationIgnored private let persistence: PersistencePorts?
-    @ObservationIgnored private let writer = PersistenceWriter()
+    @ObservationIgnored let persistence: PersistencePorts?
+    @ObservationIgnored let writer = PersistenceWriter()
 
     /// Creates the model.
     /// - Parameter persistence: the repositories to write through; nil keeps everything in memory.
@@ -85,15 +93,15 @@ public final class AppModel {
             workspace?.setActiveSession(id)
             // A terminal that is focused takes the content area from an editor.
             if id != nil { editors?.deactivate() }
-            self?.syncSplit()
+            self?.syncPanes()
         }
-        editors.onActivate = { [weak self, weak sessions] _ in
-            self?.syncSplit()
-            // The terminal goes to the background, unless it stays on screen beside the editor.
-            sessions?.conceal()
-        }
-        editors.onClosed = { [weak self] _ in self?.syncSplit() }
-        sessions.onMembershipChanged = { [weak self] in self?.syncSplit() }
+        // The terminal behind an editor goes to the background, unless it is a pane beside it.
+        editors.onActivate = { [weak self] _ in self?.syncPanes() }
+        editors.onClosed = { [weak self] _ in self?.panesChanged() }
+        sessions.onMembershipChanged = { [weak self] in self?.panesChanged() }
+        // The tab in front closed: the pane beside it takes the focus before a tab from outside does.
+        sessions.focusSuccessor = { [weak self] group in self?.takeFocusAfterClose(in: group) ?? false }
+        editors.focusSuccessor = { [weak self] group in self?.takeFocusAfterClose(in: group) ?? false }
         editors.onFrontReleased = { [weak sessions] in
             if let id = sessions?.activeSessionID { sessions?.focus(id) }
         }
@@ -123,6 +131,11 @@ public final class AppModel {
             let known = Set(groups.map(\.id))
             sessions.attach(
                 persistence.sessions, writer: writer, restoring: metas.filter { known.contains($0.groupID) })
+            // A layout that cannot be read is no reason to lose the workspace: it opens without panes.
+            let panes = try? await persistence.workspace.loadPaneLayout(for: record.id)
+            layout.isRestoring = true
+            restorePaneLayouts(panes.flatMap(StoredPaneLayout.decode))
+            layout.isRestoring = false
             if let active = record.activeSessionID, sessions.sessions[active] != nil {
                 sessions.focus(active)
             } else if let first = orderedSessions.first {
@@ -159,6 +172,7 @@ public final class AppModel {
     }
 
     private func saveLayout() {
+        savePaneLayouts()
         workspace.setLayout(sidebarWidth: layout.sidebarWidth, inspectorOpen: isInspectorVisible)
         layout.preferences?.save(
             WindowPreferences(

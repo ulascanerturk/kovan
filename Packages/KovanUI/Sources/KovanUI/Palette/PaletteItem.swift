@@ -66,9 +66,14 @@ public enum PaletteCommand: Hashable, Sendable {
     case closeTab
     case toggleInspector
     case toggleSidebar
-    /// Split the content area between two tabs of the group, or end the split.
+    /// Split the focused pane (design §15.4).
     case split(SplitAxis)
-    case closeSplit
+    /// Take the focused pane out of the layout; its tab stays.
+    case closePane
+    /// Let the focused pane fill the content area, or bring the panes back.
+    case togglePaneZoom
+    /// Give the focus to the next pane.
+    case nextPane
     /// Jump to the n-th session in sidebar order (1-based).
     case goToTab(Int)
 }

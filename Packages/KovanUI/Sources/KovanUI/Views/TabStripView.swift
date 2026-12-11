@@ -35,6 +35,22 @@ struct TabStripView: View {
                 .accessibilityLabel(Text(kv: "tabs.new"))
             }
             Spacer(minLength: 0)
+            if model.isPaneZoomed {
+                // The way back from a zoomed pane to the panes of the group.
+                Button {
+                    model.togglePaneZoom()
+                } label: {
+                    HStack(spacing: 6) {
+                        IconView(.splitVertical, size: 14)
+                        Text(kv: "tabs.zoomed")
+                    }
+                }
+                .buttonStyle(KovanButtonStyle(kind: .secondary, size: .sm))
+                .frame(maxHeight: .infinity, alignment: .center)
+                .padding(.trailing, KovanSpace.s2)
+                .help(Text(verbatim: Strings.text("tabs.unzoomPane") + " (⌘⇧⏎)"))
+                .accessibilityLabel(Text(kv: "tabs.unzoomPane"))
+            }
             if let group {
                 HStack(spacing: 6) {
                     IconView(.folder, size: 14)
@@ -105,7 +121,7 @@ private struct TabButton: View {
 
     var body: some View {
         let isActive = model.editors.activeEditorID == nil && model.sessions.activeSessionID == session.id
-        let isBeside = !isActive && model.visibleSplit?.contains(.session(session.id)) == true
+        let isBeside = !isActive && model.isOnScreen(.session(session.id))
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         Button {
             model.sessions.focus(session.id)
@@ -171,7 +187,7 @@ private struct EditorTabButton: View {
 
     var body: some View {
         let isActive = model.editors.activeEditorID == document.id
-        let isBeside = !isActive && model.visibleSplit?.contains(.editor(document.id)) == true
+        let isBeside = !isActive && model.isOnScreen(.editor(document.id))
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         HStack(spacing: KovanSpace.s2) {
             IconView(.code, size: 14)
@@ -250,20 +266,22 @@ extension View {
     }
 }
 
-/// The split entries of a tab's context menu: open it beside the tab in front, or end the split.
+/// The pane entries of a tab's context menu: give it a pane beside the tab in front, or — for a tab
+/// that has one — zoom its pane or close it.
 private struct SplitMenuItems: View {
     @Environment(AppModel.self) private var model
     let tab: TabRef
 
     var body: some View {
-        if model.canOpenBeside(tab) {
+        let hasPane = model.visibleLayout?.contains(tab) == true
+        if hasPane {
+            Button(Strings.text(model.isPaneZoomed ? "tabs.unzoomPane" : "tabs.zoomPane")) {
+                model.togglePaneZoom(tab)
+            }
+            Button(Strings.text("tabs.closeSplit")) { model.closePane(tab) }
+        } else {
             Button(Strings.text("tabs.openBeside")) { model.openBeside(tab) }
-        }
-        if model.visibleSplit?.contains(tab) == true {
-            Button(Strings.text("tabs.closeSplit")) { model.closeSplit() }
-        }
-        if !model.canOpenBeside(tab), model.visibleSplit?.contains(tab) != true {
-            Button(Strings.text("tabs.openBeside")) {}.disabled(true)
+                .disabled(!model.canOpenBeside(tab))
         }
     }
 }

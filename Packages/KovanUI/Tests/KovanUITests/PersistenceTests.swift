@@ -12,6 +12,9 @@ actor MemoryStorage: WorkspaceRepository, SessionRepository, AccountRepository {
     var sessions: [SessionID: SessionMeta] = [:]
     var accounts: [AccountID: AccountProfile] = [:]
     var flushCount = 0
+    /// The pane layout document and how often it was written.
+    var paneLayout: Data?
+    var paneLayoutSaves = 0
 
     func loadDefaultWorkspace() -> WorkspaceRecord { record }
     func saveWorkspace(_ workspace: WorkspaceRecord) { record = workspace }
@@ -21,8 +24,12 @@ actor MemoryStorage: WorkspaceRepository, SessionRepository, AccountRepository {
     func reorderGroups(_ ids: [GroupID], in workspace: WorkspaceID) {
         for (index, id) in ids.enumerated() { groups[id]?.sortIndex = index }
     }
-    func loadPaneLayout(for workspace: WorkspaceID) -> Data? { nil }
-    func savePaneLayout(_ treeJSON: Data?, for workspace: WorkspaceID) {}
+    func loadPaneLayout(for workspace: WorkspaceID) -> Data? { paneLayout }
+    func savePaneLayout(_ treeJSON: Data?, for workspace: WorkspaceID) {
+        paneLayout = treeJSON
+        paneLayoutSaves += 1
+    }
+    func setPaneLayout(_ data: Data?) { paneLayout = data }
 
     func loadSessions() -> [SessionMeta] { sessions.values.sorted { $0.sortIndex < $1.sortIndex } }
     func upsert(_ session: SessionMeta) { sessions[session.id] = session }

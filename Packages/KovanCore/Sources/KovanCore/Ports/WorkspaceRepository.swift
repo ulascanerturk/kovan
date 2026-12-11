@@ -87,7 +87,7 @@ public protocol WorkspaceRepository: Sendable {
 
     /// Returns the pane split tree of a workspace as JSON, or `nil` when none was saved.
     ///
-    /// The tree (`PaneNode`, SDD §15.4) is opaque to the persistence layer.
+    /// The document (`StoredPaneLayout`, SDD §15.4) is opaque to the persistence layer.
     func loadPaneLayout(for workspace: WorkspaceID) async throws -> Data?
 
     /// Saves the pane split tree JSON of a workspace; `nil` removes it.

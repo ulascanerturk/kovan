@@ -221,8 +221,10 @@ public final class PaletteModel {
         case .closeTab: app.closeActiveSession()
         case .toggleInspector: app.toggleInspector()
         case .toggleSidebar: app.toggleSidebar()
-        case .split(let axis): app.toggleSplit(axis)
-        case .closeSplit: app.closeSplit()
+        case .split(let axis): app.splitPane(axis)
+        case .closePane: app.closePane()
+        case .togglePaneZoom: app.togglePaneZoom()
+        case .nextPane: app.focusAdjacentPane(1)
         case .goToTab(let position): app.focusSession(at: position)
         }
     }

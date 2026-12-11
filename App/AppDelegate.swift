@@ -65,11 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let id = model.sessions.activeSessionID { controller.openTerminalSettings(for: id) }
             }
         }
-        if let axis = launchMode.split {
-            // After the demo sessions or the restored ones are there.
-            Task {
+        // After the demo sessions or the restored ones are there; one split after the other.
+        Task { [axes = launchMode.splits] in
+            for axis in axes {
                 try? await Task.sleep(for: .milliseconds(600))
-                model.toggleSplit(axis)
+                model.splitPane(axis)
             }
         }
         if launchMode.opensFind {
@@ -207,15 +207,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.togglePreviewOfActiveEditor()
     }
 
-    /// ⌘D: two tabs of the group side by side; again, one tab.
+    /// ⌘D: splits the focused pane side by side (design §15.4).
     @objc func splitSideBySide(_ sender: Any?) {
-        model?.toggleSplit(.sideBySide)
+        model?.splitPane(.sideBySide)
     }
 
-    /// ⌘⇧D: two tabs of the group one above the other; again, one tab.
+    /// ⌘⇧D: splits the focused pane top and bottom.
     @objc func splitStacked(_ sender: Any?) {
-        model?.toggleSplit(.stacked)
+        model?.splitPane(.stacked)
     }
+
+    /// ⌘⇧⏎: the focused pane fills the content area; again, the panes come back.
+    @objc func togglePaneZoom(_ sender: Any?) {
+        model?.togglePaneZoom()
+    }
+
+    /// ⌥⌘W: takes the focused pane out of the layout; its tab stays in the strip.
+    @objc func closePane(_ sender: Any?) {
+        model?.closePane()
+    }
+
+    @objc func previousPane(_ sender: Any?) { model?.focusAdjacentPane(-1) }
+
+    @objc func nextPane(_ sender: Any?) { model?.focusAdjacentPane(1) }
 
     @objc func previousTab(_ sender: Any?) { model?.focusAdjacentTab(-1) }
 
@@ -422,8 +436,9 @@ struct LaunchMode {
     var accountsStage: AccountsPreviewStage?
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
-    /// `KOVAN_SPLIT=<sideBySide|stacked>`: split the content area after launch (for captures).
-    var split: SplitAxis?
+    /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
+    /// captures).
+    var splits: [SplitAxis]
 
     static var current: LaunchMode {
         let environment = ProcessInfo.processInfo.environment
@@ -439,7 +454,8 @@ struct LaunchMode {
                 $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
             },
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
-            split: environment["KOVAN_SPLIT"].flatMap(SplitAxis.init(rawValue:)))
+            splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
+                .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) })
     }
 }
 
@@ -452,9 +468,15 @@ extension AppDelegate: NSMenuItemValidation {
             return model?.canTogglePreview == true
         }
         if menuItem.action == #selector(splitSideBySide(_:)) || menuItem.action == #selector(splitStacked(_:)) {
-            let axis: SplitAxis = menuItem.action == #selector(splitSideBySide(_:)) ? .sideBySide : .stacked
-            menuItem.state = model?.visibleSplitAxis == axis ? .on : .off
             return model?.canSplit == true
+        }
+        if menuItem.action == #selector(togglePaneZoom(_:)) {
+            menuItem.state = model?.isPaneZoomed == true ? .on : .off
+            return model?.isSplit == true
+        }
+        let paneActions = [#selector(closePane(_:)), #selector(previousPane(_:)), #selector(nextPane(_:))]
+        if let action = menuItem.action, paneActions.contains(action) {
+            return model?.isSplit == true
         }
         return true
     }

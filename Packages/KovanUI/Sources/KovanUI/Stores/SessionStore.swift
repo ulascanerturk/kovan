@@ -137,6 +137,9 @@ public final class SessionStore {
     @ObservationIgnored var onActiveSessionChanged: (@MainActor (SessionID?) -> Void)?
     /// Called after a session was closed or moved to another position or group.
     @ObservationIgnored var onMembershipChanged: (@MainActor () -> Void)?
+    /// Asked when the active session of a group closed, before the store chooses the tab that comes to
+    /// the front: true when someone else — the pane beside it (design §15.4) — took the focus.
+    @ObservationIgnored var focusSuccessor: (@MainActor (GroupID) -> Bool)?
     /// Sessions on screen beside the tab in front — the two tabs of a split (design §15.4): they stay
     /// visible and drawing when the other pane takes the focus. Set through ``setShownBeside(_:)``.
     public internal(set) var shownBeside: Set<SessionID> = []
@@ -320,7 +323,10 @@ public final class SessionStore {
         if activeSessionID == id {
             activeSessionID = nil
             onActiveSessionChanged?(nil)
-            if let next = siblings.last ?? sessions.values.max(by: { $0.meta.lastActivityAt < $1.meta.lastActivityAt })
+            if focusSuccessor?(runtime.meta.groupID) == true {
+                // A pane beside the closed one has the focus.
+            } else if let next = siblings.last
+                ?? sessions.values.max(by: { $0.meta.lastActivityAt < $1.meta.lastActivityAt })
             {
                 focus(next.id)
             }

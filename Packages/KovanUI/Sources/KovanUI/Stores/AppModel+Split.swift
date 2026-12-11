@@ -1,73 +1,34 @@
 import Foundation
 import KovanCore
 
-/// How the content area is divided between the two tabs of a split.
-public enum SplitAxis: String, Sendable, Equatable {
-    /// Side by side, a vertical divider between them (⌘D).
-    case sideBySide
-    /// One above the other, a horizontal divider between them (⌘⇧D).
-    case stacked
-}
-
-/// Two tabs of a group shown at the same time (design §15.4, F3-UI-12): terminal and terminal,
-/// or a terminal and an editor — never two editors, the window has one editor surface (ADR-0021).
-struct TabSplit: Equatable {
-    /// The left or upper pane.
-    var first: TabRef
-    /// The right or lower pane.
-    var second: TabRef
-    /// How the panes are arranged.
-    var axis: SplitAxis
-    /// The share of the first pane, between ``ratioRange`` bounds.
-    var ratio = 0.5
-    /// Whether the second pane has the focus.
-    var focusesSecond = false
-
-    /// The pane sizes a divider drag may reach.
-    static let ratioRange = 0.2...0.8
-
-    /// Whether a tab is one of the two.
-    func contains(_ tab: TabRef) -> Bool { first == tab || second == tab }
-
-    /// The tab of the pane with the focus.
-    var focused: TabRef { focusesSecond ? second : first }
-
-    /// The sessions among the two tabs.
-    var sessionIDs: Set<SessionID> {
-        Set([first, second].compactMap { if case .session(let id) = $0 { id } else { nil } })
-    }
-
-    /// The pane that holds an editor: 0 for the first, 1 for the second, nil when both are terminals.
-    var editorSide: Int? {
-        if case .editor = first { return 0 }
-        if case .editor = second { return 1 }
-        return nil
-    }
-
-    /// Whether two tabs may share a split: different tabs, not both editors.
-    static func canPair(_ one: TabRef, _ other: TabRef) -> Bool {
-        guard one != other else { return false }
-        if case .editor = one, case .editor = other { return false }
-        return true
-    }
-}
-
+/// The panes of the content area (design §15.4): each group's tree of tabs shown at the same time.
 extension AppModel {
     // MARK: Reading
 
-    /// The split on screen: the one of the front tab's group, when the front tab is one of its panes.
-    var visibleSplit: TabSplit? {
-        guard let front = frontTab, let group = groupID(of: front), let split = splits[group],
-            split.contains(front), isValid(split, in: group)
+    /// The layout on screen: the one of the front tab's group, when the front tab is one of its panes.
+    var visibleLayout: PaneLayout? {
+        guard let front = frontTab, let group = groupID(of: front), let layout = paneLayouts[group],
+            layout.contains(front)
         else { return nil }
-        return split
+        return layout
     }
 
-    /// The axis of the split on screen, if any.
-    public var visibleSplitAxis: SplitAxis? { visibleSplit?.axis }
+    /// Whether the content area shows more than one tab — or would, were the focused pane not zoomed.
+    public var isSplit: Bool { visibleLayout != nil }
 
-    /// Whether ⌘D / ⌘⇧D can do something: a tab is in front.
-    public var canSplit: Bool { frontTab != nil }
+    /// Whether the focused pane fills the content area (⌘⇧⏎).
+    public var isPaneZoomed: Bool { visibleLayout?.isZoomed == true }
+
+    /// Whether ⌘D / ⌘⇧D can add a pane: a tab is in front and the group has room for one more.
+    public var canSplit: Bool {
+        guard frontTab != nil else { return false }
+        return (visibleLayout?.root.count ?? 1) < PaneLayout.maxPanes
+    }
+
+    /// Whether a tab is drawn in the content area as a pane of the layout on screen.
+    func isOnScreen(_ tab: TabRef) -> Bool {
+        visibleLayout?.onScreen.contains(tab) == true
+    }
 
     /// The group a tab belongs to, or nil when the tab is gone.
     func groupID(of tab: TabRef) -> GroupID? {
@@ -77,112 +38,210 @@ extension AppModel {
         }
     }
 
-    /// Whether both tabs of a split still exist in its group.
-    private func isValid(_ split: TabSplit, in group: GroupID) -> Bool {
-        groupID(of: split.first) == group && groupID(of: split.second) == group
-    }
-
-    /// Whether a tab can be opened beside the tab in front.
+    /// Whether a tab can get a pane beside the tab in front: another tab of the same group that has no
+    /// pane yet, while there is room — and never a second editor.
     func canOpenBeside(_ tab: TabRef) -> Bool {
-        guard let front = frontTab, groupID(of: front) == groupID(of: tab) else { return false }
-        return TabSplit.canPair(front, tab)
+        guard canSplit, let front = frontTab, tab != front, let group = groupID(of: front),
+            groupID(of: tab) == group
+        else { return false }
+        let panes = visibleLayout?.tabs ?? [front]
+        if panes.contains(tab) { return false }
+        return !(tab.isEditor && panes.contains(where: \.isEditor))
     }
 
     // MARK: Intents
 
-    /// ⌘D / ⌘⇧D and the title bar button: splits the active group's content area between the tab in front
-    /// and the tab next to it, changes the axis of the split on screen, or — the same axis again — ends
-    /// it. With no tab to pair, a new shell opens beside the tab in front.
-    public func toggleSplit(_ axis: SplitAxis) {
-        guard let front = frontTab, let group = groupID(of: front) else { return }
-        if var split = visibleSplit {
-            if split.axis == axis {
-                closeSplit()
-            } else {
-                split.axis = axis
-                splits[group] = split
-            }
+    /// ⌘D / ⌘⇧D and the title bar button: splits the focused pane. The new pane shows the next tab of
+    /// the group that is not on screen; with none to show, a new shell opens in it and takes the focus.
+    public func splitPane(_ axis: SplitAxis) {
+        guard canSplit, let front = frontTab, let group = groupID(of: front) else { return }
+        let panes = visibleLayout?.tabs ?? [front]
+        if let partner = splitPartner(for: front, in: group, beside: panes) {
+            addPane(partner, beside: front, axis: axis, in: group)
+            syncPanes()
             return
         }
-        if let partner = splitPartner(for: front, in: group) {
-            splits[group] = TabSplit(first: front, second: partner, axis: axis)
-            syncSplit()
-            return
-        }
+        // The shell comes to the front while it starts; `syncPanes` puts it beside the pane it was
+        // opened from instead of in its place.
+        pendingPane = PendingPane(group: group, target: front, axis: axis, known: Set(tabs(in: group)))
         let directory =
             sessions.activeSession?.meta.workingDirectory
             ?? workspace.group(group)?.rootDirectory
             ?? FileManager.default.homeDirectoryForCurrentUser
         Task {
             do {
-                let opened = try await sessions.openShell(in: group, cwd: directory)
-                guard groupID(of: front) == group else { return }
-                splits[group] = TabSplit(first: front, second: .session(opened), axis: axis, focusesSecond: true)
-                syncSplit()
+                try await sessions.openShell(in: group, cwd: directory)
             } catch {
                 lastError = error.localizedDescription
             }
+            if pendingPane?.target == front { pendingPane = nil }
         }
     }
 
-    /// Opens a tab of the group beside the tab in front and gives it the focus (the tab's context menu).
+    /// Gives a tab of the group a pane beside the tab in front and the focus (the tab's context menu).
     func openBeside(_ tab: TabRef) {
-        guard let front = frontTab, let group = groupID(of: front), canOpenBeside(tab) else { return }
-        let axis = visibleSplit?.axis ?? .sideBySide
-        splits[group] = TabSplit(first: front, second: tab, axis: axis, ratio: visibleSplit?.ratio ?? 0.5)
+        guard canOpenBeside(tab), let front = frontTab, let group = groupID(of: front) else { return }
+        addPane(tab, beside: front, axis: .sideBySide, in: group, focusingNew: true)
         focus(tab)
-        syncSplit()
+        syncPanes()
     }
 
-    /// Ends the split on screen; the tab in front fills the content area again.
-    public func closeSplit() {
-        guard let front = frontTab, let group = groupID(of: front), splits[group] != nil else { return }
-        splits[group] = nil
-        syncSplit()
+    /// ⌥⌘W: takes the focused pane out of the layout. Its tab stays in the strip.
+    public func closePane() {
+        if let front = frontTab { closePane(front) }
     }
 
-    /// Moves the divider of the split on screen.
-    func setSplitRatio(_ ratio: Double) {
-        guard let split = visibleSplit, let group = groupID(of: split.first) else { return }
-        let clamped = min(max(ratio, TabSplit.ratioRange.lowerBound), TabSplit.ratioRange.upperBound)
-        guard abs(clamped - split.ratio) > 0.0005 else { return }
-        splits[group]?.ratio = clamped
-    }
-
-    // MARK: Keeping the split in step
-
-    /// Brings the splits in line with the tab in front; called whenever it changes and after a tab
-    /// closed or moved. A split whose tab is gone ends. A tab of the group outside the split takes the
-    /// place of the focused pane — an editor takes the editor's pane when there is one, so two editors
-    /// never meet. The sessions on screen beside the front tab are handed to the session store, so they
-    /// keep drawing.
-    func syncSplit() {
-        for (group, split) in splits where !isValid(split, in: group) {
-            splits[group] = nil
+    /// Takes a tab's pane out of its group's layout; the pane beside it fills the space and, when the
+    /// tab was in front, takes the focus. The tab stays open.
+    func closePane(_ tab: TabRef) {
+        guard let group = groupID(of: tab), var layout = paneLayouts[group], layout.contains(tab) else { return }
+        let successor = layout.neighbour(of: tab)
+        if let root = layout.root.removing(tab), root.count >= 2 {
+            layout.root = root
+            if layout.focused == tab, let successor { layout.focused = successor }
+            layout.isZoomed = false
+            paneLayouts[group] = layout
+        } else {
+            paneLayouts[group] = nil
         }
-        if let front = frontTab, let group = groupID(of: front), var split = splits[group] {
-            if split.first == front {
-                split.focusesSecond = false
-            } else if split.second == front {
-                split.focusesSecond = true
-            } else if case .editor = front, let editorSide = split.editorSide {
-                // One editor surface: a chosen editor takes the editor's pane.
-                if editorSide == 0 { split.first = front } else { split.second = front }
-                split.focusesSecond = editorSide == 1
-            } else {
-                if split.focusesSecond { split.second = front } else { split.first = front }
+        if frontTab == tab, let successor { focus(successor) }
+        syncPanes()
+    }
+
+    /// ⌘⇧⏎: the focused pane fills the content area, or the panes come back.
+    public func togglePaneZoom() {
+        guard let layout = visibleLayout, let group = groupID(of: layout.focused) else { return }
+        paneLayouts[group]?.isZoomed.toggle()
+        syncPanes()
+    }
+
+    /// Zooms the pane of a tab (the tab's context menu), or brings the panes back when one is zoomed.
+    func togglePaneZoom(_ tab: TabRef) {
+        if !isPaneZoomed, frontTab != tab { focus(tab) }
+        togglePaneZoom()
+    }
+
+    /// ⌥⌘← / ⌥⌘→: the focus goes to the previous (`-1`) or next (`+1`) pane in reading order, wrapping
+    /// around.
+    public func focusAdjacentPane(_ offset: Int) {
+        guard let layout = visibleLayout else { return }
+        let tabs = layout.tabs
+        guard let index = tabs.firstIndex(of: layout.focused) else { return }
+        focus(tabs[((index + offset) % tabs.count + tabs.count) % tabs.count])
+    }
+
+    /// Moves the divider of one split of the layout on screen.
+    /// - Parameter path: the way from the root of the tree to the split.
+    func setPaneRatio(_ ratio: Double, at path: [PaneSide]) {
+        guard let layout = visibleLayout, let group = groupID(of: layout.focused) else { return }
+        let root = layout.root.settingRatio(ratio, at: path)
+        guard root != layout.root else { return }
+        paneLayouts[group]?.root = root
+    }
+
+    // MARK: Keeping the panes in step
+
+    /// Brings the layouts in line with the tabs that exist and the tab in front; called whenever the
+    /// front tab changes and after a tab closed or moved.
+    ///
+    /// A pane whose tab is gone goes away. A tab of the group without a pane takes the place of the
+    /// focused pane — an editor takes the editor's pane when there is one, so two editors never meet.
+    /// The sessions that are drawn are handed to the session store, so they keep drawing.
+    func syncPanes() {
+        prunePaneLayouts()
+        if let front = frontTab, let group = groupID(of: front) {
+            placePendingPane(front, in: group)
+            if var layout = paneLayouts[group] {
+                if !layout.contains(front) {
+                    var target = layout.focused
+                    // One editor surface: a chosen editor takes the editor's pane.
+                    if front.isEditor, let editor = layout.editorTab { target = editor }
+                    layout.root = layout.root.replacing(target, with: front)
+                }
+                if layout.contains(front) { layout.focused = front }
+                if paneLayouts[group] != layout { paneLayouts[group] = layout }
             }
-            if splits[group] != split { splits[group] = split }
         }
-        sessions.setShownBeside(visibleSplit?.sessionIDs ?? [])
+        let onScreen = visibleLayout?.sessionsOnScreen ?? []
+        sessions.setShownBeside(onScreen)
+        // With an editor in front, the active terminal is on screen only as a pane beside it.
+        if editors.activeEditorID != nil, let active = sessions.activeSession {
+            if onScreen.contains(active.id) {
+                if !active.isVisible { sessions.show(active) }
+            } else {
+                sessions.conceal()
+            }
+        }
     }
 
-    /// The tab to pair with the tab in front: the next one in the strip, else the one before it;
-    /// never a second editor.
-    private func splitPartner(for front: TabRef, in group: GroupID) -> TabRef? {
+    /// A tab closed or changed its group: the panes follow, and a focus nobody took is forgotten.
+    func panesChanged() {
+        syncPanes()
+        paneFocusAfterClose.removeAll()
+    }
+
+    /// After the tab in front closed: gives the focus to the pane that was beside it, so that no tab
+    /// from outside the layout comes in. The stores ask before they choose a tab of their own.
+    /// - Returns: false when the closed tab had no pane; the store then chooses as it always did.
+    func takeFocusAfterClose(in group: GroupID) -> Bool {
+        prunePaneLayouts()
+        guard let target = paneFocusAfterClose.removeValue(forKey: group), groupID(of: target) == group
+        else { return false }
+        focus(target)
+        return true
+    }
+
+    /// Removes the panes of tabs that closed or left their group; a layout with one pane left ends.
+    /// When the focused pane went away, the nearest pane that stays is remembered as the one to focus.
+    private func prunePaneLayouts() {
+        for (group, layout) in paneLayouts {
+            let stays: (TabRef) -> Bool = { self.groupID(of: $0) == group }
+            guard let kept = layout.root.compactMapLeaves({ stays($0) ? $0 : nil }) else {
+                paneLayouts[group] = nil
+                continue
+            }
+            guard kept != layout.root else { continue }
+            let successor = stays(layout.focused) ? nil : layout.nearestPane(to: layout.focused, where: stays)
+            if let successor { paneFocusAfterClose[group] = successor }
+            guard kept.count >= 2 else {
+                paneLayouts[group] = nil
+                continue
+            }
+            var pruned = layout
+            pruned.root = kept
+            pruned.isZoomed = false
+            if let successor { pruned.focused = successor }
+            paneLayouts[group] = pruned
+        }
+    }
+
+    /// Puts the shell that was opened for a split beside the pane it was opened from.
+    private func placePendingPane(_ front: TabRef, in group: GroupID) {
+        guard let pending = pendingPane, pending.group == group, !pending.known.contains(front) else { return }
+        pendingPane = nil
+        guard groupID(of: pending.target) == group else { return }
+        addPane(front, beside: pending.target, axis: pending.axis, in: group, focusingNew: true)
+    }
+
+    /// Splits the pane of `target` and puts `tab` in the new half; a group without a layout gets one.
+    private func addPane(
+        _ tab: TabRef, beside target: TabRef, axis: SplitAxis, in group: GroupID, focusingNew: Bool = false
+    ) {
+        var layout = paneLayouts[group] ?? PaneLayout(root: .leaf(target), focused: target)
+        guard layout.contains(target), !layout.contains(tab), layout.root.count < PaneLayout.maxPanes else { return }
+        layout.root = layout.root.splitting(target, axis: axis, adding: tab)
+        if focusingNew { layout.focused = tab }
+        layout.isZoomed = false
+        paneLayouts[group] = layout
+    }
+
+    /// The tab to show in a new pane: the next one in the strip that has no pane, else the nearest
+    /// before; never a second editor.
+    private func splitPartner(for front: TabRef, in group: GroupID, beside panes: [TabRef]) -> TabRef? {
         let all = tabs(in: group)
         guard let index = all.firstIndex(of: front) else { return nil }
+        let hasEditor = panes.contains(where: \.isEditor)
         let ordered = Array(all[(index + 1)...]) + Array(all[..<index].reversed())
-        return ordered.first { TabSplit.canPair(front, $0) }
+        return ordered.first { !panes.contains($0) && !($0.isEditor && hasEditor) }
     }
 }
