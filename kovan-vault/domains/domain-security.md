@@ -70,6 +70,7 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - [ ] [REVIEW NEEDED] Çok hesap kullanımına ilişkin sağlayıcı koşulları bilgi notu yazılmadı — [[domain-accounts]].
 
 ## Son değişiklikler
+- 2026-12-11 [[2026-12-11-chore-repo-surum-0-1-4]] — Kovan 0.1.4 hazırlığı; asistanın Claude çağrısı yalnızca okuma araçlarıyla ve MCP sunucusu olmadan ([[2026-12-11-fix-agent-adapters-asistan-modeller-yanit-girdi]])
 - 2026-12-11 [[2026-12-11-chore-repo-surum-0-1-3]] — Kovan 0.1.3 yayımlandı (imza, notarization, EdDSA imzalı appcast doğrulandı); asistan bağlamı göndermeden önce `LogMasker` ile maskeleniyor ([[2026-12-11-feat-agent-adapters-bagimsiz-asistan]])
 - 2026-12-10 [[2026-12-10-feat-repo-appcast-surum-notlari]] — appcast'te gömülü sürüm notları (ek ağ isteği yok); notsuz sürüm çıkmaz
 - 2026-12-10 [[2026-12-10-feat-window-layout-markdown-onizleme]] — Markdown önizlemesi: HTML DOMPurify ile temizleniyor, uzak görsel yüklenmiyor, yerel görseller yalnızca açık dosyaların klasörlerinden; web bağlantısı yalnızca tıklanınca tarayıcıda
@@ -79,4 +80,3 @@ Kovan kullanıcının API anahtarlarını taşır, ajan CLI'larının yapıland�
 - 2026-12-10 [[2026-12-10-test-app-kosul-tabanli-bekleme]] — GitHub secret scanning uyarısı (#1, "Google API Key") sahte test değeri çıktı, "used in tests" ile kapatıldı; sahte anahtarlar artık çalışma anında birleştiriliyor
 - 2026-12-10 [[2026-12-10-chore-repo-homebrew-tap]] — kendi Homebrew tap'i; `zap` ajan hesap dizinlerini (`~/.kovan`) ve Keychain'i bilerek tutar; tap trust
 - 2026-12-10 [[2026-12-10-docs-docs-ilk-surum-v0-1-0]] — ilk sürüm: CI'da Developer ID imzası, notarization ve EdDSA imzalı appcast uçtan uca
-- 2026-12-10 [[2026-12-10-chore-repo-ilk-genel-yayin]] — genel depo açıldı; gerçek Developer ID imzası ve notarization yerelde doğrulandı

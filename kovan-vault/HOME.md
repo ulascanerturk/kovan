@@ -72,6 +72,7 @@ Kovan, Apple Silicon Mac'ler için çok hesaplı ve çok modelli bir ajan termin
 - [[record-hook-fixtures|Hook fikstürü kaydı]] — gerçek Claude Code / Codex hook yüklerini arındırılmış sözleşme fikstürüne çevirme (F0-AGT-01/02)
 
 ## Son çalışma
+- [[2026-12-11-chore-repo-surum-0-1-4]] — **Kovan 0.1.4 hazırlığı**: asistan düzeltmesi (güncel Codex modelleri, hızlı yanıt ve ilerleme, büyüyen girdi); sürüm 0.1.4 (6), sürüm notu, kuru çalıştırma
 - [[2026-12-11-fix-agent-adapters-asistan-modeller-yanit-girdi]] — **F3-AGT-03 düzeltmesi**: Codex modelleri CLI'den, Claude asistanı yalnızca okuma araçlarıyla, akan ilerleme ve süre, girdi 10 satır ve imleci izliyor
 - [[2026-12-11-chore-repo-surum-0-1-3]] — **Kovan 0.1.3 yayımlandı**: panelleri gizleme, bağımsız asistan, yan yana sekmeler; GitHub Release, appcast, tap 0.1.3; Sparkle ile 0.1.2 → 0.1.3 doğrulandı
 - [[2026-12-11-feat-window-layout-yan-yana-sekmeler]] — **F3-UI-12**: gruptaki iki sekme yan yana ya da alt alta (terminal + terminal, terminal + düzenleyici); ⌘D / ⌘⇧D, böl düğmesi, sekme menüsü, sürüklenen ayırıcı
