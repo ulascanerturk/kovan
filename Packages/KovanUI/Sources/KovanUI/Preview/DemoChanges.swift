@@ -95,3 +95,34 @@ extension AppModel {
         }
     }
 }
+
+extension AppModel {
+    /// Fixed context for the demo's sidebar rows, for captures (`KOVAN_DEMO_CONTEXT=1`): changes on every
+    /// agent, a dev server on one, a pull request on another.
+    public func showDemoSessionContext() {
+        let root = URL(fileURLWithPath: "/demo/odeme-servisi")
+        let values: [(String, SessionContext)] = [
+            (
+                "Checkout refactor",
+                SessionContext(
+                    diff: WorkingTreeSummary(root: root, files: 4, additions: 14, deletions: 4, untracked: 1),
+                    pullRequest: PullRequestInfo(
+                        number: 482, title: "Ödeme doğrulamasını ayrı servise taşı", isDraft: false))
+            ),
+            (
+                "API testleri",
+                SessionContext(
+                    diff: WorkingTreeSummary(root: root, files: 2, additions: 63, deletions: 0), ports: [3000, 9229])
+            ),
+            (
+                "Onboarding ekranı",
+                SessionContext(
+                    diff: WorkingTreeSummary(root: root, files: 1, additions: 0, deletions: 0, untracked: 1),
+                    ports: [8081])
+            ),
+        ]
+        for (title, context) in values {
+            for runtime in sessions.sessions.values where runtime.meta.title == title { runtime.context = context }
+        }
+    }
+}

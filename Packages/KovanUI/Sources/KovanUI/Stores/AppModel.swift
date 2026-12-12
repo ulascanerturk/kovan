@@ -60,6 +60,21 @@ public final class AppModel {
     public internal(set) var assistantModelID: String? { didSet { layout.scheduleSave() } }
     /// Whether each message to the assistant carries the content of the tab in front.
     public var assistantIncludesContext = true { didSet { layout.scheduleSave() } }
+    /// Whether the sidebar shows the open pull requests of the branches, asked with the user's `gh`
+    /// (ADR-0024). Off unless the user turns it on; kept in `window.json`.
+    public internal(set) var showsPullRequests = false { didSet { layout.scheduleSave() } }
+    /// Finds a branch's open pull request; set by the app. Nil shows none.
+    @ObservationIgnored public var pullRequests: (any PullRequestLookup)?
+    /// The TCP ports the processes under a shell listen on; set by the app. Nil shows none.
+    @ObservationIgnored public var listeningPorts: (@Sendable (Int32) -> [UInt16])?
+    /// The pull request of a repository and branch, and when it was asked for.
+    @ObservationIgnored var pullRequestCache: [String: (info: PullRequestInfo?, at: Date)] = [:]
+    /// The repositories and branches whose pull request is being asked for.
+    @ObservationIgnored var pullRequestsAsking: Set<String> = []
+    /// The periodic look at the sessions' context.
+    @ObservationIgnored var contextLoop: Task<Void, Never>?
+    /// How long a session's working tree must stay quiet before its size is read again (ADR-0024).
+    @ObservationIgnored public var contextQuietPeriod: Duration = .seconds(1)
     /// The models each account's CLI listed for the assistant, in memory for this launch.
     public internal(set) var assistantModelLists: [AccountID: [CatalogModel]] = [:]
     /// Accounts whose model listing is under way.
@@ -126,7 +141,10 @@ public final class AppModel {
             return self.takeFocusAfterClose(in: group)
         }
         changes.directory = { [weak sessions] id in sessions?.sessions[id]?.meta.workingDirectory }
-        sessions.onWorkingTreeMayHaveChanged = { [weak self] id in self?.changesMayBeStale(id) }
+        sessions.onWorkingTreeMayHaveChanged = { [weak self] id in
+            self?.changesMayBeStale(id)
+            self?.sessionContextMayHaveChanged(id)
+        }
         // The agent has the comments now; or it is gone, and they can be changed again.
         sessions.onPromptDelivered = { [weak self] id in self?.changes.clearComments(in: id) }
         sessions.onPromptDropped = { [weak self] id in self?.changes.setCommentsQueued(false, in: id) }
@@ -201,6 +219,7 @@ public final class AppModel {
         assistantAccountID = preferences?.assistantAccountID
         assistantModelID = preferences?.assistantModelID
         assistantIncludesContext = preferences?.assistantIncludesContext ?? true
+        showsPullRequests = preferences?.showsPullRequests ?? false
         layout.onRestored?()
     }
 
@@ -211,7 +230,7 @@ public final class AppModel {
             WindowPreferences(
                 inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible,
                 assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
-                assistantIncludesContext: assistantIncludesContext))
+                assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests))
     }
 
     // MARK: Reading

@@ -37,6 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if launchMode.isDemo {
             DemoWorkspace.populate(model, attention: ProcessInfo.processInfo.environment["KOVAN_DEMO_ATTENTION"] == "1")
+            // `KOVAN_DEMO_CONTEXT=1`: fixed sidebar context (changes, ports, a pull request) for captures.
+            if ProcessInfo.processInfo.environment["KOVAN_DEMO_CONTEXT"] == "1" { model.showDemoSessionContext() }
             // `KOVAN_DEMO_DECIDABLE=1`: the waiting session's card offers its decision buttons (for captures).
             if ProcessInfo.processInfo.environment["KOVAN_DEMO_DECIDABLE"] == "1",
                 let waiting = model.sessions.activeSessionID
@@ -244,6 +246,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.toggleChanges()
     }
 
+    /// View → "Açık PR'ları Göster (gh)": the sidebar asks `gh` for the branches' open pull requests.
+    @objc func togglePullRequests(_ sender: Any?) {
+        model?.togglePullRequests()
+    }
+
     @objc func previousPane(_ sender: Any?) { model?.focusAdjacentPane(-1) }
 
     @objc func nextPane(_ sender: Any?) { model?.focusAdjacentPane(1) }
@@ -337,13 +344,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.modelCatalog = agents?.catalog ?? (try? ModelCatalog.bundled()) ?? ModelCatalog()
         // The side assistant runs the account's CLI; without agent support (the demo) it stays unavailable.
         model.assistantService = agents.map { AssistantRunner(agents: $0) }
+        composeFileServices(of: model)
+        return model
+    }
+
+    /// The services that read the user's files and tools for the model.
+    private func composeFileServices(of model: AppModel) {
         // The inspector's explorer: local directories, and remote ones over the user's ssh (ADR-0016).
         model.explorerService = FileSystemExplorer()
         // The changes tabs read working trees through the user's git; the demo shows a fixed example.
         model.workingTrees = launchMode.isDemo ? DemoChangesService() : GitWorkingTreeReader()
+        // The sidebar's context (ADR-0024): ports from libproc, pull requests from the user's gh — asked only
+        // while the user shows them. The demo shows fixed values instead.
+        if !launchMode.isDemo {
+            model.listeningPorts = { ListeningPortScanner.ports(underRoot: $0) }
+            model.pullRequests = GitHubPullRequestReader()
+            model.startSessionContext()
+        }
         // Files opened from the explorer in editor tabs (ADR-0021).
         model.textFiles = LocalTextFileStore()
-        return model
     }
 
     /// Opens the database and builds the repositories. A failure leaves the app running in memory.
@@ -498,6 +517,10 @@ extension AppDelegate: NSMenuItemValidation {
         }
         if menuItem.action == #selector(splitSideBySide(_:)) || menuItem.action == #selector(splitStacked(_:)) {
             return model?.canSplit == true
+        }
+        if menuItem.action == #selector(togglePullRequests(_:)) {
+            menuItem.state = model?.showsPullRequests == true ? .on : .off
+            return model != nil
         }
         if menuItem.action == #selector(toggleChanges(_:)) {
             menuItem.state = model?.isChangesOnScreen == true ? .on : .off

@@ -76,6 +76,12 @@ if grep -rlnE "URLSession|NWConnection|CFNetwork|^import Network" App Packages T
   grep -v "^Packages/KovanAgents/Sources/KovanAgents/Local/LocalModelClient.swift$"; then
   fail "network code outside LocalModelClient.swift (ADR-0022)"
 fi
+# ADR-0024: the user's gh (a request to GitHub, only while the user shows pull requests) runs from one file.
+if grep -rlnE '"(/opt/homebrew/bin/gh|/usr/local/bin/gh)"' App Packages Tools --include='*.swift' \
+  --exclude-dir=.build --exclude-dir=Tests |
+  grep -v "^Packages/KovanTerminal/Sources/KovanTerminal/Changes/GitHubPullRequestReader.swift$"; then
+  fail "gh run outside GitHubPullRequestReader.swift (ADR-0024)"
+fi
 
 step "Xcode project embeds kovan-hook"
 # The Xcode build is what the lead runs: without the helper in Contents/Helpers no hook reaches the app.

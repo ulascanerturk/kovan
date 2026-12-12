@@ -202,15 +202,18 @@ enum BoundedProcess {
     /// Most bytes kept from standard error.
     static let errorLimit = 64 * 1024
 
-    /// - Parameter environment: the whole environment of the process; nil inherits Kovan's.
+    /// - Parameters:
+    ///   - environment: the whole environment of the process; nil inherits Kovan's.
+    ///   - workingDirectory: where the process runs; nil inherits Kovan's.
     static func run(
         executable: URL, arguments: [String], input: Data, timeout: Duration, outputLimit: Int,
-        environment: [String: String]? = nil
+        environment: [String: String]? = nil, workingDirectory: URL? = nil
     ) async throws -> Outcome {
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
         if let environment { process.environment = environment }
+        if let workingDirectory { process.currentDirectoryURL = workingDirectory }
         let stdin = Pipe()
         let stdout = Pipe()
         let stderr = Pipe()

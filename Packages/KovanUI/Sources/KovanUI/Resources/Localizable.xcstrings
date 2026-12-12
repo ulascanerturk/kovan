@@ -3428,6 +3428,171 @@
         }
       }
     },
+    "context.a11y.diff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dosya değişti, %lld satır eklendi, %lld silindi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld changed files, %lld lines added, %lld removed"
+          }
+        }
+      }
+    },
+    "context.a11y.ports" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dinlenen port %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "listening on port %@"
+          }
+        }
+      }
+    },
+    "context.a11y.pr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pull request %lld"
+          }
+        }
+      }
+    },
+    "context.files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dosya"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "context.help.diff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dosya değişti: +%lld −%lld satır"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld changed files: +%lld −%lld lines"
+          }
+        }
+      }
+    },
+    "context.help.ports" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlenen portlar: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening on %@"
+          }
+        }
+      }
+    },
+    "context.help.pr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık PR #%lld: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open pull request #%lld: %@"
+          }
+        }
+      }
+    },
+    "context.help.prDraft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taslak PR #%lld: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draft pull request #%lld: %@"
+          }
+        }
+      }
+    },
+    "context.help.untracked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld izlenmeyen (satırları sayılmaz)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld untracked (their lines are not counted)"
+          }
+        }
+      }
+    },
     "demo.comment.added" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5927,6 +6092,23 @@
         }
       }
     },
+    "menu.view.pullRequests" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık PR'ları Göster (gh)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Open Pull Requests (gh)"
+          }
+        }
+      }
+    },
     "menu.view.showInspector" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6437,6 +6619,23 @@
         }
       }
     },
+    "palette.command.hidePullRequests" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık PR'ları gizle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide open pull requests"
+          }
+        }
+      }
+    },
     "palette.command.newAgent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6569,6 +6768,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Değişiklikleri göster"
+          }
+        }
+      }
+    },
+    "palette.command.showPullRequests" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık PR'ları göster (gh)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show open pull requests (gh)"
           }
         }
       }

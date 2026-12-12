@@ -176,6 +176,8 @@ struct SidebarSessionRow: View {
                         .kovanText(.caption)
                         .foregroundStyle(KovanColor.inkSecondary)
                         .lineLimit(1)
+                    // The model name gives way first when the row is narrow.
+                    SessionContextBadges(context: session.context).layoutPriority(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -215,7 +217,37 @@ struct SidebarSessionRow: View {
         parts.append(Strings.text(session.status.labelKey))
         // The other marks repeat what the status label already says.
         if let mark, mark == .unreadCompletion { parts.append(Strings.text(mark.labelKey)) }
+        parts += SessionContextPresentation.accessibility(session.context)
         return parts.joined(separator: ", ")
+    }
+}
+
+/// The context of a session after its model name (design §15.2, ADR-0024): the size of the changes, the
+/// first listening port, the open pull request. Information only; the tooltip says more.
+struct SessionContextBadges: View {
+    let context: SessionContext
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if let diff = SessionContextPresentation.diffParts(context.diff) {
+                HStack(spacing: 3) {
+                    if let added = diff.added { Text(verbatim: added).foregroundStyle(KovanColor.diffAddInk) }
+                    if let removed = diff.removed { Text(verbatim: removed).foregroundStyle(KovanColor.diffDelInk) }
+                    if let files = diff.files { Text(verbatim: files).foregroundStyle(KovanColor.inkSecondary) }
+                }
+            }
+            if let ports = SessionContextPresentation.portsText(context.ports) {
+                Text(verbatim: ports).foregroundStyle(KovanColor.statusRunning)
+            }
+            if let pr = context.pullRequest {
+                Text(verbatim: "#\(pr.number)").foregroundStyle(pr.isDraft ? KovanColor.inkMuted : KovanColor.honey)
+            }
+        }
+        .font(KovanFont.mono(10.5))
+        .lineLimit(1)
+        .fixedSize()
+        .help(SessionContextPresentation.help(context).map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+        .accessibilityHidden(true)
     }
 }
 

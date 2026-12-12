@@ -43,6 +43,12 @@ public final class SessionRuntime: Identifiable {
     /// those with symbolic links resolved. The changes pane attributes files by them (design §15.10).
     /// In memory only (§18.3): never stored or logged.
     public internal(set) var writtenFiles: Set<String> = []
+    /// What the sidebar row shows beside the model: changes, ports, pull request (ADR-0024). In memory only.
+    public internal(set) var context = SessionContext()
+    /// The directory and branch ``context`` changes were read for.
+    @ObservationIgnored var contextKey: ContextKey?
+    /// The read of the changes under way or waiting for the tree to be quiet.
+    @ObservationIgnored var contextTask: Task<Void, Never>?
     /// Whether a full-screen program (vim, less, htop) owns the alternate screen right now.
     public internal(set) var isAlternateScreenActive = false
     /// Whether the session is shown in the window right now.

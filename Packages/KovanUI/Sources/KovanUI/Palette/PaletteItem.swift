@@ -76,6 +76,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case nextPane
     /// Show the changes of the active terminal's working tree beside it, or close them (design §15.10).
     case toggleChanges
+    /// Show the branches' open pull requests in the sidebar through `gh`, or stop (ADR-0024).
+    case togglePullRequests
     /// Jump to the n-th session in sidebar order (1-based).
     case goToTab(Int)
 }

@@ -82,6 +82,8 @@ struct CommandItemSource: PaletteItemSource {
             commands.append(CommandSpec(.closePane, "palette.command.closeSplit", .close, "⌥⌘W"))
         }
         commands.append(CommandSpec(.toggleSidebar, "palette.command.toggleSidebar", .sidebar, "⌘0"))
+        let prKey = app.showsPullRequests ? "palette.command.hidePullRequests" : "palette.command.showPullRequests"
+        commands.append(CommandSpec(.togglePullRequests, prKey, .gitBranch, ""))
         commands.append(CommandSpec(.toggleInspector, "palette.command.toggleInspector", .inspector, "⌥⌘I"))
 
         var items = commands.map { spec in

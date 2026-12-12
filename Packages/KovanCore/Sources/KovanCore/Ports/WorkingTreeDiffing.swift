@@ -20,4 +20,19 @@ public protocol WorkingTreeDiffing: Sendable {
     /// The changes of the repository that contains `directory`: tracked changes against the last commit
     /// and untracked files. Never writes to the repository.
     func snapshot(of directory: URL) async -> Result<WorkingTreeSnapshot, WorkingTreeDiffError>
+
+    /// How much the repository that contains `directory` differs, without the lines (ADR-0024). Lighter
+    /// than ``snapshot(of:)``: an implementation may leave the lines of untracked files uncounted.
+    func summary(of directory: URL) async -> Result<WorkingTreeSummary, WorkingTreeDiffError>
+}
+
+extension WorkingTreeDiffing {
+    /// The summary of a whole snapshot, for implementations without a lighter way.
+    public func summary(of directory: URL) async -> Result<WorkingTreeSummary, WorkingTreeDiffError> {
+        await snapshot(of: directory).map { snapshot in
+            WorkingTreeSummary(
+                root: snapshot.root, files: snapshot.files.count, additions: snapshot.additions,
+                deletions: snapshot.deletions, untracked: snapshot.files.count { $0.status == .untracked })
+        }
+    }
 }

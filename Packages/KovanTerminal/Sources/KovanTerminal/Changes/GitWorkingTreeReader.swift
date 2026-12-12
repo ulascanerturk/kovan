@@ -59,21 +59,7 @@ public struct GitWorkingTreeReader: WorkingTreeDiffing {
     public func snapshot(of directory: URL) async -> Result<WorkingTreeSnapshot, WorkingTreeDiffError> {
         guard let git else { return .failure(.gitNotFound) }
         do {
-            let top = try await run(git, in: directory, ["rev-parse", "--show-toplevel"])
-            guard top.status == 0, let path = Self.firstLine(top.standardOutput), path.hasPrefix("/") else {
-                return .failure(.notARepository)
-            }
-            let root = URL(fileURLWithPath: path)
-            let head = try await run(git, in: root, ["rev-parse", "--verify", "--quiet", "HEAD"])
-            var base = "HEAD"
-            if head.status != 0 {
-                // No commit yet: everything in the index is new against the empty tree.
-                let empty = try await run(git, in: root, ["hash-object", "-t", "tree", "/dev/null"])
-                guard empty.status == 0, let hash = Self.firstLine(empty.standardOutput) else {
-                    return .failure(.failed(Self.message(empty)))
-                }
-                base = hash
-            }
+            let (root, base) = try await repository(of: directory, git: git)
             let diff = try await run(git, in: root, Self.diffArguments(base: base))
             guard diff.status == 0 || diff.truncated else { return .failure(.failed(Self.message(diff))) }
             var files = UnifiedDiffParser.parse(Self.text(diff.standardOutput))
@@ -99,6 +85,66 @@ public struct GitWorkingTreeReader: WorkingTreeDiffing {
         } catch {
             return .failure(.failed(error.localizedDescription))
         }
+    }
+
+    /// How much the repository differs: `diff --numstat` for the tracked files and the number of untracked
+    /// ones — their lines are not counted, their content is not read (ADR-0024).
+    public func summary(of directory: URL) async -> Result<WorkingTreeSummary, WorkingTreeDiffError> {
+        guard let git else { return .failure(.gitNotFound) }
+        do {
+            let (root, base) = try await repository(of: directory, git: git)
+            let stat = try await run(git, in: root, Self.numstatArguments(base: base))
+            guard stat.status == 0 || stat.truncated else { return .failure(.failed(Self.message(stat))) }
+            var summary = Self.summary(numstat: Self.text(stat.standardOutput), root: root)
+            let others = try await run(git, in: root, ["ls-files", "--others", "--exclude-standard", "-z"])
+            if others.status == 0 {
+                let count = others.standardOutput.split(separator: 0).count
+                summary.untracked = count
+                summary.files += count
+            }
+            return .success(summary)
+        } catch let error as WorkingTreeDiffError {
+            return .failure(error)
+        } catch {
+            return .failure(.failed(error.localizedDescription))
+        }
+    }
+
+    /// The arguments of the numstat run against `base`.
+    static func numstatArguments(base: String) -> [String] {
+        ["diff", "--numstat", "--no-color", "--no-ext-diff", "--no-textconv", "--ignore-submodules=dirty", base, "--"]
+    }
+
+    /// The counts of `git diff --numstat`: one line per file, `added<TAB>removed<TAB>path`, `-` for a
+    /// binary file's counts. Lines that do not fit are skipped.
+    static func summary(numstat text: String, root: URL) -> WorkingTreeSummary {
+        var summary = WorkingTreeSummary(root: root, files: 0, additions: 0, deletions: 0)
+        for line in text.split(whereSeparator: \.isNewline) {
+            let fields = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false)
+            guard fields.count == 3, !fields[2].isEmpty else { continue }
+            summary.files += 1
+            summary.additions += Int(fields[0]) ?? 0
+            summary.deletions += Int(fields[1]) ?? 0
+        }
+        return summary
+    }
+
+    /// The repository root of a directory and the base to compare against: `HEAD`, or the empty tree in a
+    /// repository without a commit.
+    private func repository(of directory: URL, git: URL) async throws -> (root: URL, base: String) {
+        let top = try await run(git, in: directory, ["rev-parse", "--show-toplevel"])
+        guard top.status == 0, let path = Self.firstLine(top.standardOutput), path.hasPrefix("/") else {
+            throw WorkingTreeDiffError.notARepository
+        }
+        let root = URL(fileURLWithPath: path)
+        let head = try await run(git, in: root, ["rev-parse", "--verify", "--quiet", "HEAD"])
+        guard head.status != 0 else { return (root, "HEAD") }
+        // No commit yet: everything in the index is new against the empty tree.
+        let empty = try await run(git, in: root, ["hash-object", "-t", "tree", "/dev/null"])
+        guard empty.status == 0, let hash = Self.firstLine(empty.standardOutput) else {
+            throw WorkingTreeDiffError.failed(Self.message(empty))
+        }
+        return (root, hash)
     }
 
     /// One hardened run in a directory. A run that took too long is an error; one cut at the size limit is
