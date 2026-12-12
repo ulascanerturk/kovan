@@ -28,6 +28,15 @@ public enum Wire {
     /// The `type` value of a decision response.
     public static let decisionType = "decision"
 
+    /// The `type` value of a control request from the `kovan` CLI (design §11.5).
+    public static let controlType = "control"
+
+    /// The `type` value of the answer to a control request.
+    public static let controlResultType = "control_result"
+
+    /// Longest control request line the server accepts, terminator excluded.
+    public static let maxControlLineBytes = 65_536
+
     /// Environment variables a Kovan session injects (sdd 9.2).
     public enum Environment {
         /// The session UUID.
@@ -36,6 +45,8 @@ public enum Wire {
         public static let token = "KOVAN_TOKEN"
         /// The socket path.
         public static let socket = "KOVAN_SOCKET"
+        /// The absolute path of the `kovan` CLI.
+        public static let cli = "KOVAN_CLI"
         /// Set to `1` to let `kovan-hook` write diagnostics to stderr.
         public static let debug = "KOVAN_HOOK_DEBUG"
     }

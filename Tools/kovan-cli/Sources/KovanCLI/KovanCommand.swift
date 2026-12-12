@@ -1,0 +1,152 @@
+import Foundation
+import KovanCore
+import KovanIPC
+import KovanIPCWire
+
+/// The `kovan` program: reads the command line, sends the request, prints the answer (design §11.5).
+public enum KovanCommand {
+    /// Exit statuses.
+    public enum Status {
+        /// Done.
+        public static let ok: Int32 = 0
+        /// Kovan refused the command.
+        public static let refused: Int32 = 1
+        /// The command line does not make sense.
+        public static let usage: Int32 = 2
+        /// Not inside a Kovan session, or Kovan does not answer.
+        public static let noSession: Int32 = 3
+    }
+
+    /// Sends a request and returns the answer; the socket client unless a test gives another.
+    public typealias Sender = (ControlRequest, String) throws(ClientError) -> ControlOutcome
+
+    /// Runs one command line and returns the exit status.
+    public static func run(
+        arguments: [String], environment: [String: String], currentDirectory: String,
+        output: (String) -> Void, errors: (String) -> Void,
+        send: Sender = { request, path throws(ClientError) in try ControlClient.send(request, socketPath: path) }
+    ) -> Int32 {
+        let invocation: Invocation
+        do {
+            invocation = try InvocationParser.parse(arguments, currentDirectory: currentDirectory)
+        } catch {
+            errors("kovan: \(error.message)")
+            errors(Usage.text(for: error.command))
+            return Status.usage
+        }
+        switch invocation {
+        case .help(let command):
+            output(Usage.text(for: command))
+            return Status.ok
+        case .version:
+            output("kovan — Kovan control schema \(Wire.schemaVersion)")
+            return Status.ok
+        case .request(let command, let fields, let json):
+            guard let sessionText = environment[Wire.Environment.sessionID], let uuid = UUID(uuidString: sessionText),
+                let token = environment[Wire.Environment.token], !token.isEmpty,
+                let socket = environment[Wire.Environment.socket], !socket.isEmpty
+            else {
+                errors("kovan: not inside a Kovan session (KOVAN_SESSION_ID, KOVAN_TOKEN and KOVAN_SOCKET are missing)")
+                return Status.noSession
+            }
+            let request = ControlRequest(
+                session: SessionID(raw: uuid), token: token, command: command, arguments: fields)
+            let outcome: ControlOutcome
+            do {
+                outcome = try send(request, socket)
+            } catch {
+                errors("kovan: \(describe(error))")
+                return Status.noSession
+            }
+            return report(outcome, of: command, json: json, output: output, errors: errors)
+        }
+    }
+
+    private static func report(
+        _ outcome: ControlOutcome, of command: String, json: Bool, output: (String) -> Void,
+        errors: (String) -> Void
+    ) -> Int32 {
+        if json {
+            output(String(bytes: ControlResult.encodedLine(outcome).dropLast(), encoding: .utf8) ?? "{}")
+        }
+        switch outcome {
+        case .done(let values):
+            if !json, let line = summary(of: command, values) { output(line) }
+            return Status.ok
+        case .failed(let code, let message):
+            if !json { errors("kovan: \(message.isEmpty ? code.rawValue : message) (\(code.rawValue))") }
+            return Status.refused
+        }
+    }
+
+    /// One line for a person; nil when there is nothing worth saying.
+    static func summary(of command: String, _ values: [String: ControlValue]) -> String? {
+        switch command {
+        case "new":
+            let placement = values["split"]?.flag == true ? "in a pane beside this one" : "in a new tab"
+            let session = values["session"]?.text.map { " (\($0.prefix(8)))" } ?? ""
+            return "opened \(placement)\(session)"
+        case "notify":
+            return values["shown"]?.flag == false ? "not shown: this session is on screen" : nil
+        case "purpose":
+            let purpose = values["purpose"]?.text ?? "?"
+            return values["automatic"]?.flag == true ? "purpose: automatic (now \(purpose))" : "purpose: \(purpose)"
+        case "status":
+            let version = values["version"]?.text.flatMap { $0.isEmpty ? nil : $0 } ?? "?"
+            let title = values["title"]?.text ?? ""
+            let session = values["session"]?.text?.prefix(8) ?? "?"
+            return "Kovan \(version) · session \(session) · \(title)"
+        default:
+            return nil
+        }
+    }
+
+    private static func describe(_ error: ClientError) -> String {
+        switch error {
+        case .badSocketPath: "the socket path in KOVAN_SOCKET is not usable"
+        case .cannotConnect: "Kovan does not answer on its socket (is this session from an earlier run?)"
+        case .timedOut: "Kovan did not answer in time"
+        case .badReply: "Kovan's answer could not be read"
+        }
+    }
+}
+
+/// The help text.
+enum Usage {
+    static func text(for command: String?) -> String {
+        switch command {
+        case "new":
+            """
+            usage: kovan new [--profile <name>] [--model <model>] [--split right|down] [--cwd <dir>]
+                             [--background] [--json]
+              Opens a shell tab, or an agent tab of an account profile, in this session's group.
+              --split opens it in a pane beside this one; it comes to the front only when this tab is in front.
+            """
+        case "notify":
+            """
+            usage: kovan notify <message> [--title <title>] [--json]
+              Posts a notification for this session; a click leads back to it.
+            """
+        case "purpose":
+            """
+            usage: kovan purpose <code|review|test|debug|docs|deploy|refactor|research|shell|auto> [--json]
+              Sets this tab's purpose (its icon), or hands it back to automatic classification.
+            """
+        case "status":
+            """
+            usage: kovan status [--json]
+              Shows whether this shell is linked to Kovan, and which session it is.
+            """
+        default:
+            """
+            usage: kovan <command> [options]
+              new       open a shell or agent tab, or a pane beside this one
+              notify    post a notification for this session
+              purpose   set this tab's purpose
+              status    show the link to Kovan
+              help      show the usage of a command
+            Works inside a Kovan session only. Exit status: 0 done, 1 refused, 2 usage, 3 no Kovan session.
+            """
+        }
+    }
+}

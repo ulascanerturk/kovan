@@ -22,6 +22,11 @@ public struct EventBridgeConfiguration: Sendable {
     public var maxConnections = 128
     /// The process-tree check; the default accepts every peer.
     public var peerValidator: PeerValidator = { _, _ in true }
+    /// The process-tree check of control requests (design §11.5). It is only asked about a peer the
+    /// kernel named; the default refuses every one, so control needs the app to say how to check.
+    public var controlPeerValidator: PeerValidator = { _, _ in false }
+    /// How long a control request waits for the app before the bridge answers `timeout`.
+    public var controlTimeout: Duration = .seconds(10)
 
     /// Creates the default configuration.
     public init() {}

@@ -42,6 +42,24 @@ struct SessionEnvironmentTests {
         #expect(environment["PATH"] == "/usr/bin")
     }
 
+    @Test("the kovan CLI: its path, and its directory at the end of the search path, once")
+    func cli() {
+        var withCLI = link
+        withCLI.cliPath = "/Applications/Kovan.app/Contents/Helpers/bin/kovan"
+        let environment = SessionEnvironment.make(
+            inherited: ["PATH": "/opt/homebrew/bin:/usr/bin"], link: withCLI, appVersion: "0.1.0")
+        #expect(environment["KOVAN_CLI"] == "/Applications/Kovan.app/Contents/Helpers/bin/kovan")
+        #expect(environment["PATH"] == "/opt/homebrew/bin:/usr/bin:/Applications/Kovan.app/Contents/Helpers/bin")
+
+        let again = SessionEnvironment.appending(directory: "/x/bin", to: "/usr/bin:/x/bin")
+        #expect(again == "/usr/bin:/x/bin")
+        #expect(SessionEnvironment.appending(directory: "/x/bin", to: nil) == "/usr/bin:/bin:/usr/sbin:/sbin:/x/bin")
+
+        let without = SessionEnvironment.make(inherited: ["PATH": "/usr/bin"], link: link, appVersion: "0.1.0")
+        #expect(without["KOVAN_CLI"] == nil)
+        #expect(without["PATH"] == "/usr/bin")
+    }
+
     @Test("a missing LANG falls back to a UTF-8 locale")
     func languageFallback() {
         let environment = SessionEnvironment.make(inherited: [:], link: nil, appVersion: "0.1.0")

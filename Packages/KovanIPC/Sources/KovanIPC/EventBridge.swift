@@ -12,6 +12,9 @@ import Foundation
 public actor EventBridge {
     /// Validated events, per-session ordered; ends after ``stop()`` once drained. Single consumer.
     public nonisolated let events: AsyncStream<BridgeEvent>
+    /// Verified control requests from the `kovan` CLI, in arrival order; ends after ``stop()``.
+    /// Single consumer; every request must be answered through its responder.
+    public nonisolated let controlRequests: AsyncStream<ControlEvent>
     /// The sessions this bridge accepts events from.
     public nonisolated let sessions: SessionRegistry
     /// The socket path.
@@ -21,6 +24,7 @@ public actor EventBridge {
 
     private let server: SocketServer
     private let hub: EventHub
+    private let controls: AsyncStream<ControlEvent>.Continuation
     private let stats = BridgeStats()
     private var lifecycle = Lifecycle.idle
 
@@ -39,11 +43,15 @@ public actor EventBridge {
         self.sessions = sessions
         self.socketPath = socketURL.path
         self.events = AsyncStream(unfolding: { await hub.next() })
+        let (controlRequests, controls) = AsyncStream<ControlEvent>.makeStream()
+        self.controlRequests = controlRequests
+        self.controls = controls
         self.server = SocketServer(
             path: socketURL.path,
             configuration: configuration,
             sessions: sessions,
             hub: hub,
+            controls: controls,
             stats: stats
         )
     }
@@ -68,6 +76,7 @@ public actor EventBridge {
         lifecycle = .stopped
         await server.stop()
         hub.finish()
+        controls.finish()
     }
 
     /// A snapshot of the counters.

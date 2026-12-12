@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             Task {
                 await agents?.start(delivering: model.sessions)
+                agents?.startControl(for: model)
                 await openWorkspace(model)
             }
         }
@@ -342,6 +343,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 fileURL: locations.directory.appendingPathComponent("window.json"))
         }
         model.modelCatalog = agents?.catalog ?? (try? ModelCatalog.bundled()) ?? ModelCatalog()
+        model.appVersion = version
         // The side assistant runs the account's CLI; without agent support (the demo) it stays unavailable.
         model.assistantService = agents.map { AssistantRunner(agents: $0) }
         composeFileServices(of: model)
@@ -396,6 +398,8 @@ struct DataLocation {
     let profilesDirectory: URL
     /// The `kovan-hook` binary, when one is available.
     let hookPath: String?
+    /// The `kovan` CLI, when one is available (design §11.5).
+    var cliPath: String?
     /// The home directory in which existing agent accounts (`~/.claude-*`) are looked for and can be
     /// linked. The bundled app uses the user's home. An unbundled development build looks only in a
     /// home it was explicitly given — it never reads or links the user's real accounts.
@@ -447,9 +451,13 @@ struct DataLocation {
         let accountsHome =
             isBundled
             ? home : givenHome.flatMap { $0.standardizedFileURL.path == home.standardizedFileURL.path ? nil : $0 }
+        let bundledCLI = bundleURL.appendingPathComponent("Contents/Helpers/bin/kovan").path
+        let cli = [environment["KOVAN_CLI_PATH"], bundledCLI].compactMap { $0 }.first {
+            FileManager.default.isExecutableFile(atPath: $0)
+        }
         return DataLocation(
             isBundled: isBundled, directory: directory, profilesDirectory: profiles, hookPath: hook,
-            accountsHome: accountsHome)
+            cliPath: cli, accountsHome: accountsHome)
     }
 }
 

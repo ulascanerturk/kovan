@@ -171,9 +171,9 @@ public final class SessionStore {
 
     // MARK: Intents
 
-    /// Opens a plain shell tab in a group and focuses it.
+    /// Opens a plain shell tab in a group and, unless told not to, focuses it.
     @discardableResult
-    public func openShell(in group: GroupID, cwd: URL) async throws -> SessionID {
+    public func openShell(in group: GroupID, cwd: URL, focusing: Bool = true) async throws -> SessionID {
         let id = SessionID(raw: UUID())
         let spec = dependencies.shellSpec(id, cwd)
         let now = dependencies.now()
@@ -192,7 +192,7 @@ public final class SessionStore {
         let runtime = makeRuntime(meta)
         onSessionAdded?(meta.id)
         persist(runtime)
-        focus(meta.id)
+        if focusing { focus(meta.id) }
         runtime.isStarting = true
         defer { runtime.isStarting = false }
         do {
@@ -205,10 +205,10 @@ public final class SessionStore {
         return meta.id
     }
 
-    /// Opens an agent tab for an account profile and focuses it.
+    /// Opens an agent tab for an account profile and, unless told not to, focuses it.
     @discardableResult
     public func openAgent(
-        profile: AccountProfile, model: ModelRef?, in group: GroupID, cwd: URL
+        profile: AccountProfile, model: ModelRef?, in group: GroupID, cwd: URL, focusing: Bool = true
     ) async throws -> SessionID {
         let now = dependencies.now()
         let meta = SessionMeta(
@@ -229,7 +229,7 @@ public final class SessionStore {
         let runtime = makeRuntime(meta)
         onSessionAdded?(meta.id)
         persist(runtime)
-        focus(meta.id)
+        if focusing { focus(meta.id) }
         let request = AgentLaunchRequest(
             sessionID: meta.id, profile: profile, model: model, resume: nil, workingDirectory: cwd)
         runtime.isStarting = true

@@ -1,0 +1,159 @@
+import Foundation
+import KovanCore
+import KovanIPC
+import Testing
+
+@testable import KovanCLI
+
+@Suite("kovan command line")
+struct InvocationTests {
+    private func parse(_ arguments: [String]) throws(UsageError) -> Invocation {
+        try InvocationParser.parse(arguments, currentDirectory: "/Users/u/proje")
+    }
+
+    @Test("new: options, a relative directory against the current one, the current one by default")
+    func new() throws {
+        #expect(
+            try parse(["new"])
+                == .request(command: "new", arguments: ["cwd": .text("/Users/u/proje")], json: false))
+        #expect(
+            try parse([
+                "new", "--profile", "Şirket", "--model=opus", "--split", "right", "--cwd", "../x", "--background",
+                "--json",
+            ])
+                == .request(
+                    command: "new",
+                    arguments: [
+                        "profile": .text("Şirket"), "model": .text("opus"), "split": .text("right"),
+                        "cwd": .text("/Users/u/x"), "background": .flag(true),
+                    ], json: true))
+    }
+
+    @Test("notify joins its words; purpose takes one known value; status takes none")
+    func others() throws {
+        #expect(
+            try parse(["notify", "derleme", "bitti", "--title", "CI"])
+                == .request(
+                    command: "notify", arguments: ["body": .text("derleme bitti"), "title": .text("CI")], json: false))
+        #expect(
+            try parse(["notify", "--", "--not-an-option"])
+                == .request(command: "notify", arguments: ["body": .text("--not-an-option")], json: false))
+        #expect(
+            try parse(["purpose", "auto"])
+                == .request(command: "purpose", arguments: ["purpose": .text("auto")], json: false))
+        #expect(try parse(["status", "--json"]) == .request(command: "status", arguments: [:], json: true))
+        #expect(try parse([]) == .help(nil))
+        #expect(try parse(["help", "new"]) == .help("new"))
+        #expect(try parse(["--version"]) == .version)
+    }
+
+    @Test("what does not make sense is a usage error")
+    func usage() {
+        for arguments in [
+            ["frobnicate"], ["new", "--model", "opus"], ["new", "--split", "left"], ["new", "--profile"],
+            ["new", "extra"], ["new", "--colour", "red"], ["notify"], ["notify", "  "], ["purpose"],
+            ["purpose", "lunch"], ["purpose", "test", "code"], ["status", "now"],
+        ] {
+            #expect(throws: UsageError.self, "\(arguments)") { try parse(arguments) }
+        }
+    }
+}
+
+@Suite("kovan program")
+struct KovanCommandTests {
+    private let environment = [
+        "KOVAN_SESSION_ID": "7E0C1D2A-0000-4000-8000-000000000001", "KOVAN_TOKEN": "token",
+        "KOVAN_SOCKET": "/tmp/kovan-tests/kovan.sock",
+    ]
+
+    private struct Run {
+        var status: Int32
+        var output: [String]
+        var errors: [String]
+        var sent: ControlRequest?
+    }
+
+    private func run(
+        _ arguments: [String], environment: [String: String]? = nil,
+        answer: Result<ControlOutcome, ClientError> = .success(.done([:]))
+    ) -> Run {
+        var output: [String] = []
+        var errors: [String] = []
+        var sent: ControlRequest?
+        let status = KovanCommand.run(
+            arguments: arguments, environment: environment ?? self.environment, currentDirectory: "/tmp",
+            output: { output.append($0) }, errors: { errors.append($0) },
+            send: { request, _ throws(ClientError) in
+                sent = request
+                return try answer.get()
+            })
+        return Run(status: status, output: output, errors: errors, sent: sent)
+    }
+
+    @Test("the request carries the session and token from the environment")
+    func request() {
+        let result = run(["purpose", "test"], answer: .success(.done(["purpose": .text("test")])))
+        #expect(result.status == 0)
+        #expect(result.sent?.session.raw.uuidString == "7E0C1D2A-0000-4000-8000-000000000001")
+        #expect(result.sent?.token == "token")
+        #expect(result.sent?.command == "purpose")
+        #expect(result.output == ["purpose: test"])
+    }
+
+    @Test("exit statuses: refused 1, usage 2, no session or no answer 3")
+    func statuses() {
+        let refused = run(
+            ["new", "--profile", "x"], answer: .success(.failed(.noSuchProfile, message: "no profile x")))
+        #expect(refused.status == 1)
+        #expect(refused.errors == ["kovan: no profile x (noSuchProfile)"])
+        #expect(run(["purpose"]).status == 2)
+        let outside = run(["status"], environment: [:])
+        #expect(outside.status == 3)
+        #expect(outside.sent == nil)
+        #expect(run(["status"], answer: .failure(.cannotConnect)).status == 3)
+    }
+
+    @Test("--json prints the answer as one line, errors included")
+    func json() throws {
+        let result = run(["status", "--json"], answer: .success(.failed(.rateLimited, message: "slow down")))
+        #expect(result.status == 1)
+        #expect(result.errors.isEmpty)
+        let line = try #require(result.output.first)
+        #expect(ControlResult.decode(line: Data(line.utf8)) == .failed(.rateLimited, message: "slow down"))
+    }
+}
+
+@Suite("kovan against a bridge", .timeLimit(.minutes(1)))
+struct ControlClientTests {
+    @Test("a request reaches the bridge as a command of the session and the answer comes back")
+    func roundTrip() async throws {
+        let directory = URL(fileURLWithPath: "/tmp/kovan-cli-\(UUID().uuidString.prefix(8))")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let registry = SessionRegistry()
+        let session = SessionID(raw: UUID())
+        registry.register(session: session, token: "secret")
+        var configuration = EventBridgeConfiguration()
+        configuration.controlPeerValidator = { peer, claimed in peer == getpid() && claimed == session }
+        let socket = directory.appendingPathComponent("kovan.sock")
+        let bridge = EventBridge(socketURL: socket, sessions: registry, configuration: configuration)
+        try await bridge.start()
+        let answering = Task {
+            for await request in bridge.controlRequests {
+                #expect(request.command == .notify(title: nil, body: "bitti"))
+                request.responder.respond(.done(["shown": .flag(true)]))
+            }
+        }
+        let request = ControlRequest(
+            session: session, token: "secret", command: "notify", arguments: ["body": .text("bitti")])
+        let outcome = try await Task.detached { try ControlClient.send(request, socketPath: socket.path) }.value
+        #expect(outcome == .done(["shown": .flag(true)]))
+
+        let wrong = ControlRequest(session: session, token: "guess", command: "status")
+        let refused = try await Task.detached { try ControlClient.send(wrong, socketPath: socket.path) }.value
+        #expect(refused == .failed(.unauthorized, message: "not a Kovan session"))
+        await bridge.stop()
+        answering.cancel()
+
+        #expect(throws: ClientError.cannotConnect) { try ControlClient.send(request, socketPath: socket.path) }
+    }
+}

@@ -15,6 +15,7 @@ final class SocketServer: @unchecked Sendable {
     private let configuration: EventBridgeConfiguration
     private let sessions: SessionRegistry
     private let hub: EventHub
+    private let controls: AsyncStream<ControlEvent>.Continuation
     private let stats: BridgeStats
     private var listenSource: DispatchSourceRead?
     private var sweeper: DispatchSourceTimer?
@@ -26,12 +27,14 @@ final class SocketServer: @unchecked Sendable {
         configuration: EventBridgeConfiguration,
         sessions: SessionRegistry,
         hub: EventHub,
+        controls: AsyncStream<ControlEvent>.Continuation,
         stats: BridgeStats
     ) {
         self.path = path
         self.configuration = configuration
         self.sessions = sessions
         self.hub = hub
+        self.controls = controls
         self.stats = stats
     }
 
@@ -143,6 +146,7 @@ final class SocketServer: @unchecked Sendable {
 
     /// parse, version, session registered, token, peer pid, deliver. A connection carries one request.
     private func process(_ line: Data, from connection: BridgeConnection) {
+        if Self.isControl(line) { return processControl(line, from: connection) }
         let message: HookEventMessage
         do {
             message = try HookEventMessage.decode(line: line)
@@ -190,6 +194,73 @@ final class SocketServer: @unchecked Sendable {
         // One request per connection. Closing tells the hook the line was read, so it can leave; until then
         // the kernel can still tell us who the peer is (LOCAL_PEERPID fails once the client is gone).
         if responder == nil { connection.close() }
+    }
+
+    // MARK: - Control requests (queue only)
+
+    /// Whether the line's top-level `type` is `control`; read without parsing the whole line.
+    private static func isControl(_ line: Data) -> Bool {
+        line.withUnsafeBytes { raw in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            guard let range = WireJSON.valueRange(forTopLevelKey: "type", in: bytes),
+                let type = WireJSON.decodeString(in: bytes, range: range)
+            else { return false }
+            return type.elementsEqual(Wire.controlType.utf8)
+        }
+    }
+
+    /// parse, version, session, token, a known peer in the session's tree, command; then the app answers.
+    /// Unlike a hook, a refused caller is told why: it waits for an answer and has nothing to learn from it.
+    private func processControl(_ line: Data, from connection: BridgeConnection) {
+        guard line.count <= Wire.maxControlLineBytes else {
+            return refuse(.oversizedLine, .badRequest, "request too long", connection)
+        }
+        let request: ControlRequest
+        do {
+            request = try ControlRequest.decode(line: line)
+        } catch {
+            switch error {
+            case .malformed: return refuse(.malformed, .badRequest, "malformed request", connection)
+            case .unsupportedVersion: return refuse(.unsupportedVersion, .badRequest, "unsupported version", connection)
+            case .unsupportedType: return refuse(.unsupportedType, .badRequest, "unsupported type", connection)
+            }
+        }
+        switch sessions.authenticate(session: request.session, token: request.token) {
+        case .unknownSession: return refuse(.unknownSession, .unauthorized, "not a Kovan session", connection)
+        case .badToken: return refuse(.badToken, .unauthorized, "not a Kovan session", connection)
+        case .accepted: break
+        }
+        guard connection.peerPID > 0 else {
+            return refuse(.unknownPeer, .unauthorized, "the calling process could not be verified", connection)
+        }
+        guard configuration.controlPeerValidator(connection.peerPID, request.session) else {
+            return refuse(.foreignPeer, .unauthorized, "the caller does not run in this session", connection)
+        }
+        let command: ControlCommand
+        switch request.parsedCommand() {
+        case .success(let parsed): command = parsed
+        case .failure(let rejection): return answer(.failed(rejection.code, message: rejection.message), connection)
+        }
+        connection.deadline = nil  // the responder's own timer governs from here
+        let responder = ControlResponder(
+            connection: connection, stats: stats, timeout: configuration.dispatchInterval(configuration.controlTimeout))
+        stats.controlAccepted()
+        let session = request.session.raw.uuidString.prefix(8)
+        Self.log.info("control \(command.name, privacy: .public) for \(session, privacy: .public)")
+        controls.yield(
+            ControlEvent(session: request.session, command: command, peerPID: connection.peerPID, responder: responder))
+    }
+
+    private func refuse(
+        _ reason: RejectionReason, _ code: ControlError, _ message: String, _ connection: BridgeConnection
+    ) {
+        Self.log.notice("control request rejected: \(reason.rawValue, privacy: .public)")
+        stats.rejected(reason)
+        answer(.failed(code, message: message), connection)
+    }
+
+    private func answer(_ outcome: ControlOutcome, _ connection: BridgeConnection) {
+        _ = connection.writeAndClose(Array(ControlResult.encodedLine(outcome)))
     }
 
     /// Where the bridge reports what reached it (`log show --info --predicate 'subsystem == "app.kovan"'`).

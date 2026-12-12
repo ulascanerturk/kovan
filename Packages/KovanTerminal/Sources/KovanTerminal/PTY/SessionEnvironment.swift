@@ -12,13 +12,16 @@ public struct SessionLink: Sendable, Equatable {
     public var socketPath: String
     /// Absolute path of the `kovan-hook` binary.
     public var hookPath: String
+    /// Absolute path of the `kovan` CLI, when the app carries one (design §11.5).
+    public var cliPath: String?
 
     /// Creates a link.
-    public init(sessionID: UUID, token: String, socketPath: String, hookPath: String) {
+    public init(sessionID: UUID, token: String, socketPath: String, hookPath: String, cliPath: String? = nil) {
         self.sessionID = sessionID
         self.token = token
         self.socketPath = socketPath
         self.hookPath = hookPath
+        self.cliPath = cliPath
     }
 
     /// A fresh random 128-bit token, base64url-encoded without padding.
@@ -65,9 +68,21 @@ public enum SessionEnvironment {
             environment["KOVAN_TOKEN"] = link.token
             environment["KOVAN_SOCKET"] = link.socketPath
             environment["KOVAN_HOOK"] = link.hookPath
+            if let cliPath = link.cliPath {
+                environment["KOVAN_CLI"] = cliPath
+                environment["PATH"] = appending(
+                    directory: (cliPath as NSString).deletingLastPathComponent, to: environment["PATH"])
+            }
         }
         environment.merge(overrides) { _, override in override }
         return environment
+    }
+
+    /// The search path with `directory` at its end: the user's own commands keep coming first.
+    static func appending(directory: String, to path: String?) -> String {
+        let current = path.flatMap { $0.isEmpty ? nil : $0 } ?? "/usr/bin:/bin:/usr/sbin:/sbin"
+        if current.split(separator: ":").contains(where: { $0 == directory }) { return current }
+        return current + ":" + directory
     }
 
     /// `<language>_<REGION>.UTF-8` from the system locale, or `en_US.UTF-8`.

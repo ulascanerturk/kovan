@@ -60,6 +60,10 @@ swift build --product Kovan 2>&1 | grep -E "error" | head -20
 step "kovan-hook build (release)"
 swift build -c release --package-path Tools/kovan-hook >/dev/null 2>&1 || fail "kovan-hook build"
 
+step "kovan CLI tests and build (release)"
+run_tests "kovan-cli" --package-path Tools/kovan-cli
+swift build -c release --package-path Tools/kovan-cli --product kovan >/dev/null 2>&1 || fail "kovan CLI build"
+
 step "Isolation rules"
 if grep -rnE "^import (AppKit|SwiftUI|Cocoa|UIKit|Metal|MetalKit)" Packages/KovanCore/Sources; then
   fail "KovanCore imports a UI framework"
@@ -88,6 +92,10 @@ step "Xcode project embeds kovan-hook"
 grep -q 'dstPath = Contents/Helpers;' Kovan.xcodeproj/project.pbxproj \
   && grep -q 'kovan-hook in Embed Helpers' Kovan.xcodeproj/project.pbxproj \
   || fail "Kovan.xcodeproj does not embed kovan-hook in Contents/Helpers"
+# Without the CLI in Contents/Helpers/bin sessions get no `kovan` (ADR-0025).
+grep -q 'dstPath = Contents/Helpers/bin;' Kovan.xcodeproj/project.pbxproj \
+  && grep -q 'kovan in Embed CLI' Kovan.xcodeproj/project.pbxproj \
+  || fail "Kovan.xcodeproj does not embed the kovan CLI in Contents/Helpers/bin"
 
 step "Shell scripts"
 for script in scripts/*.sh; do

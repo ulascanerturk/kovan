@@ -20,6 +20,8 @@ public enum RejectionReason: String, Sendable, CaseIterable, Hashable {
     case timedOut
     /// Too many open connections.
     case connectionLimit
+    /// A control request whose caller the kernel could not name (design §11.5).
+    case unknownPeer
 }
 
 /// A snapshot of the bridge counters.
@@ -38,6 +40,10 @@ public struct BridgeDiagnostics: Sendable, Equatable {
     public var decisionsTimedOut = 0
     /// Decisions that could not be delivered (connection gone).
     public var decisionsUndeliverable = 0
+    /// Control requests handed to the app.
+    public var controlAccepted = 0
+    /// Control requests the bridge answered with `timeout` because the app did not.
+    public var controlTimedOut = 0
 
     /// The number of rejections across all reasons.
     public var rejectedTotal: Int { rejected.values.reduce(0, +) }
@@ -54,6 +60,8 @@ final class BridgeStats: Sendable {
     func accepted() { state.withLock { $0.accepted += 1 } }
     func rejected(_ reason: RejectionReason) { state.withLock { $0.rejected[reason, default: 0] += 1 } }
     func decisionUndeliverable() { state.withLock { $0.decisionsUndeliverable += 1 } }
+    func controlAccepted() { state.withLock { $0.controlAccepted += 1 } }
+    func controlTimedOut() { state.withLock { $0.controlTimedOut += 1 } }
 
     func dropped(coalescable: Bool) {
         state.withLock {

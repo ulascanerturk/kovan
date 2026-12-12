@@ -92,6 +92,12 @@ public final class AppModel {
     @ObservationIgnored public var onOpenLauncher: (@MainActor () -> Void)?
     /// Opens the account profiles screen; set by the window controller.
     @ObservationIgnored public var onOpenAccounts: (@MainActor () -> Void)?
+    /// Shows a notification a session asked for with `kovan notify`; set by the app (design §11.5).
+    @ObservationIgnored public var onScriptNotification: (@MainActor (SystemNotification) -> Void)?
+    /// Kovan's version, for `kovan status`; set by the app.
+    @ObservationIgnored public var appVersion = ""
+    /// How many `kovan` commands each session sent lately, for the rate limits.
+    @ObservationIgnored var controlLimiter = ControlRateLimiter()
     /// Shows or hides the inspector pane; set by the window controller, which owns the split view.
     @ObservationIgnored public var onToggleInspector: (@MainActor () -> Void)?
     /// Shows or hides the sidebar pane; set by the window controller, which owns the split view.

@@ -96,6 +96,8 @@ public final class NotificationService {
         case .inputRequested: headline = Strings.text("notification.input.title")
         case .completed: headline = Strings.text("notification.completed.title")
         case .failed: headline = Strings.text("notification.failed.title")
+        // Raised by `kovan notify` through the app model, never by a transition.
+        case .script: return nil
         }
         return SystemNotification(sessionID: id, kind: kind, title: headline, body: body)
     }

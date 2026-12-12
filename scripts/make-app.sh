@@ -33,14 +33,17 @@ echo "==> Building Kovan ($CONFIGURATION)"
 swift build -c "$CONFIGURATION" --package-path "$ROOT" --product Kovan
 echo "==> Building kovan-hook (release)"
 swift build -c release --package-path "$ROOT/Tools/kovan-hook"
+echo "==> Building the kovan CLI (release)"
+swift build -c release --package-path "$ROOT/Tools/kovan-cli" --product kovan
 
 PRODUCTS="$(swift build -c "$CONFIGURATION" --package-path "$ROOT" --show-bin-path)"
 HOOK="$(swift build -c release --package-path "$ROOT/Tools/kovan-hook" --show-bin-path)/kovan-hook"
+CLI="$(swift build -c release --package-path "$ROOT/Tools/kovan-cli" --show-bin-path)/kovan"
 
 echo "==> Assembling $APP"
 STAGING="$(mktemp -d "${TMPDIR:-/tmp}/kovan-app.XXXXXX")"
 BUNDLE="$STAGING/Kovan.app"
-mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUNDLE/Contents/Helpers" "$BUNDLE/Contents/Frameworks"
+mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUNDLE/Contents/Helpers/bin" "$BUNDLE/Contents/Frameworks"
 cp "$PRODUCTS/Kovan" "$BUNDLE/Contents/MacOS/Kovan"
 # Search paths of the build machine (build directory, toolchain) are of no use in the app and would
 # publish its directory layout; only the system Swift runtime and the app's own Frameworks stay.
@@ -53,6 +56,8 @@ done
 # Sparkle (ADR-0020), with its symbolic links intact.
 ditto "$PRODUCTS/Sparkle.framework" "$BUNDLE/Contents/Frameworks/Sparkle.framework"
 cp "$HOOK" "$BUNDLE/Contents/Helpers/kovan-hook"
+# The `kovan` CLI on its own in bin/: sessions get this directory at the end of their PATH (ADR-0025).
+cp "$CLI" "$BUNDLE/Contents/Helpers/bin/kovan"
 # SwiftPM looks for each package's resource bundle in the app's Resources directory.
 for resources in "$PRODUCTS"/*.bundle; do
   [ -e "$resources" ] && cp -R "$resources" "$BUNDLE/Contents/Resources/"
@@ -136,6 +141,7 @@ ACK="$BUNDLE/Contents/Resources/Acknowledgements.txt"
 echo "==> Signing (ad hoc)"
 codesign --force --sign - --options runtime "$BUNDLE/Contents/Frameworks/Sparkle.framework"
 codesign --force --sign - --options runtime "$BUNDLE/Contents/Helpers/kovan-hook"
+codesign --force --sign - --options runtime "$BUNDLE/Contents/Helpers/bin/kovan"
 # Ad hoc: the embedded ad hoc Sparkle needs library validation relaxed (scripts/adhoc.entitlements).
 codesign --force --sign - --options runtime --entitlements "$ROOT/scripts/adhoc.entitlements" "$BUNDLE"
 

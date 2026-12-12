@@ -26,6 +26,7 @@ final class AgentServices {
     private let launcher: AgentLauncher
     private let socketPath: String
     private let hookPath: String?
+    private let cliPath: String?
     private let appVersion: String
     private let inherited: [String: String]
     /// Root process of each session's terminal, for checking that a hook really runs under it.
@@ -36,6 +37,7 @@ final class AgentServices {
     /// for the end-to-end check of the decision path.
     private let autoDecision: ApprovalDecision?
     private var pump: Task<Void, Never>?
+    private var control: Task<Void, Never>?
 
     init(locations: DataLocation, appVersion: String) {
         self.appVersion = appVersion
@@ -44,6 +46,7 @@ final class AgentServices {
         profiles = ProfileDirectories(baseDirectory: locations.profilesDirectory)
         accountsHome = locations.accountsHome
         hookPath = locations.hookPath
+        cliPath = locations.cliPath
         if locations.hookPath == nil, locations.isBundled {
             // Without the helper no session gets a bridge link, every installed hook stays silent and
             // the app cannot tell a quiet agent from a disconnected one.
@@ -70,7 +73,28 @@ final class AgentServices {
             guard peer > 0, let root = roots.withLock({ $0[session] }) else { return true }
             return peer == root || ProcessInspector.isDescendant(peer, of: root)
         }
+        configuration.controlPeerValidator = { peer, session in
+            // `kovan` must run under the session's terminal; a session without a known root has no caller.
+            guard let root = roots.withLock({ $0[session] }) else { return false }
+            return peer == root || ProcessInspector.isDescendant(peer, of: root)
+        }
         bridge = EventBridge(socketURL: locations.socketURL, sessions: registry, configuration: configuration)
+    }
+
+    /// Hands the `kovan` CLI's requests to the app model, each on its own, and answers them (design §11.5).
+    func startControl(for model: AppModel) {
+        let requests = bridge.controlRequests
+        control = Task { [weak model] in
+            for await request in requests {
+                Task { @MainActor [weak model] in
+                    guard let model else {
+                        request.responder.respond(.failed(.unavailable, message: "Kovan is closing"))
+                        return
+                    }
+                    request.responder.respond(await model.perform(request.command, from: request.session))
+                }
+            }
+        }
     }
 
     /// Starts the bridge and forwards its events to the session store through the adapters.
@@ -152,6 +176,7 @@ final class AgentServices {
 
     func stop() async {
         pump?.cancel()
+        control?.cancel()
         await bridge.stop()
     }
 
@@ -215,7 +240,8 @@ final class AgentServices {
         if let hookPath {
             let token = SessionLink.makeToken()
             registry.register(session: session, token: token)
-            link = SessionLink(sessionID: session.raw, token: token, socketPath: socketPath, hookPath: hookPath)
+            link = SessionLink(
+                sessionID: session.raw, token: token, socketPath: socketPath, hookPath: hookPath, cliPath: cliPath)
         }
         return SessionEnvironment.make(inherited: inherited, link: link, appVersion: appVersion)
     }

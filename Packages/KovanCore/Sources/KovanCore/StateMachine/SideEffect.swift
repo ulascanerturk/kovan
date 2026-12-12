@@ -20,6 +20,8 @@ public enum SystemNotificationKind: Sendable, Equatable {
     case completed
     /// A turn failed.
     case failed
+    /// A process of the session asked for it with `kovan notify` (design §11.5); never raised by `reduce`.
+    case script
 }
 
 /// What the store must do as a result of a transition: the cells of the notification policy matrix.

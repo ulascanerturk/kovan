@@ -16,6 +16,9 @@ final class NotificationComposition {
             // No settings screen yet: the sound is opt-in through `defaults`.
             approvalSoundEnabled: { UserDefaults.standard.bool(forKey: "notifications.approvalSound") }
         )
+        // `kovan notify` (design §11.5): a click leads to the session like any other notification.
+        let notifier = notifier
+        model.onScriptNotification = { notifier.post($0) }
         // The observer lives as long as the app, like this object.
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
