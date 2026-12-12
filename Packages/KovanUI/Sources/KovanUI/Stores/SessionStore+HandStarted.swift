@@ -9,6 +9,7 @@ extension SessionStore {
         runtime.classifier = PurposeClassifier(
             agent: .none, purpose: runtime.meta.purpose, source: runtime.meta.purposeSource)
         runtime.pendingModelSwitch = nil
+        dropPendingPrompt(runtime)
         stopWatchingAgentActivity(runtime)
     }
 

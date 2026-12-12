@@ -73,6 +73,8 @@ public final class SessionRuntime: Identifiable {
     @ObservationIgnored var lastSize: TerminalSize?
     /// A model change waiting for the running turn to end (set by `SessionStore.switchModel`).
     var pendingModelSwitch: PendingModelSwitch?
+    /// A prompt that waits for the running turn to end before it is typed (design §15.10). In memory only.
+    public internal(set) var pendingPrompt: String?
     /// Tasks that consume the engine's streams; cancelled when the session closes.
     @ObservationIgnored var tasks: [Task<Void, Never>] = []
     /// When the running child's terminal wrote and when the user typed; nil without a child.

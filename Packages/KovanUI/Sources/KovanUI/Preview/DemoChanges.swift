@@ -68,10 +68,30 @@ public struct DemoChangesService: WorkingTreeDiffing {
 extension AppModel {
     /// Opens the changes of the active session with the demo's files marked as written by it; for
     /// captures (`KOVAN_CHANGES=1`).
-    public func showDemoChanges(mode: ChangesViewMode = .unified) {
+    public func showDemoChanges(mode: ChangesViewMode = .unified, withComments: Bool = false) {
         guard let session = sessions.activeSession else { return }
         sessions.noteWrittenFiles(DemoChangesService.writtenPaths, in: session)
         changes.mode = mode
         if !isChangesOnScreen { toggleChanges() }
+        guard withComments else { return }
+        // Once the working tree is read: a comment on a removed line and the field open on an added one.
+        let id = session.id
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard let self,
+                let file = self.changes.panes[id]?.snapshot?.files.first(where: {
+                    $0.path == "src/checkout/handler.ts"
+                }), let lines = file.hunks.first?.lines
+            else { return }
+            if let removed = lines.first(where: { $0.kind == .removed }) {
+                self.changes.beginComment(on: removed, of: file, in: id)
+                self.changes.setDraftText(Strings.text("demo.comment.removed"), in: id)
+                self.changes.commitDraft(in: id)
+            }
+            if let added = lines.first(where: { $0.kind == .added }) {
+                self.changes.beginComment(on: added, of: file, in: id)
+                self.changes.setDraftText(Strings.text("demo.comment.added"), in: id)
+            }
+        }
     }
 }

@@ -13,6 +13,7 @@ struct ChangesPaneView: View {
         VStack(spacing: 0) {
             header
             content
+            if !pane.comments.isEmpty || pane.commentsAreQueued { CommentsBar(pane: pane) }
         }
         .background(KovanColor.surfaceGround)
         .contentShape(Rectangle())
@@ -180,6 +181,16 @@ private struct ChangesFileList: View {
 
     @ViewBuilder
     private func list(_ sections: (own: [ChangedFile], other: [ChangedFile])) -> some View {
+        // Comments on files that are no longer among the changes stay, at the top.
+        let detached = ChangesPresentation.detached(from: snapshot, among: pane.comments)
+        if !detached.isEmpty {
+            ForEach(detached) { comment in
+                CommentBubble(
+                    pane: pane, comment: comment,
+                    note: Strings.format("changes.comment.detached", comment.path))
+            }
+            .padding(.top, 8)
+        }
         if !sections.own.isEmpty {
             groupLabel("changes.section.own", count: sections.own.count)
             ForEach(sections.own) { file in fileSection(file, isOwn: true) }
@@ -208,13 +219,23 @@ private struct ChangesFileList: View {
     private func fileSection(_ file: ChangedFile, isOwn: Bool) -> some View {
         let isExpanded = pane.isExpanded(file)
         return Section {
+            // Comments whose line is gone since: the file was edited after they were written.
+            ForEach(ChangesPresentation.orphans(in: file, among: pane.comments)) { comment in
+                CommentBubble(pane: pane, comment: comment, note: Strings.text("changes.comment.moved"))
+            }
             if isExpanded {
                 ForEach(file.hunks) { hunk in
                     ChangeHunkHeader(hunk: hunk)
                     if model.changes.mode == .sideBySide {
-                        ForEach(ChangesPresentation.sideRows(of: hunk)) { row in SideBySideRow(row: row) }
+                        ForEach(ChangesPresentation.sideRows(of: hunk)) { row in
+                            SideBySideRow(row: row, onComment: commentAction(in: file))
+                            LineComments(pane: pane, path: file.path, lines: [row.old, row.new].compactMap { $0 })
+                        }
                     } else {
-                        ForEach(hunk.lines) { line in UnifiedRow(line: line) }
+                        ForEach(hunk.lines) { line in
+                            UnifiedRow(line: line, onComment: commentAction(in: file).map { open in { open(line) } })
+                            LineComments(pane: pane, path: file.path, lines: [line])
+                        }
                     }
                 }
             } else if let note = Self.note(for: file) {
@@ -237,6 +258,13 @@ private struct ChangesFileList: View {
                 model.changes.toggle(file, in: pane.id)
             }
         }
+    }
+
+    /// What the "+" of a line does: opens the comment field under it — not while comments wait to be sent.
+    private func commentAction(in file: ChangedFile) -> ((ChangeLine) -> Void)? {
+        guard !pane.commentsAreQueued else { return nil }
+        let (store, session) = (model.changes, pane.id)
+        return { line in store.beginComment(on: line, of: file, in: session) }
     }
 
     /// Why a folded file shows no lines: nothing to show, or too much to show unasked.

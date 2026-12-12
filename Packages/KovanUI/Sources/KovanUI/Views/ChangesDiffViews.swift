@@ -126,12 +126,16 @@ enum ChangeRowStyle {
     }
 }
 
-/// One line of the unified layout: old number, new number, sign, text.
+/// One line of the unified layout: the comment "+", old number, new number, sign, text.
 struct UnifiedRow: View {
     let line: ChangeLine
+    /// Opens the comment field under the line; nil where comments cannot be left.
+    var onComment: (() -> Void)?
+    @State private var hovering = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
+            CommentGutter(isVisible: hovering, action: onComment)
             ChangeRowStyle.number(line.oldNumber)
             ChangeRowStyle.number(line.newNumber)
             Text(verbatim: line.kind == .added ? "+" : (line.kind == .removed ? "−" : " ")).frame(width: 14)
@@ -143,6 +147,7 @@ struct UnifiedRow: View {
         .padding(.trailing, 12)
         .padding(.vertical, 1)
         .background(ChangeRowStyle.ground(line.kind))
+        .onHover { hovering = $0 }
     }
 }
 
@@ -150,20 +155,28 @@ struct UnifiedRow: View {
 /// without a line is blank.
 struct SideBySideRow: View {
     let row: ChangesPresentation.SideRow
+    /// Opens the comment field under a line of the row: the old one on the left, the new one on the right.
+    var onComment: ((ChangeLine) -> Void)?
+    @State private var hoveringOld = false
+    @State private var hoveringNew = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            half(row.old, number: row.old?.oldNumber, isChange: row.old?.kind == .removed)
+            half(row.old, number: row.old?.oldNumber, isChange: row.old?.kind == .removed, hovering: hoveringOld)
+                .onHover { hoveringOld = $0 }
             KovanColor.lineSubtle.frame(width: 1)
-            half(row.new, number: row.new?.newNumber, isChange: row.new?.kind == .added)
+            half(row.new, number: row.new?.newNumber, isChange: row.new?.kind == .added, hovering: hoveringNew)
+                .onHover { hoveringNew = $0 }
         }
         .font(ChangeRowStyle.font)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func half(_ line: ChangeLine?, number: Int?, isChange: Bool) -> some View {
+    private func half(_ line: ChangeLine?, number: Int?, isChange: Bool, hovering: Bool) -> some View {
         let kind: ChangeLine.Kind? = line.map { isChange ? $0.kind : .context }
+        let action: (() -> Void)? = line.flatMap { line in onComment.map { comment in { comment(line) } } }
         return HStack(alignment: .top, spacing: 0) {
+            CommentGutter(isVisible: hovering, action: action)
             ChangeRowStyle.number(number)
             Text(verbatim: ChangeRowStyle.display(line?.text ?? ""))
                 .frame(maxWidth: .infinity, alignment: .leading)

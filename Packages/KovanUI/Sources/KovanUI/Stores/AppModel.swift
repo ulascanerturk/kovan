@@ -127,6 +127,9 @@ public final class AppModel {
         }
         changes.directory = { [weak sessions] id in sessions?.sessions[id]?.meta.workingDirectory }
         sessions.onWorkingTreeMayHaveChanged = { [weak self] id in self?.changesMayBeStale(id) }
+        // The agent has the comments now; or it is gone, and they can be changed again.
+        sessions.onPromptDelivered = { [weak self] id in self?.changes.clearComments(in: id) }
+        sessions.onPromptDropped = { [weak self] id in self?.changes.setCommentsQueued(false, in: id) }
         editors.onClosed = { [weak self] _ in self?.panesChanged() }
         sessions.onMembershipChanged = { [weak self] in self?.panesChanged() }
         // The tab in front closed: the pane beside it takes the focus before a tab from outside does.

@@ -96,31 +96,6 @@ public struct AgentLaunchRequest: Sendable, Equatable {
     }
 }
 
-/// An error from opening a session.
-public enum SessionError: LocalizedError, Equatable {
-    /// This build was composed without agent support.
-    case agentsUnavailable
-    /// A plain shell has no model to change.
-    case noModelOnShell
-    /// The CLI cannot change its model in a running session.
-    case modelSwitchUnsupported
-    /// The session has no account profile to start a new tab with.
-    case noAccountProfile
-    /// The session still has a running process.
-    case stillRunning
-
-    /// A description of the failure.
-    public var errorDescription: String? {
-        switch self {
-        case .agentsUnavailable: Strings.text("error.agentsUnavailable")
-        case .noModelOnShell: Strings.text("error.noModelOnShell")
-        case .modelSwitchUnsupported: Strings.text("error.modelSwitchUnsupported")
-        case .noAccountProfile: Strings.text("error.noAccountProfile")
-        case .stillRunning: Strings.text("error.stillRunning")
-        }
-    }
-}
-
 /// The sessions of the window: opening, focusing and closing them, and applying terminal signals
 /// and process exits through the session state machine.
 @MainActor
@@ -142,6 +117,10 @@ public final class SessionStore {
     @ObservationIgnored var focusSuccessor: (@MainActor (GroupID) -> Bool)?
     /// Called when a session's working tree may have changed: a tool ran, a turn or a shell command ended.
     @ObservationIgnored var onWorkingTreeMayHaveChanged: (@MainActor (SessionID) -> Void)?
+    /// Called when a prompt was typed into a session's agent.
+    @ObservationIgnored var onPromptDelivered: (@MainActor (SessionID) -> Void)?
+    /// Called when a prompt that waited was given up: the process ended or the agent left the tab.
+    @ObservationIgnored var onPromptDropped: (@MainActor (SessionID) -> Void)?
     /// The most written files remembered per session.
     static let writtenFilesLimit = 2000
     /// Sessions on screen beside the tab in front — the two tabs of a split (design §15.4): they stay
@@ -486,6 +465,7 @@ public final class SessionStore {
         runtime.processGeneration = nil
         runtime.processStartedAt = nil
         runtime.pendingModelSwitch = nil
+        dropPendingPrompt(runtime)
         runtime.isAlternateScreenActive = false
         stopWatchingForeground(runtime)
         stopWatchingAgentActivity(runtime)
@@ -592,7 +572,7 @@ public final class SessionStore {
             dependencies.releaseDecision(runtime.id)
         }
         persist(runtime)
-        applyPendingModelSwitch(runtime)
+        applyPendingInput(runtime)
         if !effects.isEmpty {
             onSideEffects?(runtime.id, effects)
         }

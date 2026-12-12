@@ -194,14 +194,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// `KOVAN_SPLIT` / `KOVAN_CHANGES`: splits and the changes pane for captures, once the demo sessions
     /// or the restored ones are there; one step after the other.
     private func arrangePanes(of model: AppModel, as launchMode: LaunchMode) {
-        Task { [axes = launchMode.splits, changesMode = launchMode.changesMode] in
+        let axes = launchMode.splits
+        let changesMode = launchMode.changesMode
+        let withComments = launchMode.changesComments
+        Task {
             for axis in axes {
                 try? await Task.sleep(for: .milliseconds(600))
                 model.splitPane(axis)
             }
             if let changesMode {
                 try? await Task.sleep(for: .milliseconds(600))
-                model.showDemoChanges(mode: changesMode)
+                model.showDemoChanges(mode: changesMode, withComments: withComments)
             }
         }
     }
@@ -456,9 +459,11 @@ struct LaunchMode {
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
     /// captures).
     var splits: [SplitAxis]
-    /// `KOVAN_CHANGES=<1|unified|sideBySide>`: open the changes of the active session in that layout
-    /// after launch (for captures).
+    /// `KOVAN_CHANGES=<1|unified|sideBySide|comments>`: open the changes of the active session in that
+    /// layout after launch (for captures); `comments` is the unified layout with sample comments.
     var changesMode: ChangesViewMode?
+    /// `KOVAN_CHANGES=comments`: add sample comments to the changes.
+    var changesComments: Bool
 
     static var current: LaunchMode {
         let environment = ProcessInfo.processInfo.environment
@@ -476,7 +481,10 @@ struct LaunchMode {
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
             splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
                 .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },
-            changesMode: environment["KOVAN_CHANGES"].flatMap { $0 == "1" ? .unified : ChangesViewMode(rawValue: $0) })
+            changesMode: environment["KOVAN_CHANGES"].flatMap {
+                $0 == "1" || $0 == "comments" ? .unified : ChangesViewMode(rawValue: $0)
+            },
+            changesComments: environment["KOVAN_CHANGES"] == "comments")
     }
 }
 

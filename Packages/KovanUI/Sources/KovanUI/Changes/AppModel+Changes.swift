@@ -62,6 +62,40 @@ extension AppModel {
         }
     }
 
+    // MARK: Comments
+
+    /// Whether comments can be left on a session's changes: it runs an agent that could receive them.
+    func allowsComments(on session: SessionID) -> Bool {
+        sessions.sessions[session].map { $0.meta.agent != .none } ?? false
+    }
+
+    /// Whether the comments of a session's changes can be sent now: there are some, they are not waiting
+    /// already, and the session has a running agent.
+    func canSendComments(of session: SessionID) -> Bool {
+        guard let pane = changes.panes[session], !pane.commentsAreQueued else { return false }
+        return !pane.comments.isEmpty && sessions.canSendPrompt(to: session)
+    }
+
+    /// Sends the comments of a session's changes to its agent as one prompt (design §15.10): typed now
+    /// when the agent waits at its prompt — the comments are then gone from the pane — or kept, marked
+    /// as waiting, until its turn ends.
+    public func sendComments(of session: SessionID) {
+        changes.commitDraft(in: session)
+        guard canSendComments(of: session), let pane = changes.panes[session] else { return }
+        do {
+            let delivery = try sessions.sendPrompt(ChangesPresentation.reviewPrompt(for: pane.comments), to: session)
+            if delivery == .queued { changes.setCommentsQueued(true, in: session) }
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    /// Takes the waiting comments back: nothing is sent and they can be changed again.
+    public func cancelQueuedComments(of session: SessionID) {
+        sessions.cancelPendingPrompt(session)
+        changes.setCommentsQueued(false, in: session)
+    }
+
     /// The paths the hook events of a session named as written, for the changes pane's attribution.
     func writtenFiles(of session: SessionID) -> Set<String> {
         sessions.sessions[session]?.writtenFiles ?? []

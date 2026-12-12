@@ -76,6 +76,64 @@ enum ChangesPresentation {
         return rows
     }
 
+    // MARK: Comments
+
+    /// The longest quote of a line in the prompt.
+    static let quoteLimit = 200
+
+    /// The comments in the order the prompt lists them: by file, then by line, then as written.
+    static func sorted(_ comments: [ChangeComment]) -> [ChangeComment] {
+        comments.enumerated().sorted { one, other in
+            if one.element.path != other.element.path {
+                return one.element.path.localizedStandardCompare(other.element.path) == .orderedAscending
+            }
+            if one.element.lineNumber != other.element.lineNumber {
+                return one.element.lineNumber < other.element.lineNumber
+            }
+            return one.offset < other.offset
+        }.map(\.element)
+    }
+
+    /// The one prompt that carries every comment to the agent (design §15.10): an opening line, then per
+    /// comment its number, where it is, the line it is on and what the user wrote.
+    static func reviewPrompt(for comments: [ChangeComment], language: String? = nil) -> String {
+        var blocks = [Strings.text("changes.prompt.intro", language: language)]
+        for (index, comment) in sorted(comments).enumerated() {
+            let key =
+                switch comment.kind {
+                case .added: "changes.prompt.line.added"
+                case .removed: "changes.prompt.line.removed"
+                case .context: "changes.prompt.line.context"
+                }
+            let place = String(format: Strings.text(key, language: language), comment.lineNumber)
+            var lines = ["\(index + 1). \(comment.path), \(place)"]
+            let quote = comment.quote.trimmingCharacters(in: .whitespaces)
+            if !quote.isEmpty {
+                lines.append("   > " + (quote.count > quoteLimit ? String(quote.prefix(quoteLimit)) + "…" : quote))
+            }
+            for line in comment.text.split(whereSeparator: \.isNewline) { lines.append("   " + line) }
+            blocks.append(lines.joined(separator: "\n"))
+        }
+        return blocks.joined(separator: "\n\n")
+    }
+
+    /// The comments on one line of a file.
+    static func comments(on line: ChangeLine, of path: String, among comments: [ChangeComment]) -> [ChangeComment] {
+        comments.filter { $0.path == path && $0.lineID == line.id }
+    }
+
+    /// The comments of a file whose line is no longer in its changes: the file was edited since.
+    static func orphans(in file: ChangedFile, among comments: [ChangeComment]) -> [ChangeComment] {
+        let present = Set(file.hunks.flatMap { $0.lines.map(\.id) })
+        return comments.filter { $0.path == file.path && !present.contains($0.lineID) }
+    }
+
+    /// The comments on files that are no longer among the changes.
+    static func detached(from snapshot: WorkingTreeSnapshot, among comments: [ChangeComment]) -> [ChangeComment] {
+        let paths = Set(snapshot.files.map(\.path))
+        return comments.filter { !paths.contains($0.path) }
+    }
+
     /// The changes as text, for the side assistant: one block per file, the lines with their signs.
     /// Binary and omitted files are named only.
     static func text(of snapshot: WorkingTreeSnapshot, maxLines: Int) -> String {
