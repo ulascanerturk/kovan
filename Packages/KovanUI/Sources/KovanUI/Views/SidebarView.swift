@@ -34,18 +34,21 @@ public struct SidebarView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel(key: "sidebar.filter.title")
             FlowLayout(spacing: 6) {
+                // A chip carries a waiting mark while a session of its own waits; "All", while a hidden one does.
                 FilterChip(
-                    label: Strings.text("sidebar.filter.all"), account: nil, isOn: model.workspace.accountFilter == nil
+                    label: Strings.text("sidebar.filter.all"), account: nil, isOn: model.workspace.accountFilter == nil,
+                    waiting: model.hiddenWaitingMark
                 ) {
-                    model.workspace.accountFilter = nil
+                    model.setAccountFilter(nil)
                 }
                 ForEach(model.accounts.accounts) { account in
                     FilterChip(
                         label: account.displayName,
                         account: account,
-                        isOn: model.workspace.accountFilter == account.id
+                        isOn: model.workspace.accountFilter == account.id,
+                        waiting: model.waitingMark(of: account.id)
                     ) {
-                        model.workspace.accountFilter = account.id
+                        model.setAccountFilter(account.id)
                     }
                 }
             }

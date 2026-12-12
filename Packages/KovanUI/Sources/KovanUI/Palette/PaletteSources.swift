@@ -9,7 +9,7 @@ struct SessionItemSource: PaletteItemSource {
 
     func items() -> [PaletteItem] {
         let activeGroup = app.activeGroup?.id
-        return app.orderedSessions.map { session in
+        return app.visibleOrderedSessions.map { session in
             let meta = session.meta
             let account = app.accounts.account(meta.accountID)
             let group = app.workspace.group(meta.groupID)?.name
@@ -94,7 +94,8 @@ struct CommandItemSource: PaletteItemSource {
             item.shortcut = spec.shortcut
             return item
         }
-        for (offset, session) in app.orderedSessions.prefix(9).enumerated() {
+        items += filterItems()
+        for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
             var item = PaletteItem(
                 id: "command:goToTab.\(position)", section: .commands,
@@ -120,6 +121,31 @@ private struct CommandSpec {
         self.titleKey = titleKey
         self.icon = icon
         self.shortcut = shortcut
+    }
+}
+
+extension CommandItemSource {
+    /// The account filter from the palette (design §16.2): one command per account that is not the
+    /// filter, and — while one is on — the command that lifts it.
+    func filterItems() -> [PaletteItem] {
+        var items: [PaletteItem] = []
+        if app.workspace.accountFilter != nil {
+            var item = PaletteItem(
+                id: "command:filter.all", section: .commands, title: Strings.text("palette.command.clearFilter"),
+                action: .command(.filterAccount(nil)))
+            item.icon = .filter
+            items.append(item)
+        }
+        for account in app.accounts.accounts where account.id != app.workspace.accountFilter {
+            var item = PaletteItem(
+                id: "command:filter.\(account.id.raw.uuidString)", section: .commands,
+                title: Strings.format("palette.command.filterAccount", account.displayName),
+                keywords: [account.planLabel].compactMap { $0 }, action: .command(.filterAccount(account.id)))
+            item.icon = .filter
+            item.badge = PaletteBadge(letter: account.badgeLetter, color: KovanColor.account(account.colorToken))
+            items.append(item)
+        }
+        return items
     }
 }
 

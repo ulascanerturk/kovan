@@ -46,15 +46,17 @@ struct AppModelTests {
         #expect(model.shortcutIndex(of: shell.id) == 8)
 
         let company = try #require(model.accounts.accounts.first)
-        model.workspace.accountFilter = company.id
+        model.setAccountFilter(company.id)
         #expect(model.visibleSessionCount == 3)
-        // The ⌘n order does not change with the filter.
-        #expect(model.shortcutIndex(of: shell.id) == 8)
+        // ⌘n follows what the sidebar shows (design §15.2): the hidden shell has none.
+        #expect(model.shortcutIndex(of: shell.id) == nil)
+        let third = model.visibleOrderedSessions[2]
+        #expect(model.shortcutIndex(of: third.id) == 3)
 
         model.focusSession(at: 3)
-        #expect(model.sessions.activeSession?.meta.title == "PR #482 inceleme")
+        #expect(model.sessions.activeSessionID == third.id)
         model.focusSession(at: 99)
-        #expect(model.sessions.activeSession?.meta.title == "PR #482 inceleme")
+        #expect(model.sessions.activeSessionID == third.id)
     }
 
     @Test("model names are shortened for narrow places")

@@ -25,12 +25,14 @@ public struct WindowPreferences: Equatable, Sendable {
     public var assistantIncludesContext: Bool
     /// Whether the sidebar shows open pull requests through `gh` (ADR-0024); off unless turned on.
     public var showsPullRequests: Bool
+    /// The account the sidebar is filtered by (design §15.2).
+    public var accountFilterID: AccountID?
 
     /// Creates the preferences.
     public init(
         inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true,
         assistantAccountID: AccountID? = nil, assistantModelID: String? = nil, assistantIncludesContext: Bool = true,
-        showsPullRequests: Bool = false
+        showsPullRequests: Bool = false, accountFilterID: AccountID? = nil
     ) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
@@ -39,6 +41,7 @@ public struct WindowPreferences: Equatable, Sendable {
         self.assistantModelID = assistantModelID
         self.assistantIncludesContext = assistantIncludesContext
         self.showsPullRequests = showsPullRequests
+        self.accountFilterID = accountFilterID
     }
 }
 
@@ -78,7 +81,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantAccountID: stored.assistantAccount.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)),
             assistantModelID: stored.assistantModel,
             assistantIncludesContext: stored.assistantContext ?? true,
-            showsPullRequests: stored.pullRequests ?? false)
+            showsPullRequests: stored.pullRequests ?? false,
+            accountFilterID: stored.accountFilter.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)))
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
@@ -88,7 +92,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             sidebarVisible: preferences.sidebarVisible,
             assistantAccount: preferences.assistantAccountID?.raw.uuidString,
             assistantModel: preferences.assistantModelID,
-            assistantContext: preferences.assistantIncludesContext, pullRequests: preferences.showsPullRequests)
+            assistantContext: preferences.assistantIncludesContext, pullRequests: preferences.showsPullRequests,
+            accountFilter: preferences.accountFilterID?.raw.uuidString)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -108,6 +113,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var assistantContext: Bool?
         /// Absent in files of versions before the sidebar context: pull requests are not shown.
         var pullRequests: Bool?
+        /// Absent in files of versions before the filter was kept: no filter.
+        var accountFilter: String?
     }
 }
 

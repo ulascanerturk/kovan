@@ -141,6 +141,7 @@ public final class AppModel {
             return self.takeFocusAfterClose(in: group)
         }
         changes.directory = { [weak sessions] id in sessions?.sessions[id]?.meta.workingDirectory }
+        sessions.onSessionAdded = { [weak self] id in self?.sessionAdded(id) }
         sessions.onWorkingTreeMayHaveChanged = { [weak self] id in
             self?.changesMayBeStale(id)
             self?.sessionContextMayHaveChanged(id)
@@ -160,6 +161,7 @@ public final class AppModel {
         sessions.accountProfile = { [weak accounts] id in accounts?.account(id) }
         accounts.onWillRemove = { [weak self, weak sessions] id in
             sessions?.accountRemoved(id)
+            if self?.workspace.accountFilter == id { self?.setAccountFilter(nil) }
             if self?.assistantAccountID == id { self?.selectAssistantAccount(nil) }
         }
         layout.onSave = { [weak self] in self?.saveLayout() }
@@ -177,6 +179,7 @@ public final class AppModel {
             let groups = try await persistence.workspace.loadGroups(in: record.id)
             let metas = try await persistence.sessions.loadSessions()
             accounts.replaceAll(try await persistence.accounts.loadAccounts())
+            restoreAccountFilter(layout.preferences?.load()?.accountFilterID)
             accounts.attach(persistence.accounts, writer: writer)
             workspace.attach(persistence.workspace, writer: writer, record: record, groups: groups)
             let known = Set(groups.map(\.id))
@@ -230,7 +233,8 @@ public final class AppModel {
             WindowPreferences(
                 inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible,
                 assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
-                assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests))
+                assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests,
+                accountFilterID: workspace.accountFilter))
     }
 
     // MARK: Reading
@@ -247,9 +251,9 @@ public final class AppModel {
         workspace.groups.flatMap { sessions.sessions(in: $0.id) }
     }
 
-    /// The `⌘n` position of a session, 1-based, when it is among the first nine.
+    /// The `⌘n` position of a session among the sessions shown, 1-based, when it is among the first nine.
     public func shortcutIndex(of id: SessionID) -> Int? {
-        guard let index = orderedSessions.firstIndex(where: { $0.id == id }), index < 9 else { return nil }
+        guard let index = visibleOrderedSessions.firstIndex(where: { $0.id == id }), index < 9 else { return nil }
         return index + 1
     }
 
@@ -314,9 +318,9 @@ public final class AppModel {
         onToggleSidebar?()
     }
 
-    /// Focuses the n-th session in sidebar order (1-based).
+    /// Focuses the n-th session shown in the sidebar (1-based).
     public func focusSession(at position: Int) {
-        let ordered = orderedSessions
+        let ordered = visibleOrderedSessions
         guard position >= 1, position <= ordered.count else { return }
         sessions.focus(ordered[position - 1].id)
     }

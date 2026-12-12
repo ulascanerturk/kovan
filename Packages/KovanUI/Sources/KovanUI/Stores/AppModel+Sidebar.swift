@@ -43,7 +43,8 @@ extension AppModel {
     func apply(_ intent: SidebarDropIntent) {
         switch intent {
         case .moveGroup(let id, let index):
-            workspace.moveGroup(id, to: index)
+            // The drop was placed among the groups shown; the hidden ones keep their places.
+            workspace.moveGroup(id, to: groupIndex(moving: id, toShownIndex: index))
         case .moveSession(let id, let group, let index):
             sessions.move(id, to: group, at: index)
         }

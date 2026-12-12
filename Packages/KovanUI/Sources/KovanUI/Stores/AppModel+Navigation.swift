@@ -44,6 +44,8 @@ extension AppModel {
     /// Focuses a session and opens its group when that is collapsed.
     public func reveal(_ id: SessionID) {
         guard let session = sessions.sessions[id] else { return }
+        // A session the account filter hides is not hidden from someone taken to it.
+        liftAccountFilter(toShow: id)
         if workspace.group(session.meta.groupID)?.isCollapsed == true {
             workspace.toggleCollapsed(session.meta.groupID)
         }

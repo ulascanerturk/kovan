@@ -9,7 +9,7 @@ public final class WorkspaceStore {
     /// Groups in sidebar order.
     public private(set) var groups: [TabGroup]
     /// When set, the sidebar shows only sessions of this account.
-    public var accountFilter: AccountID?
+    public internal(set) var accountFilter: AccountID?
     /// Name of the workspace, shown next to the app name.
     public var workspaceName: String
 

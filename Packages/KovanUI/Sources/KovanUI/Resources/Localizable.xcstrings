@@ -6551,6 +6551,23 @@
         }
       }
     },
+    "palette.command.clearFilter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions of all accounts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün hesapların oturumları"
+          }
+        }
+      }
+    },
     "palette.command.closeSplit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6581,6 +6598,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sekmeyi kapat"
+          }
+        }
+      }
+    },
+    "palette.command.filterAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ sessions"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca %@ oturumları"
           }
         }
       }

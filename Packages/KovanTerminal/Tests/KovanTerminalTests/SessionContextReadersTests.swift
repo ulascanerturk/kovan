@@ -11,6 +11,8 @@ struct ListeningPortScannerTests {
     private func socket(listening: Bool) throws -> (descriptor: Int32, port: UInt16) {
         let descriptor = Darwin.socket(AF_INET, SOCK_STREAM, 0)
         try #require(descriptor >= 0)
+        // Tests running alongside fork terminals; without this a shell started meanwhile keeps the socket.
+        _ = fcntl(descriptor, F_SETFD, FD_CLOEXEC)
         var address = sockaddr_in()
         address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         address.sin_family = sa_family_t(AF_INET)
@@ -34,17 +36,16 @@ struct ListeningPortScannerTests {
     func ownSockets() throws {
         let listening = try socket(listening: true)
         let bound = try socket(listening: false)
-        defer {
-            close(listening.descriptor)
-            close(bound.descriptor)
-        }
+        // Closed once each: a second close would close whatever descriptor a concurrent test got the number for.
+        defer { close(bound.descriptor) }
         let ports = ListeningPortScanner.ports(underRoot: getpid())
         #expect(ports.contains(listening.port))
         #expect(!ports.contains(bound.port))
         #expect(ports == ports.sorted() && Set(ports).count == ports.count)
 
         close(listening.descriptor)
-        #expect(!ListeningPortScanner.ports(underRoot: getpid()).contains(listening.port), "closed, gone")
+        // This process only: a child forked before the descriptor became close-on-exec may still hold it.
+        #expect(!ListeningPortScanner.listeningPorts(of: getpid()).contains(listening.port), "closed, gone")
     }
 
     @Test("a process that does not exist has no ports")

@@ -205,33 +205,3 @@ struct RemoteDirectoryReaderTests {
         return (process.terminationStatus, data)
     }
 }
-
-@Suite("Bounded process")
-struct BoundedProcessTests {
-    @Test("output beyond the limit stops the process and is reported as truncated")
-    func outputLimit() async throws {
-        let outcome = try await BoundedProcess.run(
-            executable: URL(fileURLWithPath: "/usr/bin/yes"), arguments: [], input: Data(),
-            timeout: .seconds(5), outputLimit: 1000)
-        #expect(outcome.truncated)
-        #expect(outcome.standardOutput.count == 1000)
-        #expect(!outcome.timedOut)
-    }
-
-    @Test("a process that takes too long is stopped")
-    func timeout() async throws {
-        let outcome = try await BoundedProcess.run(
-            executable: URL(fileURLWithPath: "/bin/sleep"), arguments: ["5"], input: Data(),
-            timeout: .milliseconds(200), outputLimit: 1000)
-        #expect(outcome.timedOut)
-    }
-
-    @Test("input is delivered and output read to the end")
-    func roundTrip() async throws {
-        let outcome = try await BoundedProcess.run(
-            executable: URL(fileURLWithPath: "/bin/cat"), arguments: [], input: Data("merhaba".utf8),
-            timeout: .seconds(5), outputLimit: 1000)
-        #expect(outcome.status == 0)
-        #expect(String(bytes: outcome.standardOutput, encoding: .utf8) == "merhaba")
-    }
-}

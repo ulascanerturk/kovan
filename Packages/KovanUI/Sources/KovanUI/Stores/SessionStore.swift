@@ -117,6 +117,8 @@ public final class SessionStore {
     @ObservationIgnored var focusSuccessor: (@MainActor (GroupID) -> Bool)?
     /// Called when a session's working tree may have changed: a tool ran, a turn or a shell command ended.
     @ObservationIgnored var onWorkingTreeMayHaveChanged: (@MainActor (SessionID) -> Void)?
+    /// Called when a tab was opened (not when one was restored).
+    @ObservationIgnored var onSessionAdded: (@MainActor (SessionID) -> Void)?
     /// Called when a prompt was typed into a session's agent.
     @ObservationIgnored var onPromptDelivered: (@MainActor (SessionID) -> Void)?
     /// Called when a prompt that waited was given up: the process ended or the agent left the tab.
@@ -188,6 +190,7 @@ public final class SessionStore {
             lastActivityAt: now
         )
         let runtime = makeRuntime(meta)
+        onSessionAdded?(meta.id)
         persist(runtime)
         focus(meta.id)
         runtime.isStarting = true
@@ -224,6 +227,7 @@ public final class SessionStore {
             lastActivityAt: now
         )
         let runtime = makeRuntime(meta)
+        onSessionAdded?(meta.id)
         persist(runtime)
         focus(meta.id)
         let request = AgentLaunchRequest(

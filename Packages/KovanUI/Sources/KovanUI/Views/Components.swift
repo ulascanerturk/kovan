@@ -319,6 +319,8 @@ struct FilterChip: View {
     let label: String
     let account: AccountProfile?
     let isOn: Bool
+    /// A session of the chip's account — or, on "All", a session the filter hides — waits for the user.
+    var waiting: AttentionMark?
     let action: () -> Void
     @State private var hovering = false
 
@@ -332,6 +334,11 @@ struct FilterChip: View {
                     .clipShape(Circle())
                 }
                 Text(verbatim: label).font(KovanFont.interface(12, .medium))
+                if let waiting {
+                    StatusGlyph(shape: waiting.shape, size: 10)
+                        .accessibilityLabel(Text(kv: waiting.labelKey))
+                        .accessibilityHidden(false)
+                }
             }
             .padding(.leading, account == nil ? 10 : KovanSpace.s1)
             .padding(.trailing, 10)

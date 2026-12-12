@@ -222,6 +222,7 @@ public final class PaletteModel {
         case .toggleInspector: app.toggleInspector()
         case .toggleSidebar: app.toggleSidebar()
         case .togglePullRequests: app.togglePullRequests()
+        case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges: performPaneCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }

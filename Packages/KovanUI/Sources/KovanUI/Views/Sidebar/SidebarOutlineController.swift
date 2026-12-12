@@ -114,7 +114,7 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
         for runtime in model.sessions.sessions.values { all[runtime.meta.groupID, default: []].append(runtime) }
         var layout = SidebarLayout(groups: [], sessions: [:], visible: [:])
         var collapsed: Set<GroupID> = []
-        for group in model.workspace.groups {
+        for group in model.workspace.groups where model.isGroupShown(group.id) {
             let ordered = (all[group.id] ?? []).sorted {
                 ($0.meta.sortIndex, $0.meta.createdAt) < ($1.meta.sortIndex, $1.meta.createdAt)
             }

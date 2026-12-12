@@ -78,6 +78,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case toggleChanges
     /// Show the branches' open pull requests in the sidebar through `gh`, or stop (ADR-0024).
     case togglePullRequests
+    /// Show only the sessions of one account in the sidebar and the palette, or every session (nil).
+    case filterAccount(AccountID?)
     /// Jump to the n-th session in sidebar order (1-based).
     case goToTab(Int)
 }
