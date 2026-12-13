@@ -1,8 +1,8 @@
 #!/bin/bash
 # Checks scripts/export-public.py and scripts/audit-history.py on a throwaway repository with seeded
 # problems: a private directory and a private glob, a commit that only touches private files, a foreign
-# identity, an attribution trailer, a real-looking key and a personal address. Never touches this
-# repository.
+# identity, an attribution trailer, a real-looking key and a personal address, and a directory withdrawn
+# from a point on (ADR-0026). Never touches this repository.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kovan-export-test.XXXXXX")"
@@ -93,4 +93,43 @@ grep -q "QQQQQQQQ" <<<"$out" && fail "audit printed a key unmasked"
 out="$(python3 -I "$ROOT/scripts/audit-history.py" --repo "$WORK/public.git" --public "$WORK/config.json" --allow "$WORK/allow" || true)"
 grep -q "google-key" <<<"$out" || fail "audit missed the key in the export"
 grep -qE "private path|identity|signoff|forbidden" <<<"$out" && fail "export still has private paths, identity or message problems"
+
+# 5. Withdrawn paths (ADR-0026): the public commits up to `withdraw.after` stay the same, the next public
+#    commit deletes the paths, later changes to them are left out, and the audit flags them at the tip.
+cd "$WORK/src"
+mkdir -p notes
+echo "design" >notes/design.md
+echo "print('two')" >app/two.py
+git add . && git commit --quiet -m "notes and app"
+WITHDRAW_AFTER="$(git rev-parse HEAD)"
+export_to "$WORK/before.git" "$WORK/config.json"
+BEFORE="$(git --git-dir "$WORK/before.git" rev-parse main)"
+echo "more design" >>notes/design.md
+git add . && git commit --quiet -m "only notes"
+echo "print('three')" >app/three.py
+echo "plan" >notes/plan.md
+git add . && git commit --quiet -m "app and notes"
+python3 -I - "$WORK/config.json" "$WORK/withdraw.json" "$WITHDRAW_AFTER" <<'PY'
+import json, sys
+config = json.load(open(sys.argv[1]))
+config["withdraw"] = {"after": sys.argv[3], "paths": ["notes/"]}
+json.dump(config, open(sys.argv[2], "w"))
+PY
+export_to "$WORK/withdrawn.git" "$WORK/withdraw.json"
+W=(git --git-dir "$WORK/withdrawn.git")
+"${W[@]}" merge-base --is-ancestor "$BEFORE" main || fail "withdrawing changed earlier public commits"
+[ "$("${W[@]}" rev-list --count "$BEFORE"..main)" = 2 ] || fail "expected the deleting commit and one later commit"
+DELETING="$("${W[@]}" rev-list --reverse "$BEFORE"..main | head -1)"
+[ "$("${W[@]}" log -1 --format=%s "$DELETING")" = "chore(repo): remove withdrawn paths from the public repository" ] ||
+  fail "the withdrawn paths are not removed by their own commit"
+[ "$("${W[@]}" show --name-only --format= "$DELETING")" = "notes/design.md" ] || fail "the deleting commit changes more"
+grep -q '^notes/' <<<"$("${W[@]}" ls-tree -r --name-only main)" && fail "a withdrawn path is still in the tip"
+grep -q '^notes/' <<<"$("${W[@]}" ls-tree -r --name-only "$BEFORE")" || fail "the withdrawn path vanished before withdraw.after"
+[ "$("${W[@]}" show main:app/three.py)" = "print('three')" ] || fail "a later public change was lost"
+grep -q '^D	notes/design.md$' <<<"$("${W[@]}" show --name-status --format= "$("${W[@]}" rev-list --reverse "$BEFORE"..main | head -1)")" ||
+  fail "the first commit after withdraw.after does not delete the withdrawn path"
+out="$(python3 -I "$ROOT/scripts/audit-history.py" --repo "$WORK/withdrawn.git" --public "$WORK/withdraw.json" --allow "$WORK/allow" || true)"
+grep -q "withdrawn path" <<<"$out" && fail "audit flags a withdrawn path that is gone from the tip"
+out="$(python3 -I "$ROOT/scripts/audit-history.py" --repo "$WORK/before.git" --public "$WORK/withdraw.json" --allow "$WORK/allow" || true)"
+grep -q "withdrawn path at tip    notes/design.md" <<<"$out" || fail "audit missed a withdrawn path at the tip"
 echo "public export check: ok"

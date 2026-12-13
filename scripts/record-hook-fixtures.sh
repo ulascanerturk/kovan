@@ -8,7 +8,7 @@
 # Claude account). Nothing in it is changed: the CLI runs with KOVAN_HOOK pointing at
 # scripts/hook-recorder.sh, so the entries Kovan installed hand their payloads to the recorder instead of
 # `kovan-hook`. The session uses the account and its quota, and the CLI writes its usual transcript into the
-# profile — run it only on purpose (runbook: kovan-vault/runbooks/record-hook-fixtures.md).
+# profile — run it only on purpose (runbook: record-hook-fixtures, maintainer docs).
 #
 # The CLI starts in a throwaway git project under a private temporary directory, and the raw payloads stay
 # there. After the CLI exits it can be started a second time to resume the conversation (a model can be

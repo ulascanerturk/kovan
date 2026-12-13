@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the distributed Kovan: Developer ID signed, notarized and stapled, in a signed, notarized DMG
-# (ADR-0007, ADR-0019). Runbook: kovan-vault/runbooks/release-signing.md.
+# (ADR-0007, ADR-0019). Runbook: release-signing (maintainer docs).
 #
 #   scripts/release.sh [--dry-run] [--no-updates] [--output DIR]
 #

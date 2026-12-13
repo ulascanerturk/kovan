@@ -1,5 +1,5 @@
 #!/bin/bash
-# The Homebrew cask (F2-OPS-06). Runbook: kovan-vault/runbooks/release-signing.md, step 6.
+# The Homebrew cask (F2-OPS-06). Runbook: release-signing (maintainer docs), step 6.
 #
 #   scripts/cask.sh DMG [--tap DIR]
 #       writes the version and SHA-256 of a released Kovan-<version>.dmg into

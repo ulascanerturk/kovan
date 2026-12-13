@@ -8,7 +8,8 @@ Scans every text blob reachable from any ref and every commit's identity and mes
 - secrets: provider API keys, tokens, private keys;
 - personal data: e-mail addresses and home directory paths (`/Users/<name>`, `/home/<name>`);
 - with `--public CONFIG` (the export settings): paths that must not be published, commits whose author
-  or committer is not the configured identity, a missing `Signed-off-by`, forbidden message text.
+  or committer is not the configured identity, a missing `Signed-off-by`, forbidden message text, and
+  a withdrawn path (`withdraw.paths`, ADR-0026) in the tip of the public branch.
 
 Values that belong in the repository (test placeholders, `example.com`) are listed in the allow file.
 Output is always masked: a finding never prints a secret or a full address. Exit status 1 when there
@@ -141,6 +142,13 @@ def audit(repo: Path, allow: Allow, public: dict | None) -> list[str]:
             if any(fnmatch.fnmatchcase(path, r) if "*" in r else path.startswith(r) if r.endswith("/") else path == r
                    for r in rules):
                 findings.append(f"private path in history  {path}")
+        # Withdrawn paths (ADR-0026) may stay in older commits but never in the public tip.
+        withdrawn = public.get("withdraw", {}).get("paths", [])
+        if withdrawn:
+            tip = git(repo, "ls-tree", "-r", "--name-only", public.get("branch", "main")).splitlines()
+            for path in tip:
+                if any(path.startswith(r) if r.endswith("/") else path == r for r in withdrawn):
+                    findings.append(f"withdrawn path at tip    {path}")
         identity = (public["identity"]["name"], public["identity"]["email"])
         signoff = f"Signed-off-by: {identity[0]} <{identity[1]}>"
         forbidden = [re.compile(p) for p in public.get("forbiddenInMessages", [])]

@@ -42,11 +42,10 @@ Kovan's data directory — use temporary directories, as the existing tests do.
   engine; `kovan-hook` depends only on the IPC message schema.
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`, for
   example `fix(terminal): …` or `feat(accounts): …`.
-- **Design first.** Changes to the domain model, the database schema, the IPC message schema, the adapter or
-  terminal engine contracts, or the session state machine are written down in the design document
-  (`kovan-vault/sdd.md`) or an architecture decision record (`kovan-vault/adr/`) before the code changes.
-  A new third-party dependency needs a decision record that names its licence; it must be compatible with
-  Apache 2.0.
+- **Discuss first.** Changes to the domain model, the database schema, the IPC message schema, the adapter or
+  terminal engine contracts, or the session state machine start with an issue that describes the change, so
+  the maintainer can record the design decision before the code changes. A new third-party dependency must
+  name its licence in that issue; it must be compatible with Apache 2.0.
 
 ## Where things are
 
@@ -56,5 +55,4 @@ Kovan's data directory — use temporary directories, as the existing tests do.
 | `Packages/` | `KovanCore`, `KovanPersistence`, `KovanSecurity`, `KovanTerminal`, `KovanAgents`, `KovanIPC`, `KovanUI` |
 | `Tools/kovan-hook/` | the helper the agent CLIs call as a hook |
 | `scripts/` | build, release and quality scripts |
-| `kovan-vault/` | design document, decisions, roadmap and maps (an Obsidian vault, mostly in Turkish) |
 | `Design/` | visual mockups and the design system |

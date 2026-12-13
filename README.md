@@ -1,10 +1,18 @@
 # Kovan
 
-A native macOS terminal for running several AI coding agents — with several accounts and models — side by side.
+**Your coding agents. Your accounts. One terminal.**
+
+Kovan is an open-source native macOS terminal for running Claude Code and Codex CLI across projects, accounts and
+models. See which agent is working, which account it uses and which session needs your attention.
+
+[Download for macOS](../../releases/latest) · [Website](https://ulascanerturk.github.io/projeler/kovan/) ·
+[Report an issue](../../issues)
+
+**Apple Silicon · macOS 14+ · Apache-2.0**
 
 > [!WARNING]
-> **Pre-1.0.** Kovan is under active development. Expect rough edges, breaking changes between 0.x versions and
-> features that are still being verified with real agent CLIs. No signed release has been published yet.
+> **Pre-1.0.** Kovan is under active development. Signed and notarized releases are available, but expect rough
+> edges, breaking changes between 0.x versions and features that are still being verified with real agent CLIs.
 
 Kovan is a terminal emulator for Apple Silicon Macs. On top of an ordinary terminal it adds what you need when
 many agent sessions run at once:
@@ -105,9 +113,9 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
 
 ## Documentation
 
-Design, architecture decisions and the roadmap live in [`kovan-vault/`](kovan-vault/), an
-[Obsidian](https://obsidian.md) vault (mostly in Turkish). Start at [`kovan-vault/HOME.md`](kovan-vault/HOME.md).
-The interface is available in English and Turkish.
+This README, [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) are the public documentation; the
+design notes and the roadmap are kept by the maintainer and are not part of this repository. The interface is
+available in English and Turkish.
 
 The mockups in [`Design/`](Design/) open in a browser from a local server, for example
 `python3 -m http.server -d Design` and then `http://localhost:8000/main-window/Main.dc.html`.
@@ -128,6 +136,6 @@ please give it a different name and icon.
 
 ---
 
-**Türkçe.** Kovan, Apple Silicon Mac'ler için birden fazla yapay zekâ kodlama ajanını, birden fazla hesap ve
-modelle yan yana çalıştırmayı kolaylaştıran yerel bir terminaldir. Arayüz Türkçe ve İngilizcedir; tasarım
-belgeleri `kovan-vault/` altında Türkçedir. Proje 1.0 öncesidir.
+**Türkçe.** Kodlama ajanların, hesapların ve projelerin tek terminalde. Kovan, Claude Code ve Codex CLI
+oturumlarını farklı proje, hesap ve modellerle yöneten açık kaynak, yerel bir macOS terminalidir. Arayüz Türkçe
+ve İngilizcedir. Proje 1.0 öncesidir; tanıtım sayfası: <https://ulascanerturk.github.io/projeler/kovan/>.

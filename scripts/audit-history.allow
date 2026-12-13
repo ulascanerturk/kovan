@@ -25,3 +25,5 @@ home-user someone
 home-user x
 home-user user
 home-user me
+# KovanCLITests: the invented /Users/u of its first version (now /tmp)
+home-user u

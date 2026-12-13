@@ -109,15 +109,17 @@ step "Public export tools"
 bash scripts/test-public-export.sh >/dev/null || fail "scripts/test-public-export.sh"
 
 step "Vault links"
-# The public copy of the repository carries no work log notes; links to them are not errors there.
-VAULT_ARGS=()
-[ -d kovan-vault/worklog ] || VAULT_ARGS=(--ignore-missing '^[0-9]{4}-[0-9]{2}-[0-9]{2}-')
-out="$(python3 scripts/vault.py check ${VAULT_ARGS[@]+"${VAULT_ARGS[@]}"} 2>&1 | tail -1)"
-echo "    $out"
-case "$out" in
-  *" 0 error(s)"*) ;;
-  *) fail "vault check" ;;
-esac
+# The public copy of the repository carries no vault (ADR-0026); there is nothing to check.
+if [ -d kovan-vault ]; then
+  out="$(python3 scripts/vault.py check 2>&1 | tail -1)"
+  echo "    $out"
+  case "$out" in
+    *" 0 error(s)"*) ;;
+    *) fail "vault check" ;;
+  esac
+else
+  echo "    skipped: no kovan-vault/ (public copy)"
+fi
 
 if [ "${1:-}" = "--e2e" ]; then
   step "End-to-end agent check"

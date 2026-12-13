@@ -11,6 +11,11 @@
 - drops changes to the configured paths (a prefix ending in `/` is a directory);
 - skips a commit that changes nothing else, so the public history has no empty commits.
 
+Paths can also be withdrawn from a point on (`withdraw`: `after` a source commit, `paths` as rules;
+ADR-0026): commits up to and including `after` keep them; right before the first commit after it, one
+added public commit (`withdraw.message`, dated like that commit) deletes them; later changes to them are
+left out. Earlier public commits stay the same, so the push is still a fast-forward.
+
 The public history starts at `publicStart` (settings): every commit up to it becomes one root commit
 that carries the filtered tree of that moment; later commits follow one by one. With no `publicStart`
 yet, the whole branch becomes that one commit, and its source commit is printed — record it as
@@ -76,6 +81,10 @@ def excluded(path: bytes, rules: list[str]) -> bool:
     text = path.decode("utf-8", "surrogateescape")
     return any(rule_matches(text, rule) for rule in rules)
 
+
+# The mark of the commit that deletes withdrawn paths; far above the marks `git fast-export` hands out.
+WITHDRAW_MARK = b":2000000000"
+WITHDRAW_MESSAGE = "chore(repo): remove withdrawn paths from the public repository"
 
 INITIAL_MESSAGE = b"""Initial public release of Kovan
 
@@ -143,10 +152,29 @@ def resolve_start(config: dict, repo: Path, branch: str) -> str:
     return start
 
 
+def resolve_withdraw(config: dict, repo: Path, branch: str, start: str) -> tuple[bytes, list[str], bytes] | None:
+    """The source commit after which `withdraw.paths` leave the public tree, those paths and the message
+    of the commit that deletes them."""
+    withdraw = config.get("withdraw")
+    if not withdraw:
+        return None
+    after = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", f"{withdraw['after']}^{{commit}}"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+    for older, newer, what in ((start, after, "publicStart"), (after, f"refs/heads/{branch}", branch)):
+        if subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer]).returncode != 0:
+            raise SystemExit(f"export-public: withdraw.after {after[:12]} must come after {what} on {branch}")
+    message = (withdraw.get("message") or WITHDRAW_MESSAGE).strip() + "\n"
+    return after.encode(), list(withdraw["paths"]), message.encode("utf-8")
+
+
 def export(config: dict, out: Path, repo: Path = ROOT) -> dict:
     branch = config.get("branch", "main")
     start = resolve_start(config, repo, branch).encode()
     rules = config["exclude"]
+    withdraw = resolve_withdraw(config, repo, branch, start.decode())
+    # Withdrawn paths: deleted by one added commit before the first commit after `withdraw.after`, then
+    # filtered like `rules`.
+    withdrawn, pending_delete = False, False
     name = config["identity"]["name"].encode("utf-8")
     email = config["identity"]["email"].encode("utf-8")
 
@@ -206,6 +234,7 @@ def export(config: dict, out: Path, repo: Path = ROOT) -> dict:
             identities: list[bytes] = []
             message = b""
             changes: list[bytes] = []
+            active = rules + withdraw[1] if withdrawn else rules
             while True:
                 field = stream.line()
                 if field is None or field == b"":
@@ -230,12 +259,12 @@ def export(config: dict, out: Path, repo: Path = ROOT) -> dict:
                     changes.append(field)
                 elif field.startswith(b"M "):
                     _, mode, dataref, path = field.split(b" ", 3)
-                    if excluded(unquote(path), rules):
+                    if excluded(unquote(path), active):
                         stats["dropped_changes"] += 1
                     else:
                         changes.append(field)
                 elif field.startswith(b"D "):
-                    if excluded(unquote(field[2:]), rules):
+                    if excluded(unquote(field[2:]), active):
                         stats["dropped_changes"] += 1
                     else:
                         changes.append(field)
@@ -243,6 +272,25 @@ def export(config: dict, out: Path, repo: Path = ROOT) -> dict:
                     # A command of the next object (fast-export may omit the blank line).
                     stream.push(field)
                     break
+            if pending_delete:
+                # Before the first commit after `withdraw.after`: one commit that only removes the withdrawn
+                # paths, with this commit's identities and dates; this commit then follows it.
+                pending_delete = False
+                withdraw_message = rewrite_message(withdraw[2], config)
+                write(b"commit " + ref + b"\nmark " + WITHDRAW_MARK + b"\n")
+                for identity in identities:
+                    write(identity + b"\n")
+                write(b"data " + str(len(withdraw_message)).encode() + b"\n" + withdraw_message)
+                if parent is not None:
+                    write(b"from " + parent + b"\n")
+                for path in withdraw[1]:
+                    write(b"D " + path.rstrip("/").encode("utf-8") + b"\n")
+                write(b"\n")
+                stats["kept"] += 1
+                last_kept[ref] = WITHDRAW_MARK
+                parent = WITHDRAW_MARK
+            if withdraw and original == withdraw[0]:
+                withdrawn = pending_delete = True
             if squashing:
                 for change in changes:
                     if change == b"deleteall":

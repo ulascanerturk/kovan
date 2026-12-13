@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sparkle's release tools and the appcast (ADR-0020). Runbook: kovan-vault/runbooks/release-signing.md.
+# Sparkle's release tools and the appcast (ADR-0020). Runbook: release-signing (maintainer docs).
 #
 #   scripts/appcast.sh --fetch-tools
 #       downloads the pinned Sparkle tools (checksum verified) and prints their bin directory —

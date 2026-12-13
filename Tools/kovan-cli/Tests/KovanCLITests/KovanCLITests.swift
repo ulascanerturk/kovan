@@ -8,14 +8,14 @@ import Testing
 @Suite("kovan command line")
 struct InvocationTests {
     private func parse(_ arguments: [String]) throws(UsageError) -> Invocation {
-        try InvocationParser.parse(arguments, currentDirectory: "/Users/u/proje")
+        try InvocationParser.parse(arguments, currentDirectory: "/tmp/proje")
     }
 
     @Test("new: options, a relative directory against the current one, the current one by default")
     func new() throws {
         #expect(
             try parse(["new"])
-                == .request(command: "new", arguments: ["cwd": .text("/Users/u/proje")], json: false))
+                == .request(command: "new", arguments: ["cwd": .text("/tmp/proje")], json: false))
         #expect(
             try parse([
                 "new", "--profile", "Şirket", "--model=opus", "--split", "right", "--cwd", "../x", "--background",
@@ -25,7 +25,7 @@ struct InvocationTests {
                     command: "new",
                     arguments: [
                         "profile": .text("Şirket"), "model": .text("opus"), "split": .text("right"),
-                        "cwd": .text("/Users/u/x"), "background": .flag(true),
+                        "cwd": .text("/tmp/x"), "background": .flag(true),
                     ], json: true))
     }
 
