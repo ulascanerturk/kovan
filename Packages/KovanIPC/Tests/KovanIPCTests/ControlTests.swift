@@ -88,12 +88,15 @@ extension Result where Failure == ControlRejection {
 
 @Suite("Control requests on the bridge", .timeLimit(.minutes(1)))
 struct ControlBridgeTests {
-    /// Sends a control line and returns the answer.
-    private func ask(_ rig: TestBridge, _ line: Data) -> ControlOutcome? {
-        guard let client = RawClient(path: rig.socketPath) else { return nil }
-        defer { client.close() }
-        client.send(line)
-        return client.readLine().flatMap { ControlResult.decode(line: $0) }
+    /// Sends a control line and returns the answer, off the cooperative pool (`offPool`).
+    private func ask(_ rig: TestBridge, _ line: Data) async -> ControlOutcome? {
+        let path = rig.socketPath
+        return await offPool {
+            guard let client = RawClient(path: path) else { return nil }
+            defer { client.close() }
+            client.send(line)
+            return client.readLine().flatMap { ControlResult.decode(line: $0) }
+        }
     }
 
     private func request(_ session: (id: SessionID, token: String), _ command: String = "status") -> Data {
@@ -114,7 +117,7 @@ struct ControlBridgeTests {
                 #expect(!event.responder.respond(.done([:])), "answered once")
             }
         }
-        #expect(ask(rig, request(session)) == .done(["ok": .flag(true)]))
+        #expect(await ask(rig, request(session)) == .done(["ok": .flag(true)]))
         #expect(rig.diagnostics.controlAccepted == 1)
         #expect(rig.diagnostics.accepted == 0, "not a hook event")
         answering.cancel()
@@ -127,10 +130,10 @@ struct ControlBridgeTests {
         try await rig.start()
         let session = rig.newSession()
         let unauthorized = ControlOutcome.failed(.unauthorized, message: "not a Kovan session")
-        #expect(ask(rig, request((SessionID(), "x"))) == unauthorized)
-        #expect(ask(rig, request((session.id, "wrong"))) == unauthorized)
+        #expect(await ask(rig, request((SessionID(), "x"))) == unauthorized)
+        #expect(await ask(rig, request((session.id, "wrong"))) == unauthorized)
         #expect(
-            ask(rig, request(session))
+            await ask(rig, request(session))
                 == .failed(.unauthorized, message: "the caller does not run in this session"))
         #expect(rig.diagnostics.rejected[.foreignPeer] == 1)
         #expect(rig.diagnostics.controlAccepted == 0)
@@ -142,14 +145,14 @@ struct ControlBridgeTests {
         let rig = TestBridge { $0.controlPeerValidator = { _, _ in true } }
         try await rig.start()
         let session = rig.newSession()
-        #expect(ask(rig, request(session, "frobnicate")) == .failed(.unknownCommand, message: "unknown command"))
+        #expect(await ask(rig, request(session, "frobnicate")) == .failed(.unknownCommand, message: "unknown command"))
         let noBody = ControlRequest(session: session.id, token: session.token, command: "notify").encodedLine()
-        #expect(ask(rig, noBody) == .failed(.badRequest, message: "notify needs a message"))
+        #expect(await ask(rig, noBody) == .failed(.badRequest, message: "notify needs a message"))
         let long = ControlRequest(
             session: session.id, token: session.token, command: "notify",
             arguments: ["body": .text(String(repeating: "x", count: Wire.maxControlLineBytes))]
         ).encodedLine()
-        #expect(ask(rig, long) == .failed(.badRequest, message: "request too long"))
+        #expect(await ask(rig, long) == .failed(.badRequest, message: "request too long"))
         #expect(rig.diagnostics.controlAccepted == 0)
         await rig.stop()
     }
@@ -163,7 +166,7 @@ struct ControlBridgeTests {
         try await rig.start()
         let session = rig.newSession()
         let silent = Task { for await _ in rig.bridge.controlRequests {} }
-        #expect(ask(rig, request(session)) == .failed(.timeout, message: "Kovan did not answer in time"))
+        #expect(await ask(rig, request(session)) == .failed(.timeout, message: "Kovan did not answer in time"))
         #expect(await eventually { rig.diagnostics.controlTimedOut == 1 })
         silent.cancel()
         await rig.stop()
@@ -176,7 +179,7 @@ struct ControlBridgeTests {
         let session = rig.newSession()
         let answering = Task { for await event in rig.bridge.controlRequests { event.responder.respond(.done([:])) } }
         rig.deliver(rig.message(session))
-        #expect(ask(rig, request(session)) == .done([:]))
+        #expect(await ask(rig, request(session)) == .done([:]))
         #expect(await rig.collector.waitForCount(1))
         answering.cancel()
         await rig.stop()

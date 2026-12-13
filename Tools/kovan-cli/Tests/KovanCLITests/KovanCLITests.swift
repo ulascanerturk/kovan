@@ -123,6 +123,15 @@ struct KovanCommandTests {
     }
 }
 
+/// Runs blocking work (the client's socket I/O) on its own thread and awaits the result, so it never holds
+/// a cooperative thread the bridge's answering task needs (few-core CI runners;
+/// `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1` reproduces it).
+private func offPool<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+    await withCheckedContinuation { continuation in
+        Thread { continuation.resume(returning: work()) }.start()
+    }
+}
+
 @Suite("kovan against a bridge", .timeLimit(.minutes(1)))
 struct ControlClientTests {
     @Test("a request reaches the bridge as a command of the session and the answer comes back")
@@ -145,11 +154,12 @@ struct ControlClientTests {
         }
         let request = ControlRequest(
             session: session, token: "secret", command: "notify", arguments: ["body": .text("bitti")])
-        let outcome = try await Task.detached { try ControlClient.send(request, socketPath: socket.path) }.value
+        let path = socket.path
+        let outcome = try await offPool { Result { try ControlClient.send(request, socketPath: path) } }.get()
         #expect(outcome == .done(["shown": .flag(true)]))
 
         let wrong = ControlRequest(session: session, token: "guess", command: "status")
-        let refused = try await Task.detached { try ControlClient.send(wrong, socketPath: socket.path) }.value
+        let refused = try await offPool { Result { try ControlClient.send(wrong, socketPath: path) } }.get()
         #expect(refused == .failed(.unauthorized, message: "not a Kovan session"))
         await bridge.stop()
         answering.cancel()

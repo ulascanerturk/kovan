@@ -28,6 +28,15 @@ final class TempDirectory: @unchecked Sendable {  // immutable after init
     var socketPath: String { file("s") }
 }
 
+/// Runs blocking work (socket reads and writes) on its own thread and awaits the result. A test that
+/// blocks a cooperative thread while another task must answer it deadlocks on a machine with few
+/// cores (CI runners); check with `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1`, which leaves one thread.
+func offPool<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+    await withCheckedContinuation { continuation in
+        Thread { continuation.resume(returning: work()) }.start()
+    }
+}
+
 /// Polls `condition` until it holds or `timeout` passes.
 func eventually(timeout: Duration = .seconds(5), _ condition: () -> Bool) async -> Bool {
     let clock = ContinuousClock()
