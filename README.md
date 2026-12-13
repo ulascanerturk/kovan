@@ -27,6 +27,12 @@ many agent sessions run at once:
   terminals, models and accounts from the keyboard.
 - **Inspector.** Session details, context window usage, a side assistant and a file explorer of the terminal's
   directory (also over `ssh`, after you allow it).
+- **Split panes and changes.** Split a tab into up to six panes; the Changes pane shows the git diff of the
+  working directory next to the terminal, and comments on its lines go to the agent as one prompt.
+- **The `kovan` command.** Scripts and agents inside a Kovan terminal can open a tab or pane, send a notification
+  and set the tab's purpose — only for their own session.
+- **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
+  account.
 
 Kovan never hosts or calls a model itself. It runs the agents' own command-line tools and reads their state from
 the tools' official hooks.
@@ -105,11 +111,15 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
 
 - Kovan sends no telemetry and stores no prompts. API keys live in the macOS Keychain and reach only the agent
   process you start.
-- Kovan makes two kinds of network connection of its own, both only with your consent:
+- Kovan makes four kinds of network connection of its own, each only when you ask for it:
   - **Update checks** (Sparkle) — Kovan asks before checking automatically; you can turn them off in the Kovan
     menu.
   - **The remote file explorer** — when a terminal is connected over `ssh`, Kovan lists the remote directory
     only after you allow it, with short read-only `ssh` connections that never ask for a password.
+  - **Local model servers** — for a local model profile, Kovan asks the Ollama or LM Studio server on this Mac
+    for its model list; only loopback addresses are allowed.
+  - **Open pull requests** — off by default; when you turn it on, the sidebar asks your own `gh` for the open
+    pull request of each session's branch.
 
 ## Documentation
 
