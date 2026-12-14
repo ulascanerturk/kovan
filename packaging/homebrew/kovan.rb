@@ -1,6 +1,6 @@
 cask "kovan" do
-  version "0.2.0"
-  sha256 "dff2fc5adb30b700f4660cb88f1a3d775449039617d9b007105e5134523f5377"
+  version "0.2.1"
+  sha256 "a916edb4c3d56ec16cf98d81807755cbb04607c1d732f8d128d2dc87fca82ed3"
 
   url "https://github.com/ulascanerturk/kovan/releases/download/v#{version}/Kovan-#{version}.dmg"
   name "Kovan"
