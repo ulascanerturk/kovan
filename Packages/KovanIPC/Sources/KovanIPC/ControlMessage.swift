@@ -94,6 +94,7 @@ enum ControlCommandParser {
                 }
                 return .success(.purpose(purpose))
             case "status": return .success(.status)
+            case "browser": return .success(.browser(try browser(arguments)))
             default: return .failure(ControlRejection(.unknownCommand, "unknown command"))
             }
         } catch let rejection as ControlRejection {
@@ -121,6 +122,54 @@ enum ControlCommandParser {
             throw ControlRejection(.badRequest, "a model needs a profile")
         }
         return request
+    }
+
+    /// The action of a `browser` command (design §11.5, ADR-0029).
+    private static func browser(_ arguments: [String: ControlValue]) throws -> BrowserAction {
+        switch try text("action", arguments) {
+        case "open": return .open(address: try text("address", arguments))
+        case "snapshot": return .snapshot
+        case "close": return .close
+        case "click": return .click(ref: try reference(arguments))
+        case "fill":
+            // The text is taken as written: spaces count, and an empty text clears the field.
+            guard let value = arguments["text"]?.text else { throw ControlRejection(.badRequest, "fill needs a text") }
+            guard value.count <= BrowserAction.maximumText else {
+                throw ControlRejection(.badRequest, "the text is longer than \(BrowserAction.maximumText) characters")
+            }
+            var submit = false
+            if let flag = arguments["submit"] {
+                guard let value = flag.flag else { throw ControlRejection(.badRequest, "submit is a flag") }
+                submit = value
+            }
+            return .fill(ref: try reference(arguments), text: value, submit: submit)
+        case "wait": return try wait(arguments)
+        case nil: throw ControlRejection(.badRequest, "browser needs an action")
+        case let other?: throw ControlRejection(.badRequest, "unknown browser action \(other)")
+        }
+    }
+
+    private static func reference(_ arguments: [String: ControlValue]) throws -> String {
+        guard let ref = try text("ref", arguments), BrowserAction.isReference(ref) else {
+            throw ControlRejection(.badRequest, "ref is a reference of a snapshot, like e12")
+        }
+        return ref
+    }
+
+    private static func wait(_ arguments: [String: ControlValue]) throws -> BrowserAction {
+        var conditions: [BrowserWaitCondition] = []
+        if let value = try text("text", arguments) { conditions.append(.text(value)) }
+        if let value = try text("gone", arguments) { conditions.append(.gone(value)) }
+        if let value = try text("url", arguments) { conditions.append(.url(value)) }
+        guard conditions.count <= 1 else { throw ControlRejection(.badRequest, "wait takes one condition") }
+        var timeout = BrowserAction.defaultWait
+        if let value = try text("timeout", arguments) {
+            guard let seconds = Double(value), seconds.isFinite, seconds > 0 else {
+                throw ControlRejection(.badRequest, "timeout is a number of seconds")
+            }
+            timeout = min(seconds, BrowserAction.maximumWait)
+        }
+        return .wait(conditions.first ?? .loaded, timeout: timeout)
     }
 
     /// The text under `key`, trimmed; nil when absent or empty. A value of another kind is refused.

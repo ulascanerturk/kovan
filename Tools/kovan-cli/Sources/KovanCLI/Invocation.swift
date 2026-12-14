@@ -9,6 +9,8 @@ public enum Invocation: Equatable, Sendable {
     case help(String?)
     /// Print the version.
     case version
+    /// Print a skill text for agents (`kovan skill browser`), or the names of the skills (nil).
+    case skill(String?)
 }
 
 /// A command line that does not make sense; printed with the usage, exit status 2.
@@ -37,6 +39,13 @@ public enum InvocationParser {
         case "new": return try parseNew(rest, currentDirectory: currentDirectory)
         case "notify": return try parseNotify(rest)
         case "purpose": return try parsePurpose(rest)
+        case "browser": return try parseBrowser(rest)
+        case "skill":
+            guard rest.count <= 1 else { throw UsageError("skill takes one name", command: "skill") }
+            if let name = rest.first, Skills.text(named: name) == nil {
+                throw UsageError("unknown skill \(name)", command: "skill")
+            }
+            return .skill(rest.first)
         case "status":
             let options = try Options(rest, command: "status", values: [], flags: ["--json"])
             try options.noPositionals()
@@ -82,6 +91,76 @@ public enum InvocationParser {
         var fields: [String: ControlValue] = ["body": .text(body)]
         if let title = options.value("--title") { fields["title"] = .text(title) }
         return .request(command: "notify", arguments: fields, json: options.flag("--json"))
+    }
+
+    /// `kovan browser <action> …` (design §11.5, ADR-0029).
+    private static func parseBrowser(_ arguments: [String]) throws(UsageError) -> Invocation {
+        let options = try Options(
+            arguments, command: "browser", values: ["--text", "--gone", "--url", "--timeout"],
+            flags: ["--submit", "--json"])
+        guard let action = options.positionals.first else {
+            throw UsageError("browser needs an action", command: "browser")
+        }
+        let words = Array(options.positionals.dropFirst())
+        var fields: [String: ControlValue] = ["action": .text(action)]
+        func refuse(_ message: String) -> UsageError { UsageError(message, command: "browser") }
+        func only(_ allowed: Set<String>) throws(UsageError) {
+            for name in ["--text", "--gone", "--url", "--timeout"] where !allowed.contains(name) {
+                if options.value(name) != nil { throw refuse("\(name) does not go with \(action)") }
+            }
+            if options.flag("--submit"), !allowed.contains("--submit") {
+                throw refuse("--submit does not go with \(action)")
+            }
+        }
+        switch action {
+        case "open":
+            try only([])
+            guard words.count <= 1 else { throw refuse("open takes one port or address") }
+            if let address = words.first { fields["address"] = .text(address) }
+        case "snapshot", "close":
+            try only([])
+            guard words.isEmpty else { throw refuse("unexpected argument \(words[0])") }
+        case "click":
+            try only([])
+            guard words.count == 1, BrowserAction.isReference(words[0]) else {
+                throw refuse("click needs a reference of the snapshot, like e12")
+            }
+            fields["ref"] = .text(words[0])
+        case "fill":
+            try only(["--submit"])
+            guard let ref = words.first, BrowserAction.isReference(ref), words.count >= 2 else {
+                throw refuse("fill needs a reference and a text: kovan browser fill e3 \"text\"")
+            }
+            fields["ref"] = .text(ref)
+            fields["text"] = .text(words.dropFirst().joined(separator: " "))
+            if options.flag("--submit") { fields["submit"] = .flag(true) }
+        case "wait":
+            try only(["--text", "--gone", "--url", "--timeout"])
+            guard words.isEmpty else { throw refuse("unexpected argument \(words[0])") }
+            fields.merge(try waitFields(options)) { _, new in new }
+        default:
+            throw refuse("unknown browser action \(action)")
+        }
+        return .request(command: "browser", arguments: fields, json: options.flag("--json"))
+    }
+
+    /// The condition and the timeout of `kovan browser wait`.
+    private static func waitFields(_ options: Options) throws(UsageError) -> [String: ControlValue] {
+        var fields: [String: ControlValue] = [:]
+        let conditions = ["--text", "--gone", "--url"].filter { options.value($0) != nil }
+        guard conditions.count <= 1 else {
+            throw UsageError("wait takes one of --text, --gone, --url", command: "browser")
+        }
+        if let name = conditions.first, let value = options.value(name) {
+            fields[String(name.dropFirst(2))] = .text(value)
+        }
+        if let timeout = options.value("--timeout") {
+            guard let seconds = Double(timeout), seconds > 0 else {
+                throw UsageError("--timeout is a number of seconds", command: "browser")
+            }
+            fields["timeout"] = .text(String(seconds))
+        }
+        return fields
     }
 
     private static func parsePurpose(_ arguments: [String]) throws(UsageError) -> Invocation {

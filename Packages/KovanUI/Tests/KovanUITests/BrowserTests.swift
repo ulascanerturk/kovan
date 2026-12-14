@@ -11,6 +11,7 @@ final class FakeBrowserDisplay: BrowserDisplaying {
     enum Call: Equatable {
         case load(URL)
         case reload, stop, back, forward, focus, close
+        case run(String, [String: String])
     }
 
     let view = NSView()
@@ -26,6 +27,15 @@ final class FakeBrowserDisplay: BrowserDisplaying {
     func focus() { calls.append(.focus) }
     func close() { calls.append(.close) }
     func text() async -> String? { pageText }
+
+    /// What the automation script answers to each action, as JSON; nil for an action stands for a page
+    /// that could not run it.
+    var scriptReplies: [String: String] = [:]
+
+    func run(_ action: String, arguments: [String: String]) async -> String? {
+        calls.append(.run(action, arguments))
+        return scriptReplies[action]
+    }
 
     /// The page reports something.
     func send(_ event: BrowserDisplayEvent) { onEvent?(event) }

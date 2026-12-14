@@ -41,6 +41,10 @@ public enum KovanCommand {
         case .version:
             output("kovan — Kovan control schema \(Wire.schemaVersion)")
             return Status.ok
+        case .skill(let name):
+            // Printed from the program itself: no session and no socket are needed.
+            output(name.flatMap(Skills.text(named:)) ?? Skills.index)
+            return Status.ok
         case .request(let command, let fields, let json):
             guard let sessionText = environment[Wire.Environment.sessionID], let uuid = UUID(uuidString: sessionText),
                 let token = environment[Wire.Environment.token], !token.isEmpty,
@@ -96,8 +100,29 @@ public enum KovanCommand {
             let title = values["title"]?.text ?? ""
             let session = values["session"]?.text?.prefix(8) ?? "?"
             return "Kovan \(version) · session \(session) · \(title)"
+        case "browser":
+            return browserSummary(values)
         default:
             return nil
+        }
+    }
+
+    /// What a browser action answered, for a person or an agent: the page tree itself for a snapshot.
+    static func browserSummary(_ values: [String: ControlValue]) -> String? {
+        let page = [values["title"]?.text, values["url"]?.text].compactMap { $0 }.filter { !$0.isEmpty }
+        switch values["action"]?.text {
+        case "open":
+            let state = values["loaded"]?.flag == false ? " (still loading; kovan browser wait)" : ""
+            return "opened \(page.joined(separator: " — "))\(state)"
+        case "snapshot":
+            var lines = ["# \(page.joined(separator: " — "))", values["snapshot"]?.text ?? ""]
+            if values["truncated"]?.flag == true { lines.append("# cut: the page has more than fits") }
+            return lines.joined(separator: "\n")
+        case "click": return "clicked \(values["ref"]?.text ?? "")"
+        case "fill": return "filled \(values["ref"]?.text ?? "")"
+        case "wait": return "ok"
+        case "close": return values["closed"]?.flag == true ? "closed" : "no browser was open"
+        default: return nil
         }
     }
 
@@ -137,6 +162,27 @@ enum Usage {
             usage: kovan status [--json]
               Shows whether this shell is linked to Kovan, and which session it is.
             """
+        case "browser":
+            """
+            usage: kovan browser <action> [--json]
+              Opens, reads and drives the browser pane of this session. Pages on this computer only.
+              open [<port|address>]   show the pane beside this terminal and load a page (3000, localhost:5173/x)
+              snapshot                print the page as a tree; interactive elements carry [ref=e…]
+              click <ref>             click an element of the last snapshot
+              fill <ref> <text> [--submit]
+                                      fill a field or choose an option; --submit sends its form
+              wait [--text <t> | --gone <t> | --url <part>] [--timeout <s>]
+                                      wait for a text to show or go, the address to contain a part, or —
+                                      with no condition — the page to finish loading (default 5 s, at most 8)
+              close                   close the pane; its page and cookies are gone
+            References are new with every snapshot: after the page changed, take a snapshot again.
+            Passwords are never read. Exit status 1 with (noSuchElement), (noBrowser) or (timeout) tells why.
+            """
+        case "skill":
+            """
+            usage: kovan skill [browser]
+              Prints a skill text (SKILL.md) that teaches an agent a kovan command; without a name, the names.
+            """
         default:
             """
             usage: kovan <command> [options]
@@ -144,6 +190,8 @@ enum Usage {
               notify    post a notification for this session
               purpose   set this tab's purpose
               status    show the link to Kovan
+              browser   open, read and drive this session's browser pane
+              skill     print a skill text for agents
               help      show the usage of a command
             Works inside a Kovan session only. Exit status: 0 done, 1 refused, 2 usage, 3 no Kovan session.
             """

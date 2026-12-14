@@ -47,6 +47,74 @@ struct InvocationTests {
         #expect(try parse(["--version"]) == .version)
     }
 
+    @Test("browser: an action with its words and options (ADR-0029)")
+    func browser() throws {
+        func fields(_ arguments: [String]) throws -> [String: ControlValue] {
+            guard case .request("browser", let fields, _) = try parse(["browser"] + arguments) else { return [:] }
+            return fields
+        }
+        #expect(try fields(["open"]) == ["action": .text("open")])
+        #expect(try fields(["open", "3000"]) == ["action": .text("open"), "address": .text("3000")])
+        #expect(try fields(["snapshot"]) == ["action": .text("snapshot")])
+        #expect(try fields(["click", "e12"]) == ["action": .text("click"), "ref": .text("e12")])
+        #expect(
+            try fields(["fill", "e3", "merhaba", "dünya", "--submit"])
+                == ["action": .text("fill"), "ref": .text("e3"), "text": .text("merhaba dünya"), "submit": .flag(true)])
+        #expect(
+            try fields(["fill", "e3", "--", "--not-an-option"])
+                == ["action": .text("fill"), "ref": .text("e3"), "text": .text("--not-an-option")])
+        #expect(
+            try fields(["wait", "--text", "Hoş geldin", "--timeout", "3"])
+                == ["action": .text("wait"), "text": .text("Hoş geldin"), "timeout": .text("3.0")])
+        #expect(try fields(["wait"]) == ["action": .text("wait")])
+        #expect(try fields(["close"]) == ["action": .text("close")])
+        #expect(
+            try parse(["browser", "snapshot", "--json"])
+                == .request(
+                    command: "browser", arguments: ["action": .text("snapshot")], json: true))
+        for bad in [
+            [], ["eval", "1+1"], ["open", "3000", "4000"], ["snapshot", "now"], ["click"], ["click", "button"],
+            ["click", "e1", "--submit"], ["fill", "e1"], ["fill", "x", "text"], ["wait", "--text", "a", "--gone", "b"],
+            ["wait", "--timeout", "soon"], ["open", "--text", "a"],
+        ] {
+            #expect(throws: UsageError.self, "\(bad)") { try parse(["browser"] + bad) }
+        }
+    }
+
+    @Test("skill prints a text without a session; an unknown skill is a usage error")
+    func skill() throws {
+        #expect(try parse(["skill"]) == .skill(nil))
+        #expect(try parse(["skill", "browser"]) == .skill("browser"))
+        #expect(throws: UsageError.self) { try parse(["skill", "tarayici"]) }
+        var printed: [String] = []
+        let status = KovanCommand.run(
+            arguments: ["skill", "browser"], environment: [:], currentDirectory: "/tmp",
+            output: { printed.append($0) }, errors: { _ in })
+        #expect(status == KovanCommand.Status.ok)
+        #expect(printed.first?.hasPrefix("---\nname: kovan-browser") == true)
+        #expect(printed.first?.contains("kovan browser snapshot") == true)
+    }
+
+    @Test("a snapshot is printed as the page tree; the other browser answers in a word")
+    func browserSummaries() {
+        let snapshot = KovanCommand.browserSummary([
+            "action": .text("snapshot"), "snapshot": .text("- button \"Kaydet\" [ref=e1]"), "title": .text("Ayarlar"),
+            "url": .text("http://localhost:3000/"), "truncated": .flag(true),
+        ])
+        #expect(
+            snapshot
+                == "# Ayarlar — http://localhost:3000/\n- button \"Kaydet\" [ref=e1]\n# cut: the page has more than fits"
+        )
+        #expect(KovanCommand.browserSummary(["action": .text("click"), "ref": .text("e1")]) == "clicked e1")
+        #expect(
+            KovanCommand.browserSummary(["action": .text("close"), "closed": .flag(false)]) == "no browser was open")
+        #expect(
+            KovanCommand.browserSummary([
+                "action": .text("open"), "url": .text("http://localhost:3000/"), "loaded": .flag(false),
+            ])
+                == "opened http://localhost:3000/ (still loading; kovan browser wait)")
+    }
+
     @Test("what does not make sense is a usage error")
     func usage() {
         for arguments in [

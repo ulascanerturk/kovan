@@ -46,6 +46,7 @@ struct BrowserPaneView: View {
                 iconButton(.restart, "browser.reload", isEnabled: page.url != nil) { model.browser.reload(page.id) }
             }
             addressField
+            if page.isDriven { drivenMark }
             iconButton(.external, "browser.openExternally", isEnabled: page.url != nil) {
                 model.browser.openInDefaultBrowser(page.id)
             }
@@ -84,6 +85,20 @@ struct BrowserPaneView: View {
                     .stroke(isRefused ? KovanColor.statusFailed : KovanColor.line, lineWidth: 1)
             }
             .accessibilityLabel(Text(kv: "browser.address.label"))
+    }
+
+    /// Shown while a process of the session reads or drives the page with `kovan browser` (ADR-0029).
+    private var drivenMark: some View {
+        HStack(spacing: 6) {
+            Circle().fill(KovanColor.honey).frame(width: 7, height: 7)
+            Text(kv: "browser.driven").font(KovanFont.interface(12)).lineLimit(1).fixedSize()
+        }
+        .foregroundStyle(KovanColor.inkSecondary)
+        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .background(KovanColor.surfaceTile, in: Capsule())
+        .help(Text(kv: "browser.driven.help"))
+        .accessibilityElement(children: .combine)
     }
 
     private func iconButton(

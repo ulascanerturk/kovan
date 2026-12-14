@@ -74,7 +74,7 @@ extension AppModel {
 
     /// Puts a session's browser tab on screen: in a pane beside its terminal when the group has room,
     /// else in front as a tab. A tab that is on screen already stays where it is.
-    private func showBrowser(of session: SessionID) {
+    func showBrowser(of session: SessionID) {
         guard let runtime = sessions.sessions[session] else { return }
         let page = browser.open(for: session)
         if page.url == nil, let port = runtime.context.ports.first {

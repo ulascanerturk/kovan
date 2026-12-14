@@ -10,7 +10,8 @@ extension AppModel {
             return .failed(.unavailable, message: "the session is no longer open")
         }
         if let limit = ControlRateLimiter.limit(for: command),
-            !controlLimiter.admit(command.name, for: caller, at: sessions.dependencies.now(), limit: limit)
+            !controlLimiter.admit(
+                ControlRateLimiter.key(for: command), for: caller, at: sessions.dependencies.now(), limit: limit)
         {
             return .failed(.rateLimited, message: "too many \(command.name) commands; try again shortly")
         }
@@ -27,6 +28,8 @@ extension AppModel {
             return notify(title: title, body: body, for: runtime)
         case .newTab(let request):
             return await openTab(request, for: runtime)
+        case .browser(let action):
+            return await performBrowser(action, for: runtime)
         }
     }
 
@@ -154,8 +157,17 @@ struct ControlRateLimiter {
         switch command {
         case .newTab: Limit(count: 5, window: 30)
         case .notify: Limit(count: 10, window: 60)
+        // Opening moves the window; reading and driving a page comes in quick runs (ADR-0029).
+        case .browser(.open): Limit(count: 10, window: 30)
+        case .browser: Limit(count: 240, window: 60)
         case .purpose, .status: nil
         }
+    }
+
+    /// What a command is counted under: its name; opening the browser apart from its other actions.
+    static func key(for command: ControlCommand) -> String {
+        if case .browser(.open) = command { return "browser open" }
+        return command.name
     }
 
     private var history: [SessionID: [String: [Date]]] = [:]

@@ -24,6 +24,10 @@ final class BrowserPage: Identifiable {
     var failure: BrowserFailure?
     /// A navigation that left this Mac and was not followed; the pane offers the default browser for it.
     var blocked: URL?
+    /// Whether a process of the session read or drove the page with `kovan browser` a moment ago
+    /// (ADR-0029); the pane says so.
+    var isDriven = false
+    @ObservationIgnored var drivenReset: Task<Void, Never>?
     /// The surface that shows the page; made when the page is first loaded or drawn.
     @ObservationIgnored var display: (any BrowserDisplaying)?
 
@@ -54,6 +58,8 @@ public final class BrowserStore {
     @ObservationIgnored var onFrontReleased: (@MainActor () -> Void)?
     /// Asked when the browser tab in front closed: true when the pane beside it took the focus.
     @ObservationIgnored var focusSuccessor: (@MainActor (SessionID) -> Bool)?
+    /// How long the pane keeps saying that an agent drives the page after its last action.
+    @ObservationIgnored var drivenPeriod: Duration = .seconds(4)
 
     /// Creates an empty store.
     public init() {}
@@ -89,6 +95,7 @@ public final class BrowserStore {
         guard let page = pages[session] else { return }
         page.display?.close()
         page.display = nil
+        page.drivenReset?.cancel()
         pages[session] = nil
         defer { onClosed?(session) }
         guard activeID == session else { return }

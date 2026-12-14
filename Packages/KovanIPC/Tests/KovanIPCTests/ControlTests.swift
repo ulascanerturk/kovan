@@ -66,6 +66,52 @@ struct ControlSchemaTests {
         }
     }
 
+    @Test("browser actions and their arguments (ADR-0029)")
+    func browserActions() {
+        func parse(_ arguments: [String: ControlValue]) -> Result<ControlCommand, ControlRejection> {
+            ControlRequest(session: session, token: "t", command: "browser", arguments: arguments).parsedCommand()
+        }
+        #expect(parse(["action": .text("open")]) == .success(.browser(.open(address: nil))))
+        #expect(
+            parse(["action": .text("open"), "address": .text(" 3000 ")]) == .success(.browser(.open(address: "3000"))))
+        #expect(parse(["action": .text("snapshot")]) == .success(.browser(.snapshot)))
+        #expect(parse(["action": .text("close")]) == .success(.browser(.close)))
+        #expect(parse(["action": .text("click"), "ref": .text("e12")]) == .success(.browser(.click(ref: "e12"))))
+        // The text of a fill is taken as written; an empty one clears the field.
+        #expect(
+            parse(["action": .text("fill"), "ref": .text("e3"), "text": .text("  a b "), "submit": .flag(true)])
+                == .success(.browser(.fill(ref: "e3", text: "  a b ", submit: true))))
+        #expect(
+            parse(["action": .text("fill"), "ref": .text("e3"), "text": .text("")])
+                == .success(.browser(.fill(ref: "e3", text: "", submit: false))))
+        #expect(parse(["action": .text("wait")]) == .success(.browser(.wait(.loaded, timeout: 5))))
+        #expect(
+            parse(["action": .text("wait"), "text": .text("Hoş geldin"), "timeout": .text("2.5")])
+                == .success(.browser(.wait(.text("Hoş geldin"), timeout: 2.5))))
+        #expect(
+            parse(["action": .text("wait"), "gone": .text("Yükleniyor"), "timeout": .text("60")])
+                == .success(.browser(.wait(.gone("Yükleniyor"), timeout: 8))), "the wait is capped")
+        #expect(
+            parse(["action": .text("wait"), "url": .text("/panel")])
+                == .success(.browser(.wait(.url("/panel"), timeout: 5))))
+        let long = String(repeating: "x", count: BrowserAction.maximumText + 1)
+        for arguments: [String: ControlValue] in [
+            [:], ["action": .text("eval")], ["action": .text("click")], ["action": .text("click"), "ref": .text("12")],
+            ["action": .text("click"), "ref": .text("e1; drop")],
+            ["action": .text("click"), "ref": .text("e12345678")],
+            ["action": .text("fill"), "ref": .text("e1")],
+            ["action": .text("fill"), "ref": .text("e1"), "text": .text(long)],
+            ["action": .text("fill"), "ref": .text("e1"), "text": .text("a"), "submit": .text("yes")],
+            ["action": .text("wait"), "text": .text("a"), "gone": .text("b")],
+            ["action": .text("wait"), "timeout": .text("soon")], ["action": .text("wait"), "timeout": .text("-1")],
+        ] {
+            #expect(parse(arguments).failureCode == .badRequest, "\(arguments)")
+        }
+        #expect(BrowserAction.isReference("e1") && BrowserAction.isReference("e999999"))
+        #expect(
+            !BrowserAction.isReference("e") && !BrowserAction.isReference("x1") && !BrowserAction.isReference("e1a"))
+    }
+
     @Test("results: done with values, failed with a code; anything else is not a result")
     func results() {
         let done = ControlOutcome.done(["session": .text("x"), "split": .flag(false)])
@@ -120,6 +166,33 @@ struct ControlBridgeTests {
         #expect(await ask(rig, request(session)) == .done(["ok": .flag(true)]))
         #expect(rig.diagnostics.controlAccepted == 1)
         #expect(rig.diagnostics.accepted == 0, "not a hook event")
+        answering.cancel()
+        await rig.stop()
+    }
+
+    @Test("a long answer — a page snapshot — arrives whole although the client reads late")
+    func longAnswer() async throws {
+        let rig = TestBridge { $0.controlPeerValidator = { _, _ in true } }
+        try await rig.start()
+        let session = rig.newSession()
+        // Far more than the 8 KB a local socket's send buffer holds by default.
+        let snapshot = String(repeating: "- button \"Kaydet\" [ref=e1]\n", count: 12_000)
+        let answering = Task {
+            for await event in rig.bridge.controlRequests {
+                event.responder.respond(.done(["snapshot": .text(snapshot), "truncated": .flag(false)]))
+            }
+        }
+        let path = rig.socketPath
+        let line = request(session)
+        let outcome = await offPool { () -> ControlOutcome? in
+            guard let client = RawClient(path: path) else { return nil }
+            defer { client.close() }
+            client.send(line)
+            // The bridge writes without waiting: the answer has to fit before anyone reads.
+            usleep(300_000)
+            return client.readLine().flatMap { ControlResult.decode(line: $0) }
+        }
+        #expect(outcome == .done(["snapshot": .text(snapshot), "truncated": .flag(false)]))
         answering.cancel()
         await rig.stop()
     }

@@ -3047,6 +3047,40 @@
         }
       }
     },
+    "browser.driven" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent is driving"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan sürüyor"
+          }
+        }
+      }
+    },
+    "browser.driven.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A process of this session is reading or driving the page with kovan browser."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oturumdaki bir süreç sayfayı kovan browser ile okuyor ya da sürüyor."
+          }
+        }
+      }
+    },
     "browser.empty.hint" : {
       "extractionState" : "manual",
       "localizations" : {

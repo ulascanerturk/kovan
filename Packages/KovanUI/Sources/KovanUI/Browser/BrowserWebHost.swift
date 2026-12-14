@@ -11,6 +11,17 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
     private let webView: BrowserWebView
     private var observations: [NSKeyValueObservation] = []
     private var lastState = BrowserNavigationState()
+    /// When the automation script last clicked or filled something for a caller (ADR-0029).
+    private var lastScriptedAt: Date?
+
+    /// The world the automation script runs in: the page's scripts cannot see it.
+    private static let automationWorld = WKContentWorld.world(name: "app.kovan.automation")
+    /// The automation script, from the package's resources.
+    private static let automationSource: String? = Bundle.module.url(
+        forResource: "BrowserAutomation", withExtension: "js"
+    ).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    /// How long after a scripted action a navigation that leaves this Mac is still the script's doing.
+    private static let scriptedWindow: TimeInterval = 1.5
 
     var onEvent: (@MainActor (BrowserDisplayEvent) -> Void)?
 
@@ -85,6 +96,21 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
         }
     }
 
+    func run(_ action: String, arguments: [String: String]) async -> String? {
+        guard let source = Self.automationSource else { return nil }
+        if action == "click" || action == "fill" { lastScriptedAt = Date() }
+        // The texts go as arguments. The completion-handler form: the async overload traps when the
+        // result does not bridge.
+        return await withCheckedContinuation { continuation in
+            webView.callAsyncJavaScript(
+                source + "\nreturn JSON.stringify(kovanAutomation(action, payload));",
+                arguments: ["action": action, "payload": arguments], in: nil, in: Self.automationWorld
+            ) { result in
+                continuation.resume(returning: (try? result.get()) as? String)
+            }
+        }
+    }
+
     // MARK: State
 
     /// Reports the address, title, progress and history whenever the web view changes one of them.
@@ -134,8 +160,11 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
     /// browser, or refused with a note.
     /// - Returns: true when the web view may load it.
     private func follows(_ action: WKNavigationAction, isMainFrame: Bool) -> Bool {
+        // A click the automation script made is not the user's: it never opens the default browser.
+        let isScripted = lastScriptedAt.map { Date().timeIntervalSince($0) < Self.scriptedWindow } ?? false
         let decision = BrowserNavigationPolicy.decide(
-            url: action.request.url, isMainFrame: isMainFrame, isUserClick: action.navigationType == .linkActivated)
+            url: action.request.url, isMainFrame: isMainFrame,
+            isUserClick: action.navigationType == .linkActivated && !isScripted)
         switch decision {
         case .allow:
             return true

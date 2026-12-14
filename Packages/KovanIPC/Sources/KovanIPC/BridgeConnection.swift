@@ -74,10 +74,21 @@ final class BridgeConnection: @unchecked Sendable {
         onClose = nil
     }
 
+    /// The send buffer a local stream socket starts with, in bytes.
+    static let defaultSendBuffer = 8192
+    /// The largest send buffer asked for: the longest answer the bridge writes.
+    static let maximumSendBuffer = 1_048_576
+
     /// Writes one line without blocking, then closes (queue only). Returns whether it was written whole.
     func writeAndClose(_ bytes: [UInt8]) -> Bool {
         defer { close() }
         guard isOpen else { return false }
+        // The write never waits, so a long answer (a page snapshot, ADR-0029) must fit the send buffer:
+        // the default holds 8 KB.
+        if bytes.count > Self.defaultSendBuffer {
+            var size = Int32(min(bytes.count + Self.defaultSendBuffer, Self.maximumSendBuffer))
+            _ = setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &size, socklen_t(MemoryLayout<Int32>.size))
+        }
         var offset = 0
         while offset < bytes.count {
             let written = bytes[offset...].withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }

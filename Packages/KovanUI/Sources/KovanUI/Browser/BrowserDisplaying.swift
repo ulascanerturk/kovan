@@ -63,4 +63,10 @@ protocol BrowserDisplaying: AnyObject {
     func close()
     /// The text the page shows; nil when it has none.
     func text() async -> String?
+    /// Runs one action of the app's automation script on the page, in a world the page's own scripts
+    /// cannot reach (ADR-0029), and returns its answer as JSON; nil when the page could not run it.
+    /// - Parameters:
+    ///   - action: `snapshot`, `click`, `fill` or `probe`.
+    ///   - arguments: the action's texts; they reach the script as values, never as code.
+    func run(_ action: String, arguments: [String: String]) async -> String?
 }
