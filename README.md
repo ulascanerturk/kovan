@@ -33,6 +33,9 @@ many agent sessions run at once:
   and set the tab's purpose — only for their own session.
 - **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
   account.
+- **Assistant autopilot (experimental).** Off by default. When you turn it on and give the side assistant an
+  instruction, it reads every terminal, answers the approvals your agents wait for and types prompts into them;
+  every action is listed in its conversation.
 
 Kovan never hosts or calls a model itself. It runs the agents' own command-line tools and reads their state from
 the tools' official hooks.
@@ -111,6 +114,11 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
 
 - Kovan sends no telemetry and stores no prompts. API keys live in the macOS Keychain and reach only the agent
   process you start.
+- The side assistant runs the CLI of an account you choose. What it reads — the tab in front while *Context* is
+  on, every terminal while *Autopilot* is on — goes to that account's provider through the CLI, with key and
+  token shapes masked first (a safety net, not a guarantee). Kovan stores none of it.
+- Autopilot acts on your behalf: it can approve what an agent asks for and type into agents. Text shown in a
+  terminal can mislead it. It is off until you turn it on, and off again each time Kovan starts.
 - Kovan makes four kinds of network connection of its own, each only when you ask for it:
   - **Update checks** (Sparkle) — Kovan asks before checking automatically; you can turn them off in the Kovan
     menu.
