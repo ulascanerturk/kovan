@@ -21,6 +21,9 @@ public struct ContentAreaView: View {
             } else if let pane = model.changes.activePane {
                 ChangesPaneView(pane: pane)
                     .id(pane.id)
+            } else if let page = model.browser.activePage {
+                BrowserPaneView(page: page)
+                    .id(page.id)
             } else if let session = model.sessions.activeSession {
                 TerminalPaneView(session: session)
             } else {

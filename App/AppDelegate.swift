@@ -247,6 +247,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.toggleChanges()
     }
 
+    /// ⌥⌘B: the browser of the active terminal, in a pane beside it; again, closed.
+    @objc func toggleBrowser(_ sender: Any?) {
+        model?.toggleBrowser()
+    }
+
     /// View → "Açık PR'ları Göster (gh)": the sidebar asks `gh` for the branches' open pull requests.
     @objc func togglePullRequests(_ sender: Any?) {
         model?.togglePullRequests()
@@ -534,6 +539,10 @@ extension AppDelegate: NSMenuItemValidation {
         if menuItem.action == #selector(toggleChanges(_:)) {
             menuItem.state = model?.isChangesOnScreen == true ? .on : .off
             return model?.canToggleChanges == true
+        }
+        if menuItem.action == #selector(toggleBrowser(_:)) {
+            menuItem.state = model?.isBrowserOnScreen == true ? .on : .off
+            return model?.canToggleBrowser == true
         }
         if menuItem.action == #selector(togglePaneZoom(_:)) {
             menuItem.state = model?.isPaneZoomed == true ? .on : .off

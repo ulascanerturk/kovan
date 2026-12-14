@@ -76,6 +76,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case nextPane
     /// Show the changes of the active terminal's working tree beside it, or close them (design §15.10).
     case toggleChanges
+    /// Show the browser of the active terminal beside it, or close it (design §15.12).
+    case toggleBrowser
     /// Show the branches' open pull requests in the sidebar through `gh`, or stop (ADR-0024).
     case togglePullRequests
     /// Show only the sessions of one account in the sidebar and the palette, or every session (nil).

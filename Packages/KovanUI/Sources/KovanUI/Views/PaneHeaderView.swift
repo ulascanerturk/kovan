@@ -108,6 +108,18 @@ struct PaneHeaderView: View {
                 .help(Text(verbatim: Strings.text("pane.changes") + " (⌥⌘G)"))
                 .accessibilityLabel(Text(kv: "pane.changes"))
                 .accessibilityAddTraits(showsChanges ? [.isSelected] : [])
+
+                let showsBrowser = model.isBrowserVisible(session.id)
+                Button {
+                    if model.frontTab != .session(session.id), !showsBrowser { model.sessions.focus(session.id) }
+                    if showsBrowser { model.browser.close(session.id) } else { model.toggleBrowser() }
+                } label: {
+                    IconView(.review)
+                }
+                .buttonStyle(KovanIconButtonStyle(kind: .secondary, size: .lg, isOn: showsBrowser))
+                .help(Text(verbatim: Strings.text("pane.browser") + " (⌥⌘B)"))
+                .accessibilityLabel(Text(kv: "pane.browser"))
+                .accessibilityAddTraits(showsBrowser ? [.isSelected] : [])
             }
 
             // The gear opens the settings of this terminal: its name, icon and group.

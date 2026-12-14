@@ -383,6 +383,7 @@ private struct ContextToggle: View {
         switch kind {
         case .document: return .docs
         case .changes: return .gitBranch
+        case .browser: return .review
         case .agentTerminal, .terminal, .remoteTerminal: return .shell
         }
     }

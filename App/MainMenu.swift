@@ -123,6 +123,7 @@ enum MainMenu {
                 "menu.view.zoomPane", #selector(AppCommands.togglePaneZoom(_:)), "\r", modifiers: [.command, .shift]),
             item("menu.view.closePane", #selector(AppCommands.closePane(_:)), "w", modifiers: [.command, .option]),
             item("menu.view.changes", #selector(AppCommands.toggleChanges(_:)), "g", modifiers: [.command, .option]),
+            item("menu.view.browser", #selector(AppCommands.toggleBrowser(_:)), "b", modifiers: [.command, .option]),
             item("menu.view.pullRequests", #selector(AppCommands.togglePullRequests(_:))),
             .separator(),
             // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
@@ -191,6 +192,7 @@ enum MainMenu {
     func togglePaneZoom(_ sender: Any?)
     func closePane(_ sender: Any?)
     func toggleChanges(_ sender: Any?)
+    func toggleBrowser(_ sender: Any?)
     func togglePullRequests(_ sender: Any?)
     func previousPane(_ sender: Any?)
     func nextPane(_ sender: Any?)

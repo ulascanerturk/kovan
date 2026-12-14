@@ -60,11 +60,12 @@ extension TabRef {
         if case .editor = self { true } else { false }
     }
 
-    /// The stored form of the tab's pane; nil for an editor, which lives in memory only (design §15.9).
+    /// The stored form of the tab's pane; nil for an editor and for a browser, which live in memory only
+    /// (design §15.9, §15.12).
     var stored: StoredPane? {
         switch self {
         case .session(let id): StoredPane(session: id)
-        case .editor: nil
+        case .editor, .browser: nil
         case .changes(let id): StoredPane(changesOf: id)
         }
     }

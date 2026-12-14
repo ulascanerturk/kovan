@@ -37,6 +37,8 @@ extension AppModel {
         case .editor(let id): editors.documents[id]?.groupID
         // A changes tab lives where its session does.
         case .changes(let id): changes.panes[id] != nil ? sessions.sessions[id]?.meta.groupID : nil
+        // So does a browser tab.
+        case .browser(let id): browser.pages[id] != nil ? sessions.sessions[id]?.meta.groupID : nil
         }
     }
 
@@ -167,8 +169,8 @@ extension AppModel {
         let onScreen = visibleLayout?.sessionsOnScreen ?? []
         sessions.setShownBeside(onScreen)
         refreshVisibleChanges()
-        // With an editor or a changes tab in front, the active terminal is on screen only as a pane
-        // beside it.
+        // With an editor, a changes tab or a browser tab in front, the active terminal is on screen only
+        // as a pane beside it.
         if isTerminalBehind, let active = sessions.activeSession {
             if onScreen.contains(active.id) {
                 if !active.isVisible { sessions.show(active) }
@@ -180,8 +182,9 @@ extension AppModel {
 
     /// A tab closed or changed its group: the panes follow, and a focus nobody took is forgotten.
     func panesChanged() {
-        // A changes tab goes with its session.
+        // A changes tab and a browser tab go with their session.
         changes.closeOrphans { sessions.sessions[$0] != nil }
+        browser.closeOrphans { sessions.sessions[$0] != nil }
         syncPanes()
         paneFocusAfterClose.removeAll()
     }

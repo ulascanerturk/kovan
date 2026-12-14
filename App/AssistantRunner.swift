@@ -107,6 +107,7 @@ extension AssistantRunner {
         switch kind {
         case .document: "the file open in an editor tab"
         case .changes: "the uncommitted changes of the working tree (a diff against the last commit)"
+        case .browser: "the text of the web page open in the browser pane (a page served from this computer)"
         case .agentTerminal, .terminal, .remoteTerminal:
             "the terminal tab in front (its last lines, scrollback included)"
         }

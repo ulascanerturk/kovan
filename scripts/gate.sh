@@ -75,9 +75,12 @@ if grep -rlnE "^import (KovanPersistence|KovanSecurity|KovanIPC|GRDB|SwiftTerm|U
   fail "KovanUI imports infrastructure"
 fi
 # ADR-0022: Kovan's one HTTP request (a local model server's list, loopback only) lives in one file.
-if grep -rlnE "URLSession|NWConnection|CFNetwork|^import Network" App Packages Tools --include='*.swift' \
+# ADR-0028: the browser host makes no request of its own, but a WebKit delegate method it implements
+# answers with `URLSession.AuthChallengeDisposition`; that type name, in that file, is the one exception.
+if grep -rnE "URLSession|NWConnection|CFNetwork|^import Network" App Packages Tools --include='*.swift' \
   --exclude-dir=.build --exclude-dir=Tests |
-  grep -v "^Packages/KovanAgents/Sources/KovanAgents/Local/LocalModelClient.swift$"; then
+  grep -v "^Packages/KovanAgents/Sources/KovanAgents/Local/LocalModelClient.swift:" |
+  grep -vE "^Packages/KovanUI/Sources/KovanUI/Browser/BrowserWebHost.swift:[0-9]+:.*URLSession\.AuthChallengeDisposition"; then
   fail "network code outside LocalModelClient.swift (ADR-0022)"
 fi
 # ADR-0024: the user's gh (a request to GitHub, only while the user shows pull requests) runs from one file.
@@ -85,6 +88,12 @@ if grep -rlnE '"(/opt/homebrew/bin/gh|/usr/local/bin/gh)"' App Packages Tools --
   --exclude-dir=.build --exclude-dir=Tests |
   grep -v "^Packages/KovanTerminal/Sources/KovanTerminal/Changes/GitHubPullRequestReader.swift$"; then
   fail "gh run outside GitHubPullRequestReader.swift (ADR-0024)"
+fi
+# ADR-0021, ADR-0028: web views live in the editor host (bundled pages only) and the browser host
+# (loopback addresses only, no bridge to the app); nothing else imports WebKit.
+if grep -rlnE "^import WebKit" App Packages Tools --include='*.swift' --exclude-dir=.build --exclude-dir=Tests |
+  grep -vE "^Packages/KovanUI/Sources/KovanUI/(Editor/EditorWebHost|Editor/EditorSchemeHandler|Browser/BrowserWebHost)\.swift$"; then
+  fail "WebKit imported outside the editor and browser hosts (ADR-0021, ADR-0028)"
 fi
 
 step "Xcode project embeds kovan-hook"

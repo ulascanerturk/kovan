@@ -72,8 +72,7 @@ private struct PaneSplitView: View {
     }
 }
 
-/// One pane: what its tab shows. A kind of content the panes learn later (changes, browser) is one
-/// more case here.
+/// One pane: what its tab shows. A kind of content the panes learn later is one more case here.
 private struct PaneView: View {
     @Environment(AppModel.self) private var model
     let tab: TabRef
@@ -115,6 +114,10 @@ private struct PaneView: View {
         case .changes(let id):
             if let pane = model.changes.panes[id] {
                 ChangesPaneView(pane: pane, onClick: focus).id(pane.id)
+            }
+        case .browser(let id):
+            if let page = model.browser.pages[id] {
+                BrowserPaneView(page: page, onClick: focus).id(page.id)
             }
         }
     }

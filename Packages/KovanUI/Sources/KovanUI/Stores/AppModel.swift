@@ -18,6 +18,8 @@ public final class AppModel {
     public let editors = EditorStore()
     /// The changes tabs of the sessions (design §15.10).
     public let changes = ChangesStore()
+    /// The browser tabs of the sessions (design §15.12).
+    public let browser = BrowserStore()
     /// Reads working trees for the changes tabs; set by the app. Nil leaves them without content.
     public var workingTrees: (any WorkingTreeDiffing)? {
         get { changes.service }
@@ -121,23 +123,20 @@ public final class AppModel {
         self.accounts = accounts
         self.persistence = persistence
         writer.onError = { [weak self] error in self?.lastError = error.localizedDescription }
-        sessions.onActiveSessionChanged = { [weak self, weak workspace, weak editors] id in
+        sessions.onActiveSessionChanged = { [weak self, weak workspace] id in
             workspace?.setActiveSession(id)
-            // A terminal that is focused takes the content area from an editor.
-            if id != nil {
-                editors?.deactivate()
-                self?.changes.deactivate()
-            }
+            // A terminal that is focused takes the content area from an editor, a changes or a browser tab.
+            if id != nil { self?.clearFront(except: nil) }
             self?.syncPanes()
         }
         // The terminal behind an editor goes to the background, unless it is a pane beside it.
         editors.onActivate = { [weak self] _ in
-            self?.changes.deactivate()
+            self?.clearFront(except: .editor)
             self?.syncPanes()
         }
         // A changes tab in front takes the place of an editor in front, and the other way round.
         changes.onActivate = { [weak self] _ in
-            self?.editors.deactivate()
+            self?.clearFront(except: .changes)
             self?.syncPanes()
         }
         changes.onClosed = { [weak self] _ in self?.panesChanged() }
@@ -149,6 +148,7 @@ public final class AppModel {
             return self.takeFocusAfterClose(in: group)
         }
         changes.directory = { [weak sessions] id in sessions?.sessions[id]?.meta.workingDirectory }
+        wireBrowser()
         sessions.onSessionAdded = { [weak self] id in self?.sessionAdded(id) }
         sessions.onWorkingTreeMayHaveChanged = { [weak self] id in
             self?.changesMayBeStale(id)
@@ -279,7 +279,7 @@ public final class AppModel {
         if let editor = editors.activeDocument, let group = workspace.group(editor.groupID) {
             return group
         }
-        if let session = changes.activeID.flatMap({ sessions.sessions[$0] }),
+        if let session = (changes.activeID ?? browser.activeID).flatMap({ sessions.sessions[$0] }),
             let group = workspace.group(session.meta.groupID)
         {
             return group
@@ -345,6 +345,10 @@ public final class AppModel {
         }
         if let session = changes.activeID {
             changes.close(session)
+            return
+        }
+        if let session = browser.activeID {
+            browser.close(session)
             return
         }
         guard let id = sessions.activeSessionID else { return }

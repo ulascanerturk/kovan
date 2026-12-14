@@ -164,6 +164,12 @@ extension AppModel {
             return AssistantContextSource(
                 tab: tab, kind: .changes, title: Strings.format("changes.tab.title", session.meta.title),
                 location: directory.path, directory: directory)
+        case .browser(let id):
+            guard let session = sessions.sessions[id], let page = browser.pages[id] else { return nil }
+            let title = page.title.isEmpty ? Strings.format("browser.tab.title", session.meta.title) : page.title
+            return AssistantContextSource(
+                tab: tab, kind: .browser, title: title, location: page.url?.absoluteString,
+                directory: session.meta.workingDirectory)
         }
     }
 
@@ -181,6 +187,8 @@ extension AppModel {
             text = changes.panes[id]?.snapshot.map {
                 ChangesPresentation.text(of: $0, maxLines: AssistantContext.maxLines)
             }
+        case .browser(let id):
+            text = await browser.text(of: id)
         }
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return AssistantContext(kind: source.kind, title: source.title, location: source.location, text: text)

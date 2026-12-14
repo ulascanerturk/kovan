@@ -71,6 +71,10 @@ struct CommandItemSource: PaletteItemSource {
             let changesKey = app.isChangesOnScreen ? "palette.command.hideChanges" : "palette.command.showChanges"
             commands.append(CommandSpec(.toggleChanges, changesKey, .gitBranch, "⌥⌘G"))
         }
+        if app.canToggleBrowser {
+            let browserKey = app.isBrowserOnScreen ? "palette.command.hideBrowser" : "palette.command.showBrowser"
+            commands.append(CommandSpec(.toggleBrowser, browserKey, .review, "⌥⌘B"))
+        }
         if app.canSplit {
             commands.append(CommandSpec(.split(.sideBySide), "palette.command.splitSideBySide", .splitVertical, "⌘D"))
             commands.append(CommandSpec(.split(.stacked), "palette.command.splitStacked", .splitHorizontal, "⌘⇧D"))

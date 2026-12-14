@@ -120,6 +120,8 @@ public final class SessionStore {
     /// Asked when the active session of a group closed, before the store chooses the tab that comes to
     /// the front: true when someone else — the pane beside it (design §15.4) — took the focus.
     @ObservationIgnored var focusSuccessor: (@MainActor (GroupID) -> Bool)?
+    /// Called when a link was clicked in a session's terminal (design §15.12).
+    @ObservationIgnored var onLinkActivated: (@MainActor (SessionID, URL) -> Void)?
     /// Called when a session's working tree may have changed: a tool ran, a turn or a shell command ended.
     @ObservationIgnored var onWorkingTreeMayHaveChanged: (@MainActor (SessionID) -> Void)?
     /// Called when a tab was opened (not when one was restored).
@@ -455,6 +457,8 @@ public final class SessionStore {
             refreshGitBranch(runtime)
         case .alternateScreen(let active):
             runtime.isAlternateScreenActive = active
+        case .hyperlink(let url):
+            onLinkActivated?(id, url)
         default:
             break
         }

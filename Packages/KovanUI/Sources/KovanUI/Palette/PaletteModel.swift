@@ -223,12 +223,13 @@ public final class PaletteModel {
         case .toggleSidebar: app.toggleSidebar()
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
-        case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges: performPaneCommand(command)
+        case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser:
+            performPaneCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
     }
 
-    /// The commands that arrange the panes of the content area (design §15.4, §15.10).
+    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12).
     private func performPaneCommand(_ command: PaletteCommand) {
         switch command {
         case .split(let axis): app.splitPane(axis)
@@ -236,6 +237,7 @@ public final class PaletteModel {
         case .togglePaneZoom: app.togglePaneZoom()
         case .nextPane: app.focusAdjacentPane(1)
         case .toggleChanges: app.toggleChanges()
+        case .toggleBrowser: app.toggleBrowser()
         default: break
         }
     }

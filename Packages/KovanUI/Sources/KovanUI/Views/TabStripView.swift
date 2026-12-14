@@ -20,7 +20,10 @@ struct TabStripView: View {
                             EditorTabButton(document: document)
                         }
                         ForEach(model.sessions.sessions(in: group.id).filter { model.changes.panes[$0.id] != nil }) {
-                            ChangesTabButton(session: $0)
+                            SessionViewTabButton(session: $0, kind: .changes)
+                        }
+                        ForEach(model.sessions.sessions(in: group.id).filter { model.browser.pages[$0.id] != nil }) {
+                            SessionViewTabButton(session: $0, kind: .browser)
                         }
                     }
                 }
@@ -243,25 +246,31 @@ private struct EditorTabButton: View {
     }
 }
 
-/// The changes tab of a session (design §15.10): branch icon, "Değişiklikler · <session>", and a close
-/// button on hover or in front.
-private struct ChangesTabButton: View {
+/// The tab of a view that belongs to a session — its changes (design §15.10) or its browser (design
+/// §15.12): an icon, "Değişiklikler · <session>" or the page's title, and a close button on hover or in
+/// front.
+private struct SessionViewTabButton: View {
+    /// What the tab shows of its session.
+    enum Kind {
+        case changes, browser
+    }
+
     @Environment(AppModel.self) private var model
     let session: SessionRuntime
+    let kind: Kind
     @State private var hovering = false
     @State private var hoveringClose = false
 
     var body: some View {
-        let tab = TabRef.changes(session.id)
+        let tab: TabRef = kind == .changes ? .changes(session.id) : .browser(session.id)
         let isActive = model.frontTab == tab
         let isBeside = !isActive && model.isOnScreen(tab)
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
-        let title = Strings.format("changes.tab.title", session.meta.title)
         HStack(spacing: KovanSpace.s2) {
-            IconView(.gitBranch, size: 14)
+            IconView(kind == .changes ? .gitBranch : .review, size: 14)
             Text(verbatim: title).font(KovanFont.interface(12.5)).lineLimit(1)
             Button {
-                model.changes.close(session.id)
+                close()
             } label: {
                 IconView(.close, size: 11)
                     .opacity(hovering || isActive || hoveringClose ? 1 : 0)
@@ -286,7 +295,25 @@ private struct ChangesTabButton: View {
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { model.focus(tab) }
-        .accessibilityAction(named: Text(kv: "changes.tab.close")) { model.changes.close(session.id) }
+        .accessibilityAction(named: Text(kv: kind == .changes ? "changes.tab.close" : "browser.tab.close")) { close() }
+    }
+
+    /// "Değişiklikler · <session>", or the page's title and — without one — "Tarayıcı · <session>".
+    private var title: String {
+        switch kind {
+        case .changes:
+            return Strings.format("changes.tab.title", session.meta.title)
+        case .browser:
+            let pageTitle = model.browser.pages[session.id]?.title ?? ""
+            return pageTitle.isEmpty ? Strings.format("browser.tab.title", session.meta.title) : pageTitle
+        }
+    }
+
+    private func close() {
+        switch kind {
+        case .changes: model.changes.close(session.id)
+        case .browser: model.browser.close(session.id)
+        }
     }
 }
 

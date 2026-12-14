@@ -17,6 +17,8 @@ public struct AssistantContext: Sendable, Equatable {
         case document
         /// The changes of a session's working tree (design §15.10).
         case changes
+        /// The page of a session's browser tab (design §15.12).
+        case browser = "browser-page"
     }
 
     /// The most lines of a terminal that are read.
