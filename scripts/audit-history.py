@@ -24,6 +24,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -91,18 +92,21 @@ def blobs(repo: Path):
         sha, _, path = line.partition(" ")
         if path and sha not in first_path:
             first_path[sha] = path
-    batch = subprocess.Popen(["git", "-C", str(repo), "cat-file", "--batch"], stdin=subprocess.PIPE,
-                             stdout=subprocess.PIPE)
-    batch.stdin.write("".join(f"{sha}\n" for sha in first_path).encode())
-    batch.stdin.close()
-    for sha, path in first_path.items():
-        header = batch.stdout.readline().split()
-        size = int(header[2])
-        data = batch.stdout.read(size)
-        batch.stdout.read(1)
-        if header[1] == b"blob":
-            yield sha, path, data
-    batch.wait()
+    # The names go in through a file. Written to a pipe, they fill it while `cat-file` is blocked on
+    # its own full output pipe, and on a repository with thousands of objects both sides wait forever.
+    with tempfile.TemporaryFile() as names:
+        names.write("".join(f"{sha}\n" for sha in first_path).encode())
+        names.seek(0)
+        batch = subprocess.Popen(["git", "-C", str(repo), "cat-file", "--batch"], stdin=names,
+                                 stdout=subprocess.PIPE)
+        for sha, path in first_path.items():
+            header = batch.stdout.readline().split()
+            size = int(header[2])
+            data = batch.stdout.read(size)
+            batch.stdout.read(1)
+            if header[1] == b"blob":
+                yield sha, path, data
+        batch.wait()
 
 
 def all_paths(repo: Path) -> set[str]:

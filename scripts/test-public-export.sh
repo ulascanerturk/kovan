@@ -132,4 +132,15 @@ out="$(python3 -I "$ROOT/scripts/audit-history.py" --repo "$WORK/withdrawn.git" 
 grep -q "withdrawn path" <<<"$out" && fail "audit flags a withdrawn path that is gone from the tip"
 out="$(python3 -I "$ROOT/scripts/audit-history.py" --repo "$WORK/before.git" --public "$WORK/withdraw.json" --allow "$WORK/allow" || true)"
 grep -q "withdrawn path at tip    notes/design.md" <<<"$out" || fail "audit missed a withdrawn path at the tip"
+# A repository with thousands of objects: the audit must finish (it once fed every object name to
+# `git cat-file --batch` through a pipe before reading any output, and both sides waited forever).
+git init --quiet --initial-branch main "$WORK/big"
+cd "$WORK/big"
+git config user.name "Someone Else"
+git config user.email "someone@example.com"
+for i in $(seq 1 6000); do echo "value = $i" >"file$i.py"; done
+git add . && git commit --quiet -m "many files"
+out="$(LC_ALL=C perl -e 'alarm 60; exec @ARGV' python3 -I "$ROOT/scripts/audit-history.py" --repo "$WORK/big" --allow "$WORK/allow" || true)"
+grep -q "audit-history: 1 commits, 0 finding(s)" <<<"$out" || fail "audit does not finish on a repository with thousands of objects"
+cd "$WORK"
 echo "public export check: ok"
