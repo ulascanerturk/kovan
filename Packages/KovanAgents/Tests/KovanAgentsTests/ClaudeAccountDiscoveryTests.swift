@@ -228,6 +228,25 @@ struct ClaudeAssistantTests {
         #expect(!plan.command.contains("--model"))
     }
 
+    @Test("an autopilot turn may read the directories of the terminals it looks after")
+    func readableDirectories() throws {
+        let turn = AssistantTurn(
+            conversationID: "abc", isFirst: false,
+            readableDirectories: [URL(fileURLWithPath: "/tmp/bir"), URL(fileURLWithPath: "/tmp/iki proje")])
+        let plan = try #require(try adapter.assistantPlan(profile: profile, model: nil, turn: turn))
+
+        let flag = try #require(plan.command.firstIndex(of: "--add-dir"))
+        #expect(Array(plan.command[flag...]) == ["--add-dir", "/tmp/bir", "/tmp/iki proje", "--resume", "abc"])
+        #expect(plan.command.contains("Read,Glob,Grep"), "the assistant's own CLI stays read-only")
+    }
+
+    @Test("a decision can be typed at the CLI's own prompt: ⏎ approves, esc refuses")
+    func approvalKeystrokes() {
+        #expect(adapter.approvalKeystrokes(for: .allowOnce) == [0x0D])
+        #expect(adapter.approvalKeystrokes(for: .deny) == [0x1B])
+        #expect(adapter.approvalKeystrokes(for: .allowForSession) == nil)
+    }
+
     @Test("the single JSON result is the answer; an array of messages ending in it is read too")
     func reply() {
         let object = Data(

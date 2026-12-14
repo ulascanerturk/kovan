@@ -51,6 +51,16 @@ public struct CodexAdapter: AgentAdapter {
         return try plan(for: profile, command: command)
     }
 
+    /// At Codex's approval prompt `y` approves and esc refuses (ADR-0027; from the CLI's prompt text, to
+    /// be verified with the real CLI).
+    public func approvalKeystrokes(for decision: ApprovalDecision) -> [UInt8]? {
+        switch decision {
+        case .allowOnce: Array("y".utf8)
+        case .deny: [0x1B]
+        case .allowForSession: nil
+        }
+    }
+
     /// `codex exec` reads a message from standard input, prints JSON Lines events and exits.
     public var hasAssistantMode: Bool { true }
 

@@ -321,6 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sessionEnded: { session in agents?.sessionEnded(session) },
             sendDecision: { session, decision in agents?.sendDecision(session, decision) ?? false },
             releaseDecision: { session in agents?.releaseDecision(session) },
+            approvalKeystrokes: { adapters.adapter(for: $0)?.approvalKeystrokes(for: $1) },
             appearance: TerminalTheme.dark,
             isAppActive: { NSApp.isActive },
             modelSwitchStrategy: { agent, model in

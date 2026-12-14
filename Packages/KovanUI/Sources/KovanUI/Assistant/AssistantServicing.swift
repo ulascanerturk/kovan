@@ -64,11 +64,14 @@ public struct AssistantRequest: Sendable, Equatable {
     public var workingDirectory: URL
     /// The tab in front, when the context switch is on and a tab is open.
     public var context: AssistantContext?
+    /// Every terminal of the window and what happened in them, when the autopilot is on (ADR-0027); the
+    /// answer may then carry actions for Kovan.
+    public var autopilot: AutopilotBrief?
 
     /// Creates a request.
     public init(
         profile: AccountProfile, model: ModelRef?, turn: AssistantTurn, message: String, workingDirectory: URL,
-        context: AssistantContext? = nil
+        context: AssistantContext? = nil, autopilot: AutopilotBrief? = nil
     ) {
         self.profile = profile
         self.model = model
@@ -76,6 +79,7 @@ public struct AssistantRequest: Sendable, Equatable {
         self.message = message
         self.workingDirectory = workingDirectory
         self.context = context
+        self.autopilot = autopilot
     }
 }
 

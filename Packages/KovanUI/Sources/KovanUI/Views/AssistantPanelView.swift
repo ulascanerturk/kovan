@@ -7,7 +7,8 @@ import SwiftUI
 /// it. With the context switch on, every message carries the content of the tab in front.
 ///
 /// Each message runs the account's CLI once in its non-interactive, read-only mode; the answer is shown
-/// here.
+/// here. With the autopilot on (ADR-0027) the assistant also reads every terminal, answers the approvals
+/// agents wait for and types prompts into them; what it did is listed in the transcript.
 struct AssistantPanelView: View {
     @Environment(AppModel.self) private var model
 
@@ -272,7 +273,11 @@ struct AssistantPanelView: View {
         let canSend =
             !conversation.isBusy && !conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return VStack(alignment: .leading, spacing: 6) {
-            ContextToggle()
+            HStack(spacing: 6) {
+                ContextToggle()
+                AutopilotToggle()
+                Spacer(minLength: 0)
+            }
             HStack(alignment: .bottom, spacing: 8) {
                 ComposerTextView(
                     text: Binding(get: { conversation.draft }, set: { conversation.draft = $0 }),
@@ -304,9 +309,9 @@ struct AssistantPanelView: View {
             .padding(.vertical, 8)
             .background(KovanColor.surfaceRaised, in: RoundedRectangle(cornerRadius: KovanRadius.lg))
             .overlay { RoundedRectangle(cornerRadius: KovanRadius.lg).strokeBorder(KovanColor.lineControl) }
-            Text(kv: "assistant.footnote")
+            Text(kv: model.autopilot.isOn ? "assistant.autopilot.footnote" : "assistant.footnote")
                 .font(KovanFont.interface(10.5))
-                .foregroundStyle(KovanColor.inkMuted)
+                .foregroundStyle(model.autopilot.isOn ? KovanColor.statusWaiting : KovanColor.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 14)
@@ -383,6 +388,54 @@ private struct ContextToggle: View {
     }
 }
 
+/// The switch beside it: the autopilot (ADR-0027). Turning it on hands the assistant the user's authority
+/// over the terminals, so it asks first; it is off again at every launch.
+private struct AutopilotToggle: View {
+    @Environment(AppModel.self) private var model
+    @State private var hovering = false
+    @State private var confirming = false
+
+    var body: some View {
+        let isOn = model.autopilot.isOn
+        let label = Strings.text(isOn ? "assistant.autopilot.on" : "assistant.autopilot.off")
+        Button {
+            if isOn { model.setAutopilot(false) } else { confirming = true }
+        } label: {
+            HStack(spacing: 6) {
+                IconView(isOn ? .shieldAlert : .play, size: 12)
+                Text(verbatim: label).lineLimit(1)
+            }
+            .font(KovanFont.interface(11))
+            .foregroundStyle(isOn ? KovanColor.statusWaiting : KovanColor.inkMuted)
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .background(
+                isOn ? KovanColor.statusWaitingSoft : (hovering ? KovanColor.surfaceHover : .clear),
+                in: RoundedRectangle(cornerRadius: KovanRadius.sm)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: KovanRadius.sm)
+                    .strokeBorder(isOn ? KovanColor.statusWaiting.opacity(0.6) : KovanColor.lineSubtle)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: KovanRadius.sm))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .kovanPointerCursor()
+        .fixedSize()
+        .help(Strings.text("assistant.autopilot.help"))
+        .accessibilityLabel(Text(kv: "assistant.autopilot.label"))
+        .accessibilityValue(Text(verbatim: label))
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+        .alert(Text(kv: "assistant.autopilot.confirm.title"), isPresented: $confirming) {
+            Button(Strings.text("assistant.autopilot.confirm.turnOn")) { model.setAutopilot(true) }
+            Button(Strings.text("assistant.autopilot.confirm.cancel"), role: .cancel) {}
+        } message: {
+            Text(kv: "assistant.autopilot.confirm.message")
+        }
+    }
+}
+
 /// One entry of the assistant's transcript.
 private struct AssistantMessageView: View {
     let message: AssistantConversation.Message
@@ -426,6 +479,15 @@ private struct AssistantMessageView: View {
                 .foregroundStyle(KovanColor.inkMuted)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, 2)
+        case .action:
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                IconView(.check, size: 11).foregroundStyle(KovanColor.statusRunning)
+                Text(verbatim: message.text)
+                    .font(KovanFont.interface(11.5))
+                    .foregroundStyle(KovanColor.inkSecondary)
+                    .textSelection(.enabled)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

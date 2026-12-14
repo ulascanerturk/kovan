@@ -223,9 +223,13 @@ struct StoreFixture {
 
     /// - Parameter modelSwitch: the adapter's answer to "how does this agent change its model".
     /// - Parameter gitBranch: the branch of a directory, standing in for reading `.git/HEAD`.
+    /// - Parameter sendDecision: whether a hook took a decision, standing in for the event bridge.
+    /// - Parameter approvalKeystrokes: the keys an agent's CLI takes at its own approval prompt.
     init(
         modelSwitch: @escaping @Sendable (AgentKind, ModelRef) -> ModelSwitchStrategy = { _, _ in .unsupported },
-        gitBranch: @escaping @Sendable (URL) -> String? = { _ in nil }
+        gitBranch: @escaping @Sendable (URL) -> String? = { _ in nil },
+        sendDecision: @escaping @Sendable (SessionID, ApprovalDecision) -> Bool = { _, _ in false },
+        approvalKeystrokes: @escaping @Sendable (AgentKind, ApprovalDecision) -> [UInt8]? = { _, _ in nil }
     ) {
         let engines = engines
         let clock = clock
@@ -240,6 +244,8 @@ struct StoreFixture {
             agentSpec: { request in try agents.spec(for: request) },
             processStarted: { session, pid in agents.note(.started(session, pid)) },
             sessionEnded: { session in agents.note(.ended(session)) },
+            sendDecision: sendDecision,
+            approvalKeystrokes: approvalKeystrokes,
             appearance: TerminalTheme.dark,
             now: { clock.now },
             isAppActive: { appActivity.isActive },

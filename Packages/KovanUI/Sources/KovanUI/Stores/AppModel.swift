@@ -58,6 +58,8 @@ public final class AppModel {
     public internal(set) var assistantAccountID: AccountID? { didSet { layout.scheduleSave() } }
     /// The catalog model the assistant uses, or nil for the CLI's default; kept in `window.json`.
     public internal(set) var assistantModelID: String? { didSet { layout.scheduleSave() } }
+    /// The assistant's autopilot (ADR-0027): off at every launch, never stored.
+    public let autopilot = AssistantAutopilot()
     /// Whether each message to the assistant carries the content of the tab in front.
     public var assistantIncludesContext = true { didSet { layout.scheduleSave() } }
     /// Whether the sidebar shows the open pull requests of the branches, asked with the user's `gh`
@@ -153,8 +155,12 @@ public final class AppModel {
             self?.sessionContextMayHaveChanged(id)
         }
         // The agent has the comments now; or it is gone, and they can be changed again.
-        sessions.onPromptDelivered = { [weak self] id in self?.changes.clearComments(in: id) }
-        sessions.onPromptDropped = { [weak self] id in self?.changes.setCommentsQueued(false, in: id) }
+        sessions.onPromptDelivered = { [weak self] id in self?.promptDelivered(to: id) }
+        sessions.onPromptDropped = { [weak self] id in
+            self?.autopilot.prompts.remove(id)
+            self?.changes.setCommentsQueued(false, in: id)
+        }
+        sessions.onStateChanged = { [weak self] id, old, new in self?.autopilotStateChanged(id, from: old, to: new) }
         editors.onClosed = { [weak self] _ in self?.panesChanged() }
         sessions.onMembershipChanged = { [weak self] in self?.panesChanged() }
         // The tab in front closed: the pane beside it takes the focus before a tab from outside does.

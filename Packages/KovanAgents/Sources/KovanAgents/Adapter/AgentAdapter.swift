@@ -45,6 +45,11 @@ public protocol AgentAdapter: Sendable {
     /// decision should be left to the CLI's own prompt.
     func decisionOutput(for decision: ApprovalDecision, request: RawHookEvent) -> String?
 
+    /// The keys that give a decision at the CLI's own approval prompt, when no hook waits for one, or nil
+    /// when the CLI has no such keys. Fragile — the prompt's layout belongs to the CLI — and used only by
+    /// the assistant's autopilot (ADR-0027); the approval card never types.
+    func approvalKeystrokes(for decision: ApprovalDecision) -> [UInt8]?
+
     /// Whether the CLI has a non-interactive mode a side assistant can use.
     var hasAssistantMode: Bool { get }
 
@@ -76,6 +81,9 @@ public protocol AgentAdapter: Sendable {
 }
 
 extension AgentAdapter {
+    /// By default a decision cannot be typed.
+    public func approvalKeystrokes(for decision: ApprovalDecision) -> [UInt8]? { nil }
+
     /// By default a CLI has no side-assistant mode.
     public var hasAssistantMode: Bool { false }
 
@@ -111,11 +119,15 @@ public struct AssistantTurn: Sendable, Equatable {
     public var conversationID: String
     /// Whether this is the first message of the conversation.
     public var isFirst: Bool
+    /// Directories the CLI may read besides the one it runs in: the working directories of the
+    /// terminals an autopilot turn looks after (ADR-0027). Empty for an ordinary turn.
+    public var readableDirectories: [URL]
 
     /// Creates a turn.
-    public init(conversationID: String, isFirst: Bool) {
+    public init(conversationID: String, isFirst: Bool, readableDirectories: [URL] = []) {
         self.conversationID = conversationID
         self.isFirst = isFirst
+        self.readableDirectories = readableDirectories
     }
 }
 

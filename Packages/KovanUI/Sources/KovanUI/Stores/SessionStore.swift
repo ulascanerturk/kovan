@@ -25,6 +25,9 @@ public struct SessionDependencies: Sendable {
     /// Told when a session's pending approval will not be answered from the card after all (the
     /// request was settled elsewhere, or the offer ran out), so the waiting hook can be let go.
     public var releaseDecision: @Sendable (SessionID) -> Void
+    /// The keys that give a decision at an agent CLI's own approval prompt, or nil when it has none;
+    /// the app answers from the adapter. Used by the assistant's autopilot only (ADR-0027).
+    public var approvalKeystrokes: @Sendable (AgentKind, ApprovalDecision) -> [UInt8]?
     /// Fonts and colours of every terminal surface.
     public var appearance: TerminalAppearance
     /// The clock; replaced in tests.
@@ -48,6 +51,7 @@ public struct SessionDependencies: Sendable {
         sessionEnded: @escaping @Sendable (SessionID) -> Void = { _ in },
         sendDecision: @escaping @Sendable (SessionID, ApprovalDecision) -> Bool = { _, _ in false },
         releaseDecision: @escaping @Sendable (SessionID) -> Void = { _ in },
+        approvalKeystrokes: @escaping @Sendable (AgentKind, ApprovalDecision) -> [UInt8]? = { _, _ in nil },
         appearance: TerminalAppearance,
         now: @escaping @Sendable () -> Date = { Date() },
         isAppActive: @escaping @MainActor @Sendable () -> Bool = { true },
@@ -64,6 +68,7 @@ public struct SessionDependencies: Sendable {
         self.sessionEnded = sessionEnded
         self.sendDecision = sendDecision
         self.releaseDecision = releaseDecision
+        self.approvalKeystrokes = approvalKeystrokes
         self.appearance = appearance
         self.now = now
         self.isAppActive = isAppActive
@@ -123,6 +128,9 @@ public final class SessionStore {
     @ObservationIgnored var onPromptDelivered: (@MainActor (SessionID) -> Void)?
     /// Called when a prompt that waited was given up: the process ended or the agent left the tab.
     @ObservationIgnored var onPromptDropped: (@MainActor (SessionID) -> Void)?
+    /// Called after an input moved a session to another status or to another approval request, with the
+    /// state before and after. The assistant's autopilot wakes on these (ADR-0027).
+    @ObservationIgnored var onStateChanged: (@MainActor (SessionID, SessionState, SessionState) -> Void)?
     /// The most written files remembered per session.
     static let writtenFilesLimit = 2000
     /// Sessions on screen beside the tab in front — the two tabs of a split (design §15.4): they stay
@@ -565,7 +573,8 @@ public final class SessionStore {
             isSessionVisible: runtime.isVisible,
             isAppActive: dependencies.isAppActive()
         )
-        let (next, effects) = SessionStateMachine.reduce(runtime.state, input, context)
+        let previous = runtime.state
+        let (next, effects) = SessionStateMachine.reduce(previous, input, context)
         runtime.state = next
         runtime.meta.status = next.status
         runtime.meta.hasUnreadCompletion = next.hasUnreadCompletion
@@ -579,6 +588,9 @@ public final class SessionStore {
         applyPendingInput(runtime)
         if !effects.isEmpty {
             onSideEffects?(runtime.id, effects)
+        }
+        if previous.status != next.status || previous.pendingApproval?.id != next.pendingApproval?.id {
+            onStateChanged?(runtime.id, previous, next)
         }
     }
 }

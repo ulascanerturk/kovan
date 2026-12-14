@@ -427,6 +427,25 @@ struct CodexAssistantTests {
         #expect(!plan.command.contains("--model"))
     }
 
+    @Test("readable directories change nothing: the read-only sandbox reads them already")
+    func readableDirectories() throws {
+        let turn = AssistantTurn(
+            conversationID: "thread-7", isFirst: false, readableDirectories: [URL(fileURLWithPath: "/tmp/bir")])
+        let plan = try #require(try adapter.assistantPlan(profile: profile, model: nil, turn: turn))
+        #expect(
+            plan.command == [
+                "codex", "exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check", "resume", "thread-7", "-",
+            ]
+        )
+    }
+
+    @Test("a decision can be typed at the CLI's own prompt: y approves, esc refuses")
+    func approvalKeystrokes() {
+        #expect(adapter.approvalKeystrokes(for: .allowOnce) == Array("y".utf8))
+        #expect(adapter.approvalKeystrokes(for: .deny) == [0x1B])
+        #expect(adapter.approvalKeystrokes(for: .allowForSession) == nil)
+    }
+
     @Test("the answer is the last agent message; the thread comes from thread.started")
     func reply() {
         let output = Data(

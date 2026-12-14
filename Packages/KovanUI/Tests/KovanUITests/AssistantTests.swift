@@ -136,6 +136,7 @@ struct AssistantTests {
             case .assistant: "A:" + message.text
             case .error: "E:" + message.text
             case .notice: "N:" + message.text
+            case .action: "K:" + message.text
             }
         }
     }

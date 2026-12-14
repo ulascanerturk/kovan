@@ -46,6 +46,16 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         return try plan(for: profile, command: command)
     }
 
+    /// At Claude Code's permission prompt ⏎ takes the first option ("Yes") and esc refuses (ADR-0027;
+    /// observed in 2.1.340, to be verified with the real CLI). "Always allow" has no stable key.
+    public func approvalKeystrokes(for decision: ApprovalDecision) -> [UInt8]? {
+        switch decision {
+        case .allowOnce: [0x0D]
+        case .deny: [0x1B]
+        case .allowForSession: nil
+        }
+    }
+
     /// Claude Code's print mode serves the side assistant.
     public var hasAssistantMode: Bool { true }
 
@@ -65,6 +75,10 @@ public struct ClaudeCodeAdapter: AgentAdapter {
             Self.command, "--print", "--output-format", "stream-json", "--verbose", "--tools", Self.assistantTools,
             "--strict-mcp-config",
         ]
+        // The directories of the terminals an autopilot turn looks after: readable, like the one it runs in.
+        if !turn.readableDirectories.isEmpty {
+            command += ["--add-dir"] + turn.readableDirectories.map(\.path)
+        }
         command += Self.modelArguments(model, for: profile)
         command += [turn.isFirst ? "--session-id" : "--resume", turn.conversationID]
         return try plan(for: profile, command: command)

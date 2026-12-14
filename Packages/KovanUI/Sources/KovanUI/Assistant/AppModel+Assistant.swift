@@ -110,6 +110,8 @@ extension AppModel {
     /// another provider is dropped for the CLI's default.
     public func selectAssistantAccount(_ id: AccountID?) {
         guard id != assistantAccountID else { return }
+        // The authority was given with the account that was chosen then.
+        setAutopilot(false)
         assistantAccountID = id
         loadAssistantModels()
         let profile = assistantProfile
@@ -191,33 +193,57 @@ extension AppModel {
     /// Nothing happens when the draft is empty, an answer is still awaited or the assistant is not
     /// available. The first message opens the assistant's own CLI conversation in the directory of the
     /// tab in front; later ones continue it. With the context switch on, the tab in front is read and
-    /// sent along.
+    /// sent along. With the autopilot on, the message becomes its instruction and every terminal is read.
     @discardableResult
     public func sendToAssistant() -> Task<Void, Never>? {
-        guard case .available(let profile) = assistantAvailability, let service = assistantService else { return nil }
+        guard case .available = assistantAvailability, assistantService != nil else { return nil }
         let conversation = assistant
         let message = conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !message.isEmpty, !conversation.isBusy else { return nil }
 
-        let source = assistantIncludesContext ? assistantContextSource : nil
+        let plan = autopilotPlan(forUserMessage: message)
+        var source = assistantIncludesContext ? assistantContextSource : nil
+        // The autopilot reads the terminals itself; only a document or a diff in front still goes along.
+        if plan != nil, case .session = source?.tab { source = nil }
+        var read = [source?.title].compactMap { $0 }
+        if plan != nil { read.append(Strings.format("assistant.autopilot.allTerminals", sessions.sessions.count)) }
+        conversation.draft = ""
+        conversation.messages.append(
+            .init(role: .user, text: message, contextLabel: read.isEmpty ? nil : read.joined(separator: " + ")))
+        return startAssistantTurn(message: message, source: source, autopilot: plan)
+    }
+
+    /// Runs one turn of the assistant: the user's message, or one the autopilot started by itself.
+    /// - Parameters:
+    ///   - message: what the CLI is asked.
+    ///   - source: the tab whose content goes along.
+    ///   - plan: what the turn reads of the terminals, when the autopilot is on.
+    func startAssistantTurn(message: String, source: AssistantContextSource?, autopilot plan: AutopilotTurnPlan?)
+        -> Task<Void, Never>?
+    {
+        guard case .available(let profile) = assistantAvailability, let service = assistantService else { return nil }
+        let conversation = assistant
         if !conversation.hasStarted {
             conversation.workingDirectory =
                 assistantContextSource?.directory ?? FileManager.default.homeDirectoryForCurrentUser
         }
         let directory = conversation.workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser
-        conversation.draft = ""
-        conversation.messages.append(.init(role: .user, text: message, contextLabel: source?.title))
         conversation.isBusy = true
         conversation.busySince = Date()
         conversation.progress = nil
-        let turn = AssistantTurn(conversationID: conversation.conversationID, isFirst: !conversation.hasStarted)
+        let turn = AssistantTurn(
+            conversationID: conversation.conversationID, isFirst: !conversation.hasStarted,
+            readableDirectories: plan == nil ? [] : autopilotDirectories(besides: directory))
         let model = assistantModel
         let task = Task { [weak self, weak conversation] in
             var context: AssistantContext?
             if let source { context = await self?.readAssistantContext(source) }
+            var brief: AutopilotBrief?
+            var approvals: [SessionID: String] = [:]
+            if let plan, let self { (brief, approvals) = await self.autopilotBrief(for: plan) }
             let request = AssistantRequest(
                 profile: profile, model: model, turn: turn, message: message, workingDirectory: directory,
-                context: context)
+                context: context, autopilot: brief)
             guard !Task.isCancelled else { return }
             let outcome = await service.send(request) { [weak conversation] step in
                 Task { @MainActor [weak conversation] in
@@ -231,26 +257,47 @@ extension AppModel {
             }
             conversation.finishWaiting()
             conversation.task = nil
-            switch outcome {
-            case .reply(let reply):
-                conversation.messages.append(.init(role: reply.isError ? .error : .assistant, text: reply.text))
-                if reply.isError {
-                    // A conversation that never got going is opened afresh by the next message.
-                    if !conversation.hasStarted {
-                        conversation.conversationID = AssistantConversation.newConversationID()
-                    }
-                } else {
-                    conversation.hasStarted = true
-                    // The CLI names the conversation to continue; it may differ from the one resumed.
-                    if let continued = reply.conversationID { conversation.conversationID = continued }
-                }
-            case .failed(let reason):
-                conversation.messages.append(.init(role: .error, text: reason))
-                if !conversation.hasStarted { conversation.conversationID = AssistantConversation.newConversationID() }
-            }
+            guard let self else { return }
+            let failed = self.finishAssistantTurn(outcome, autopilot: plan, approvals: approvals)
+            if let plan { self.autopilotTurnEnded(plan, failed: failed) }
         }
         conversation.task = task
         return task
+    }
+
+    /// Writes what came back for a turn into the transcript; for an autopilot turn the actions of the
+    /// answer are run and what became of them is listed instead of the block.
+    /// - Returns: whether the turn failed.
+    private func finishAssistantTurn(
+        _ outcome: AssistantOutcome, autopilot plan: AutopilotTurnPlan?, approvals: [SessionID: String]
+    ) -> Bool {
+        let conversation = assistant
+        let reply: AssistantReply
+        switch outcome {
+        case .reply(let answered) where !answered.isError:
+            reply = answered
+        case .reply(let failure):
+            conversation.messages.append(.init(role: .error, text: failure.text))
+            // A conversation that never got going is opened afresh by the next message.
+            if !conversation.hasStarted { conversation.conversationID = AssistantConversation.newConversationID() }
+            return true
+        case .failed(let reason):
+            conversation.messages.append(.init(role: .error, text: reason))
+            if !conversation.hasStarted { conversation.conversationID = AssistantConversation.newConversationID() }
+            return true
+        }
+        conversation.hasStarted = true
+        // The CLI names the conversation to continue; it may differ from the one resumed.
+        if let continued = reply.conversationID { conversation.conversationID = continued }
+        guard let plan else {
+            conversation.messages.append(.init(role: .assistant, text: reply.text))
+            return false
+        }
+        // The actions are Kovan's to run; the transcript shows what became of them.
+        let parsed = AutopilotReply.parse(reply.text)
+        if !parsed.text.isEmpty { conversation.messages.append(.init(role: .assistant, text: parsed.text)) }
+        applyAutopilot(parsed, plan: plan, approvals: approvals)
+        return false
     }
 
     /// Stops waiting for the answer; the CLI run is ended.
@@ -266,6 +313,7 @@ extension AppModel {
 
     /// Clears the transcript; the next message opens a new conversation.
     public func resetAssistant() {
+        setAutopilot(false)
         assistant.reset()
     }
 }

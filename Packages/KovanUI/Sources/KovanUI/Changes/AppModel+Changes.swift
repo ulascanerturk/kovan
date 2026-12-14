@@ -93,6 +93,8 @@ extension AppModel {
     /// Takes the waiting comments back: nothing is sent and they can be changed again.
     public func cancelQueuedComments(of session: SessionID) {
         sessions.cancelPendingPrompt(session)
+        // A prompt of the autopilot that waited with them is given up as well.
+        autopilot.prompts.remove(session)
         changes.setCommentsQueued(false, in: session)
     }
 

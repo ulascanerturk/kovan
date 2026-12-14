@@ -7,6 +7,8 @@ import Observation
 /// There is one per window (ADR-0015, 2026-12-11): switching tabs or groups keeps it. It is a
 /// conversation of its own — a separate CLI session next to the ones in the terminals — so it neither
 /// sees nor disturbs what an agent in a terminal is doing; it only reads the tab in front when asked to.
+/// The exception is the autopilot (ADR-0027), which the user turns on: then it reads every terminal and
+/// Kovan runs the actions its answers ask for.
 @MainActor
 @Observable
 public final class AssistantConversation {
@@ -22,6 +24,8 @@ public final class AssistantConversation {
             case error
             /// A note of Kovan's in the transcript, such as a new conversation after an account change.
             case notice
+            /// Something the autopilot did on the assistant's request: an approval given, a prompt typed.
+            case action
         }
 
         /// Identifies the entry in the list.

@@ -89,33 +89,45 @@ extension AssistantRunner {
     /// content is masked for key and token shapes first (`LogMasker`); it is a safety net, not a filter
     /// for every secret a terminal can show.
     static func input(for request: AssistantRequest) -> String {
+        if let brief = request.autopilot { return autopilotInput(for: request, brief: brief) }
         guard let context = request.context else { return request.message }
-        var attributes = ["kind=\"\(context.kind.rawValue)\"", "title=\"\(attribute(context.title))\""]
-        if let location = context.location { attributes.append("location=\"\(attribute(location))\"") }
-        if context.isTruncated { attributes.append("truncated=\"true\"") }
-        let what =
-            switch context.kind {
-            case .document: "the file open in an editor tab"
-            case .changes: "the uncommitted changes of the working tree (a diff against the last commit)"
-            case .agentTerminal, .terminal, .remoteTerminal:
-                "the terminal tab in front (its last lines, scrollback included)"
-            }
         return """
-            The user is working in Kovan, a terminal app. Below is \(what), for reference. \
+            The user is working in Kovan, a terminal app. Below is \(description(of: context.kind)), for reference. \
             Secrets in it may have been replaced with \(LogMasker.placeholder). \
             Answer the user's message that follows the block.
 
-            <kovan-context \(attributes.joined(separator: " "))>
-            \(LogMasker.mask(context.text).replacingOccurrences(of: "</kovan-context>", with: "</kovan-context >"))
-            </kovan-context>
+            \(contextBlock(context))
 
             \(request.message)
             """
     }
 
-    /// A value for an attribute of the context block: no quotes or line breaks that would end it.
-    private static func attribute(_ value: String) -> String {
+    /// What a context block holds, in the words of the note before it.
+    static func description(of kind: AssistantContext.Kind) -> String {
+        switch kind {
+        case .document: "the file open in an editor tab"
+        case .changes: "the uncommitted changes of the working tree (a diff against the last commit)"
+        case .agentTerminal, .terminal, .remoteTerminal:
+            "the terminal tab in front (its last lines, scrollback included)"
+        }
+    }
+
+    /// The content of a tab as a delimited block, masked.
+    static func contextBlock(_ context: AssistantContext) -> String {
+        var attributes = ["kind=\"\(context.kind.rawValue)\"", "title=\"\(attribute(context.title))\""]
+        if let location = context.location { attributes.append("location=\"\(attribute(location))\"") }
+        if context.isTruncated { attributes.append("truncated=\"true\"") }
+        return """
+            <kovan-context \(attributes.joined(separator: " "))>
+            \(LogMasker.mask(context.text).replacingOccurrences(of: "</kovan-context>", with: "</kovan-context >"))
+            </kovan-context>
+            """
+    }
+
+    /// A value for an attribute of a block: no quotes, angle brackets or line breaks that would end it.
+    static func attribute(_ value: String) -> String {
         value.replacingOccurrences(of: "\"", with: "'").replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "<", with: "‹").replacingOccurrences(of: ">", with: "›")
     }
 }
 

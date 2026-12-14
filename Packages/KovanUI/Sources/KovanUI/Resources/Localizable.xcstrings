@@ -1755,6 +1755,550 @@
         }
       }
     },
+    "assistant.autopilot.allTerminals" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "all terminals (%d)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bütün terminaller (%d)"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.confirm.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.confirm.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant will read every terminal, answer the approvals agents wait for on your behalf and type prompts into agents. Terminal contents go to the provider of the assistant's account. Text in a terminal can mislead the assistant: watch what it does in the conversation. Your next message is its instruction."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistan bütün terminalleri okur, ajanların beklediği onayları senin adına verir ve ajanlara istem yazar. Terminal içerikleri asistanın hesabının sağlayıcısına gider. Terminaldeki bir metin asistanı yanıltabilir: ne yaptığını konuşmadan izle. Sıradaki mesajın talimatın olur."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.confirm.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on autopilot?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot açılsın mı?"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.confirm.turnOn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.event.approval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ waits for an approval"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ onay bekliyor"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.event.completed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finished its turn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ turunu bitirdi"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.event.exited" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the process ended"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: süreç bitti"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.event.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the turn failed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: tur başarısız oldu"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.event.input" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ waits for a reply"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yanıt bekliyor"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.footnote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot is on: the assistant approves and types into agents on your behalf. What it does is listed above; click the chip to turn it off."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot açık: asistan senin adına onay verir ve ajanlara yazar. Ne yaptığı yukarıda listelenir; kapatmak için çipe tıkla."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, the assistant reads every terminal, answers the approvals agents wait for and types prompts into them, by the instruction you give. Off again at every launch."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açıkken asistan, verdiğin talimata göre bütün terminalleri okur, ajanların beklediği onayları verir ve ajanlara istem yazar. Her açılışta kapalı başlar."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.failures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant failed several times in a row; autopilot turned off."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistan art arda yanıt veremedi; otopilot kapandı."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot reached its limit of automatic turns and turned off. Turn it on again to go on."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot otomatik tur sınırına ulaştı ve kapandı. Sürdürmek için yeniden aç."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot off"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot kapatıldı"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot on — your next message is its instruction"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot açıldı — sıradaki mesajın talimatın olur"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.skipped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d actions were not run: autopilot had been turned off"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d eylem uygulanmadı: otopilot kapatılmıştı"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot on"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot açık"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.approved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved — %@: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylandı — %@: %@"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.badPrompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not typed: the text for %@ is empty or too long"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstem yazılmadı: %@ için metin boş ya da çok uzun"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied — %@: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reddedildi — %@: %@"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.noAgent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not typed: no agent is running in %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstem yazılmadı: %@ sekmesinde çalışan bir ajan yok"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.noTerminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not run: there is no terminal %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylem uygulanmadı: %@ adında bir terminal yok"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.notWaiting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decision given: %@ is not waiting for an approval"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar verilmedi: %@ onay beklemiyor"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.queued" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queued for %@ (typed when its turn ends): %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için kuyruğa alındı (turu bitince yazılacak): %@"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading %@: last %d lines"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ okunuyor: son %d satır"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.rejected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d actions were not understood or exceeded the limit; not run"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d eylem anlaşılamadı ya da sınırı aştı; uygulanmadı"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.sent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typed into %@: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ajanına yazıldı: %@"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.superseded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decision given: %@ waits on a newer request now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar verilmedi: %@ artık başka bir istek bekliyor"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decision given: %@ can only be answered in its terminal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar verilemedi: %@ için karar yalnızca terminalden verilebiliyor"
+          }
+        }
+      }
+    },
     "assistant.busy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2016,13 +2560,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask anything. The assistant has its own account and model, apart from the terminals; switching tabs or groups keeps the conversation. With context on, it reads the tab in front."
+            "value" : "Ask anything. The assistant has its own account and model, apart from the terminals; switching tabs or groups keeps the conversation. With context on, it reads the tab in front. With autopilot on, it reads every terminal, gives approvals and types into agents by your instruction."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğini sor. Asistanın terminallerden ayrı kendi hesabı ve modeli var; sekme ya da grup değiştirmek konuşmayı bozmaz. Bağlam açıkken öndeki sekmeyi okur."
+            "value" : "İstediğini sor. Asistanın terminallerden ayrı kendi hesabı ve modeli var; sekme ya da grup değiştirmek konuşmayı bozmaz. Bağlam açıkken öndeki sekmeyi okur. Otopilot açıkken talimatına göre bütün terminalleri okur, onay verir ve ajanlara yazar."
           }
         }
       }
