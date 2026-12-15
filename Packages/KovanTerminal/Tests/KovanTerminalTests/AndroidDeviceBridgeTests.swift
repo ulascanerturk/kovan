@@ -50,8 +50,12 @@ struct AndroidDeviceBridgeTests {
         return directory
     }
 
+    /// The stand-in streams are not H.264 a decoder would take: a decoder that takes anything stands in.
     private func bridge(_ tools: URL) -> AndroidDeviceBridge {
-        AndroidDeviceBridge(adb: tools.appendingPathComponent("adb"), home: tools, retryDelay: 0.01)
+        let log = VerifierLog()
+        return AndroidDeviceBridge(adb: tools.appendingPathComponent("adb"), home: tools, retryDelay: 0.01) { _, _ in
+            MarkerVerifier(log: log, takesAnything: true)
+        }
     }
 
     private func lines(of name: String, in tools: URL) -> [String] {
@@ -330,5 +334,57 @@ struct AndroidDeviceBridgeEndToEndTests {
                 writing))
         #expect(sorted.count >= 6)
         #expect((sorted.isEmpty ? 9999 : sorted[sorted.count / 2]) < 500)
+    }
+
+    /// The gesture that froze the pane: a swipe up from the navigation handle opens the overview, with
+    /// large pictures whose pieces arrive far apart. Every picture the bridge hands out is decoded here,
+    /// as the pane's decoder would: none may be refused.
+    @Test("the overview gesture: every picture that is handed out decodes")
+    func overviewGesture() async throws {
+        let name = try #require(ProcessInfo.processInfo.environment["KOVAN_DEVICE_E2E"])
+        let bridge = AndroidDeviceBridge()
+        let serial = try #require(await bridge.serial(ofVirtualDevice: name))
+        let results = OSAllocatedUnfairLock(initialState: (pictures: 0, refused: 0, restarts: 0, size: (0, 0)))
+        let reader = Task {
+            var decoder: VideoToolboxVerifier?
+            for await event in bridge.screen(of: serial) {
+                switch event {
+                case .size(let width, let height): results.withLock { $0.size = (width, height) }
+                case .parameters(let sps, let pps): decoder = VideoToolboxVerifier(sps: sps, pps: pps)
+                case .frame(let unit, _):
+                    let taken = decoder?.accepts(unit) ?? false
+                    results.withLock {
+                        $0.pictures += 1
+                        if !taken { $0.refused += 1 }
+                    }
+                case .interrupted: results.withLock { $0.restarts += 1 }
+                case .ended: break
+                }
+            }
+        }
+        defer { reader.cancel() }
+        try await Task.sleep(for: .seconds(2))
+        let size = results.withLock { $0.size }
+        try #require(size.0 > 0 && size.1 > 0)
+        for _ in 0..<6 {
+            let x = size.0 / 2
+            let from = size.1 - 25
+            let to = Int(Double(size.1) * 0.45)
+            await bridge.send(.touch(.down, x: x, y: from), to: serial)
+            for step in 1...14 {
+                try await Task.sleep(for: .milliseconds(25))
+                await bridge.send(.touch(.move, x: x, y: from + (to - from) * step / 14), to: serial)
+            }
+            try await Task.sleep(for: .milliseconds(250))
+            await bridge.send(.touch(.up, x: x, y: to), to: serial)
+            try await Task.sleep(for: .seconds(2))
+            await bridge.send(.key(.home), to: serial)
+            try await Task.sleep(for: .milliseconds(1500))
+        }
+        let outcome = results.withLock { $0 }
+        print("overview: \(outcome.pictures) pictures · refused \(outcome.refused) · restarts \(outcome.restarts)")
+        #expect(outcome.pictures > 50)
+        #expect(outcome.refused == 0, "a picture that does not decode freezes the pane")
+        #expect(outcome.restarts == 0, "no recording had to be started again")
     }
 }

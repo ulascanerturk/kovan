@@ -106,6 +106,10 @@ public struct H264AnnexBParser: Sendable {
     private var unitStart: Int?
     /// From where the buffer is still to be searched.
     private var scanned = 0
+    /// How many bytes that belong to no unit were dropped: bytes that arrived between a unit that was
+    /// handed out and the next start code. After ``flushPending()`` such bytes mean the unit was handed
+    /// out before all of it had arrived — it was cut short.
+    public private(set) var discardedBytes = 0
 
     /// Creates an empty parser.
     public init() {}
@@ -120,7 +124,11 @@ public struct H264AnnexBParser: Sendable {
                 index += 1
                 continue
             }
-            if let start = unitStart, let unit = Self.unit(in: buffer, from: start, to: index) { units.append(unit) }
+            if let start = unitStart {
+                if let unit = Self.unit(in: buffer, from: start, to: index) { units.append(unit) }
+            } else {
+                discardedBytes += buffer[0..<index].count { $0 != 0 }
+            }
             unitStart = index + 3
             index += 3
         }
@@ -131,7 +139,17 @@ public struct H264AnnexBParser: Sendable {
 
     /// Whether a unit is being read: bytes arrived after a start code, and no next start code yet.
     public var hasPending: Bool {
-        unitStart.map { Self.unit(in: buffer, from: $0, to: buffer.count) != nil } ?? false
+        guard let start = unitStart else { return false }
+        var last = buffer.count
+        while last > start, buffer[last - 1] == 0 { last -= 1 }
+        return last > start
+    }
+
+    /// The bytes of the unit being read, as far as they arrived, without taking them: the unit may be
+    /// whole or still be growing. Nil when no unit is being read.
+    public var pendingUnit: Data? {
+        guard let start = unitStart else { return nil }
+        return Self.unit(in: buffer, from: start, to: buffer.count)
     }
 
     /// The stream went quiet: the unit being read is taken as complete and handed out. What arrives
@@ -187,6 +205,7 @@ public struct H264AnnexBParser: Sendable {
             unitStart = 0
         } else if unitStart == nil, buffer.count > 3 {
             // No start code yet: only the last bytes can still become one.
+            discardedBytes += buffer[0..<(buffer.count - 3)].count { $0 != 0 }
             buffer.removeFirst(buffer.count - 3)
             scanned = 0
         }

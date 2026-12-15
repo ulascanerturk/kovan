@@ -27,7 +27,9 @@ let package = Package(
         ),
         .testTarget(
             name: "KovanTerminalTests",
-            dependencies: ["KovanTerminal"]
+            dependencies: ["KovanTerminal"],
+            // A short real H.264 recording of an emulator's screen, for the picture verifier (ADR-0033).
+            resources: [.copy("Fixtures")]
         ),
     ],
     swiftLanguageModes: [.v6]

@@ -34,14 +34,21 @@ public struct AndroidDeviceBridge: DeviceScreenStreaming {
     /// size the device's encoder falls behind (measured on an emulator of 1080×2400: 134–158 ms from a key
     /// to the first picture and 58 pictures in 6 s at full size, 113 ms and 79 pictures at 720×1600).
     static let maximumSide = 1600
-    /// How long a recording may stay quiet, in milliseconds, before the picture being read is taken as
-    /// complete. A recording sends a picture only when the screen changed, so without this the last
-    /// picture of every change would wait for the next change.
-    static let quietMilliseconds: Int32 = 10
+    /// How long a recording may stay quiet, in milliseconds, before the picture being read is tried: a
+    /// recording sends a picture only when the screen changed, so the last picture of a change must not
+    /// wait for the next change. Quiet alone does not mean the picture is whole — on a busy emulator the
+    /// pieces of one picture came up to 174 ms apart — so it is handed out only if a decoder takes it
+    /// (``PictureAssembler``). At 30 ms a try met a picture that was still arriving once or twice in 30 s
+    /// of gestures, at 10 ms about nine times.
+    static let quietMilliseconds: Int32 = 30
+    /// How many pictures the assembler decodes at a time while it brings a decoder in step: about a
+    /// millisecond and a half each, so reading waits for at most some ten milliseconds.
+    static let workBatch = 6
 
     private let adb: URL?
     private let home: URL
     private let retryDelay: TimeInterval
+    private let makeVerifier: PictureVerifierFactory
     private let shells = InputShells()
 
     /// Creates the bridge.
@@ -54,9 +61,15 @@ public struct AndroidDeviceBridge: DeviceScreenStreaming {
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
         retryDelay: TimeInterval = 1
     ) {
+        self.init(adb: adb, home: home, retryDelay: retryDelay) { VideoToolboxVerifier(sps: $0, pps: $1) }
+    }
+
+    /// Creates the bridge with another way to tell whether a picture is whole; tests put a fake here.
+    init(adb: URL?, home: URL, retryDelay: TimeInterval, makeVerifier: @escaping PictureVerifierFactory) {
         self.adb = adb
         self.home = home
         self.retryDelay = retryDelay
+        self.makeVerifier = makeVerifier
     }
 
     /// The SDK's `adb`, looked for where the emulator is.
@@ -113,7 +126,7 @@ public struct AndroidDeviceBridge: DeviceScreenStreaming {
             }
             let recorder = Recorder(
                 adb: adb, serial: serial, environment: environment, retryDelay: retryDelay,
-                continuation: continuation)
+                makeVerifier: makeVerifier, continuation: continuation)
             // Whoever stops reading the screen is done with the device: its input shell goes too.
             continuation.onTermination = { [shells] _ in
                 recorder.stop()
@@ -190,17 +203,19 @@ private final class Recorder: @unchecked Sendable {
     private let serial: String
     private let environment: [String: String]
     private let retryDelay: TimeInterval
+    private let makeVerifier: PictureVerifierFactory
     private let continuation: AsyncStream<DeviceScreenEvent>.Continuation
     private let state = OSAllocatedUnfairLock(initialState: State())
 
     init(
         adb: URL, serial: String, environment: [String: String], retryDelay: TimeInterval,
-        continuation: AsyncStream<DeviceScreenEvent>.Continuation
+        makeVerifier: @escaping PictureVerifierFactory, continuation: AsyncStream<DeviceScreenEvent>.Continuation
     ) {
         self.adb = adb
         self.serial = serial
         self.environment = environment
         self.retryDelay = retryDelay
+        self.makeVerifier = makeVerifier
         self.continuation = continuation
     }
 
@@ -292,35 +307,29 @@ private final class Recorder: @unchecked Sendable {
         }
         guard mayRun, (try? process.run()) != nil else { return false }
 
-        var parser = H264AnnexBParser()
-        var sequence: Data?
-        var picture: Data?
-        var sentParameters = false
-        var pictures = 0
-        func take(_ unit: Data) {
-            switch H264AnnexBParser.kind(of: unit) {
-            case .sequenceParameters: sequence = unit
-            case .pictureParameters: picture = unit
-            case .slice(let isKeyframe):
-                // Pictures before the parameters, or before the first keyframe, cannot be shown.
-                guard sentParameters || isKeyframe, let sequence, let picture else { return }
-                if !sentParameters {
-                    continuation.yield(.parameters(sps: sequence, pps: picture))
-                    sentParameters = true
+        var assembler = PictureAssembler(makeVerifier: makeVerifier)
+        func hand(_ outputs: [PictureAssembler.Output]) {
+            for output in outputs {
+                switch output {
+                case .parameters(let sps, let pps): continuation.yield(.parameters(sps: sps, pps: pps))
+                case .frame(let unit, let isKeyframe): continuation.yield(.frame(unit, isKeyframe: isKeyframe))
                 }
-                continuation.yield(.frame(unit, isKeyframe: isKeyframe))
-                pictures += 1
-            case .other: break
             }
         }
         let descriptor = output.fileHandleForReading.fileDescriptor
         var chunk = [UInt8](repeating: 0, count: 256 * 1024)
         while true {
-            // While a picture is being read, wait only a moment for the rest of it.
+            // While a picture that was not tried yet is being read, wait only a moment for more of it.
+            // While the assembler has work, do not wait at all: its work fills the moments without bytes.
             var waiting = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
-            let ready = poll(&waiting, 1, parser.hasPending ? AndroidDeviceBridge.quietMilliseconds : -1)
+            let quiet = assembler.awaitsQuiet ? AndroidDeviceBridge.quietMilliseconds : -1
+            let ready = poll(&waiting, 1, assembler.hasWork ? 0 : quiet)
             if ready == 0 {
-                if let unit = parser.flushPending() { take(unit) }
+                if assembler.hasWork {
+                    assembler.work(limit: AndroidDeviceBridge.workBatch)
+                } else {
+                    hand(assembler.quiet())
+                }
                 continue
             }
             if ready < 0 {
@@ -330,12 +339,18 @@ private final class Recorder: @unchecked Sendable {
             let count = read(descriptor, &chunk, chunk.count)
             if count < 0, errno == EINTR { continue }
             if count <= 0 { break }
-            for unit in parser.append(Data(chunk[0..<count])) { take(unit) }
+            hand(assembler.append(Data(chunk[0..<count])))
+            if assembler.isBroken {
+                // A picture was handed out that was not whole after all: only a new recording, which
+                // begins with a keyframe, makes the pictures right again.
+                process.terminate()
+                break
+            }
         }
-        for unit in parser.finish() { take(unit) }
+        if !assembler.isBroken { hand(assembler.finish()) }
         process.waitUntilExit()
         state.withLock { $0.process = nil }
-        return pictures > 0
+        return assembler.pictures > 0
     }
 }
 
