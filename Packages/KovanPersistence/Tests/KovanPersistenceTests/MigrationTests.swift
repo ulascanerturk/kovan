@@ -35,7 +35,7 @@ struct MigrationTests {
         #expect(Set(indexes) == ["idx_session_group", "idx_event_session_ts"])
     }
 
-    @Test("The columns match the design (v1, the local model server of v2, the tools of v3 and v4)")
+    @Test("The columns match the design (v1, the local model server of v2, the tools of v3 and v4, the usage of v5)")
     func migrationColumns() throws {
         let database = try KovanDatabase.inMemory()
         let expected: [String: [String]] = [
@@ -44,7 +44,7 @@ struct MigrationTests {
             "account_profile": [
                 "id", "display_name", "badge_letter", "color_token", "provider", "agent", "plan_label", "config_dir",
                 "env_json", "secret_refs_json", "default_model", "sort_index", "local_server_json", "kovan_tools",
-                "device_tools_json",
+                "device_tools_json", "usage_json",
             ],
             "session": SessionColumns.all,
             "pane_layout": ["workspace_id", "tree_json"],
@@ -67,7 +67,9 @@ struct MigrationTests {
             try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations")
         }
         #expect(
-            applied.sorted() == ["v1_initial_schema", "v2_local_model_server", "v3_kovan_tools", "v4_device_tools"])
+            applied.sorted() == [
+                "v1_initial_schema", "v2_local_model_server", "v3_kovan_tools", "v4_device_tools", "v5_account_usage",
+            ])
     }
 
     @Test("Migration enables WAL and foreign keys")
@@ -107,22 +109,35 @@ struct MigrationTests {
         try KovanMigrations.makeMigrator().migrate(database.writer)
         #expect(try tableNames(database.writer) == Self.tables.sorted())
         let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
+        #expect(columns.last == "usage_json")
+    }
+
+    @Test("Rolling back v5 removes only its column")
+    func v5Rollback() throws {
+        let database = try KovanDatabase.inMemory()
+        try database.writer.write { db in try KovanMigrations.revert(.v5, in: db) }
+        let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
+        #expect(!columns.contains("usage_json"))
         #expect(columns.last == "device_tools_json")
     }
 
-    @Test("Rolling back v4 removes only its column")
+    @Test("Rolling back v4 (after v5) removes only its column")
     func v4Rollback() throws {
         let database = try KovanDatabase.inMemory()
-        try database.writer.write { db in try KovanMigrations.revert(.v4, in: db) }
+        try database.writer.write { db in
+            try KovanMigrations.revert(.v5, in: db)
+            try KovanMigrations.revert(.v4, in: db)
+        }
         let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
         #expect(!columns.contains("device_tools_json"))
         #expect(columns.last == "kovan_tools")
     }
 
-    @Test("Rolling back v3 (after v4) removes only its column; profiles keep everything else")
+    @Test("Rolling back v3 (after v5 and v4) removes only its column; profiles keep everything else")
     func v3Rollback() throws {
         let database = try KovanDatabase.inMemory()
         try database.writer.write { db in
+            try KovanMigrations.revert(.v5, in: db)
             try KovanMigrations.revert(.v4, in: db)
             try KovanMigrations.revert(.v3, in: db)
         }
@@ -131,10 +146,11 @@ struct MigrationTests {
         #expect(columns.last == "local_server_json")
     }
 
-    @Test("Rolling back v2 (after v4 and v3) removes only its column")
+    @Test("Rolling back v2 (after v5, v4 and v3) removes only its column")
     func v2Rollback() throws {
         let database = try KovanDatabase.inMemory()
         try database.writer.write { db in
+            try KovanMigrations.revert(.v5, in: db)
             try KovanMigrations.revert(.v4, in: db)
             try KovanMigrations.revert(.v3, in: db)
             try KovanMigrations.revert(.v2, in: db)

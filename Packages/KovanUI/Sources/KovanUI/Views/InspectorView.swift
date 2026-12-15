@@ -20,6 +20,12 @@ public struct InspectorView: View {
                 if let session {
                     SessionSection(session: session)
                     ContextSection(session: session)
+                    // An agent's account, unless it is a local server, which has no limits (ADR-0022).
+                    if session.meta.agent != .none, let account = model.accounts.account(session.meta.accountID),
+                        !account.isLocal
+                    {
+                        LimitsSection(account: account)
+                    }
                 }
                 // The assistant is the window's, not the session's: it stays as tabs and groups change.
                 AssistantPanelView()
@@ -159,6 +165,29 @@ private struct SessionSection: View {
     }
 
     private func providerName(_ provider: ProviderKind) -> String { provider.displayName }
+}
+
+/// The limits of the active session's account, between the context window and the assistant: the
+/// session limit and the weekly ones, as the account's CLI reported them (design §14.4).
+private struct LimitsSection: View {
+    @Environment(AppModel.self) private var model
+    let account: AccountProfile
+
+    var body: some View {
+        let usage = model.accounts.usage[account.id]
+        InspectorSection {
+            HStack {
+                SectionLabel(key: "inspector.limits.title")
+                Spacer()
+                if let reported = UsagePresentation.reportedText(for: usage) {
+                    Text(verbatim: reported)
+                        .font(KovanFont.interface(11))
+                        .foregroundStyle(KovanColor.inkMuted)
+                }
+            }
+            AccountLimitsList(account: account, usage: usage)
+        }
+    }
 }
 
 private struct ContextSection: View {

@@ -128,7 +128,7 @@ public final class WorkspaceStore {
 public final class AccountStore {
     /// Profiles in display order.
     public private(set) var accounts: [AccountProfile]
-    /// The usage limits each account's agent reported last, in memory only.
+    /// The usage limits each account's CLI reported last (design §14.4); kept across launches.
     public private(set) var usage: [AccountID: AccountUsage] = [:]
 
     @ObservationIgnored private var repository: (any AccountRepository)?
@@ -181,9 +181,26 @@ public final class AccountStore {
         writer?.write { try await repository.delete(id) }
     }
 
-    /// Records the usage limits an account's agent reported.
-    public func setUsage(_ usage: AccountUsage, for id: AccountID) {
-        self.usage[id] = usage
+    /// Takes in the usage limits an account's CLI reported at `now`: merged into what is known
+    /// (``AccountUsage/merging(_:at:)``) and stored. A profile that is gone, and a local model server —
+    /// which has no account limits — are left alone.
+    public func setUsage(_ usage: AccountUsage, for id: AccountID, at now: Date = Date()) {
+        guard let profile = account(id), !profile.isLocal else { return }
+        let merged = (self.usage[id] ?? AccountUsage(windows: [])).merging(usage, at: now)
+        guard merged != self.usage[id] else { return }
+        self.usage[id] = merged.windows.isEmpty ? nil : merged
+        guard let repository else { return }
+        let stored = self.usage[id]
+        writer?.write { try await repository.saveUsage(stored, for: id) }
+    }
+
+    /// Puts back what the CLIs had reported before the app closed, without the windows that have reset
+    /// since and without profiles that are gone.
+    func restoreUsage(_ stored: [AccountID: AccountUsage], at now: Date) {
+        for (id, usage) in stored where account(id) != nil {
+            let current = usage.current(at: now)
+            self.usage[id] = current.windows.isEmpty ? nil : current
+        }
     }
 
     /// The profile with the given identifier.

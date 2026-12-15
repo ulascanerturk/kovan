@@ -105,6 +105,46 @@ struct TranscriptTests {
         #expect(usage.windowTokens == 272_000)
     }
 
+    @Test("Codex: the account's limits come from the rollout's token_count lines, with the line's own time")
+    func codexRateLimits() throws {
+        let transcript = lines(
+            """
+            {"timestamp":"2026-12-15T10:00:00.250Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","limit_name":null,"primary":{"used_percent":12.0,"window_minutes":300,"resets_at":1800003600},"secondary":{"used_percent":40.0,"window_minutes":10080,"resets_at":1800400000},"credits":{"has_credits":false,"unlimited":false,"balance":null},"plan_type":"pro"}}}
+            {"timestamp":"2026-12-15T10:05:00Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","primary":{"used_percent":17.5,"window_minutes":300,"resets_at":1800003600},"secondary":{"used_percent":41.0,"window_minutes":10080,"resets_at":1800400000}}}}
+            {"timestamp":"2026-12-15T10:06:00Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex_other","limit_name":"gpt-6.2-sol","primary":{"used_percent":3.0,"window_minutes":10080,"resets_at":1800400000},"secondary":null}}}
+            {"timestamp":"2026-12-15T10:07:00Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":null}}
+            """)
+        let events = CodexTranscript.events(from: transcript, catalog: ModelCatalog())
+        guard events.count == 1, case .accountUsageUpdated(let usage) = events[0] else {
+            Issue.record("unexpected events \(events)")
+            return
+        }
+        #expect(!usage.isComplete, "a line names one set of limits; the rest stays known")
+        #expect(usage.windows.map(\.id) == ["fiveHour", "sevenDay", "sevenDay:Gpt-6.2-sol"])
+        #expect(usage.windows.map(\.usedPercent) == [17.5, 41, 3], "the last line of a limit wins")
+        #expect(usage.windows[0].resetsAt == Date(timeIntervalSince1970: 1_800_003_600))
+        let written = try #require(usage.windows[0].reportedAt)
+        #expect(Int(written.timeIntervalSince1970) == 1_797_329_100, "10:05 on 2026-12-15, the line's own time")
+    }
+
+    @Test("Codex: a window is told by its length, an older line by position, an unknown length by name")
+    func codexWindowKinds() {
+        let written = Date(timeIntervalSince1970: 1_800_000_000)
+        let byPosition = CodexTranscript.limits(
+            ["primary": ["used_percent": 5, "resets_in_seconds": 600], "secondary": ["used_percent": 6]],
+            writtenAt: written)
+        #expect(byPosition.map(\.kind) == [.fiveHour, .sevenDay])
+        #expect(byPosition[0].resetsAt == written.addingTimeInterval(600))
+        #expect(byPosition[1].resetsAt == nil)
+
+        let odd = CodexTranscript.limits(
+            ["primary": ["used_percent": 250, "window_minutes": 43_200], "secondary": ["window_minutes": 300]],
+            writtenAt: nil)
+        #expect(odd.map(\.id) == ["other:30d"])
+        #expect(odd[0].usedPercent == 100 && odd[0].reportedAt == nil)
+        #expect(CodexTranscript.limits(nil, writtenAt: nil).isEmpty)
+    }
+
     @Test("Codex: a model without token counts yet gives only the model")
     func codexModelOnly() {
         let transcript = lines(

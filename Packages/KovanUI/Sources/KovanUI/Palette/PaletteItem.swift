@@ -66,6 +66,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case showDevice(SessionID)
     /// Open the window that shows a diagnostic bundle (design §23.1).
     case createDiagnostics
+    /// Open the window that lists every account's limits (design §14.4).
+    case openAccountLimits
     case newShellTab
     case newGroup
     case openAccounts

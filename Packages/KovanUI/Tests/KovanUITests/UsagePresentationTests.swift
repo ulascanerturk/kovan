@@ -82,18 +82,27 @@ struct UsagePresentationTests {
         #expect(UsagePresentation.gauge(UsageWindow(kind: .fiveHour, usedPercent: 93)).level == .critical)
     }
 
-    @Test("the compact form is the most-used window; no report gives nothing")
+    @Test("the compact form is the session limit, however full the weekly ones are; no report gives nothing")
     func compact() {
         let usage = AccountUsage(windows: [
+            UsageWindow(kind: .sevenDay, usedPercent: 51, scope: "Fable"),
             UsageWindow(kind: .fiveHour, usedPercent: 31), UsageWindow(kind: .sevenDay, usedPercent: 72),
         ])
 
-        #expect(UsagePresentation.compact(for: usage, language: "tr")?.kind == .sevenDay)
-        #expect(UsagePresentation.compact(for: usage, language: "tr")?.level == .warning)
+        #expect(UsagePresentation.compact(for: usage, language: "tr")?.kind == .fiveHour)
+        #expect(UsagePresentation.compact(for: usage, language: "tr")?.percentText == "%31")
+        #expect(UsagePresentation.compact(for: usage, language: "tr")?.level == .normal)
+        // An account whose CLI reports no session limit shows its fullest window.
+        let weekly = AccountUsage(windows: [UsageWindow(kind: .sevenDay, usedPercent: 72)])
+        #expect(UsagePresentation.compact(for: weekly, language: "tr")?.level == .warning)
+        // A session limit that has reset since is not shown with its old share.
+        let stale = AccountUsage(windows: [UsageWindow(kind: .fiveHour, usedPercent: 88, resetsAt: later(hours: -1))])
+        #expect(UsagePresentation.compact(for: stale, now: now) == nil)
+        #expect(UsagePresentation.gauges(for: stale, now: now).isEmpty)
         #expect(UsagePresentation.compact(for: nil) == nil)
         #expect(UsagePresentation.compact(for: AccountUsage(windows: [])) == nil)
         #expect(UsagePresentation.gauges(for: nil).isEmpty)
-        #expect(UsagePresentation.gauges(for: usage).map(\.kind) == [.fiveHour, .sevenDay])
+        #expect(UsagePresentation.gauges(for: usage).map(\.id) == ["fiveHour", "sevenDay", "sevenDay:Fable"])
     }
 
     @Test("context: tokens, percentage, cost and the missing-data state")
@@ -120,5 +129,51 @@ struct UsagePresentationTests {
         #expect(none.label == "Veri yok")
         #expect(none.fraction == 0)
         #expect(UsagePresentation.context(nil, language: "en").label == "No data")
+    }
+
+    @Test("a limit is named the way its CLI's own screens name it")
+    func titles() {
+        let usage = AccountUsage(windows: [
+            UsageWindow(kind: .fiveHour, usedPercent: 30), UsageWindow(kind: .sevenDay, usedPercent: 22),
+            UsageWindow(kind: .sevenDay, usedPercent: 51, scope: "fable"),
+            UsageWindow(kind: .spendLimit, usedPercent: 4), UsageWindow(kind: .other, usedPercent: 1, scope: "bonus"),
+        ])
+        func titles(_ agent: AgentKind, _ language: String) -> [String] {
+            UsagePresentation.gauges(for: usage, agent: agent, now: now, language: language).map(\.title)
+        }
+        #expect(
+            titles(.claudeCode, "tr") == [
+                "Geçerli oturum (5 sa)", "Haftalık · tüm modeller", "Haftalık · Fable", "Harcama limiti", "Bonus",
+            ])
+        #expect(
+            titles(.claudeCode, "en") == [
+                "Current session (5 h)", "Weekly · all models", "Weekly · Fable", "Spend limit", "Bonus",
+            ])
+        #expect(titles(.codex, "tr").prefix(3) == ["5 saatlik oturum", "Haftalık", "Haftalık · Fable"])
+        #expect(titles(.codex, "en").prefix(2) == ["5-hour session", "Weekly"])
+        let gauges = UsagePresentation.gauges(for: usage, agent: .claudeCode, now: now, language: "tr")
+        #expect(gauges.map(\.kindLabel) == ["5 sa", "7 gün", "7 gün · Fable", "Harcama", "Bonus"])
+        #expect(gauges.map(\.id) == ["fiveHour", "sevenDay", "sevenDay:Fable", "spendLimit", "other:Bonus"])
+        #expect(gauges[2].spoken == "Haftalık · Fable, %51")
+    }
+
+    @Test("when the newest value was reported: clock time today, the weekday within the week")
+    func reported() {
+        let usage = AccountUsage(windows: [
+            UsageWindow(kind: .fiveHour, usedPercent: 30, reportedAt: later(hours: -0.5)),
+            UsageWindow(kind: .sevenDay, usedPercent: 22, reportedAt: later(hours: -26)),
+        ])
+        #expect(
+            UsagePresentation.reportedText(for: usage, now: now, calendar: calendar, language: "tr")
+                == "bildirildi 09:30")
+        #expect(
+            UsagePresentation.reportedText(for: usage, now: now, calendar: calendar, language: "en")
+                == "reported 09:30")
+        let old = AccountUsage(windows: [UsageWindow(kind: .sevenDay, usedPercent: 22, reportedAt: later(hours: -26))])
+        #expect(
+            UsagePresentation.reportedText(for: old, now: now, calendar: calendar, language: "tr")
+                == "bildirildi Sal 08:00")
+        #expect(UsagePresentation.reportedText(for: nil, now: now) == nil)
+        #expect(UsagePresentation.reportedText(for: AccountUsage(windows: []), now: now) == nil)
     }
 }

@@ -67,6 +67,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let stage = launchMode.accountsStage {
             controller.openAccounts(stage: stage)
         }
+        // `KOVAN_OPEN_LIMITS=1`: open the window of all account limits at launch (for captures).
+        if ProcessInfo.processInfo.environment["KOVAN_OPEN_LIMITS"] == "1" { controller.openAccountLimits() }
         if launchMode.opensTerminalSettings {
             // After the demo sessions or the restored ones are there.
             Task {

@@ -11,6 +11,7 @@ actor MemoryStorage: WorkspaceRepository, SessionRepository, AccountRepository {
     var groups: [GroupID: TabGroup] = [:]
     var sessions: [SessionID: SessionMeta] = [:]
     var accounts: [AccountID: AccountProfile] = [:]
+    var usage: [AccountID: AccountUsage] = [:]
     var flushCount = 0
     /// The pane layout document and how often it was written.
     var paneLayout: Data?
@@ -59,7 +60,12 @@ actor MemoryStorage: WorkspaceRepository, SessionRepository, AccountRepository {
 
     func loadAccounts() -> [AccountProfile] { accounts.values.sorted { $0.sortIndex < $1.sortIndex } }
     func upsert(_ account: AccountProfile) { accounts[account.id] = account }
-    func delete(_ id: AccountID) { accounts[id] = nil }
+    func delete(_ id: AccountID) {
+        accounts[id] = nil
+        usage[id] = nil
+    }
+    func loadUsage() -> [AccountID: AccountUsage] { usage }
+    func saveUsage(_ usage: AccountUsage?, for id: AccountID) { self.usage[id] = usage }
 }
 
 @MainActor

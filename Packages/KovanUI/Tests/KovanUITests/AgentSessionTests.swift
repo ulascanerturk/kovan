@@ -141,11 +141,14 @@ struct AgentSessionTests {
     func accountUsage() async throws {
         let fixture = StoreFixture()
         let (id, profile) = try await open(fixture)
+        fixture.model.accounts.save(profile)
         let usage = AccountUsage(windows: [UsageWindow(kind: .fiveHour, usedPercent: 58)])
 
         fixture.model.sessions.apply(.accountUsageUpdated(usage), from: .claudeCode, to: id)
 
-        #expect(fixture.model.accounts.usage[profile.id] == usage)
+        // Stamped with when it arrived.
+        let stamped = UsageWindow(kind: .fiveHour, usedPercent: 58, reportedAt: fixture.clock.now)
+        #expect(fixture.model.accounts.usage[profile.id]?.windows == [stamped])
     }
 
     @Test("an event for a session that is gone is ignored")

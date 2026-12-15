@@ -6517,6 +6517,57 @@
         }
       }
     },
+    "inspector.limits.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account's CLI has not reported its limits yet. They appear once an agent session of the account gets a reply."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesabın CLI'ı henüz limit bildirmedi. Hesabın bir ajan oturumu yanıt aldığında görünür."
+          }
+        }
+      }
+    },
+    "inspector.limits.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As reported by each account's CLI. Use elsewhere shows up with the next reply of a session here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her hesabın CLI'ının bildirdiği değerler. Başka yerdeki kullanım, buradaki bir oturumun sonraki yanıtında yansır."
+          }
+        }
+      }
+    },
+    "inspector.limits.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account limits"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap limitleri"
+          }
+        }
+      }
+    },
     "inspector.purpose.automatic" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7193,6 +7244,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni bir worktree'de aç"
+          }
+        }
+      }
+    },
+    "limits.window.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account with plan limits. Local model servers and API-key accounts have none."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite tabi hesap yok. Yerel model sunucularının ve API anahtarlı hesapların plan limiti yoktur."
+          }
+        }
+      }
+    },
+    "limits.window.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All account limits"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hesap limitleri"
           }
         }
       }
@@ -8264,6 +8349,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komut paleti"
+          }
+        }
+      }
+    },
+    "palette.command.accountLimits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all account limits"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hesap limitlerini göster"
           }
         }
       }
@@ -9900,6 +10002,23 @@
         }
       }
     },
+    "sidebar.limits.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All account limits"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hesap limitleri"
+          }
+        }
+      }
+    },
     "sidebar.newGroup" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10682,6 +10801,108 @@
         }
       }
     },
+    "usage.limit.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
+          }
+        }
+      }
+    },
+    "usage.limit.session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-hour session"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 saatlik oturum"
+          }
+        }
+      }
+    },
+    "usage.limit.session.claude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current session (5 h)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçerli oturum (5 sa)"
+          }
+        }
+      }
+    },
+    "usage.limit.spend" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spend limit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harcama limiti"
+          }
+        }
+      }
+    },
+    "usage.limit.weekly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık"
+          }
+        }
+      }
+    },
+    "usage.limit.weekly.claude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly · all models"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık · tüm modeller"
+          }
+        }
+      }
+    },
     "usage.local" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10729,6 +10950,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%%%lld"
+          }
+        }
+      }
+    },
+    "usage.reported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reported %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bildirildi %@"
           }
         }
       }

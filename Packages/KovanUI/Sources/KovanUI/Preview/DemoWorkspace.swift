@@ -27,11 +27,13 @@ public enum DemoWorkspace {
             AccountUsage(windows: [
                 UsageWindow(kind: .fiveHour, usedPercent: 58, resetsAt: now.addingTimeInterval(2.5 * 3600)),
                 UsageWindow(kind: .sevenDay, usedPercent: 41, resetsAt: now.addingTimeInterval(3 * 86_400)),
-            ]), for: accounts[0].id)
+                UsageWindow(
+                    kind: .sevenDay, usedPercent: 74, resetsAt: now.addingTimeInterval(3 * 86_400), scope: "Opus"),
+            ]), for: accounts[0].id, at: now)
         model.accounts.setUsage(
             AccountUsage(windows: [
                 UsageWindow(kind: .fiveHour, usedPercent: 34, resetsAt: now.addingTimeInterval(4 * 3600))
-            ]), for: accounts[1].id)
+            ]), for: accounts[1].id, at: now)
         model.workspace.workspaceName = "Ürün ekibi"
         let groups = [
             "ödeme-servisi", "mobil-uygulama", "altyapı", Strings.text("sidebar.group.default"),

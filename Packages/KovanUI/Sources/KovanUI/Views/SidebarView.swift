@@ -32,6 +32,20 @@ public struct SidebarView: View {
 
     private var filterSection: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if !model.accounts.limitedAccounts.isEmpty {
+                Button {
+                    model.onOpenAccountLimits?()
+                } label: {
+                    HStack(spacing: KovanSpace.s2) {
+                        IconView(.clock)
+                        Text(kv: "sidebar.limits.all")
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(KovanButtonStyle(kind: .secondary, size: .sm))
+                .padding(.bottom, 4)
+            }
             SectionLabel(key: "sidebar.filter.title")
             FlowLayout(spacing: 6) {
                 // A chip carries a waiting mark while a session of its own waits; "All", while a hidden one does.

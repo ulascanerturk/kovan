@@ -156,17 +156,34 @@ enum ClaudeEventNormalizer {
     }
 
     /// `rate_limits` is present only for subscription and gateway sessions, after the first response.
-    private static func accountUsage(_ limits: [String: Any]?) -> AccountUsage? {
-        let kinds: [(String, UsageWindow.Kind)] = [
-            ("five_hour", .fiveHour), ("seven_day", .sevenDay), ("spend_limit", .spendLimit),
-        ]
-        let windows: [UsageWindow] = kinds.compactMap { key, kind in
-            guard let entry = limits?[key] as? [String: Any],
+    ///
+    /// Every window under it is taken, not only the documented `five_hour`, `seven_day` and
+    /// `spend_limit`: a window narrowed to a model (`seven_day_<model>`) keeps the model as its scope, and
+    /// one with a name Kovan does not know is shown under that name. What the CLI does not report is not
+    /// shown (design §14.4).
+    static func accountUsage(_ limits: [String: Any]?) -> AccountUsage? {
+        let windows = (limits ?? [:]).compactMap { key, value -> UsageWindow? in
+            guard let entry = value as? [String: Any],
                 let used = (entry["used_percentage"] as? NSNumber)?.doubleValue
             else { return nil }
             let reset = (entry["resets_at"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
-            return UsageWindow(kind: kind, usedPercent: used, resetsAt: reset)
+            let (kind, scope) = window(named: key)
+            return UsageWindow(kind: kind, usedPercent: used, resetsAt: reset, scope: scope)
         }
-        return windows.isEmpty ? nil : AccountUsage(windows: windows)
+        return windows.isEmpty ? nil : AccountUsage(windows: AccountUsage(windows: windows).ordered)
+    }
+
+    /// The kind and scope a key of `rate_limits` stands for.
+    static func window(named key: String) -> (UsageWindow.Kind, String?) {
+        let known: [(String, UsageWindow.Kind)] = [
+            ("five_hour", .fiveHour), ("seven_day", .sevenDay), ("spend_limit", .spendLimit),
+        ]
+        for (name, kind) in known {
+            if key == name { return (kind, nil) }
+            if key.hasPrefix(name + "_"), let scope = UsageWindow.cleanScope(String(key.dropFirst(name.count + 1))) {
+                return (kind, scope)
+            }
+        }
+        return (.other, key)
     }
 }

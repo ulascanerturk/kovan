@@ -93,7 +93,7 @@ extension AppModel {
         let profiles = accounts.accounts
         guard let services = diagnostics.services else {
             report.accounts = profiles.enumerated().map { index, profile in
-                Self.account(profile, number: index + 1, hooks: "unknown", cliVersion: "unknown")
+                account(profile, number: index + 1, hooks: "unknown", cliVersion: "unknown")
             }
             return report
         }
@@ -106,20 +106,23 @@ extension AppModel {
         for (index, profile) in profiles.enumerated() {
             let version = await services.cliVersion(of: profile)
             report.accounts.append(
-                Self.account(profile, number: index + 1, hooks: services.hookState(of: profile), cliVersion: version))
+                account(profile, number: index + 1, hooks: services.hookState(of: profile), cliVersion: version))
         }
         report.log = await services.log(limit: DiagnosticsCenter.logLines)
         return report
     }
 
     /// A profile as a bundle shows it: without its name, its directory, its models or its server's address.
-    private static func account(_ profile: AccountProfile, number: Int, hooks: String, cliVersion: String)
+    /// Of its limits only the names of the windows its CLI reported go in, not how full they are.
+    private func account(_ profile: AccountProfile, number: Int, hooks: String, cliVersion: String)
         -> DiagnosticReport.Account
     {
-        DiagnosticReport.Account(
+        var account = DiagnosticReport.Account(
             number: number, agent: profile.agent, kind: profile.isLocal ? "local server" : "cloud", hooks: hooks,
             cliVersion: cliVersion, offersKovanTools: profile.offersKovanTools,
             deviceTools: profile.deviceTools.sorted().map(\.rawValue))
+        account.limits = accounts.usage[profile.id]?.ordered.map(\.id) ?? []
+        return account
     }
 
     /// The window's content in numbers.

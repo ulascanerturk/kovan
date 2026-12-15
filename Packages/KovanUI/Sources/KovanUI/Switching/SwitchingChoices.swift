@@ -96,7 +96,7 @@ struct SwitchingChoices {
     func accountChoices() -> [AccountChoice] {
         let currentID = target?.meta.accountID
         return app.accounts.accounts.map { profile in
-            let used = app.accounts.usage[profile.id]?.mostUsed
+            let used = app.accounts.usage[profile.id]?.current(at: Date()).session
             // A local server has no account limits to report.
             let usage =
                 profile.isLocal

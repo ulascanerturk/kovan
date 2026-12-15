@@ -90,6 +90,31 @@ struct ClaudeNormalizerTests {
         #expect(adapter.normalize(try Fixture.claude("PreCompact")) == [.compacting])
     }
 
+    @Test("every window under rate_limits is taken: the documented ones, a model's own, and one without a known name")
+    func rateLimitWindows() throws {
+        let limits: [String: Any] = [
+            "five_hour": ["used_percentage": 30, "resets_at": 1_800_003_600],
+            "seven_day": ["used_percentage": 22.4, "resets_at": 1_800_400_000],
+            "seven_day_fable": ["used_percentage": 51, "resets_at": 1_800_400_000],
+            "seven_day_sonnet_4": ["used_percentage": 3],
+            "spend_limit": ["used_percentage": 140, "used_usd": 70, "limit_usd": 50, "period": "monthly"],
+            "monthly_bonus": ["used_percentage": 7],
+            "note": "not a window", "broken": ["resets_at": 1], "nothing": NSNull(),
+        ]
+        let usage = try #require(ClaudeEventNormalizer.accountUsage(limits))
+        #expect(
+            usage.windows.map(\.id) == [
+                "fiveHour", "sevenDay", "sevenDay:Fable", "sevenDay:Sonnet 4", "spendLimit", "other:Monthly Bonus",
+            ])
+        #expect(usage.windows.map(\.usedPercent) == [30, 22.4, 51, 3, 100, 7])
+        #expect(usage.windows[0].resetsAt == Date(timeIntervalSince1970: 1_800_003_600))
+        #expect(usage.windows[3].resetsAt == nil)
+        #expect(usage.isComplete, "the status line names every limit: a window it leaves out is gone")
+        #expect(usage.windows.allSatisfy { $0.reportedAt == nil }, "stamped when the report is taken in")
+        #expect(ClaudeEventNormalizer.accountUsage(nil) == nil)
+        #expect(ClaudeEventNormalizer.accountUsage(["note": "x"]) == nil)
+    }
+
     @Test("the status line yields the model and the context usage; early nulls yield only what is known")
     func statusLine() throws {
         let usage = ContextUsage(usedTokens: 15500, windowTokens: 200_000, usedPercent: 8, costUSD: 0.01234)

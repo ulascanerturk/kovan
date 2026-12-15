@@ -56,6 +56,29 @@ public struct GRDBAccountRepository: AccountRepository {
         }
     }
 
+    /// Returns the limits each profile's CLI reported last. A value this version cannot read is skipped.
+    public func loadUsage() async throws -> [AccountID: AccountUsage] {
+        try await writer.read { db in
+            let rows = try Row.fetchAll(
+                db, sql: "SELECT id, usage_json FROM account_profile WHERE usage_json IS NOT NULL")
+            var usage: [AccountID: AccountUsage] = [:]
+            for row in rows {
+                let id = AccountID(raw: try RowCoding.uuid(row["id"], column: "account_profile.id"))
+                usage[id] = try? RowCoding.decode(AccountUsage.self, from: row["usage_json"], column: "usage_json")
+            }
+            return usage
+        }
+    }
+
+    /// Stores the limits a profile's CLI reported last; `nil` forgets them.
+    public func saveUsage(_ usage: AccountUsage?, for id: AccountID) async throws {
+        let json = try usage.map { try RowCoding.json($0) }
+        try await writer.write { db in
+            try db.execute(
+                sql: "UPDATE account_profile SET usage_json = ? WHERE id = ?", arguments: [json, id.raw.uuidString])
+        }
+    }
+
     private static func account(from row: Row) throws -> AccountProfile {
         let config: String? = row["config_dir"]
         let localServer: String? = row["local_server_json"]

@@ -120,6 +120,46 @@ struct RepositoryTests {
         #expect(try await repository.loadAccounts().first?.deviceTools == [.mobile])
     }
 
+    @Test("the limits a profile's CLI reported last are kept beside it, survive a profile edit and go with it")
+    func usageRoundTrip() async throws {
+        let database = try KovanDatabase.inMemory()
+        let repository = GRDBAccountRepository(database: database)
+        var account = Fixtures.account(sortIndex: 0)
+        let other = Fixtures.account(sortIndex: 1)
+        try await repository.upsert(account)
+        try await repository.upsert(other)
+        #expect(try await repository.loadUsage().isEmpty)
+
+        let reported = Date(timeIntervalSince1970: 1_800_000_000)
+        let usage = AccountUsage(windows: [
+            UsageWindow(
+                kind: .fiveHour, usedPercent: 30, resetsAt: reported.addingTimeInterval(3600), reportedAt: reported),
+            UsageWindow(kind: .sevenDay, usedPercent: 51, scope: "Fable", reportedAt: reported),
+        ])
+        try await repository.saveUsage(usage, for: account.id)
+        #expect(try await repository.loadUsage() == [account.id: usage])
+
+        // Editing the profile does not touch its usage.
+        account.displayName = "Yeni ad"
+        try await repository.upsert(account)
+        #expect(try await repository.loadUsage() == [account.id: usage])
+
+        // A value this version cannot read is skipped, not an error.
+        try await database.writer.write { db in
+            try db.execute(
+                sql: "UPDATE account_profile SET usage_json = '{bozuk' WHERE id = ?",
+                arguments: [other.id.raw.uuidString])
+        }
+        #expect(try await repository.loadUsage() == [account.id: usage])
+
+        try await repository.saveUsage(nil, for: account.id)
+        #expect(try await repository.loadUsage().isEmpty)
+        // A profile that is gone is left alone.
+        try await repository.saveUsage(usage, for: AccountID())
+        try await repository.delete(account.id)
+        #expect(try await repository.loadUsage().isEmpty)
+    }
+
     @Test("a server value this version cannot read leaves a cloud profile instead of failing the load")
     func unreadableLocalServer() async throws {
         let database = try KovanDatabase.inMemory()

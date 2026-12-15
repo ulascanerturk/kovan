@@ -102,6 +102,8 @@ public final class AppModel {
     @ObservationIgnored public var onOpenLauncher: (@MainActor () -> Void)?
     /// Opens the account profiles screen; set by the window controller.
     @ObservationIgnored public var onOpenAccounts: (@MainActor () -> Void)?
+    /// Opens the window that lists every account's limits; set by the app.
+    @ObservationIgnored public var onOpenAccountLimits: (@MainActor () -> Void)?
     /// Shows a notification a session asked for with `kovan notify`; set by the app (design §11.5).
     @ObservationIgnored public var onScriptNotification: (@MainActor (SystemNotification) -> Void)?
     /// Kovan's version, for `kovan status`; set by the app.
@@ -183,7 +185,9 @@ public final class AppModel {
             if self?.assistantAccountID == id { self?.selectAssistantAccount(nil) }
         }
         layout.onSave = { [weak self] in self?.saveLayout() }
-        sessions.onAccountUsage = { [weak accounts] id, usage in accounts?.setUsage(usage, for: id) }
+        sessions.onAccountUsage = { [weak accounts, weak sessions] id, usage in
+            accounts?.setUsage(usage, for: id, at: sessions?.dependencies.now() ?? Date())
+        }
     }
 
     /// Loads the workspace, groups, accounts and sessions of the last launch.
@@ -197,6 +201,9 @@ public final class AppModel {
             let groups = try await persistence.workspace.loadGroups(in: record.id)
             let metas = try await persistence.sessions.loadSessions()
             accounts.replaceAll(try await persistence.accounts.loadAccounts())
+            // Limits that cannot be read are no reason to lose the workspace: they come back with the next report.
+            accounts.restoreUsage(
+                (try? await persistence.accounts.loadUsage()) ?? [:], at: sessions.dependencies.now())
             restoreAccountFilter(layout.preferences?.load()?.accountFilterID)
             accounts.attach(persistence.accounts, writer: writer)
             workspace.attach(persistence.workspace, writer: writer, record: record, groups: groups)

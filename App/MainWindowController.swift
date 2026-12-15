@@ -14,6 +14,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private let launcherModel: AgentLauncherModel
     private let accountsModel: AccountsScreenModel
     private let terminalSettingsModel: TerminalSettingsModel
+    private let limitsModel: AccountLimitsModel
 
     init(model: AppModel, profileServices: any ProfileServicing) {
         self.model = model
@@ -43,12 +44,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         launcherModel = AgentLauncherModel(app: model, services: profileServices)
         accountsModel = AccountsScreenModel(app: model, services: profileServices)
         terminalSettingsModel = TerminalSettingsModel(app: model)
+        limitsModel = AccountLimitsModel(app: model)
         super.init(window: window)
         window.delegate = self
         wireOverlays()
         model.onOpenPalette = { [weak self] in self?.openPalette() }
         model.onOpenLauncher = { [weak self] in self?.openLauncher() }
         model.onOpenAccounts = { [weak self] in self?.openAccounts() }
+        model.onOpenAccountLimits = { [weak self] in self?.openAccountLimits() }
         model.onOpenTerminalSettings = { [weak self] id in self?.openTerminalSettings(for: id) }
         model.onToggleInspector = { [weak self] in self?.toggleInspector(nil) }
         model.onToggleSidebar = { [weak self] in self?.toggleSidebar(nil) }
@@ -112,6 +115,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         launcherModel.chooseDirectory = { [weak self] start in await self?.chooseDirectory(startingAt: start) }
         accountsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         terminalSettingsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+        limitsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+    }
+
+    /// Opens the window that lists every account's limits (sidebar button, palette).
+    func openAccountLimits() {
+        paletteController?.dismiss()
+        accountsModel.dismiss()
+        limitsModel.present()
+        overlays.present(AccountLimitsView(model: limitsModel), keys: limitsModel)
     }
 
     /// Opens the settings of a terminal (the gear of the pane header).

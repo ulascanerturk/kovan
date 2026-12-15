@@ -113,6 +113,9 @@ public struct DiagnosticReport: Sendable, Equatable {
         public var offersKovanTools: Bool
         /// The device tools it turned on.
         public var deviceTools: [String]
+        /// The limits its CLI reported, by name only (`fiveHour`, `sevenDay`, `sevenDay:Opus`): which
+        /// windows a CLI sends, not how full they are.
+        public var limits: [String] = []
 
         /// Creates an account entry.
         public init(
@@ -191,10 +194,11 @@ public enum DiagnosticReportRenderer {
         if report.accounts.isEmpty { lines.append("none") }
         for account in report.accounts {
             let devices = account.deviceTools.isEmpty ? "none" : account.deviceTools.joined(separator: ", ")
+            let limits = account.limits.isEmpty ? "none" : account.limits.joined(separator: ", ")
             lines.append(
                 "- account \(account.number): \(account.agent.rawValue) · \(account.kind) · hooks \(account.hooks) · "
                     + "CLI \(account.cliVersion) · kovan tools \(account.offersKovanTools ? "on" : "off") · "
-                    + "device tools \(devices)")
+                    + "device tools \(devices) · limits reported \(limits)")
         }
         section("Tools", report.tools, into: &lines)
         section("Event bridge", report.bridge, into: &lines)

@@ -123,6 +123,7 @@ struct CommandItemSource: PaletteItemSource {
         commands.append(CommandSpec(.togglePullRequests, prKey, .gitBranch, ""))
         commands.append(CommandSpec(.toggleInspector, "palette.command.toggleInspector", .inspector, "⌥⌘I"))
         commands.append(CommandSpec(.createDiagnostics, "palette.command.diagnostics", .settings, ""))
+        commands.append(CommandSpec(.openAccountLimits, "palette.command.accountLimits", .clock, ""))
 
         var items = commands.map { spec in
             var item = PaletteItem(
