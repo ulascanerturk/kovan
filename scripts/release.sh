@@ -97,6 +97,8 @@ codesign --force --sign "$IDENTITY" --options runtime "$TIMESTAMP" --identifier 
   "$APP/Contents/Helpers/kovan-hook"
 codesign --force --sign "$IDENTITY" --options runtime "$TIMESTAMP" --identifier app.kovan.cli \
   "$APP/Contents/Helpers/bin/kovan"
+# The simulator helper (ADR-0034): a bundle, so its identifier comes from its Info.plist; no entitlement.
+sign "$APP/Contents/XPCServices/KovanSimulatorBridge.xpc"
 codesign --force --sign "$IDENTITY" --options runtime "$TIMESTAMP" --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --strict --deep --verbose=1 "$APP"
 if [ "$DRY_RUN" = 0 ]; then
@@ -158,6 +160,8 @@ codesign --verify --strict --deep "$MOUNT/Kovan.app"
 [ -L "$MOUNT/Applications" ] || { echo "release: the DMG has no Applications link" >&2; exit 1; }
 [ -x "$MOUNT/Kovan.app/Contents/Helpers/kovan-hook" ] || { echo "release: kovan-hook missing" >&2; exit 1; }
 [ -x "$MOUNT/Kovan.app/Contents/Helpers/bin/kovan" ] || { echo "release: the kovan CLI is missing" >&2; exit 1; }
+[ -x "$MOUNT/Kovan.app/Contents/XPCServices/KovanSimulatorBridge.xpc/Contents/MacOS/KovanSimulatorBridge" ] ||
+  { echo "release: the simulator helper is missing" >&2; exit 1; }
 [ -s "$MOUNT/Kovan.app/Contents/Resources/Acknowledgements.txt" ] || { echo "release: acknowledgements missing" >&2; exit 1; }
 [ -d "$MOUNT/Kovan.app/Contents/Frameworks/Sparkle.framework" ] || { echo "release: Sparkle.framework missing" >&2; exit 1; }
 # The app must start: dyld loads every framework (library validation included). The demo workspace

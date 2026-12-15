@@ -206,7 +206,7 @@ struct DeviceScreenStoreTests {
         #expect(setup.store.screens[shell] != nil)
         await setup.model.sessions.close(shell)
         #expect(await eventually { setup.store.screens[shell] == nil })
-        #expect(setup.store.emulators[shell] == nil)
+        #expect(setup.store.devices[shell] == nil)
         #expect(setup.model.hiddenDevices.isEmpty)
     }
 

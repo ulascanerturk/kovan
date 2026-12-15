@@ -101,7 +101,10 @@ extension AppModel {
         report.bridge = services.bridge()
         report.performance = services.performance()
         report.settings =
-            services.settings() + [.init("pull requests in the sidebar", showsPullRequests ? "on" : "off")]
+            services.settings() + [
+                .init("pull requests in the sidebar", showsPullRequests ? "on" : "off"),
+                .init("simulator pane (experimental)", embedsSimulators ? "on" : "off"),
+            ]
         report.tools = await services.tools()
         for (index, profile) in profiles.enumerated() {
             let version = await services.cliVersion(of: profile)

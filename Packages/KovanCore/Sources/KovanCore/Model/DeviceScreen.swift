@@ -1,6 +1,8 @@
 import Foundation
 
-/// What the screen of a device sends to its pane (ADR-0033): the stream's parameters, then pictures.
+/// What the screen of a device sends to its pane: an Android device (ADR-0033) the parameters of an
+/// H.264 stream and then its pictures, an iOS simulator (ADR-0034) a surface it draws into and then a
+/// word each time the surface changed.
 public enum DeviceScreenEvent: Sendable, Equatable {
     /// The size of the device's screen in its own pixels — the ones input is given in. The pictures may be
     /// smaller: a recording is scaled down so that the device's encoder keeps up.
@@ -14,6 +16,51 @@ public enum DeviceScreenEvent: Sendable, Equatable {
     case interrupted
     /// The device does not answer any more; nothing follows.
     case ended
+    /// The surface the simulator draws its screen into; sent again when the simulator replaces it.
+    case surface(DeviceSurfaceReference)
+    /// What is in the surface changed.
+    case surfaceChanged
+    /// Something the pane tells the user beside the picture, or instead of it.
+    case notice(DeviceScreenNotice)
+}
+
+/// A screen surface shared with the process that draws into it (an `IOSurface` on macOS), and its size in
+/// pixels — the ones input is given in. `KovanCore` only passes it on: the pane that shows it knows what
+/// it is.
+///
+/// `@unchecked Sendable`: the object is a system surface that is safe to use from any thread, and this
+/// type never reads or changes it.
+public struct DeviceSurfaceReference: @unchecked Sendable, Equatable {
+    /// The surface.
+    public let object: AnyObject
+    /// The width of the surface in pixels.
+    public let width: Int
+    /// The height of the surface in pixels.
+    public let height: Int
+
+    /// Wraps a surface.
+    public init(object: AnyObject, width: Int, height: Int) {
+        self.object = object
+        self.width = width
+        self.height = height
+    }
+
+    /// Two references are equal when they are the same surface.
+    public static func == (lhs: DeviceSurfaceReference, rhs: DeviceSurfaceReference) -> Bool {
+        lhs.object === rhs.object
+    }
+}
+
+/// What a simulator pane says beside its picture, or why it has none (ADR-0034, design §15.16).
+public enum DeviceScreenNotice: Sendable, Equatable {
+    /// The pane works, but with an Xcode version it was not verified with.
+    case unverifiedXcode(version: String)
+    /// No Xcode is selected on this Mac (or only the Command Line Tools).
+    case xcodeMissing
+    /// The simulator frameworks of this Xcode are not what the helper expects.
+    case incompatible
+    /// The helper process is not in this build, did not start, or ended.
+    case helperUnavailable
 }
 
 /// A key of an Android device a pane can press (ADR-0033); the raw value is Android's key code.

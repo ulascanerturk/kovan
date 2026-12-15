@@ -4783,6 +4783,23 @@
         }
       }
     },
+    "device.ended.helperUnavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan's simulator helper is not running. Try again, or show the simulator in the Simulator app."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan'ın simülatör yardımcısı çalışmıyor. Yeniden dene ya da simülatörü Simulator uygulamasında göster."
+          }
+        }
+      }
+    },
     "device.ended.hint" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4800,6 +4817,40 @@
         }
       }
     },
+    "device.ended.incompatible" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The simulator frameworks of this Xcode are not the ones Kovan knows. The Simulator app can still show the simulator."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Xcode'un simülatör çatıları Kovan'ın bildiği biçimde değil. Simülatör yine de Simulator uygulamasında gösterilebilir."
+          }
+        }
+      }
+    },
+    "device.ended.simulatorHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The simulator did not boot, or it gave no screen. Look at the terminal tab that started it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simülatör açılmadı ya da ekran vermedi. Onu başlatan terminal sekmesine bak."
+          }
+        }
+      }
+    },
     "device.ended.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4813,6 +4864,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cihaz yanıt vermiyor"
+          }
+        }
+      }
+    },
+    "device.ended.xcodeMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Xcode is selected on this Mac. Install Xcode, choose it with xcode-select, then try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'te seçili bir Xcode yok. Xcode'u kurup xcode-select ile seç, sonra yeniden dene."
           }
         }
       }
@@ -4864,6 +4932,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son uygulamalar"
+          }
+        }
+      }
+    },
+    "device.notice.unverifiedXcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not verified with Xcode %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode %@ ile doğrulanmadı"
+          }
+        }
+      }
+    },
+    "device.openSimulatorApp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Simulator"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simulator'da aç"
           }
         }
       }
@@ -7962,6 +8064,23 @@
         }
       }
     },
+    "menu.view.simulatorPane" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show iOS Simulators in Kovan (Experimental)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS Simülatörünü Kovan'da Göster (Deneysel)"
+          }
+        }
+      }
+    },
     "menu.view.splitSideBySide" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8774,6 +8893,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show open pull requests (gh)"
+          }
+        }
+      }
+    },
+    "palette.command.shutDownSimulator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shut down simulator: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simülatörü kapat: %@"
+          }
+        }
+      }
+    },
+    "palette.command.simulatorPaneOff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show iOS simulators in their own window"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS simülatörünü kendi penceresinde göster"
+          }
+        }
+      }
+    },
+    "palette.command.simulatorPaneOn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show iOS simulators in Kovan (experimental)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS simülatörünü Kovan'da göster (deneysel)"
           }
         }
       }

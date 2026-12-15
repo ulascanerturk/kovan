@@ -18,6 +18,9 @@
 		4B0A00200008000000000000 /* kovan-hook in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4B0A00030001000000000000 /* kovan-hook */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		4B0A00200009000000000000 /* KovanCLI in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300008000000000000 /* KovanCLI */; };
 		4B0A0020000A000000000000 /* kovan in Embed CLI */ = {isa = PBXBuildFile; fileRef = 4B0A00030002000000000000 /* kovan */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		4B0A0020000B000000000000 /* SimBridgeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A00300009000000000000 /* SimBridgeCore */; };
+		4B0A0020000C000000000000 /* KovanSimulatorWire in Frameworks */ = {isa = PBXBuildFile; productRef = 4B0A0030000A000000000000 /* KovanSimulatorWire */; };
+		4B0A0020000D000000000000 /* KovanSimulatorBridge.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 4B0A00030003000000000000 /* KovanSimulatorBridge.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +37,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 4B0A00020002000000000000;
 			remoteInfo = "kovan-cli";
+		};
+		4B0A00510002000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4B0A00010000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B0A00020003000000000000;
+			remoteInfo = "kovan-simbridge";
 		};
 /* End PBXContainerItemProxy section */
 
@@ -60,12 +70,24 @@
 			name = "Embed CLI";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B0A00110002000000000000 /* Embed XPC Services */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
+			files = (
+				4B0A0020000D000000000000 /* KovanSimulatorBridge.xpc in Embed XPC Services */,
+			);
+			name = "Embed XPC Services";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		4B0A00030000000000000000 /* Kovan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kovan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B0A00030001000000000000 /* kovan-hook */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "kovan-hook"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B0A00030002000000000000 /* kovan */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = kovan; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B0A00030003000000000000 /* KovanSimulatorBridge.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = KovanSimulatorBridge.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -84,6 +106,12 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = "kovan-cli";
 			path = "Tools/kovan-cli/Sources/kovan";
+			sourceTree = "<group>";
+		};
+		4B0A00040003000000000000 /* kovan-simbridge */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = "kovan-simbridge";
+			path = "Tools/kovan-simbridge/Sources/kovan-simbridge";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -119,6 +147,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B0A00080003000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B0A0020000B000000000000 /* SimBridgeCore in Frameworks */,
+				4B0A0020000C000000000000 /* KovanSimulatorWire in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -128,6 +165,7 @@
 				4B0A00040000000000000000 /* App */,
 				4B0A00040001000000000000 /* kovan-hook */,
 				4B0A00040002000000000000 /* kovan-cli */,
+				4B0A00040003000000000000 /* kovan-simbridge */,
 				4B0A00060000000000000000 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -138,6 +176,7 @@
 				4B0A00030000000000000000 /* Kovan.app */,
 				4B0A00030001000000000000 /* kovan-hook */,
 				4B0A00030002000000000000 /* kovan */,
+				4B0A00030003000000000000 /* KovanSimulatorBridge.xpc */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -154,6 +193,7 @@
 				4B0A00090000000000000000 /* Resources */,
 				4B0A00110000000000000000 /* Embed Helpers */,
 				4B0A00110001000000000000 /* Embed CLI */,
+				4B0A00110002000000000000 /* Embed XPC Services */,
 				4B0A00100000000000000000 /* Refresh Bundle Date */,
 			);
 			buildRules = (
@@ -161,6 +201,7 @@
 			dependencies = (
 				4B0A00500000000000000000 /* PBXTargetDependency */,
 				4B0A00500001000000000000 /* PBXTargetDependency */,
+				4B0A00500002000000000000 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4B0A00040000000000000000 /* App */,
@@ -223,6 +264,29 @@
 			productReference = 4B0A00030002000000000000 /* kovan */;
 			productType = "com.apple.product-type.tool";
 		};
+		4B0A00020003000000000000 /* kovan-simbridge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B0A000B0003000000000000 /* Build configuration list for PBXNativeTarget "kovan-simbridge" */;
+			buildPhases = (
+				4B0A00070003000000000000 /* Sources */,
+				4B0A00080003000000000000 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4B0A00040003000000000000 /* kovan-simbridge */,
+			);
+			name = "kovan-simbridge";
+			packageProductDependencies = (
+				4B0A00300009000000000000 /* SimBridgeCore */,
+				4B0A0030000A000000000000 /* KovanSimulatorWire */,
+			);
+			productName = KovanSimulatorBridge;
+			productReference = 4B0A00030003000000000000 /* KovanSimulatorBridge.xpc */;
+			productType = "com.apple.product-type.xpc-service";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -241,6 +305,9 @@
 					};
 					4B0A00020002000000000000 = {
 						CreatedOnToolsVersion = 27.2;
+					};
+					4B0A00020003000000000000 = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -263,6 +330,7 @@
 				4B0A00400005000000000000 /* XCLocalSwiftPackageReference "Packages/KovanAgents" */,
 				4B0A00400006000000000000 /* XCLocalSwiftPackageReference "Packages/KovanUI" */,
 				4B0A00400007000000000000 /* XCLocalSwiftPackageReference "Tools/kovan-cli" */,
+				4B0A00400008000000000000 /* XCLocalSwiftPackageReference "Tools/kovan-simbridge" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4B0A00060000000000000000 /* Products */;
@@ -272,6 +340,7 @@
 				4B0A00020000000000000000 /* Kovan */,
 				4B0A00020001000000000000 /* kovan-hook */,
 				4B0A00020002000000000000 /* kovan-cli */,
+				4B0A00020003000000000000 /* kovan-simbridge */,
 			);
 		};
 /* End PBXProject section */
@@ -333,6 +402,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B0A00070003000000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -345,6 +421,11 @@
 			isa = PBXTargetDependency;
 			target = 4B0A00020002000000000000 /* kovan-cli */;
 			targetProxy = 4B0A00510001000000000000 /* PBXContainerItemProxy */;
+		};
+		4B0A00500002000000000000 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B0A00020003000000000000 /* kovan-simbridge */;
+			targetProxy = 4B0A00510002000000000000 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -532,6 +613,46 @@
 			};
 			name = Release;
 		};
+		4B0A000E0003000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 32X6N3HDQJ;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Tools/kovan-simbridge/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = app.kovan.simbridge;
+				PRODUCT_MODULE_NAME = kovan_simbridge;
+				PRODUCT_NAME = KovanSimulatorBridge;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Debug;
+		};
+		4B0A000F0003000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 32X6N3HDQJ;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Tools/kovan-simbridge/Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = app.kovan.simbridge;
+				PRODUCT_MODULE_NAME = kovan_simbridge;
+				PRODUCT_NAME = KovanSimulatorBridge;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -571,6 +692,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		4B0A000B0003000000000000 /* Build configuration list for PBXNativeTarget "kovan-simbridge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B0A000E0003000000000000 /* Debug */,
+				4B0A000F0003000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -605,6 +735,10 @@
 		4B0A00400007000000000000 /* XCLocalSwiftPackageReference "Tools/kovan-cli" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "Tools/kovan-cli";
+		};
+		4B0A00400008000000000000 /* XCLocalSwiftPackageReference "Tools/kovan-simbridge" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "Tools/kovan-simbridge";
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -646,6 +780,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4B0A00400007000000000000 /* XCLocalSwiftPackageReference "Tools/kovan-cli" */;
 			productName = KovanCLI;
+		};
+		4B0A00300009000000000000 /* SimBridgeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4B0A00400008000000000000 /* XCLocalSwiftPackageReference "Tools/kovan-simbridge" */;
+			productName = SimBridgeCore;
+		};
+		4B0A0030000A000000000000 /* KovanSimulatorWire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4B0A00400003000000000000 /* XCLocalSwiftPackageReference "Packages/KovanTerminal" */;
+			productName = KovanSimulatorWire;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

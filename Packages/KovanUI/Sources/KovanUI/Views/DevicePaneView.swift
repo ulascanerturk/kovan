@@ -2,7 +2,7 @@ import AppKit
 import KovanCore
 import SwiftUI
 
-/// The device tab of a session (design §15.15): a header with the device's name and its three keys,
+/// The device tab of a session (design §15.15, §15.16): a header with the device's name and its keys,
 /// then the device's screen — or what stands in for it while there is none.
 struct DevicePaneView: View {
     @Environment(AppModel.self) private var model
@@ -34,10 +34,18 @@ struct DevicePaneView: View {
                 .font(KovanFont.interface(11.5))
                 .foregroundStyle(screen.phase == .ended ? KovanColor.statusFailed : KovanColor.inkMuted)
                 .lineLimit(1)
+            if case .unverifiedXcode(let version) = screen.notice {
+                Text(verbatim: Strings.format("device.notice.unverifiedXcode", version))
+                    .font(KovanFont.interface(11.5))
+                    .foregroundStyle(KovanColor.statusWaiting)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
             Spacer(minLength: KovanSpace.s2)
-            keyButton("device.key.back", .back)
+            // An iPhone has no back and no recent-apps key.
+            if screen.kind == .androidEmulator { keyButton("device.key.back", .back) }
             keyButton("device.key.home", .home)
-            keyButton("device.key.recents", .recents)
+            if screen.kind == .androidEmulator { keyButton("device.key.recents", .recents) }
         }
         .padding(.horizontal, 20)
         .frame(height: KovanMetrics.paneHeaderHeight)
@@ -76,7 +84,17 @@ struct DevicePaneView: View {
                     }
                 }
         case .ended:
-            message("device.ended.title", "device.ended.hint", action: "device.retry")
+            message("device.ended.title", endedHintKey, action: "device.retry")
+        }
+    }
+
+    /// Why a simulator's pane has no picture, when the pane was told; else the general hint.
+    private var endedHintKey: String {
+        switch screen.notice {
+        case .xcodeMissing: "device.ended.xcodeMissing"
+        case .incompatible: "device.ended.incompatible"
+        case .helperUnavailable: "device.ended.helperUnavailable"
+        case .unverifiedXcode, nil: screen.kind == .iosSimulator ? "device.ended.simulatorHint" : "device.ended.hint"
         }
     }
 
@@ -97,6 +115,15 @@ struct DevicePaneView: View {
                     Text(kv: action)
                 }
                 .buttonStyle(KovanButtonStyle(kind: .secondary, size: .sm))
+                if screen.kind == .iosSimulator {
+                    // The simulator is there even when its pane is not: its own app can still show it.
+                    Button {
+                        model.openSimulatorApp(for: screen.id)
+                    } label: {
+                        Text(kv: "device.openSimulatorApp")
+                    }
+                    .buttonStyle(KovanButtonStyle(kind: .secondary, size: .sm))
+                }
             }
         }
         .padding(24)

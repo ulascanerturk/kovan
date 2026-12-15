@@ -27,12 +27,15 @@ public struct WindowPreferences: Equatable, Sendable {
     public var showsPullRequests: Bool
     /// The account the sidebar is filtered by (design §15.2).
     public var accountFilterID: AccountID?
+    /// Whether an iOS simulator started from Kovan shows in a device pane (ADR-0034); experimental, off
+    /// unless turned on.
+    public var showsSimulatorPane: Bool
 
     /// Creates the preferences.
     public init(
         inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true,
         assistantAccountID: AccountID? = nil, assistantModelID: String? = nil, assistantIncludesContext: Bool = true,
-        showsPullRequests: Bool = false, accountFilterID: AccountID? = nil
+        showsPullRequests: Bool = false, accountFilterID: AccountID? = nil, showsSimulatorPane: Bool = false
     ) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
@@ -42,6 +45,7 @@ public struct WindowPreferences: Equatable, Sendable {
         self.assistantIncludesContext = assistantIncludesContext
         self.showsPullRequests = showsPullRequests
         self.accountFilterID = accountFilterID
+        self.showsSimulatorPane = showsSimulatorPane
     }
 }
 
@@ -82,7 +86,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantModelID: stored.assistantModel,
             assistantIncludesContext: stored.assistantContext ?? true,
             showsPullRequests: stored.pullRequests ?? false,
-            accountFilterID: stored.accountFilter.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)))
+            accountFilterID: stored.accountFilter.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)),
+            showsSimulatorPane: stored.simulatorPane ?? false)
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
@@ -93,7 +98,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantAccount: preferences.assistantAccountID?.raw.uuidString,
             assistantModel: preferences.assistantModelID,
             assistantContext: preferences.assistantIncludesContext, pullRequests: preferences.showsPullRequests,
-            accountFilter: preferences.accountFilterID?.raw.uuidString)
+            accountFilter: preferences.accountFilterID?.raw.uuidString,
+            simulatorPane: preferences.showsSimulatorPane)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -115,6 +121,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var pullRequests: Bool?
         /// Absent in files of versions before the filter was kept: no filter.
         var accountFilter: String?
+        /// Absent in files of versions before the simulator pane: simulators open in their own window.
+        var simulatorPane: Bool?
     }
 }
 

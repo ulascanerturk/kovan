@@ -64,6 +64,10 @@ public enum PaletteCommand: Hashable, Sendable {
     case startDevice(LaunchableDevice.ID)
     /// Show the device tab of a session that runs an emulator again (design §15.15).
     case showDevice(SessionID)
+    /// Shut a running simulator down (design §15.16).
+    case shutDownDevice(LaunchableDevice.ID)
+    /// Show simulators started from Kovan in a device pane, or in their own window (ADR-0034).
+    case toggleSimulatorPane
     /// Open the window that shows a diagnostic bundle (design §23.1).
     case createDiagnostics
     /// Open the window that lists every account's limits (design §14.4).

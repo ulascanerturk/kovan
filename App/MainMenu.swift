@@ -128,6 +128,7 @@ enum MainMenu {
             item("menu.view.changes", #selector(AppCommands.toggleChanges(_:)), "g", modifiers: [.command, .option]),
             item("menu.view.browser", #selector(AppCommands.toggleBrowser(_:)), "b", modifiers: [.command, .option]),
             item("menu.view.pullRequests", #selector(AppCommands.togglePullRequests(_:))),
+            item("menu.view.simulatorPane", #selector(AppCommands.toggleSimulatorPane(_:))),
             .separator(),
             // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
             item("menu.view.hideSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
@@ -208,6 +209,7 @@ extension MainMenu {
     func toggleChanges(_ sender: Any?)
     func toggleBrowser(_ sender: Any?)
     func togglePullRequests(_ sender: Any?)
+    func toggleSimulatorPane(_ sender: Any?)
     func previousPane(_ sender: Any?)
     func nextPane(_ sender: Any?)
     func selectTab(_ sender: Any?)

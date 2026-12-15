@@ -232,14 +232,28 @@ public final class PaletteModel {
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
-            .removeWorktree, .startDevice, .showDevice, .createDiagnostics, .openAccountLimits:
+            .removeWorktree, .createDiagnostics, .openAccountLimits:
             performPaneCommand(command)
+        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane:
+            performDeviceCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
     }
 
-    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12), the
-    /// worktree commands (design §15.13) and starting a device (design §15.14).
+    /// Starting, showing and shutting down a device (design §15.14 – §15.16).
+    private func performDeviceCommand(_ command: PaletteCommand) {
+        let app = app
+        switch command {
+        case .startDevice(let id): Task { await app.startDevice(id) }
+        case .showDevice(let session): app.showDevice(of: session)
+        case .shutDownDevice(let id): Task { await app.shutDownDevice(id) }
+        case .toggleSimulatorPane: app.toggleSimulatorPane()
+        default: break
+        }
+    }
+
+    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12) and the
+    /// worktree commands (design §15.13).
     private func performPaneCommand(_ command: PaletteCommand) {
         switch command {
         case .split(let axis): app.splitPane(axis)
@@ -249,10 +263,6 @@ public final class PaletteModel {
         case .toggleChanges: app.toggleChanges()
         case .toggleBrowser: app.toggleBrowser()
         case .newAgentInWorktree: app.openLauncherInWorktree()
-        case .startDevice(let id):
-            let app = app
-            Task { await app.startDevice(id) }
-        case .showDevice(let session): app.showDevice(of: session)
         case .createDiagnostics: app.openDiagnostics()
         case .openAccountLimits: app.onOpenAccountLimits?()
         case .removeWorktree:

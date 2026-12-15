@@ -6,7 +6,9 @@ let package = Package(
     name: "KovanTerminal",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "KovanTerminal", targets: ["KovanTerminal"])
+        .library(name: "KovanTerminal", targets: ["KovanTerminal"]),
+        // What Kovan and its simulator helper process share (ADR-0034); the helper links only this.
+        .library(name: "KovanSimulatorWire", targets: ["KovanSimulatorWire"]),
     ],
     dependencies: [
         .package(path: "../KovanCore"),
@@ -14,9 +16,12 @@ let package = Package(
         .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.99.6"),
     ],
     targets: [
+        // Foundation and IOSurface only: no KovanCore, no engine.
+        .target(name: "KovanSimulatorWire"),
         .target(
             name: "KovanTerminal",
             dependencies: [
+                "KovanSimulatorWire",
                 .product(name: "KovanCore", package: "KovanCore"),
                 .product(name: "SwiftTerm", package: "SwiftTerm"),
             ],

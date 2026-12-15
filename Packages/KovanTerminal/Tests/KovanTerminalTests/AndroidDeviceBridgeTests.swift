@@ -274,7 +274,7 @@ struct AndroidDeviceBridgeEndToEndTests {
                 if firstPicture == nil { firstPicture = Date().timeIntervalSince(started) }
             case .size(let width, let height):
                 #expect(width > 0 && height > 0)
-            case .interrupted, .ended:
+            case .interrupted, .ended, .surface, .surfaceChanged, .notice:
                 break
             }
             if Date().timeIntervalSince(started) > 6 { break }
@@ -358,7 +358,7 @@ struct AndroidDeviceBridgeEndToEndTests {
                         if !taken { $0.refused += 1 }
                     }
                 case .interrupted: results.withLock { $0.restarts += 1 }
-                case .ended: break
+                case .ended, .surface, .surfaceChanged, .notice: break
                 }
             }
         }

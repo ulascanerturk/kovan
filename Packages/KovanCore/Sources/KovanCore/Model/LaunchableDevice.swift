@@ -43,15 +43,34 @@ public struct LaunchableDevice: Sendable, Equatable, Identifiable {
     /// succeeded. A simulator gets its own window, and one that runs already is only brought to the front:
     /// booting it again is an error. An emulator starts without a window: its screen is shown in a device
     /// pane (ADR-0033).
-    public var commands: [[String]] {
+    public var commands: [[String]] { commands(embedded: false) }
+
+    /// The commands that start the device.
+    /// - Parameter embedded: a simulator starts without a window, for a device pane (ADR-0034): it is
+    ///   booted and `bootstatus` shows in the shell how far it is; one that runs already is only asked
+    ///   for its status. An emulator never has a window.
+    public func commands(embedded: Bool) -> [[String]] {
         switch kind {
         case .iosSimulator:
+            if embedded {
+                let status = ["xcrun", "simctl", "bootstatus", identifier]
+                return isBooted ? [status] : [["xcrun", "simctl", "boot", identifier], status]
+            }
             let open = ["open", "-a", "Simulator"]
             return isBooted ? [open] : [["xcrun", "simctl", "boot", identifier], open]
         case .androidEmulator:
             return [[launcher ?? "emulator", "-avd", identifier, "-no-window"]]
         }
     }
+
+    /// The command that shuts a running simulator down; nil for anything else — an emulator ends with
+    /// the shell that runs it.
+    public var shutdownCommand: [String]? {
+        kind == .iosSimulator && isBooted ? ["xcrun", "simctl", "shutdown", identifier] : nil
+    }
+
+    /// The command that shows the Simulator app, for a simulator whose pane cannot show it.
+    public static let openSimulatorApp = ["open", "-a", "Simulator"]
 }
 
 /// Lists the simulators and emulators of this Mac (ADR-0032). Read-only.

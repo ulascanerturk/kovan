@@ -73,6 +73,9 @@ public final class AppModel {
     /// Whether the sidebar shows the open pull requests of the branches, asked with the user's `gh`
     /// (ADR-0024). Off unless the user turns it on; kept in `window.json`.
     public internal(set) var showsPullRequests = false { didSet { layout.scheduleSave() } }
+    /// Whether an iOS simulator started from Kovan boots without a window and shows in a device pane
+    /// (ADR-0034). Experimental and off unless the user turns it on; kept in `window.json`.
+    public internal(set) var showsSimulatorPane = false { didSet { layout.scheduleSave() } }
     /// Finds a branch's open pull request; set by the app. Nil shows none.
     @ObservationIgnored public var pullRequests: (any PullRequestLookup)?
     /// The TCP ports the processes under a shell listen on; set by the app. Nil shows none.
@@ -248,6 +251,7 @@ public final class AppModel {
         assistantModelID = preferences?.assistantModelID
         assistantIncludesContext = preferences?.assistantIncludesContext ?? true
         showsPullRequests = preferences?.showsPullRequests ?? false
+        showsSimulatorPane = preferences?.showsSimulatorPane ?? false
         layout.onRestored?()
     }
 
@@ -259,7 +263,7 @@ public final class AppModel {
                 inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible,
                 assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
                 assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests,
-                accountFilterID: workspace.accountFilter))
+                accountFilterID: workspace.accountFilter, showsSimulatorPane: showsSimulatorPane))
     }
 
     // MARK: Reading

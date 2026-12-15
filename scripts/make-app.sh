@@ -35,10 +35,13 @@ echo "==> Building kovan-hook (release)"
 swift build -c release --package-path "$ROOT/Tools/kovan-hook"
 echo "==> Building the kovan CLI (release)"
 swift build -c release --package-path "$ROOT/Tools/kovan-cli" --product kovan
+echo "==> Building the simulator helper (release)"
+swift build -c release --package-path "$ROOT/Tools/kovan-simbridge" --product kovan-simbridge
 
 PRODUCTS="$(swift build -c "$CONFIGURATION" --package-path "$ROOT" --show-bin-path)"
 HOOK="$(swift build -c release --package-path "$ROOT/Tools/kovan-hook" --show-bin-path)/kovan-hook"
 CLI="$(swift build -c release --package-path "$ROOT/Tools/kovan-cli" --show-bin-path)/kovan"
+SIMBRIDGE="$(swift build -c release --package-path "$ROOT/Tools/kovan-simbridge" --show-bin-path)/kovan-simbridge"
 
 echo "==> Assembling $APP"
 STAGING="$(mktemp -d "${TMPDIR:-/tmp}/kovan-app.XXXXXX")"
@@ -58,6 +61,11 @@ ditto "$PRODUCTS/Sparkle.framework" "$BUNDLE/Contents/Frameworks/Sparkle.framewo
 cp "$HOOK" "$BUNDLE/Contents/Helpers/kovan-hook"
 # The `kovan` CLI on its own in bin/: sessions get this directory at the end of their PATH (ADR-0025).
 cp "$CLI" "$BUNDLE/Contents/Helpers/bin/kovan"
+# The simulator helper (ADR-0034): an XPC service, which launchd only finds under XPCServices.
+XPC="$BUNDLE/Contents/XPCServices/KovanSimulatorBridge.xpc"
+mkdir -p "$XPC/Contents/MacOS"
+cp "$SIMBRIDGE" "$XPC/Contents/MacOS/KovanSimulatorBridge"
+cp "$ROOT/Tools/kovan-simbridge/Info.plist" "$XPC/Contents/Info.plist"
 # SwiftPM looks for each package's resource bundle in the app's Resources directory.
 for resources in "$PRODUCTS"/*.bundle; do
   [ -e "$resources" ] && cp -R "$resources" "$BUNDLE/Contents/Resources/"
@@ -142,6 +150,7 @@ echo "==> Signing (ad hoc)"
 codesign --force --sign - --options runtime "$BUNDLE/Contents/Frameworks/Sparkle.framework"
 codesign --force --sign - --options runtime "$BUNDLE/Contents/Helpers/kovan-hook"
 codesign --force --sign - --options runtime "$BUNDLE/Contents/Helpers/bin/kovan"
+codesign --force --sign - --options runtime "$BUNDLE/Contents/XPCServices/KovanSimulatorBridge.xpc"
 # Ad hoc: the embedded ad hoc Sparkle needs library validation relaxed (scripts/adhoc.entitlements).
 codesign --force --sign - --options runtime --entitlements "$ROOT/scripts/adhoc.entitlements" "$BUNDLE"
 

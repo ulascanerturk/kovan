@@ -64,6 +64,11 @@ step "kovan CLI tests and build (release)"
 run_tests "kovan-cli" --package-path Tools/kovan-cli
 swift build -c release --package-path Tools/kovan-cli --product kovan >/dev/null 2>&1 || fail "kovan CLI build"
 
+step "Simulator helper tests and build (release)"
+run_tests "kovan-simbridge" --package-path Tools/kovan-simbridge
+swift build -c release --package-path Tools/kovan-simbridge --product kovan-simbridge >/dev/null 2>&1 ||
+  fail "simulator helper build"
+
 step "Isolation rules"
 if grep -rnE "^import (AppKit|SwiftUI|Cocoa|UIKit|Metal|MetalKit)" Packages/KovanCore/Sources; then
   fail "KovanCore imports a UI framework"
@@ -96,6 +101,16 @@ if grep -rlnE "^import WebKit" App Packages Tools --include='*.swift' --exclude-
   fail "WebKit imported outside the editor and browser hosts (ADR-0021, ADR-0028)"
 fi
 
+# ADR-0034: the iOS simulator's undocumented frameworks are named, opened and called in the helper
+# process only; Kovan's own process and packages never mention them.
+# (`simctl` prints runtime identifiers that begin with "com.apple.CoreSimulator"; those are not the framework.)
+if grep -rlnE "SimulatorKit|CoreSimulator\.framework|IndigoHID|SimServiceContext|SimDevice(Screen|LegacyHID)" \
+  App Packages Tools \
+  --include='*.swift' --exclude-dir=.build |
+  grep -v "^Tools/kovan-simbridge/"; then
+  fail "simulator frameworks named outside Tools/kovan-simbridge (ADR-0034)"
+fi
+
 step "Xcode project embeds kovan-hook"
 # The Xcode build is what the lead runs: without the helper in Contents/Helpers no hook reaches the app.
 grep -q 'dstPath = Contents/Helpers;' Kovan.xcodeproj/project.pbxproj \
@@ -105,6 +120,10 @@ grep -q 'dstPath = Contents/Helpers;' Kovan.xcodeproj/project.pbxproj \
 grep -q 'dstPath = Contents/Helpers/bin;' Kovan.xcodeproj/project.pbxproj \
   && grep -q 'kovan in Embed CLI' Kovan.xcodeproj/project.pbxproj \
   || fail "Kovan.xcodeproj does not embed the kovan CLI in Contents/Helpers/bin"
+# Without the helper under XPCServices the simulator pane has nothing to talk to (ADR-0034).
+grep -q 'dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";' Kovan.xcodeproj/project.pbxproj \
+  && grep -q 'KovanSimulatorBridge.xpc in Embed XPC Services' Kovan.xcodeproj/project.pbxproj \
+  || fail "Kovan.xcodeproj does not embed the simulator helper in Contents/XPCServices"
 
 step "Shell scripts"
 for script in scripts/*.sh; do

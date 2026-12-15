@@ -1,10 +1,13 @@
 import AVFoundation
 import AppKit
 import CoreMedia
+import CoreVideo
+import IOSurface
 import KovanCore
 
-/// The real ``DeviceDisplaying`` (ADR-0033): the device's H.264 pictures on a video layer, decoded by
-/// the system, and the user's clicks, drags, scrolling and typing turned into the device's input.
+/// The real ``DeviceDisplaying``: an Android device's H.264 pictures on a video layer, decoded by the
+/// system (ADR-0033), or an iOS simulator's screen surface as the content of a layer (ADR-0034), and the
+/// user's clicks, drags, scrolling and typing turned into the device's input.
 @MainActor
 final class DeviceSurface: DeviceDisplaying {
     /// The least time between two reports of a decoder that is stuck.
@@ -13,6 +16,8 @@ final class DeviceSurface: DeviceDisplaying {
     private let surface = DeviceSurfaceView()
     private var format: CMVideoFormatDescription?
     private var lastStall = Date.distantPast
+    /// The screen surface of a simulator, while one is shown.
+    private var shared: DeviceSurfaceReference?
 
     var onStall: (@MainActor () -> Void)?
 
@@ -21,6 +26,12 @@ final class DeviceSurface: DeviceDisplaying {
     var onInput: (@MainActor (DeviceInput) -> Void)? {
         get { surface.onInput }
         set { surface.onInput = newValue }
+    }
+
+    init() {
+        // A simulator sends a frame notice only when its screen changes: a view that comes back into a
+        // window is handed the surface again, so a still screen is not left blank.
+        surface.onAppear = { [weak self] in self?.showShared() }
     }
 
     func show(_ event: DeviceScreenEvent) {
@@ -46,10 +57,27 @@ final class DeviceSurface: DeviceDisplaying {
                 renderer.flush()
             }
             renderer.enqueue(sample)
-        case .interrupted, .ended:
+        case .surface(let reference):
+            // The simulator draws into the surface itself: nothing is decoded and nothing is copied.
+            shared = reference
+            surface.videoSize = (reference.width, reference.height)
+            surface.deviceSize = nil
+            showShared()
+        case .surfaceChanged:
+            showShared()
+        case .interrupted, .ended, .notice:
             // The last picture stays; a new recording brings its own parameters.
             break
         }
+    }
+
+    /// Hands the simulator's surface to the video layer as it is now. The layer shows the surface
+    /// itself; a new sample each time is what tells it that the content changed.
+    private func showShared() {
+        guard let shared, let sample = Self.sample(of: shared) else { return }
+        let renderer = surface.videoLayer.sampleBufferRenderer
+        if renderer.status == .failed || renderer.requiresFlushToResumeDecoding { renderer.flush() }
+        renderer.enqueue(sample)
     }
 
     private func reportStall() {
@@ -65,6 +93,7 @@ final class DeviceSurface: DeviceDisplaying {
 
     func close() {
         surface.onInput = nil
+        shared = nil
         surface.videoLayer.sampleBufferRenderer.flush(removingDisplayedImage: true)
         surface.removeFromSuperview()
     }
@@ -87,6 +116,43 @@ final class DeviceSurface: DeviceDisplaying {
             }
         }
         return description
+    }
+
+    /// A simulator's screen surface as the video layer takes it: the surface wrapped, not copied, and
+    /// marked to be shown at once. Nil when the reference is not a surface.
+    static func sample(of reference: DeviceSurfaceReference) -> CMSampleBuffer? {
+        guard let object = reference.object as? IOSurface else { return nil }
+        var wrapped: Unmanaged<CVPixelBuffer>?
+        CVPixelBufferCreateWithIOSurface(nil, unsafeBitCast(object, to: IOSurfaceRef.self), nil, &wrapped)
+        guard let pixels = wrapped?.takeRetainedValue() else { return nil }
+        var description: CMVideoFormatDescription?
+        CMVideoFormatDescriptionCreateForImageBuffer(
+            allocator: nil, imageBuffer: pixels, formatDescriptionOut: &description)
+        guard let description else { return nil }
+        var timing = CMSampleTimingInfo(
+            duration: .invalid, presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()),
+            decodeTimeStamp: .invalid)
+        var sample: CMSampleBuffer?
+        CMSampleBufferCreateReadyWithImageBuffer(
+            allocator: nil, imageBuffer: pixels, formatDescription: description, sampleTiming: &timing,
+            sampleBufferOut: &sample)
+        guard let sample else { return nil }
+        markImmediate(sample, isKeyframe: true)
+        return sample
+    }
+
+    /// Marks a sample to be shown as soon as it is there: the pictures carry no timestamps to wait for.
+    private static func markImmediate(_ sample: CMSampleBuffer, isKeyframe: Bool) {
+        guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: true),
+            CFArrayGetCount(attachments) > 0
+        else { return }
+        let dictionary = unsafeBitCast(CFArrayGetValueAtIndex(attachments, 0), to: CFMutableDictionary.self)
+        func set(_ key: CFString, _ value: CFBoolean) {
+            CFDictionarySetValue(
+                dictionary, Unmanaged.passUnretained(key).toOpaque(), Unmanaged.passUnretained(value).toOpaque())
+        }
+        set(kCMSampleAttachmentKey_DisplayImmediately, kCFBooleanTrue)
+        set(kCMSampleAttachmentKey_NotSync, isKeyframe ? kCFBooleanFalse : kCFBooleanTrue)
     }
 
     /// One picture as the video layer takes it: the unit behind its length, marked to be shown at once.
@@ -112,18 +178,8 @@ final class DeviceSurface: DeviceDisplaying {
             sampleTimingEntryCount: 0, sampleTimingArray: nil, sampleSizeEntryCount: 1, sampleSizeArray: &sizes,
             sampleBufferOut: &sample)
         guard let sample else { return nil }
-        if let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: true),
-            CFArrayGetCount(attachments) > 0
-        {
-            let dictionary = unsafeBitCast(CFArrayGetValueAtIndex(attachments, 0), to: CFMutableDictionary.self)
-            func set(_ key: CFString, _ value: CFBoolean) {
-                CFDictionarySetValue(
-                    dictionary, Unmanaged.passUnretained(key).toOpaque(), Unmanaged.passUnretained(value).toOpaque())
-            }
-            // No timestamps: every picture is shown as soon as it is decoded.
-            set(kCMSampleAttachmentKey_DisplayImmediately, kCFBooleanTrue)
-            set(kCMSampleAttachmentKey_NotSync, isKeyframe ? kCFBooleanFalse : kCFBooleanTrue)
-        }
+        // No timestamps: every picture is shown as soon as it is decoded.
+        markImmediate(sample, isKeyframe: isKeyframe)
         return sample
     }
 }
@@ -144,6 +200,8 @@ final class DeviceSurfaceView: NSView {
     /// these, and the picture may be a scaled-down recording of them.
     var deviceSize: (width: Int, height: Int)?
     var onInput: (@MainActor (DeviceInput) -> Void)?
+    /// Called when the view joined a window.
+    var onAppear: (@MainActor () -> Void)?
     /// The least time between two moves of a touch that are sent: the device takes about forty a second.
     var moveInterval: TimeInterval = 0.025
 
@@ -169,6 +227,11 @@ final class DeviceSurfaceView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not used")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { onAppear?() }
     }
 
     // Points are measured from the top left, like the device's pixels.

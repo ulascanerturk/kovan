@@ -48,7 +48,8 @@ struct CommandItemSource: PaletteItemSource {
     var section: PaletteSection { .commands }
 
     /// One command per simulator and emulator of the last listing (design §15.14), after one per running
-    /// emulator whose device tab is closed (design §15.15).
+    /// device whose device tab is closed (design §15.15), and one to shut down each running simulator
+    /// (design §15.16).
     private func deviceItems() -> [PaletteItem] {
         let hidden = app.hiddenDevices.map { entry in
             var item = PaletteItem(
@@ -66,6 +67,14 @@ struct CommandItemSource: PaletteItemSource {
                     id: "command:device.\(device.id)", section: .commands, title: Strings.format(key, device.name),
                     subtitle: device.detail, action: .command(.startDevice(device.id)))
                 item.icon = .play
+                return item
+            }
+            + app.devices.devices.filter { $0.shutdownCommand != nil }.map { device in
+                var item = PaletteItem(
+                    id: "command:shutDownDevice.\(device.id)", section: .commands,
+                    title: Strings.format("palette.command.shutDownSimulator", device.name), subtitle: device.detail,
+                    action: .command(.shutDownDevice(device.id)))
+                item.icon = .close
                 return item
             }
     }
@@ -121,6 +130,10 @@ struct CommandItemSource: PaletteItemSource {
         commands.append(CommandSpec(.toggleSidebar, "palette.command.toggleSidebar", .sidebar, "⌘0"))
         let prKey = app.showsPullRequests ? "palette.command.hidePullRequests" : "palette.command.showPullRequests"
         commands.append(CommandSpec(.togglePullRequests, prKey, .gitBranch, ""))
+        if app.devices.canEmbedSimulators {
+            let key = app.showsSimulatorPane ? "palette.command.simulatorPaneOff" : "palette.command.simulatorPaneOn"
+            commands.append(CommandSpec(.toggleSimulatorPane, key, .play, ""))
+        }
         commands.append(CommandSpec(.toggleInspector, "palette.command.toggleInspector", .inspector, "⌥⌘I"))
         commands.append(CommandSpec(.createDiagnostics, "palette.command.diagnostics", .settings, ""))
         commands.append(CommandSpec(.openAccountLimits, "palette.command.accountLimits", .clock, ""))

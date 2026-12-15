@@ -88,7 +88,8 @@ struct DiagnosticsTests {
         #expect(report.accounts.map(\.offersKovanTools) == [true, false])
         #expect(report.accounts[0].deviceTools == ["mobile"] && report.accounts[1].deviceTools.isEmpty)
         #expect(report.versions == [.init("Kovan", "9.9.9 (1)")])
-        #expect(report.settings.last == .init("pull requests in the sidebar", "off"))
+        #expect(report.settings.contains(.init("pull requests in the sidebar", "off")))
+        #expect(report.settings.last == .init("simulator pane (experimental)", "off"))
         #expect(report.events.count == 4 && report.log.count == 1)
     }
 

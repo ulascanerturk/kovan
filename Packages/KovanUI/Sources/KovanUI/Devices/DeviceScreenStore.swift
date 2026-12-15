@@ -21,8 +21,19 @@ protocol DeviceDisplaying: AnyObject {
     func close()
 }
 
-/// The device tab of one session (design §15.15): the emulator that session runs, and how its screen
-/// stands.
+/// A device Kovan started from a session: an Android emulator the session's shell runs (ADR-0033), or
+/// an iOS simulator the shell booted without a window (ADR-0034).
+struct RunningDevice: Equatable {
+    /// What the device is.
+    var kind: LaunchableDevice.Kind
+    /// The Android virtual device's name, or the simulator's UDID.
+    var identifier: String
+    /// The name to show.
+    var name: String
+}
+
+/// The device tab of one session (design §15.15, §15.16): the device that session started, and how its
+/// screen stands.
 @MainActor
 @Observable
 final class DeviceScreen: Identifiable {
@@ -38,10 +49,16 @@ final class DeviceScreen: Identifiable {
 
     /// The session that runs the emulator; also the tab's identity.
     nonisolated let id: SessionID
-    /// The virtual device's name.
+    /// The device's name.
     let name: String
+    /// What the device is.
+    let kind: LaunchableDevice.Kind
+    /// What the device is found by: the virtual device's name, or the simulator's UDID.
+    let identifier: String
     /// How the screen stands.
     var phase = Phase.waiting
+    /// What the pane says beside the picture, or why there is none (a simulator's, design §15.16).
+    var notice: DeviceScreenNotice?
     /// The emulator's serial number, once it is online.
     var serial: String?
     /// The surface that shows the screen; made when it is first drawn or the first picture arrives.
@@ -51,9 +68,11 @@ final class DeviceScreen: Identifiable {
     /// Where the user's inputs go, in order.
     @ObservationIgnored var inputs: AsyncStream<DeviceInput>.Continuation?
 
-    init(id: SessionID, name: String) {
+    init(id: SessionID, device: RunningDevice) {
         self.id = id
-        self.name = name
+        name = device.name
+        kind = device.kind
+        identifier = device.identifier
     }
 }
 
@@ -67,11 +86,13 @@ public final class DeviceScreenStore {
     private(set) var screens: [SessionID: DeviceScreen] = [:]
     /// The device tab in front of the content area, if one is.
     private(set) var activeID: SessionID?
-    /// The sessions that run an emulator Kovan started, with its virtual device's name: a device tab
-    /// that was closed can be shown again while its emulator runs.
-    private(set) var emulators: [SessionID: String] = [:]
+    /// The sessions that started a device from Kovan, with that device: a device tab that was closed can
+    /// be shown again while its device runs.
+    private(set) var devices: [SessionID: RunningDevice] = [:]
     /// Finds emulators and reads their screens; set by the app. Nil leaves every tab waiting, then ended.
     @ObservationIgnored public var service: (any DeviceScreenStreaming)?
+    /// Finds booted simulators and reads their screens (ADR-0034); set by the app. Nil ends their tabs.
+    @ObservationIgnored public var simulatorService: (any DeviceScreenStreaming)?
     /// Makes the surface of a tab; tests put a fake here.
     @ObservationIgnored var makeDisplay: @MainActor () -> any DeviceDisplaying = { DeviceSurface() }
     /// Called when a device tab came to the front.
@@ -97,7 +118,22 @@ public final class DeviceScreenStore {
 
     /// Remembers that a session runs the emulator of a virtual device.
     func register(_ session: SessionID, virtualDevice name: String) {
-        emulators[session] = name
+        register(session, device: RunningDevice(kind: .androidEmulator, identifier: name, name: name))
+    }
+
+    /// Remembers that a session started a device.
+    func register(_ session: SessionID, device: RunningDevice) {
+        devices[session] = device
+    }
+
+    /// Forgets the device a session started: it was shut down, so there is no tab to show again.
+    func forget(_ session: SessionID) {
+        devices[session] = nil
+    }
+
+    /// The session that started a simulator from Kovan, if one did and is still there.
+    func session(ofSimulator identifier: String) -> SessionID? {
+        devices.first { $0.value.kind == .iosSimulator && $0.value.identifier == identifier }?.key
     }
 
     /// Opens the device tab of a session that runs an emulator, without bringing it to the front, and
@@ -105,8 +141,8 @@ public final class DeviceScreenStore {
     @discardableResult
     func open(for session: SessionID) -> DeviceScreen? {
         if let screen = screens[session] { return screen }
-        guard let name = emulators[session] else { return nil }
-        let screen = DeviceScreen(id: session, name: name)
+        guard let device = devices[session] else { return nil }
+        let screen = DeviceScreen(id: session, device: device)
         screens[session] = screen
         connect(screen)
         return screen
@@ -142,7 +178,7 @@ public final class DeviceScreenStore {
     /// Closes the tabs and forgets the emulators of sessions that are gone.
     func closeOrphans(isAlive: (SessionID) -> Bool) {
         for session in screens.keys where !isAlive(session) { close(session) }
-        for session in emulators.keys where !isAlive(session) { emulators[session] = nil }
+        for session in devices.keys where !isAlive(session) { devices[session] = nil }
     }
 
     // MARK: Screen
@@ -185,6 +221,16 @@ public final class DeviceScreenStore {
 
     // MARK: Connection
 
+    /// What an event of the device's screen means for its tab: the first picture makes it live.
+    private func note(_ event: DeviceScreenEvent, on screen: DeviceScreen) {
+        switch event {
+        case .frame, .surface: if screen.phase != .live { screen.phase = .live }
+        case .ended: screen.phase = .ended
+        case .notice(let notice): screen.notice = notice
+        case .size, .parameters, .interrupted, .surfaceChanged: break
+        }
+    }
+
     private func disconnect(_ screen: DeviceScreen) {
         screen.connection?.cancel()
         screen.connection = nil
@@ -198,13 +244,16 @@ public final class DeviceScreenStore {
     private func connect(_ screen: DeviceScreen, keepingPicture: Bool = false) {
         if !keepingPicture { screen.phase = .waiting }
         screen.serial = nil
+        screen.notice = nil
         let (inputs, continuation) = AsyncStream<DeviceInput>.makeStream()
         screen.inputs = continuation
-        let name = screen.name
+        let name = screen.identifier
+        let isSimulator = screen.kind == .iosSimulator
         let attempts = serialAttempts
         let interval = serialInterval
         screen.connection = Task { [weak self, weak screen] in
-            guard let service = self?.service else {
+            guard let service = isSimulator ? self?.simulatorService : self?.service else {
+                if isSimulator { screen?.notice = .helperUnavailable }
                 screen?.phase = .ended
                 return
             }
@@ -227,11 +276,7 @@ public final class DeviceScreenStore {
             defer { sender.cancel() }
             for await event in service.screen(of: serial) {
                 guard !Task.isCancelled, let self, let screen else { return }
-                switch event {
-                case .frame: if screen.phase != .live { screen.phase = .live }
-                case .ended: screen.phase = .ended
-                case .size, .parameters, .interrupted: break
-                }
+                self.note(event, on: screen)
                 self.display(for: screen).show(event)
             }
             if !Task.isCancelled, let screen, screen.phase != .ended { screen.phase = .ended }

@@ -270,6 +270,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.togglePullRequests()
     }
 
+    /// View → the experimental simulator pane (ADR-0034).
+    @objc func toggleSimulatorPane(_ sender: Any?) { model?.toggleSimulatorPane() }
+
     @objc func previousPane(_ sender: Any?) { model?.focusAdjacentPane(-1) }
 
     @objc func nextPane(_ sender: Any?) { model?.focusAdjacentPane(1) }
@@ -394,11 +397,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.workingTrees = launchMode.isDemo ? DemoChangesService() : GitWorkingTreeReader()
         composeWorktrees(of: model)
         // Simulators and emulators for the palette (ADR-0032): listed read-only, started in a shell tab.
-        if !launchMode.isDemo {
-            model.devices.lister = DeviceLister()
-            model.devices.screens.service = AndroidDeviceBridge()
-            model.refreshDevices()
-        }
+        if !launchMode.isDemo { DeviceComposition.compose(model) }
         // The sidebar's context (ADR-0024): ports from libproc, pull requests from the user's gh — asked only
         // while the user shows them. The demo shows fixed values instead.
         if !launchMode.isDemo {
@@ -572,6 +571,10 @@ extension AppDelegate: NSMenuItemValidation {
         if menuItem.action == #selector(togglePullRequests(_:)) {
             menuItem.state = model?.showsPullRequests == true ? .on : .off
             return model != nil
+        }
+        if menuItem.action == #selector(toggleSimulatorPane(_:)) {
+            menuItem.state = model?.showsSimulatorPane == true ? .on : .off
+            return model?.devices.canEmbedSimulators == true
         }
         if menuItem.action == #selector(toggleChanges(_:)) {
             menuItem.state = model?.isChangesOnScreen == true ? .on : .off
