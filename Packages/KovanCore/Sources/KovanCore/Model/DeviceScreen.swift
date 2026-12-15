@@ -2,6 +2,9 @@ import Foundation
 
 /// What the screen of a device sends to its pane (ADR-0033): the stream's parameters, then pictures.
 public enum DeviceScreenEvent: Sendable, Equatable {
+    /// The size of the device's screen in its own pixels — the ones input is given in. The pictures may be
+    /// smaller: a recording is scaled down so that the device's encoder keeps up.
+    case size(width: Int, height: Int)
     /// The H.264 parameter sets (SPS, PPS) of the pictures that follow; sent again when a stream restarts.
     case parameters(sps: Data, pps: Data)
     /// One coded picture: a slice NAL unit without its start code.
@@ -27,9 +30,25 @@ public enum DeviceKey: Int, Sendable, CaseIterable {
     case recents = 187
 }
 
+/// What a finger does on a device's screen; the raw value is the word Android's `input motionevent`
+/// takes.
+public enum DeviceTouch: String, Sendable, CaseIterable {
+    /// The finger comes down.
+    case down = "DOWN"
+    /// The finger moves while it is down.
+    case move = "MOVE"
+    /// The finger is lifted.
+    case up = "UP"
+    /// The touch is given up without being one.
+    case cancel = "CANCEL"
+}
+
 /// Something the user did in a device pane, as Android's `input` command takes it (ADR-0033).
 public enum DeviceInput: Sendable, Equatable {
-    /// A touch at a pixel of the device.
+    /// One step of a live touch at a pixel of the device: the device follows the pointer while it moves,
+    /// instead of replaying the gesture after it ended.
+    case touch(DeviceTouch, x: Int, y: Int)
+    /// A whole touch at a pixel of the device.
     case tap(x: Int, y: Int)
     /// A drag between two pixels of the device, lasting so many milliseconds.
     case swipe(fromX: Int, fromY: Int, toX: Int, toY: Int, milliseconds: Int)
@@ -45,6 +64,8 @@ public enum DeviceInput: Sendable, Equatable {
     /// the device takes). The text is quoted for that shell, so nothing typed can run as a command.
     public var shellCommand: String? {
         switch self {
+        case .touch(let touch, let x, let y):
+            return "input motionevent \(touch.rawValue) \(max(0, x)) \(max(0, y))"
         case .tap(let x, let y):
             return "input tap \(max(0, x)) \(max(0, y))"
         case .swipe(let fromX, let fromY, let toX, let toY, let milliseconds):
@@ -63,7 +84,9 @@ public enum DeviceInput: Sendable, Equatable {
 }
 
 /// Splits an H.264 byte stream (Annex B: units separated by `00 00 01` or `00 00 00 01`) into NAL units,
-/// as the bytes arrive (ADR-0033). A unit is handed out once the start of the next one was seen.
+/// as the bytes arrive (ADR-0033). A unit is handed out once the start of the next one was seen — or,
+/// because a screen recording sends a picture only when the screen changed, once the stream went quiet
+/// (``flushPending()``): the last picture of a change must not wait for the next change.
 public struct H264AnnexBParser: Sendable {
     /// What a NAL unit is, as far as a pane cares.
     public enum Kind: Sendable, Equatable {
@@ -104,6 +127,25 @@ public struct H264AnnexBParser: Sendable {
         scanned = max(index, unitStart ?? 0)
         compact()
         return units
+    }
+
+    /// Whether a unit is being read: bytes arrived after a start code, and no next start code yet.
+    public var hasPending: Bool {
+        unitStart.map { Self.unit(in: buffer, from: $0, to: buffer.count) != nil } ?? false
+    }
+
+    /// The stream went quiet: the unit being read is taken as complete and handed out. What arrives
+    /// next is read from the next start code on. Zero bytes at the end stay: they may begin that code.
+    public mutating func flushPending() -> Data? {
+        guard let start = unitStart, let unit = Self.unit(in: buffer, from: start, to: buffer.count) else {
+            return nil
+        }
+        var zeros = 0
+        while zeros < 3, buffer.count - zeros > start, buffer[buffer.count - 1 - zeros] == 0 { zeros += 1 }
+        buffer = [UInt8](repeating: 0, count: zeros)
+        unitStart = nil
+        scanned = 0
+        return unit
     }
 
     /// The stream ended: the unit that was being read, if it has any bytes.

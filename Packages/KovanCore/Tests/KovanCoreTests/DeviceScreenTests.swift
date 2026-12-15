@@ -48,6 +48,33 @@ struct DeviceScreenTests {
         #expect(other.finish().isEmpty)
     }
 
+    @Test("when the stream goes quiet the unit being read is handed out, and the next one is still found")
+    func flushesPending() {
+        var parser = H264AnnexBParser()
+        #expect(!parser.hasPending && parser.flushPending() == nil)
+        #expect(parser.append(Data([0, 0, 0, 1] + Self.sps + [0, 0, 0, 1] + Self.key)) == [Data(Self.sps)])
+        #expect(parser.hasPending)
+        #expect(parser.flushPending() == Data(Self.key), "the last picture does not wait for the next one")
+        #expect(!parser.hasPending && parser.flushPending() == nil)
+        // The next unit, with its start code arriving in pieces — one of them before the flush.
+        #expect(parser.append(Data([0, 0])).isEmpty)
+        #expect(!parser.hasPending && parser.flushPending() == nil)
+        #expect(parser.append(Data([0, 1] + Self.delta)).isEmpty)
+        #expect(parser.hasPending)
+        #expect(parser.flushPending() == Data(Self.delta))
+        // Bytes of a unit that was taken as complete too early are dropped, not glued to the next one.
+        #expect(parser.append(Data([0xAA, 0xBB, 0, 0, 1] + Self.pps + [0, 0, 1])) == [Data(Self.pps)])
+    }
+
+    @Test("a start code alone is not a unit yet")
+    func nothingPending() {
+        var parser = H264AnnexBParser()
+        #expect(parser.append(Data([0, 0, 0, 1])).isEmpty)
+        #expect(!parser.hasPending)
+        #expect(parser.append(Data([0, 0])).isEmpty)
+        #expect(!parser.hasPending, "zeros may be the start of the next code")
+    }
+
     @Test("a unit says what it is by the type in its first byte")
     func kinds() {
         #expect(H264AnnexBParser.kind(of: Data(Self.sps)) == .sequenceParameters)
@@ -63,6 +90,10 @@ struct DeviceScreenTests {
     @Test("touches, drags and keys become Android's input commands")
     func inputCommands() {
         #expect(DeviceInput.tap(x: 540, y: 1200).shellCommand == "input tap 540 1200")
+        #expect(DeviceInput.touch(.down, x: 540, y: 1200).shellCommand == "input motionevent DOWN 540 1200")
+        #expect(DeviceInput.touch(.move, x: 541, y: 1100).shellCommand == "input motionevent MOVE 541 1100")
+        #expect(DeviceInput.touch(.up, x: -1, y: 900).shellCommand == "input motionevent UP 0 900")
+        #expect(DeviceInput.touch(.cancel, x: 1, y: 2).shellCommand == "input motionevent CANCEL 1 2")
         #expect(DeviceInput.tap(x: -3, y: 4).shellCommand == "input tap 0 4")
         #expect(
             DeviceInput.swipe(fromX: 1, fromY: 2, toX: 3, toY: 4, milliseconds: 300).shellCommand

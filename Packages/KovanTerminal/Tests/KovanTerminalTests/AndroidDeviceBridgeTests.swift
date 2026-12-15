@@ -1,6 +1,7 @@
 import Foundation
 import KovanCore
 import Testing
+import os
 
 @testable import KovanTerminal
 
@@ -13,8 +14,9 @@ struct AndroidDeviceBridgeTests {
     private static let delta: [UInt8] = [0x41, 0x9A, 0x01, 0x02]
 
     /// A directory with a stand-in `adb`. A recording prints `stream.h264` and ends, `recordings` times;
-    /// after that it stays silent until it is stopped.
-    private func makeTools(recordings: Int, stream: [UInt8]) throws -> URL {
+    /// after that it stays silent until it is stopped. With `staysOpen` the first recording prints the
+    /// stream and then stays open, like a device whose screen stopped changing.
+    private func makeTools(recordings: Int, stream: [UInt8], staysOpen: Bool = false) throws -> URL {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("kovan-adb-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -28,11 +30,18 @@ struct AndroidDeviceBridgeTests {
                 printf 'R58M123\\tdevice\\nemulator-5558\\tdevice\\n\\n' ;;
               "-s emulator-5554 emu avd name") printf 'Tablet\\r\\nOK\\r\\n' ;;
               "-s emulator-5558 emu avd name") printf 'Pixel_8\\r\\nOK\\r\\n' ;;
+              "-s emulator-5558 shell wm size") printf 'Physical size: 1080x2400\\n' ;;
               *"exec-out screenrecord"*)
                 echo "$*" >> "$DIR/recordings.log"
                 count=$(wc -l < "$DIR/recordings.log")
+                if [ \(staysOpen ? 1 : 0) -eq 1 ]; then cat "$DIR/stream.h264"; exec sleep 30; fi
                 if [ "$count" -le \(recordings) ]; then cat "$DIR/stream.h264"; else exec sleep 30; fi ;;
-              *" shell "*) echo "$*" >> "$DIR/inputs.log" ;;
+              "-s emulator-5558 shell")
+                echo "opened" >> "$DIR/shells.log"
+                while IFS= read -r line; do
+                  [ "$line" = exit ] && break
+                  echo "$line" >> "$DIR/inputs.log"
+                done ;;
             esac
             """
         let adb = directory.appendingPathComponent("adb")
@@ -85,8 +94,10 @@ struct AndroidDeviceBridgeTests {
         var events: [DeviceScreenEvent] = []
         for await event in bridge(tools).screen(of: "emulator-5558") {
             events.append(event)
-            if events.count == 8 { break }
+            if events.count == 9 { break }
         }
+        #expect(events.first == .size(width: 1080, height: 2400), "input is in the device's own pixels")
+        events.removeFirst()
         let recording: [DeviceScreenEvent] = [
             .parameters(sps: Data(Self.sps), pps: Data(Self.pps)), .frame(Data(Self.key), isKeyframe: true),
             .frame(Data(Self.delta), isKeyframe: false), .interrupted,
@@ -96,7 +107,27 @@ struct AndroidDeviceBridgeTests {
         #expect(started.count >= 2)
         #expect(
             started.first
-                == "-s emulator-5558 exec-out screenrecord --output-format=h264 --bit-rate 8000000 --time-limit 180 -")
+                == "-s emulator-5558 exec-out screenrecord --output-format=h264 --size 720x1600 --bit-rate 8000000 "
+                + "--time-limit 180 -", "a large screen is recorded smaller")
+    }
+
+    @Test("the last picture of a change arrives although nothing follows it: a quiet stream is not waited on")
+    func quietStream() async throws {
+        let stream = [0, 0, 0, 1] + Self.sps + [0, 0, 0, 1] + Self.pps + [0, 0, 0, 1] + Self.key
+        let tools = try makeTools(recordings: 0, stream: stream, staysOpen: true)
+        defer { try? FileManager.default.removeItem(at: tools) }
+        var events: [DeviceScreenEvent] = []
+        let started = Date()
+        for await event in bridge(tools).screen(of: "emulator-5558") {
+            events.append(event)
+            if events.count == 3 { break }
+        }
+        #expect(
+            events == [
+                .size(width: 1080, height: 2400), .parameters(sps: Data(Self.sps), pps: Data(Self.pps)),
+                .frame(Data(Self.key), isKeyframe: true),
+            ])
+        #expect(Date().timeIntervalSince(started) < 5, "long before the recording would end by itself")
     }
 
     @Test("a device that never gives a picture is given up; without adb or with a bad serial nothing runs")
@@ -105,8 +136,11 @@ struct AndroidDeviceBridgeTests {
         defer { try? FileManager.default.removeItem(at: tools) }
         var events: [DeviceScreenEvent] = []
         for await event in bridge(tools).screen(of: "emulator-5558") { events.append(event) }
-        #expect(events == [.ended])
-        #expect(lines(of: "recordings.log", in: tools).count == AndroidDeviceBridge.maximumFailures)
+        #expect(events == [.size(width: 1080, height: 2400), .ended])
+        let tried = lines(of: "recordings.log", in: tools)
+        #expect(tried.count == AndroidDeviceBridge.maximumFailures)
+        #expect(tried.first?.contains("--size 720x1600") == true)
+        #expect(tried.dropFirst().allSatisfy { !$0.contains("--size") }, "then at the screen's own size")
 
         var none: [DeviceScreenEvent] = []
         for await event in AndroidDeviceBridge(adb: nil).screen(of: "emulator-5558") { none.append(event) }
@@ -119,23 +153,69 @@ struct AndroidDeviceBridgeTests {
 
     // MARK: Input
 
-    @Test("an input is one shell command of the device; one that has nothing to send is not run")
+    @Test("inputs are lines written to one shell of the device that stays open; nothing to send writes nothing")
     func input() async throws {
         let tools = try makeTools(recordings: 0, stream: [])
         defer { try? FileManager.default.removeItem(at: tools) }
         let bridge = bridge(tools)
-        await bridge.send(.tap(x: 540, y: 1200), to: "emulator-5558")
+        await bridge.send(.touch(.down, x: 540, y: 1200), to: "emulator-5558")
+        await bridge.send(.touch(.move, x: 540, y: 1100), to: "emulator-5558")
+        await bridge.send(.touch(.up, x: 540, y: 1000), to: "emulator-5558")
         await bridge.send(.text("iki kelime"), to: "emulator-5558")
         await bridge.send(.key(.back), to: "emulator-5558")
         await bridge.send(.text("ğ"), to: "emulator-5558")
         await bridge.send(.tap(x: 1, y: 1), to: "--help")
-        #expect(
-            lines(of: "inputs.log", in: tools) == [
-                "-s emulator-5558 shell input tap 540 1200", "-s emulator-5558 shell input text 'iki%skelime'",
-                "-s emulator-5558 shell input keyevent 4",
-            ])
+        let expected = [
+            "input motionevent DOWN 540 1200", "input motionevent MOVE 540 1100", "input motionevent UP 540 1000",
+            "input text 'iki%skelime'", "input keyevent 4",
+        ]
+        for _ in 0..<400 where lines(of: "inputs.log", in: tools).count < expected.count {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(lines(of: "inputs.log", in: tools) == expected, "in the order they were sent")
+        #expect(lines(of: "shells.log", in: tools) == ["opened"], "one shell for all of them")
         #expect(AndroidDeviceBridge.isSerial("emulator-5554") && AndroidDeviceBridge.isSerial("192.168.1.5:5555"))
         #expect(!AndroidDeviceBridge.isSerial("") && !AndroidDeviceBridge.isSerial("a b"))
+    }
+
+    @Test("the device's shell ends when its screen is no longer read")
+    func shellEnds() async throws {
+        let stream = [0, 0, 0, 1] + Self.sps + [0, 0, 0, 1] + Self.pps + [0, 0, 0, 1] + Self.key
+        let tools = try makeTools(recordings: 0, stream: stream, staysOpen: true)
+        defer { try? FileManager.default.removeItem(at: tools) }
+        let bridge = bridge(tools)
+        for await _ in bridge.screen(of: "emulator-5558") {
+            await bridge.send(.key(.home), to: "emulator-5558")
+            break
+        }
+        for _ in 0..<400 where lines(of: "inputs.log", in: tools).isEmpty {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(lines(of: "inputs.log", in: tools) == ["input keyevent 3"])
+        // A later input opens a new shell: the first one went with the screen.
+        await bridge.send(.key(.back), to: "emulator-5558")
+        for _ in 0..<400 where lines(of: "shells.log", in: tools).count < 2 {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(lines(of: "shells.log", in: tools).count == 2)
+    }
+
+    @Test("a large screen is recorded smaller, with its proportions and even sides; a small one as it is")
+    func recordingSize() {
+        #expect(AndroidDeviceBridge.recordingSize(forScreen: (1080, 2400)) == "720x1600")
+        #expect(AndroidDeviceBridge.recordingSize(forScreen: (2560, 1600)) == "1600x1000")
+        #expect(AndroidDeviceBridge.recordingSize(forScreen: (1080, 1920)) == "900x1600")
+        #expect(AndroidDeviceBridge.recordingSize(forScreen: (1440, 3120)) == "738x1600")
+        #expect(AndroidDeviceBridge.recordingSize(forScreen: (720, 1600)) == nil)
+        #expect(AndroidDeviceBridge.recordingSize(forScreen: (480, 800)) == nil)
+
+        let plain = try? #require(AndroidDeviceBridge.screenSize(fromReport: "Physical size: 1080x2400\n"))
+        #expect(plain?.width == 1080 && plain?.height == 2400)
+        let overridden = AndroidDeviceBridge.screenSize(
+            fromReport: "Physical size: 1080x2400\nOverride size: 720x1280\n")
+        #expect(overridden?.width == 720 && overridden?.height == 1280, "what the user set counts")
+        #expect(AndroidDeviceBridge.screenSize(fromReport: "error: device offline") == nil)
+        #expect(AndroidDeviceBridge.screenSize(fromReport: "") == nil)
     }
 
     @Test("adb is the SDK's own, looked for where the emulator is")
@@ -155,7 +235,9 @@ struct AndroidDeviceBridgeTests {
 /// `KOVAN_DEVICE_E2E` names a virtual device whose emulator is running.
 @Suite(
     "Android device bridge, real emulator",
-    .enabled(if: ProcessInfo.processInfo.environment["KOVAN_DEVICE_E2E"] != nil), .timeLimit(.minutes(2)))
+    .enabled(if: ProcessInfo.processInfo.environment["KOVAN_DEVICE_E2E"] != nil), .timeLimit(.minutes(2)),
+    // One at a time: a device gives its screen to one recording.
+    .serialized)
 struct AndroidDeviceBridgeEndToEndTests {
     @Test("the running emulator is found, its screen arrives as H.264 pictures and it takes input")
     func endToEnd() async throws {
@@ -186,6 +268,8 @@ struct AndroidDeviceBridgeEndToEndTests {
                 pictures += 1
                 if isKeyframe { keyframes += 1 }
                 if firstPicture == nil { firstPicture = Date().timeIntervalSince(started) }
+            case .size(let width, let height):
+                #expect(width > 0 && height > 0)
             case .interrupted, .ended:
                 break
             }
@@ -198,5 +282,53 @@ struct AndroidDeviceBridgeEndToEndTests {
                 format: "e2e: %@ · first picture after %.0f ms · %d pictures in 6 s · %d keyframes", serial,
                 (firstPicture ?? -1) * 1000, pictures, keyframes))
         #expect(parameters == 1 && keyframes >= 1 && pictures >= 10)
+    }
+
+    /// Measures, and prints, how long the device's screen takes to answer: from a key being sent to the
+    /// first picture that follows, and how long each of a run of touch moves takes to write.
+    @Test("a key press shows up in the stream within a fraction of a second")
+    func latency() async throws {
+        let name = try #require(ProcessInfo.processInfo.environment["KOVAN_DEVICE_E2E"])
+        let bridge = AndroidDeviceBridge()
+        let serial = try #require(await bridge.serial(ofVirtualDevice: name))
+        let pictures = OSAllocatedUnfairLock(initialState: [Date]())
+        let reader = Task {
+            for await event in bridge.screen(of: serial) {
+                if case .frame = event { pictures.withLock { $0.append(Date()) } }
+            }
+        }
+        defer { reader.cancel() }
+        try await Task.sleep(for: .seconds(2))
+        await bridge.send(.key(.home), to: serial)
+        try await Task.sleep(for: .seconds(2))
+
+        var delays: [Double] = []
+        for round in 0..<8 {
+            let sent = Date()
+            await bridge.send(.key(round.isMultiple(of: 2) ? .recents : .home), to: serial)
+            var first: Date?
+            for _ in 0..<400 where first == nil {
+                try await Task.sleep(for: .milliseconds(5))
+                first = pictures.withLock { $0.first { $0 > sent } }
+            }
+            if let first { delays.append(first.timeIntervalSince(sent) * 1000) }
+            try await Task.sleep(for: .milliseconds(1500))
+        }
+        let moves = Date()
+        await bridge.send(.touch(.down, x: 540, y: 1500), to: serial)
+        for step in 1...30 { await bridge.send(.touch(.move, x: 540, y: 1500 - step * 20), to: serial) }
+        await bridge.send(.touch(.up, x: 540, y: 900), to: serial)
+        let writing = Date().timeIntervalSince(moves) * 1000 / 32
+        try await Task.sleep(for: .seconds(1))
+        await bridge.send(.key(.home), to: serial)
+
+        let sorted = delays.sorted()
+        print(
+            String(
+                format: "latency: key → first picture: median %.0f ms (min %.0f, max %.0f, n=%d) · touch write %.2f ms",
+                sorted.isEmpty ? -1 : sorted[sorted.count / 2], sorted.first ?? -1, sorted.last ?? -1, sorted.count,
+                writing))
+        #expect(sorted.count >= 6)
+        #expect((sorted.isEmpty ? 9999 : sorted[sorted.count / 2]) < 500)
     }
 }

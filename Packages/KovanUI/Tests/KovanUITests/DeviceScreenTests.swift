@@ -62,6 +62,7 @@ final class FakeDeviceScreens: DeviceScreenStreaming {
 final class FakeDeviceDisplay: DeviceDisplaying {
     let view = NSView()
     var onInput: (@MainActor (DeviceInput) -> Void)?
+    var onStall: (@MainActor () -> Void)?
     private(set) var shown: [DeviceScreenEvent] = []
     private(set) var isClosed = false
 
@@ -161,14 +162,15 @@ struct DeviceScreenStoreTests {
         let screen = try #require(setup.store.screens[shell])
         let display = try #require(setup.store.display(for: screen) as? FakeDeviceDisplay)
 
-        display.onInput?(.tap(x: 10, y: 20))
+        display.onInput?(.touch(.down, x: 10, y: 20))
+        display.onInput?(.touch(.up, x: 10, y: 20))
         display.onInput?(.text("ab"))
         setup.store.send(.key(.home), to: shell)
-        #expect(await eventually { setup.screens.inputs.count == 3 })
+        #expect(await eventually { setup.screens.inputs.count == 4 })
         #expect(
             setup.screens.inputs == [
-                "emulator-5554: input tap 10 20", "emulator-5554: input text 'ab'",
-                "emulator-5554: input keyevent 3",
+                "emulator-5554: input motionevent DOWN 10 20", "emulator-5554: input motionevent UP 10 20",
+                "emulator-5554: input text 'ab'", "emulator-5554: input keyevent 3",
             ])
     }
 
@@ -229,6 +231,25 @@ struct DeviceScreenStoreTests {
         let waiting = try #require(other.store.screens[silent])
         #expect(await eventually { waiting.phase == .ended })
         #expect(other.screens.opened.isEmpty)
+    }
+
+    @Test("a surface that cannot show its pictures any more gets a new recording; the picture stays")
+    func stall() async throws {
+        let setup = await setup()
+        setup.screens.bringOnline("Pixel_8", as: "emulator-5554")
+        let shell = try #require(await setup.model.startDevice(pixel.id))
+        let screen = try #require(setup.store.screens[shell])
+        #expect(await eventually { setup.screens.opened.count == 1 })
+        let display = try #require(setup.store.display(for: screen) as? FakeDeviceDisplay)
+        display.onStall?()
+        #expect(setup.screens.opened.count == 1, "nothing to refresh before the first picture")
+        setup.screens.emit(.frame(Data([0x65]), isKeyframe: true))
+        #expect(await eventually { screen.phase == .live })
+
+        display.onStall?()
+        #expect(screen.phase == .live, "no \"waiting\" over the picture")
+        #expect(await eventually { setup.screens.opened.count == 2 })
+        #expect(await eventually { setup.screens.terminated == 1 }, "the old recording is stopped")
     }
 
     @Test("a device tab is not stored and gives the side assistant nothing")
@@ -307,26 +328,66 @@ struct DeviceSurfaceTests {
                 windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
     }
 
-    @Test("a click is a tap at the device's pixel; a drag is a swipe; beside the picture nothing is sent")
+    @Test("a touch follows the pointer: down, moves while dragging, up — in the device's own pixels")
     func mouse() throws {
         let (surface, view, window) = try surfaceInWindow()
         #expect(view.videoSize.width == 360 && view.videoSize.height == 800)
         #expect(view.videoLayer.sampleBufferRenderer.status != .failed, "the video layer took the keyframe")
+        view.moveInterval = 0
         var inputs: [DeviceInput] = []
         surface.onInput = { inputs.append($0) }
 
+        // A click: the finger goes down and comes up where it is.
         view.mouseDown(with: try mouse(.leftMouseDown, x: 90, yFromTop: 200, in: window))
-        view.mouseUp(with: try mouse(.leftMouseUp, x: 92, yFromTop: 201, in: window))
-        #expect(inputs == [.tap(x: 180, y: 400)])
+        #expect(inputs == [.touch(.down, x: 180, y: 400)], "sent when the button goes down, not when it is released")
+        view.mouseUp(with: try mouse(.leftMouseUp, x: 90, yFromTop: 200, in: window))
+        #expect(inputs == [.touch(.down, x: 180, y: 400), .touch(.up, x: 180, y: 400)])
 
+        // A drag: the device follows while it happens; it ends at the picture's edge when it leaves it.
+        inputs = []
         view.mouseDown(with: try mouse(.leftMouseDown, x: 90, yFromTop: 300, in: window))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, x: 90, yFromTop: 200, in: window))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, x: 90, yFromTop: 100, in: window))
+        view.mouseUp(with: try mouse(.leftMouseUp, x: 90, yFromTop: -50, in: window))
+        #expect(
+            inputs == [
+                .touch(.down, x: 180, y: 600), .touch(.move, x: 180, y: 400), .touch(.move, x: 180, y: 200),
+                .touch(.up, x: 180, y: 0),
+            ])
+
+        // Moves are thinned out: the device takes only so many a second.
+        inputs = []
+        view.moveInterval = 60
+        view.mouseDown(with: try mouse(.leftMouseDown, x: 90, yFromTop: 300, in: window))
+        view.mouseDragged(with: try mouse(.leftMouseDragged, x: 90, yFromTop: 200, in: window))
         view.mouseUp(with: try mouse(.leftMouseUp, x: 90, yFromTop: 100, in: window))
-        guard case .swipe(let fromX, let fromY, let toX, let toY, _) = try #require(inputs.last) else {
-            Issue.record("a drag is a swipe")
-            return
-        }
-        #expect(fromX == 180 && fromY == 600 && toX == 180 && toY == 200)
-        #expect(inputs.count == 2)
+        #expect(inputs == [.touch(.down, x: 180, y: 600), .touch(.up, x: 180, y: 200)], "the end is never lost")
+        surface.close()
+        window.close()
+    }
+
+    @Test("input is in the device's own pixels although the picture is a smaller recording of them")
+    func scaledRecording() throws {
+        let (surface, view, window) = try surfaceInWindow()
+        var inputs: [DeviceInput] = []
+        surface.onInput = { inputs.append($0) }
+        // The recording is 360×800; the device says its screen is 1080×2400.
+        surface.show(.size(width: 1080, height: 2400))
+        #expect(view.inputSize.width == 1080 && view.inputSize.height == 2400)
+        view.mouseDown(with: try mouse(.leftMouseDown, x: 90, yFromTop: 200, in: window))
+        view.mouseUp(with: try mouse(.leftMouseUp, x: 90, yFromTop: 200, in: window))
+        #expect(inputs == [.touch(.down, x: 540, y: 1200), .touch(.up, x: 540, y: 1200)])
+        // A device held sideways reports its upright size: the picture says which way it is.
+        view.deviceSize = (2400, 1080)
+        #expect(view.inputSize.width == 1080 && view.inputSize.height == 2400)
+
+        // A press beside the picture is no touch, and neither is its release.
+        inputs = []
+        view.videoSize = (800, 360)
+        view.deviceSize = nil
+        view.mouseDown(with: try mouse(.leftMouseDown, x: 90, yFromTop: 20, in: window))
+        view.mouseUp(with: try mouse(.leftMouseUp, x: 90, yFromTop: 200, in: window))
+        #expect(inputs.isEmpty)
         surface.close()
         window.close()
     }

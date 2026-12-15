@@ -18,8 +18,9 @@ enum AndroidSDK {
 /// The ``DeviceScreenStreaming`` port over the user's own `adb` (ADR-0033).
 ///
 /// The picture is the device's own H.264 recording, read from `adb exec-out screenrecord` for as long as
-/// the pane is open; input goes through `adb shell input`. Nothing is installed on the device, and no
-/// picture is written anywhere.
+/// the pane is open; input goes through `input` commands written to one `adb shell` that stays open, so
+/// a touch does not wait for a process to start. Nothing is installed on the device, and no picture is
+/// written anywhere.
 public struct AndroidDeviceBridge: DeviceScreenStreaming {
     /// The longest a short run (listing devices, one input) may take.
     static let runTimeout: Duration = .seconds(8)
@@ -29,10 +30,19 @@ public struct AndroidDeviceBridge: DeviceScreenStreaming {
     static let bitRate = 8_000_000
     /// How many recordings in a row may end without a picture before the device is given up.
     static let maximumFailures = 20
+    /// The longest side of a recording, in pixels. A larger screen is recorded scaled down: at its full
+    /// size the device's encoder falls behind (measured on an emulator of 1080×2400: 134–158 ms from a key
+    /// to the first picture and 58 pictures in 6 s at full size, 113 ms and 79 pictures at 720×1600).
+    static let maximumSide = 1600
+    /// How long a recording may stay quiet, in milliseconds, before the picture being read is taken as
+    /// complete. A recording sends a picture only when the screen changed, so without this the last
+    /// picture of every change would wait for the next change.
+    static let quietMilliseconds: Int32 = 10
 
     private let adb: URL?
     private let home: URL
     private let retryDelay: TimeInterval
+    private let shells = InputShells()
 
     /// Creates the bridge.
     /// - Parameters:
@@ -104,25 +114,53 @@ public struct AndroidDeviceBridge: DeviceScreenStreaming {
             let recorder = Recorder(
                 adb: adb, serial: serial, environment: environment, retryDelay: retryDelay,
                 continuation: continuation)
-            continuation.onTermination = { _ in recorder.stop() }
+            // Whoever stops reading the screen is done with the device: its input shell goes too.
+            continuation.onTermination = { [shells] _ in
+                recorder.stop()
+                shells.close(serial)
+            }
             recorder.start()
         }
     }
 
     /// The arguments of one recording.
-    static func recordingArguments(serial: String) -> [String] {
-        [
-            "-s", serial, "exec-out", "screenrecord", "--output-format=h264", "--bit-rate", String(bitRate),
-            "--time-limit", String(recordingSeconds), "-",
-        ]
+    /// - Parameter size: the size to record at, as `<width>x<height>`; nil records at the screen's own.
+    static func recordingArguments(serial: String, size: String? = nil) -> [String] {
+        ["-s", serial, "exec-out", "screenrecord", "--output-format=h264"] + (size.map { ["--size", $0] } ?? [])
+            + ["--bit-rate", String(bitRate), "--time-limit", String(recordingSeconds), "-"]
+    }
+
+    /// The screen's size in what `wm size` prints (`Physical size: 1080x2400`, and an `Override size:` line
+    /// when the user changed it: the last line counts).
+    static func screenSize(fromReport text: String) -> (width: Int, height: Int)? {
+        for line in text.split(whereSeparator: \.isNewline).reversed() {
+            guard let value = line.split(separator: ":").last else { continue }
+            let numbers = value.trimmingCharacters(in: .whitespaces).split(separator: "x").map { Int($0) }
+            if numbers.count == 2, let width = numbers[0], let height = numbers[1], width > 0, height > 0 {
+                return (width, height)
+            }
+        }
+        return nil
+    }
+
+    /// The size to record a screen at: its own proportions with the longer side at most ``maximumSide``,
+    /// both sides even (encoders take no odd sizes); nil for a screen that is small enough as it is.
+    static func recordingSize(forScreen size: (width: Int, height: Int)) -> String? {
+        let longest = max(size.width, size.height)
+        guard longest > maximumSide else { return nil }
+        func scaled(_ side: Int) -> Int {
+            max(2, Int((Double(side) * Double(maximumSide) / Double(longest)).rounded()) / 2 * 2)
+        }
+        return "\(scaled(size.width))x\(scaled(size.height))"
     }
 
     // MARK: Input
 
-    /// One `adb -s <serial> shell <command>` run; an input without a command is not sent.
+    /// Writes the input's command to the device's shell (`adb -s <serial> shell`, opened on first use and
+    /// kept); an input without a command is not sent.
     public func send(_ input: DeviceInput, to serial: String) async {
         guard let adb, Self.isSerial(serial), let command = input.shellCommand else { return }
-        _ = try? await run(adb, ["-s", serial, "shell", command])
+        shells.write(command, to: serial, adb: adb, environment: environment)
     }
 
     /// A serial number as `adb` prints one; anything else never becomes an argument.
@@ -185,13 +223,24 @@ private final class Recorder: @unchecked Sendable {
 
     private func loop() {
         var failures = 0
+        var size: String?
+        var knowsSize = false
         while !isStopped {
-            let gavePictures = record()
+            // The screen's size is asked once the device answers: input is in its pixels, and a large
+            // screen is recorded smaller.
+            if !knowsSize, let screen = screenSize() {
+                knowsSize = true
+                size = AndroidDeviceBridge.recordingSize(forScreen: screen)
+                continuation.yield(.size(width: screen.width, height: screen.height))
+            }
+            let gavePictures = record(size: size)
             if isStopped { break }
             if gavePictures {
                 failures = 0
                 continuation.yield(.interrupted)
             } else {
+                // An encoder that does not take the smaller size is asked for the screen's own.
+                size = nil
                 failures += 1
                 if failures >= AndroidDeviceBridge.maximumFailures {
                     continuation.yield(.ended)
@@ -203,12 +252,34 @@ private final class Recorder: @unchecked Sendable {
         continuation.finish()
     }
 
-    /// Runs one recording to its end and hands its pictures on.
-    /// - Returns: whether it gave at least one picture.
-    private func record() -> Bool {
+    /// What the device says its screen's size is (`wm size`); nil while it does not answer.
+    private func screenSize() -> (width: Int, height: Int)? {
         let process = Process()
         process.executableURL = adb
-        process.arguments = AndroidDeviceBridge.recordingArguments(serial: serial)
+        process.arguments = ["-s", serial, "shell", "wm", "size"]
+        process.environment = environment
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        process.standardInput = FileHandle.nullDevice
+        let mayRun = state.withLock { state -> Bool in
+            guard !state.isStopped else { return false }
+            state.process = process
+            return true
+        }
+        guard mayRun, (try? process.run()) != nil else { return nil }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        state.withLock { $0.process = nil }
+        return AndroidDeviceBridge.screenSize(fromReport: String(bytes: data.prefix(4096), encoding: .utf8) ?? "")
+    }
+
+    /// Runs one recording to its end and hands its pictures on.
+    /// - Returns: whether it gave at least one picture.
+    private func record(size: String?) -> Bool {
+        let process = Process()
+        process.executableURL = adb
+        process.arguments = AndroidDeviceBridge.recordingArguments(serial: serial, size: size)
         process.environment = environment
         let output = Pipe()
         process.standardOutput = output
@@ -242,15 +313,101 @@ private final class Recorder: @unchecked Sendable {
             case .other: break
             }
         }
-        let handle = output.fileHandleForReading
+        let descriptor = output.fileHandleForReading.fileDescriptor
+        var chunk = [UInt8](repeating: 0, count: 256 * 1024)
         while true {
-            let chunk = handle.availableData
-            if chunk.isEmpty { break }
-            for unit in parser.append(chunk) { take(unit) }
+            // While a picture is being read, wait only a moment for the rest of it.
+            var waiting = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
+            let ready = poll(&waiting, 1, parser.hasPending ? AndroidDeviceBridge.quietMilliseconds : -1)
+            if ready == 0 {
+                if let unit = parser.flushPending() { take(unit) }
+                continue
+            }
+            if ready < 0 {
+                if errno == EINTR { continue }
+                break
+            }
+            let count = read(descriptor, &chunk, chunk.count)
+            if count < 0, errno == EINTR { continue }
+            if count <= 0 { break }
+            for unit in parser.append(Data(chunk[0..<count])) { take(unit) }
         }
         for unit in parser.finish() { take(unit) }
         process.waitUntilExit()
         state.withLock { $0.process = nil }
         return pictures > 0
+    }
+}
+
+/// The shells of the devices that take input: one `adb -s <serial> shell` each, opened when the first
+/// input is sent and kept, with the `input` commands written to it line by line. The device runs them in
+/// the order they were written.
+///
+/// `@unchecked Sendable`: every shell is created, written to and closed behind the lock.
+private final class InputShells: @unchecked Sendable {
+    private struct Shell {
+        var process: Process
+        var input: FileHandle
+    }
+
+    private let shells = OSAllocatedUnfairLock(initialState: [String: Shell]())
+
+    /// Writes one command line to a device's shell; a shell that is gone is opened once more.
+    func write(_ command: String, to serial: String, adb: URL, environment: [String: String]) {
+        let line = Array((command + "\n").utf8)
+        shells.withLock { shells in
+            for _ in 0..<2 {
+                if shells[serial]?.process.isRunning != true {
+                    shells[serial] = Self.open(serial: serial, adb: adb, environment: environment)
+                }
+                guard let shell = shells[serial] else { return }
+                if Self.write(line, to: shell.input.fileDescriptor) { return }
+                Self.end(shell)
+                shells[serial] = nil
+            }
+        }
+    }
+
+    /// Ends a device's shell.
+    func close(_ serial: String) {
+        let shell = shells.withLock { $0.removeValue(forKey: serial) }
+        if let shell { Self.end(shell) }
+    }
+
+    private static func open(serial: String, adb: URL, environment: [String: String]) -> Shell? {
+        let process = Process()
+        process.executableURL = adb
+        process.arguments = ["-s", serial, "shell"]
+        process.environment = environment
+        let input = Pipe()
+        process.standardInput = input
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        // A shell that died must answer a write with an error, not with a signal that ends the app.
+        _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
+        guard (try? process.run()) != nil else { return nil }
+        return Shell(process: process, input: input.fileHandleForWriting)
+    }
+
+    private static func write(_ bytes: [UInt8], to descriptor: Int32) -> Bool {
+        var offset = 0
+        while offset < bytes.count {
+            let written = bytes[offset...].withUnsafeBytes { Darwin.write(descriptor, $0.baseAddress, $0.count) }
+            if written < 0, errno == EINTR { continue }
+            if written <= 0 { return false }
+            offset += written
+        }
+        return true
+    }
+
+    /// Lets the shell finish what was written to it, then leave: a touch that was just sent still reaches
+    /// the device. A shell that does not leave by itself is ended a moment later.
+    private static func end(_ shell: Shell) {
+        _ = write(Array("exit\n".utf8), to: shell.input.fileDescriptor)
+        try? shell.input.close()
+        let process = shell.process
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 2) {
+            if process.isRunning { process.terminate() }
+        }
     }
 }

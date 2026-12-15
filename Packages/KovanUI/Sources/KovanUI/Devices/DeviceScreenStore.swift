@@ -11,6 +11,8 @@ protocol DeviceDisplaying: AnyObject {
     var view: NSView { get }
     /// Receives what the user did on the picture, in the device's pixels.
     var onInput: (@MainActor (DeviceInput) -> Void)? { get set }
+    /// Called when the surface cannot show the pictures it gets any more and needs a new recording.
+    var onStall: (@MainActor () -> Void)? { get set }
     /// Shows what the device's screen sent.
     func show(_ event: DeviceScreenEvent)
     /// Gives the picture the keyboard.
@@ -151,6 +153,7 @@ public final class DeviceScreenStore {
         let display = makeDisplay()
         let session = screen.id
         display.onInput = { [weak self] input in self?.send(input, to: session) }
+        display.onStall = { [weak self] in self?.refresh(session) }
         screen.display = display
         return display
     }
@@ -165,6 +168,14 @@ public final class DeviceScreenStore {
         guard let screen = screens[session], screen.phase == .ended else { return }
         disconnect(screen)
         connect(screen)
+    }
+
+    /// Starts reading a live device's screen again: a new recording begins with a whole picture. The
+    /// picture that is shown stays until it arrives.
+    func refresh(_ session: SessionID) {
+        guard let screen = screens[session], screen.phase == .live else { return }
+        disconnect(screen)
+        connect(screen, keepingPicture: true)
     }
 
     /// Gives a session's device picture the keyboard.
@@ -183,8 +194,9 @@ public final class DeviceScreenStore {
 
     /// Waits for the session's emulator to come online, then shows its screen until the tab closes or the
     /// device stops answering.
-    private func connect(_ screen: DeviceScreen) {
-        screen.phase = .waiting
+    /// - Parameter keepingPicture: the tab stays "live" while it reconnects, for a refresh.
+    private func connect(_ screen: DeviceScreen, keepingPicture: Bool = false) {
+        if !keepingPicture { screen.phase = .waiting }
         screen.serial = nil
         let (inputs, continuation) = AsyncStream<DeviceInput>.makeStream()
         screen.inputs = continuation
@@ -218,7 +230,7 @@ public final class DeviceScreenStore {
                 switch event {
                 case .frame: if screen.phase != .live { screen.phase = .live }
                 case .ended: screen.phase = .ended
-                case .parameters, .interrupted: break
+                case .size, .parameters, .interrupted: break
                 }
                 self.display(for: screen).show(event)
             }

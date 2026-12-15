@@ -7,8 +7,14 @@ import KovanCore
 /// the system, and the user's clicks, drags, scrolling and typing turned into the device's input.
 @MainActor
 final class DeviceSurface: DeviceDisplaying {
+    /// The least time between two reports of a decoder that is stuck.
+    static let stallInterval: TimeInterval = 2
+
     private let surface = DeviceSurfaceView()
     private var format: CMVideoFormatDescription?
+    private var lastStall = Date.distantPast
+
+    var onStall: (@MainActor () -> Void)?
 
     var view: NSView { surface }
 
@@ -19,6 +25,8 @@ final class DeviceSurface: DeviceDisplaying {
 
     func show(_ event: DeviceScreenEvent) {
         switch event {
+        case .size(let width, let height):
+            surface.deviceSize = (width, height)
         case .parameters(let sps, let pps):
             format = Self.format(sps: sps, pps: pps)
             if let format {
@@ -30,7 +38,11 @@ final class DeviceSurface: DeviceDisplaying {
             let renderer = surface.videoLayer.sampleBufferRenderer
             // A decoder that failed (a picture was lost) starts again from the next keyframe.
             if renderer.status == .failed || renderer.requiresFlushToResumeDecoding {
-                guard isKeyframe else { return }
+                guard isKeyframe else {
+                    // The next keyframe of a recording can be seconds away: ask for a new recording.
+                    reportStall()
+                    return
+                }
                 renderer.flush()
             }
             renderer.enqueue(sample)
@@ -38,6 +50,13 @@ final class DeviceSurface: DeviceDisplaying {
             // The last picture stays; a new recording brings its own parameters.
             break
         }
+    }
+
+    private func reportStall() {
+        let now = Date()
+        guard now.timeIntervalSince(lastStall) >= Self.stallInterval else { return }
+        lastStall = now
+        onStall?()
     }
 
     func focus() {
@@ -113,8 +132,6 @@ final class DeviceSurface: DeviceDisplaying {
 /// the keyboard of the device.
 @MainActor
 final class DeviceSurfaceView: NSView {
-    /// How far the pointer may move, in points, for a click to stay a tap.
-    static let tapSlop: CGFloat = 8
     /// The least time between two swipes sent for the scroll wheel.
     static let scrollInterval: TimeInterval = 0.2
     /// How long typed characters are gathered before they are sent as one text.
@@ -123,9 +140,16 @@ final class DeviceSurfaceView: NSView {
     let videoLayer = AVSampleBufferDisplayLayer()
     /// The size of the device's picture in pixels; zero before the first parameters.
     var videoSize = (width: 0, height: 0)
+    /// The size of the device's screen in its own pixels, when the device said it: input is given in
+    /// these, and the picture may be a scaled-down recording of them.
+    var deviceSize: (width: Int, height: Int)?
     var onInput: (@MainActor (DeviceInput) -> Void)?
+    /// The least time between two moves of a touch that are sent: the device takes about forty a second.
+    var moveInterval: TimeInterval = 0.025
 
-    private var pressed: (point: CGPoint, at: Date)?
+    /// Whether a touch that began on the picture is down.
+    private var isTouching = false
+    private var lastMove = Date.distantPast
     private var scrolled: CGFloat = 0
     private var lastScroll = Date.distantPast
     private var typed = ""
@@ -159,11 +183,19 @@ final class DeviceSurfaceView: NSView {
         CATransaction.commit()
     }
 
-    /// Where the picture sits in the view now.
+    /// The pixels input is given in: the device's own, turned the way the picture is (a device held
+    /// sideways reports its upright size); the picture's when the device did not say.
+    var inputSize: (width: Int, height: Int) {
+        guard let deviceSize, videoSize.width > 0, videoSize.height > 0 else { return videoSize }
+        let isTurned = (deviceSize.width > deviceSize.height) != (videoSize.width > videoSize.height)
+        return isTurned ? (deviceSize.height, deviceSize.width) : deviceSize
+    }
+
+    /// Where the picture sits in the view now, measured in the pixels input is given in.
     private var geometry: DeviceGeometry {
-        DeviceGeometry(
-            videoWidth: videoSize.width, videoHeight: videoSize.height, viewWidth: bounds.width,
-            viewHeight: bounds.height)
+        let size = inputSize
+        return DeviceGeometry(
+            videoWidth: size.width, videoHeight: size.height, viewWidth: bounds.width, viewHeight: bounds.height)
     }
 
     /// The device pixel under a point of the view; nil beside the picture or before there is one.
@@ -173,23 +205,36 @@ final class DeviceSurfaceView: NSView {
 
     // MARK: Mouse
 
+    /// The touch follows the pointer as it happens: down when the button goes down, moves while it is
+    /// dragged, up when it is released — so a drag scrolls the device while the user drags, and a long
+    /// press is a long press. A press beside the picture is no touch.
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        pressed = (convert(event.locationInWindow, from: nil), Date())
+        guard let point = devicePoint(at: convert(event.locationInWindow, from: nil)) else { return }
+        isTouching = true
+        lastMove = Date()
+        emit(.touch(.down, x: point.x, y: point.y))
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard isTouching else { return }
+        let now = Date()
+        guard now.timeIntervalSince(lastMove) >= moveInterval,
+            let point = devicePoint(at: clamped(convert(event.locationInWindow, from: nil)))
+        else { return }
+        lastMove = now
+        emit(.touch(.move, x: point.x, y: point.y))
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let pressed else { return }
-        self.pressed = nil
-        let released = convert(event.locationInWindow, from: nil)
-        guard let from = devicePoint(at: pressed.point) else { return }
-        let moved = hypot(released.x - pressed.point.x, released.y - pressed.point.y)
-        guard moved >= Self.tapSlop, let to = devicePoint(at: clamped(released)) else {
-            emit(.tap(x: from.x, y: from.y))
+        guard isTouching else { return }
+        isTouching = false
+        // A touch that left the picture ends at its edge.
+        guard let point = devicePoint(at: clamped(convert(event.locationInWindow, from: nil))) else {
+            emit(.touch(.cancel, x: 0, y: 0))
             return
         }
-        let milliseconds = Int(Date().timeIntervalSince(pressed.at) * 1000)
-        emit(.swipe(fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, milliseconds: milliseconds))
+        emit(.touch(.up, x: point.x, y: point.y))
     }
 
     /// The scroll wheel drags the picture: what was scrolled since the last swipe is sent as one, at
@@ -203,12 +248,13 @@ final class DeviceSurfaceView: NSView {
             scrolled = 0
             return
         }
-        let pixels = Int(scrolled * CGFloat(videoSize.height) / CGFloat(rect.height))
-        let toY = min(max(from.y + pixels, 0), videoSize.height - 1)
+        let height = inputSize.height
+        let pixels = Int(scrolled * CGFloat(height) / CGFloat(rect.height))
+        let toY = min(max(from.y + pixels, 0), height - 1)
         scrolled = 0
         lastScroll = now
         guard toY != from.y else { return }
-        emit(.swipe(fromX: from.x, fromY: from.y, toX: from.x, toY: toY, milliseconds: 150))
+        emit(.swipe(fromX: from.x, fromY: from.y, toX: from.x, toY: toY, milliseconds: 100))
     }
 
     /// A point brought back into the picture: a drag that ends beside it ends at its edge.
