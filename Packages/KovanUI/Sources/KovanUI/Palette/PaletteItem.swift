@@ -64,6 +64,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case startDevice(LaunchableDevice.ID)
     /// Show the device tab of a session that runs an emulator again (design §15.15).
     case showDevice(SessionID)
+    /// Open the window that shows a diagnostic bundle (design §23.1).
+    case createDiagnostics
     case newShellTab
     case newGroup
     case openAccounts

@@ -206,7 +206,7 @@ struct ForegroundProcessWatcherTests {
         } pump: {
             await watcher.noteActivity()
         }
-        #expect(back)
+        #expect(back, "saw \(collector.names), expected to end with \(shellName)")
 
         await watcher.stop()
         await host.terminate(handle, grace: .milliseconds(300))

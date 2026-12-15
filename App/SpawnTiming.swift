@@ -10,6 +10,13 @@ final class SpawnTiming: Sendable {
     private let pending = OSAllocatedUnfairLock(
         initialState: [SessionID: (ContinuousClock.Instant, OSSignpostIntervalState)]())
     private let logFile: URL?
+    /// How long the last sessions took to start, in milliseconds, oldest first (the diagnostic bundle).
+    private let durations = OSAllocatedUnfairLock(initialState: [Double]())
+    /// How many of them are kept.
+    static let kept = 12
+
+    /// The start times of the last sessions, in milliseconds, oldest first.
+    var recent: [Double] { durations.withLock { $0 } }
 
     init(environment: [String: String] = ProcessInfo.processInfo.environment) {
         logFile = environment["KOVAN_TIMING"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
@@ -25,9 +32,13 @@ final class SpawnTiming: Sendable {
     func end(_ session: SessionID) {
         guard let (start, state) = pending.withLock({ $0.removeValue(forKey: session) }) else { return }
         signposter.endInterval("spawn", state)
-        guard let logFile else { return }
         let elapsed = ContinuousClock.now - start
         let milliseconds = Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15
+        durations.withLock {
+            $0.append(milliseconds)
+            if $0.count > Self.kept { $0.removeFirst($0.count - Self.kept) }
+        }
+        guard let logFile else { return }
         let line = String(format: "spawn %.2f\n", milliseconds)
         if let handle = try? FileHandle(forWritingTo: logFile) {
             defer { try? handle.close() }

@@ -24,6 +24,8 @@ public final class AppModel {
     public let worktrees = WorktreeCenter()
     /// The simulators and emulators that can be started (design §15.14).
     public let devices = DeviceCenter()
+    /// What is kept for a diagnostic bundle (design §23.1).
+    public let diagnostics = DiagnosticsCenter()
     /// Reads working trees for the changes tabs; set by the app. Nil leaves them without content.
     public var workingTrees: (any WorkingTreeDiffing)? {
         get { changes.service }

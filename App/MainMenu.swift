@@ -13,6 +13,9 @@ enum MainMenu {
         let windowMenu = submenu(KovanStrings.text("menu.window"), windowItems())
         mainMenu.addItem(windowMenu)
         NSApp.windowsMenu = windowMenu.submenu
+        let helpMenu = submenu(KovanStrings.text("menu.help"), helpItems())
+        mainMenu.addItem(helpMenu)
+        NSApp.helpMenu = helpMenu.submenu
         return mainMenu
     }
 
@@ -172,6 +175,17 @@ enum MainMenu {
     }
 }
 
+extension MainMenu {
+    /// Help: the diagnostic bundle (design §23.1).
+    fileprivate static func helpItems() -> [NSMenuItem] {
+        [menuItem("menu.help.diagnostics", #selector(AppCommands.createDiagnostics(_:)))]
+    }
+
+    private static func menuItem(_ key: String, _ action: Selector) -> NSMenuItem {
+        NSMenuItem(title: KovanStrings.text(key), action: action, keyEquivalent: "")
+    }
+}
+
 /// The selectors of the app-level menu commands; the app delegate implements them.
 @MainActor
 @objc protocol AppCommands {
@@ -198,6 +212,7 @@ enum MainMenu {
     func nextPane(_ sender: Any?)
     func selectTab(_ sender: Any?)
     func openPalette(_ sender: Any?)
+    func createDiagnostics(_ sender: Any?)
     func openModelPalette(_ sender: Any?)
     func openAccountPalette(_ sender: Any?)
 }

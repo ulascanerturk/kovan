@@ -22,6 +22,7 @@ extension AppModel {
         }
         browser.openExternally = { url in NSWorkspace.shared.open(url) }
         wireDeviceScreens()
+        wireDiagnostics()
         sessions.onLinkActivated = { [weak self] session, url in self?.openLink(url, from: session) }
     }
 

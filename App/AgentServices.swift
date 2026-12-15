@@ -23,6 +23,8 @@ final class AgentServices {
     /// Reads model and context from each session's transcript (sdd 14.4).
     private let transcripts = TranscriptUsageReader()
     private let bridge: EventBridge
+    /// The event bridge's counters, for the diagnostic bundle.
+    nonisolated var bridgeDiagnostics: BridgeDiagnostics { bridge.diagnostics }
     private let launcher: AgentLauncher
     private let socketPath: String
     private let hookPath: String?

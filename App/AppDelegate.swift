@@ -17,6 +17,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var notifications: NotificationComposition?
     /// Software updates; idle in development, demo and unconfigured builds (ADR-0020).
     private var updates: UpdateController?
+    /// Measures how long sessions take to start; the diagnostic bundle reads its last values.
+    private let spawnTiming = SpawnTiming()
+    /// The diagnostic bundle's services and window (design §23.1).
+    private var diagnostics: DiagnosticsComposition?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         KovanFont.registerBundledFonts()
@@ -32,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let profileServices = agents.map { ProfileServices(agents: $0) } ?? ProfileServices(locations: locations)
         let controller = MainWindowController(model: model, profileServices: profileServices)
         mainWindowController = controller
+        diagnostics = DiagnosticsComposition(
+            model: model, profiles: profileServices, agents: agents, timing: spawnTiming)
         controller.showWindow(nil)
         NSApp.activate()
 
@@ -127,6 +133,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: Menu commands
+
+    /// Help → Create Diagnostic Bundle…: the window that shows one (design §23.1).
+    @objc func createDiagnostics(_ sender: Any?) {
+        diagnostics?.present()
+    }
 
     /// ⌘T: the agent launcher.
     @objc func newAgent(_ sender: Any?) {
@@ -299,7 +310,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let shellSupport = locations.directory
         let forCapture = launchMode.snapshotPath != nil
         let adapters = AdapterRegistry.standard
-        let timing = SpawnTiming()
+        let timing = spawnTiming
         let dependencies = SessionDependencies(
             host: host,
             makeEngine: { TerminalEngines.makeDefault(forCapture: forCapture) },

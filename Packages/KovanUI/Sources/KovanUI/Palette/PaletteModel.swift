@@ -232,7 +232,7 @@ public final class PaletteModel {
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
-            .removeWorktree, .startDevice, .showDevice:
+            .removeWorktree, .startDevice, .showDevice, .createDiagnostics:
             performPaneCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
@@ -253,6 +253,7 @@ public final class PaletteModel {
             let app = app
             Task { await app.startDevice(id) }
         case .showDevice(let session): app.showDevice(of: session)
+        case .createDiagnostics: app.openDiagnostics()
         case .removeWorktree:
             if let id = app.sessions.activeSessionID {
                 let app = app

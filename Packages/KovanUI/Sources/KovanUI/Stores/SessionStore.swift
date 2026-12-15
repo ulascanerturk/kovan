@@ -102,6 +102,8 @@ public final class SessionStore {
     @ObservationIgnored var onWorkingTreeMayHaveChanged: (@MainActor (SessionID) -> Void)?
     /// Called when a tab was opened (not when one was restored).
     @ObservationIgnored var onSessionAdded: (@MainActor (SessionID) -> Void)?
+    /// Called for every agent event a session takes, before it is applied (the diagnostic bundle's log).
+    @ObservationIgnored var onAgentEvent: (@MainActor (AgentEvent, AgentKind, SessionID) -> Void)?
     /// Called when a prompt was typed into a session's agent.
     @ObservationIgnored var onPromptDelivered: (@MainActor (SessionID) -> Void)?
     /// Called when a prompt that waited was given up: the process ended or the agent left the tab.
@@ -478,6 +480,7 @@ public final class SessionStore {
     /// the CLI by hand. It is a shell tab again when the agent's own session ends.
     public func apply(_ event: AgentEvent, from agent: AgentKind, to id: SessionID) {
         guard let runtime = sessions[id], adoptIfHandStarted(runtime, agent: agent, event: event) else { return }
+        onAgentEvent?(event, agent, id)
         // While the card offers a decision on one request, a second report of an approval (the CLI's
         // own "needs your permission" notification) must not replace what the buttons answer.
         if case .approvalRequested = event, runtime.decisionDeadline != nil { return }
