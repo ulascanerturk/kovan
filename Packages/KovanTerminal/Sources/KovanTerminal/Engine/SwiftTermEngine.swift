@@ -5,15 +5,24 @@ import os
 
 // The only file that imports SwiftTerm (ADR-0002). Nothing declared here is public.
 
+/// The input handler as the lock keeps it.
+///
+/// A bare function value kept in a generic container is wrapped again on every `inout` access, and
+/// `withLock` writes that wrapper back: read once per key press, the handler grew by two closures each
+/// time until calling or releasing it overflowed the stack. Inside a struct it is stored as it is.
+private struct InputHandler: Sendable {
+    let send: @Sendable ([UInt8]) -> Void
+}
+
 /// Streams and the input handler shared between the surface (main actor), the parser's
 /// observer queue and the PTY IO queue.
-private final class EngineChannels: Sendable {
+final class EngineChannels: Sendable {
     let signals: AsyncStream<TerminalSignal>
     private let alternateScreen = OSAllocatedUnfairLock(initialState: false)
     let sizeChanges: AsyncStream<TerminalSize>
     private let signalContinuation: AsyncStream<TerminalSignal>.Continuation
     private let sizeContinuation: AsyncStream<TerminalSize>.Continuation
-    private let inputHandler = OSAllocatedUnfairLock<(@Sendable ([UInt8]) -> Void)?>(initialState: nil)
+    private let inputHandler = OSAllocatedUnfairLock<InputHandler?>(initialState: nil)
 
     init() {
         (signals, signalContinuation) = AsyncStream.makeStream(bufferingPolicy: .bufferingNewest(256))
@@ -38,12 +47,12 @@ private final class EngineChannels: Sendable {
     }
 
     func setInputHandler(_ handler: @escaping @Sendable ([UInt8]) -> Void) {
-        inputHandler.withLock { $0 = handler }
+        inputHandler.withLock { $0 = InputHandler(send: handler) }
     }
 
     func sendInput(_ bytes: [UInt8]) {
         let handler = inputHandler.withLock { $0 }
-        handler?(bytes)
+        handler?.send(bytes)
     }
 
     func finish() {
