@@ -4516,6 +4516,23 @@
         }
       }
     },
+    "context.a11y.worktreeMerged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worktree merged, can be removed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worktree birleşmiş, kaldırılabilir"
+          }
+        }
+      }
+    },
     "context.files" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4626,6 +4643,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld untracked (their lines are not counted)"
+          }
+        }
+      }
+    },
+    "context.help.worktreeMerged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The branch is merged and the worktree is clean: it can be removed (⌘K → Remove worktree)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal birleşmiş ve worktree temiz: kaldırılabilir (⌘K → Worktree'yi kaldır)."
+          }
+        }
+      }
+    },
+    "context.worktree.merged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "merged"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "birleşti"
           }
         }
       }
@@ -6551,6 +6602,210 @@
         }
       }
     },
+    "launcher.worktree" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree"
+          }
+        }
+      }
+    },
+    "launcher.worktree.existingBranch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing branch · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var olan dal · %@"
+          }
+        }
+      }
+    },
+    "launcher.worktree.hideScript" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizle"
+          }
+        }
+      }
+    },
+    "launcher.worktree.issue.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the worktree a name."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree'ye bir ad ver."
+          }
+        }
+      }
+    },
+    "launcher.worktree.issue.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git does not accept this as a branch name: no spaces, no “..”, none of ~ ^ : ? * [ \\."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git bunu dal adı olarak kabul etmez: boşluk, “..” ve ~ ^ : ? * [ \\ olamaz."
+          }
+        }
+      }
+    },
+    "launcher.worktree.issue.tooLong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name can be at most %lld characters."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad en çok %lld karakter olabilir."
+          }
+        }
+      }
+    },
+    "launcher.worktree.name.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (also the branch), like fix-login"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad (aynı zamanda dal), örn. fix-login"
+          }
+        }
+      }
+    },
+    "launcher.worktree.newBranch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New branch · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni dal · %@"
+          }
+        }
+      }
+    },
+    "launcher.worktree.runSetup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run the setup script (%@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulum betiğini çalıştır (%@)"
+          }
+        }
+      }
+    },
+    "launcher.worktree.setupHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The script comes from the repository and runs in the new tab's terminal, before the agent. Ticking it approves this text; you are asked again when it changes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betik depodan gelir ve yeni sekmenin terminalinde, ajandan önce çalışır. İşaretlemek bu metni onaylar; metin değişince yeniden sorulur."
+          }
+        }
+      }
+    },
+    "launcher.worktree.showScript" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göster"
+          }
+        }
+      }
+    },
+    "launcher.worktree.toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in a new worktree"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir worktree'de aç"
+          }
+        }
+      }
+    },
     "logo.accessibility" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7758,6 +8013,23 @@
         }
       }
     },
+    "palette.command.newAgentInWorktree" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New agent in a worktree…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree'de yeni ajan…"
+          }
+        }
+      }
+    },
     "palette.command.newGroup" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7822,6 +8094,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıradaki bekleyen oturuma git"
+          }
+        }
+      }
+    },
+    "palette.command.removeWorktree" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove worktree…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree'yi kaldır…"
           }
         }
       }
@@ -10015,6 +10304,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harcama"
+          }
+        }
+      }
+    },
+    "worktree.remove.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
+          }
+        }
+      }
+    },
+    "worktree.remove.branchStays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The branch “%@” stays; Kovan does not delete branches."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” dalı kalır; Kovan dal silmez."
+          }
+        }
+      }
+    },
+    "worktree.remove.notClean" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The worktree has changes or untracked files: Git will refuse to remove it, and nothing is forced."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worktree'de değişiklik ya da izlenmeyen dosya var: Git kaldırmayı reddedecek, zorlama yapılmaz."
+          }
+        }
+      }
+    },
+    "worktree.remove.notMerged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The branch does not look merged into the repository's main working tree."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal, deponun ana çalışma ağacına birleşmiş görünmüyor."
+          }
+        }
+      }
+    },
+    "worktree.remove.runCleanup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run the cleanup script first (%@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce temizlik betiğini çalıştır (%@)"
+          }
+        }
+      }
+    },
+    "worktree.remove.tabs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These tabs close: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu sekmeler kapanır: %@"
+          }
+        }
+      }
+    },
+    "worktree.remove.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the worktree “%@”?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” worktree'si kaldırılsın mı?"
+          }
+        }
+      }
+    },
+    "worktree.remove.where" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command runs in a shell tab in the repository, where you see what Git answers."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut depoda açılan bir kabuk sekmesinde çalışır; Git'in yanıtını orada görürsün."
           }
         }
       }

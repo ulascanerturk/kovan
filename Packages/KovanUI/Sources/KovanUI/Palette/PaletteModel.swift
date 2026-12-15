@@ -223,13 +223,15 @@ public final class PaletteModel {
         case .toggleSidebar: app.toggleSidebar()
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
-        case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser:
+        case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
+            .removeWorktree:
             performPaneCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
     }
 
-    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12).
+    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12) and the
+    /// worktree commands (design §15.13).
     private func performPaneCommand(_ command: PaletteCommand) {
         switch command {
         case .split(let axis): app.splitPane(axis)
@@ -238,6 +240,12 @@ public final class PaletteModel {
         case .nextPane: app.focusAdjacentPane(1)
         case .toggleChanges: app.toggleChanges()
         case .toggleBrowser: app.toggleBrowser()
+        case .newAgentInWorktree: app.openLauncherInWorktree()
+        case .removeWorktree:
+            if let id = app.sessions.activeSessionID {
+                let app = app
+                Task { await app.removeWorktree(of: id) }
+            }
         default: break
         }
     }

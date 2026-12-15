@@ -12,12 +12,19 @@ public struct SessionContext: Equatable, Sendable {
     public var ports: [UInt16] = []
     /// The open pull request of the branch, while the user shows them.
     public var pullRequest: PullRequestInfo?
+    /// The linked worktree the session works in, and whether it is clean and merged (ADR-0031); nil in a
+    /// repository's main working tree and outside a repository.
+    public var worktree: WorktreeState?
 
     /// Creates an empty context.
-    public init(diff: WorkingTreeSummary? = nil, ports: [UInt16] = [], pullRequest: PullRequestInfo? = nil) {
+    public init(
+        diff: WorkingTreeSummary? = nil, ports: [UInt16] = [], pullRequest: PullRequestInfo? = nil,
+        worktree: WorktreeState? = nil
+    ) {
         self.diff = diff
         self.ports = ports
         self.pullRequest = pullRequest
+        self.worktree = worktree
     }
 }
 
@@ -44,9 +51,11 @@ extension AppModel {
     /// request of a branch whose answer is old.
     func tickSessionContext() {
         let isActive = sessions.dependencies.isAppActive()
+        forgetClosedWorktreeSessions()
         for runtime in sessions.sessions.values {
             if runtime.contextKey != ContextKey(runtime) { scheduleContextRead(runtime.id, after: .zero) }
             if isActive { scanPorts(of: runtime) }
+            refreshWorktreeIfNeeded(runtime, isAppActive: isActive)
             lookUpPullRequest(of: runtime)
         }
     }
@@ -189,6 +198,7 @@ enum SessionContextPresentation {
             let key = pr.isDraft ? "context.help.prDraft" : "context.help.pr"
             lines.append(Strings.format(key, pr.number, pr.title))
         }
+        if context.worktree?.isRemovable == true { lines.append(Strings.text("context.help.worktreeMerged")) }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
@@ -203,6 +213,7 @@ enum SessionContextPresentation {
                 Strings.format("context.a11y.ports", context.ports.map(String.init).joined(separator: ", ")))
         }
         if let pr = context.pullRequest { parts.append(Strings.format("context.a11y.pr", pr.number)) }
+        if context.worktree?.isRemovable == true { parts.append(Strings.text("context.a11y.worktreeMerged")) }
         return parts
     }
 }

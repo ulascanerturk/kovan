@@ -77,30 +77,6 @@ public struct SessionDependencies: Sendable {
     }
 }
 
-/// What the launcher needs to start an agent CLI for a session.
-public struct AgentLaunchRequest: Sendable, Equatable {
-    /// The session the process belongs to; hook events carry this identifier.
-    public var sessionID: SessionID
-    /// The account profile to run under.
-    public var profile: AccountProfile
-    /// The model to start with, or nil for the CLI's default.
-    public var model: ModelRef?
-    /// The CLI's own session to resume, when known.
-    public var resume: String?
-    /// Where the agent starts.
-    public var workingDirectory: URL
-
-    /// Creates a request.
-    public init(sessionID: SessionID, profile: AccountProfile, model: ModelRef?, resume: String?, workingDirectory: URL)
-    {
-        self.sessionID = sessionID
-        self.profile = profile
-        self.model = model
-        self.resume = resume
-        self.workingDirectory = workingDirectory
-    }
-}
-
 /// The sessions of the window: opening, focusing and closing them, and applying terminal signals
 /// and process exits through the session state machine.
 @MainActor
@@ -216,10 +192,14 @@ public final class SessionStore {
     }
 
     /// Opens an agent tab for an account profile and, unless told not to, focuses it.
+    /// - Parameter worktree: a worktree to create first; the session then works in its directory, whatever
+    ///   `cwd` says.
     @discardableResult
     public func openAgent(
-        profile: AccountProfile, model: ModelRef?, in group: GroupID, cwd: URL, focusing: Bool = true
+        profile: AccountProfile, model: ModelRef?, in group: GroupID, cwd: URL, focusing: Bool = true,
+        worktree: WorktreePlan? = nil
     ) async throws -> SessionID {
+        let cwd = worktree?.directory ?? cwd
         let now = dependencies.now()
         let meta = SessionMeta(
             id: SessionID(raw: UUID()),
@@ -241,7 +221,7 @@ public final class SessionStore {
         persist(runtime)
         if focusing { focus(meta.id) }
         let request = AgentLaunchRequest(
-            sessionID: meta.id, profile: profile, model: model, resume: nil, workingDirectory: cwd)
+            sessionID: meta.id, profile: profile, model: model, resume: nil, workingDirectory: cwd, worktree: worktree)
         runtime.isStarting = true
         defer { runtime.isStarting = false }
         do {

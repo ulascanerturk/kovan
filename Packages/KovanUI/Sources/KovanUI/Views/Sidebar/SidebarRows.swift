@@ -242,6 +242,10 @@ struct SessionContextBadges: View {
             if let pr = context.pullRequest {
                 Text(verbatim: "#\(pr.number)").foregroundStyle(pr.isDraft ? KovanColor.inkMuted : KovanColor.honey)
             }
+            // A linked worktree whose branch is merged and which is clean: it could be removed (ADR-0031).
+            if context.worktree?.isRemovable == true {
+                Text(kv: "context.worktree.merged").foregroundStyle(KovanColor.inkSecondary)
+            }
         }
         .font(KovanFont.mono(10.5))
         .lineLimit(1)

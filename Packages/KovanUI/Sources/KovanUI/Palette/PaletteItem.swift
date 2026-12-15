@@ -56,6 +56,10 @@ public enum PaletteAction: Hashable, Sendable {
 /// The app commands of the palette. They map to the same intents the menu and shortcuts use.
 public enum PaletteCommand: Hashable, Sendable {
     case newAgent
+    /// Open the agent launcher with "open in a worktree" ticked (design §15.13).
+    case newAgentInWorktree
+    /// Remove the linked worktree the active session works in, after asking (design §15.13).
+    case removeWorktree
     case newShellTab
     case newGroup
     case openAccounts

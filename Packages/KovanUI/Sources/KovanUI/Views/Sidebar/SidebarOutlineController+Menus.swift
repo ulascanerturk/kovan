@@ -26,6 +26,14 @@ extension SidebarOutlineController {
             menu.addItem(moveItem)
             menu.addItem(purposeMenuItem(for: id))
             if let accounts = accountMenuItem(for: id) { menu.addItem(accounts) }
+            if model.sessions.sessions[id]?.context.worktree?.repository.isLinked == true {
+                menu.addItem(.separator())
+                menu.addItem(
+                    SidebarMenuItem(Strings.text("palette.command.removeWorktree")) { [weak self] in
+                        guard let model = self?.model else { return }
+                        Task { await model.removeWorktree(of: id) }
+                    })
+            }
             menu.addItem(.separator())
             // The same question as ⌘W and ⌫ when work is in progress.
             menu.addItem(

@@ -19,13 +19,17 @@ public struct AgentLauncher: Sendable {
     ///   - plan: the adapter's command and environment additions.
     ///   - shellPath: absolute path of the user's login shell.
     ///   - baseEnvironment: the session environment (terminal identity, Kovan session link).
-    ///   - workingDirectory: where the agent starts.
+    ///   - workingDirectory: where the process starts.
+    ///   - preparation: commands that run before the agent, in the same shell and in order, each as words
+    ///     (a worktree being created, ADR-0031); the agent starts only if every one succeeded, and what they
+    ///     print stays in the terminal.
     /// - Throws: `AgentLaunchError.missingSecret` when the Keychain has no value for a referenced secret.
     public func spawnSpec(
         for plan: AgentLaunchPlan,
         shellPath: String,
         baseEnvironment: [String: String],
-        workingDirectory: URL
+        workingDirectory: URL,
+        preparation: [[String]] = []
     ) throws -> SpawnSpec {
         var environment = baseEnvironment.merging(plan.environment) { _, added in added }
         for name in plan.removedEnvironment { environment[name] = nil }
@@ -43,7 +47,9 @@ public struct AgentLauncher: Sendable {
         let pins = plan.pinnedEnvironment.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         let adjustments = removals + pins
         let command = adjustments.isEmpty ? plan.command : ["env"] + adjustments + plan.command
-        let commandLine = "exec " + command.map(Self.shellQuoted).joined(separator: " ")
+        let agent = "exec " + command.map(Self.shellQuoted).joined(separator: " ")
+        let commandLine = (preparation.map { $0.map(Self.shellQuoted).joined(separator: " ") } + [agent])
+            .joined(separator: " && ")
         let shellName = URL(fileURLWithPath: shellPath).lastPathComponent
         return SpawnSpec(
             executable: shellPath,

@@ -13,13 +13,15 @@ extension AppModel {
     ///   when there is none.
     @discardableResult
     func launchAgent(
-        profile: AccountProfile, model: ModelRef?, in group: GroupID? = nil, cwd: URL? = nil
+        profile: AccountProfile, model: ModelRef?, in group: GroupID? = nil, cwd: URL? = nil,
+        worktree: WorktreePlan? = nil
     ) -> Task<Void, Never> {
         let target = group ?? activeGroup?.id ?? newGroup(named: Strings.text("sidebar.group.default"))
         let directory = cwd ?? defaultAgentDirectory
         return Task {
             do {
-                try await sessions.openAgent(profile: profile, model: model, in: target, cwd: directory)
+                try await sessions.openAgent(
+                    profile: profile, model: model, in: target, cwd: directory, worktree: worktree)
             } catch {
                 lastError = error.localizedDescription
             }

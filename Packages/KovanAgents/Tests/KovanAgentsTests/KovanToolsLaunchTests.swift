@@ -96,6 +96,36 @@ struct KovanToolsLaunchTests {
     }
 }
 
+/// Commands that run before the agent, in the session's terminal (a worktree being created, ADR-0031).
+@Suite("Preparation before the agent")
+struct LaunchPreparationTests {
+    @Test("the commands run in order in the same shell, and the agent starts only after all of them succeeded")
+    func preparation() throws {
+        let launcher = AgentLauncher(secrets: NoSecrets())
+        let plan = AgentLaunchPlan(
+            command: ["claude", "--model", "opus"], environment: [:], removedEnvironment: ["ANTHROPIC_API_KEY"])
+        let worktree = WorktreePlan(
+            repository: URL(fileURLWithPath: "/Users/ada/Code/kovan"), name: "fix",
+            directory: URL(fileURLWithPath: "/Users/ada/Code/kovan-worktrees/iki kelime"), branchExists: false,
+            runsSetup: true)
+        let spec = try launcher.spawnSpec(
+            for: plan, shellPath: "/bin/zsh", baseEnvironment: ["PATH": "/usr/bin"],
+            workingDirectory: worktree.repository, preparation: worktree.preparation)
+        #expect(spec.workingDirectory == worktree.repository, "the worktree does not exist yet")
+        #expect(
+            spec.arguments == [
+                "-i", "-c",
+                "git -C /Users/ada/Code/kovan worktree add -b fix '/Users/ada/Code/kovan-worktrees/iki kelime'"
+                    + " && cd '/Users/ada/Code/kovan-worktrees/iki kelime' && sh .kovan/worktree-setup.sh"
+                    + " && exec env -u ANTHROPIC_API_KEY claude --model opus",
+            ])
+        // Without preparation the command is what it always was.
+        let plain = try launcher.spawnSpec(
+            for: plan, shellPath: "/bin/zsh", baseEnvironment: [:], workingDirectory: worktree.repository)
+        #expect(plain.arguments.last == "exec env -u ANTHROPIC_API_KEY claude --model opus")
+    }
+}
+
 /// A secret store with nothing in it.
 private struct NoSecrets: SecretStore {
     func read(_ ref: KeychainRef) throws -> String? { nil }

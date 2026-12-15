@@ -184,9 +184,12 @@ final class AgentServices {
     nonisolated func agentSpec(for request: AgentLaunchRequest) throws -> SpawnSpec {
         guard let adapter = adapters.adapter(for: request.profile.agent) else { throw SessionError.agentsUnavailable }
         let plan = try adapter.launchPlan(profile: request.profile, model: request.model, resume: request.resume)
+        // A worktree that is about to be created has no directory yet: the shell starts in the repository
+        // and the worktree's own commands take it there (ADR-0031).
         return try launcher.spawnSpec(
             for: plan, shellPath: LoginShell.path(), baseEnvironment: environment(for: request.sessionID),
-            workingDirectory: request.workingDirectory)
+            workingDirectory: request.worktree?.repository ?? request.workingDirectory,
+            preparation: request.worktree?.preparation ?? [])
     }
 
     /// A launch request of a local profile with the context length its server loaded the model with

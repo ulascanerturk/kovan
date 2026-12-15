@@ -5,7 +5,8 @@ import Testing
 @testable import KovanTerminal
 
 /// A throwaway repository under the temporary directory; nothing here touches a repository of the user.
-private struct TemporaryRepository {
+/// Shared with the worktree inspector's tests.
+struct TemporaryRepository {
     let root: URL
     let git: URL
 
@@ -16,6 +17,12 @@ private struct TemporaryRepository {
             .appendingPathComponent("kovan-git-tests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if initialized { try run("init", "--quiet", "--initial-branch=main") }
+    }
+
+    /// A working tree that already exists: a worktree another repository created.
+    init(git: URL, existing root: URL) {
+        self.git = git
+        self.root = root
     }
 
     func remove() {
@@ -38,6 +45,22 @@ private struct TemporaryRepository {
                 "-C", root.path, "-c", "user.name=Kovan Test", "-c", "user.email=test@example.invalid", "-c",
                 "commit.gpgsign=false",
             ] + arguments
+        process.environment = [
+            "PATH": "/usr/bin:/bin", "HOME": root.path, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+        ]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        process.waitUntilExit()
+        return process.terminationStatus
+    }
+
+    /// Runs git with the words of a command.
+    @discardableResult
+    func runWords(_ words: [String]) throws -> Int32 {
+        let process = Process()
+        process.executableURL = git
+        process.arguments = ["-C", root.path] + words
         process.environment = [
             "PATH": "/usr/bin:/bin", "HOME": root.path, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
         ]

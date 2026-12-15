@@ -356,12 +356,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return model
     }
 
+    /// Worktrees (ADR-0031): a read-only look at repositories, the project scripts the user approved
+    /// (digests in the preferences, never a script's text) and the question before one is removed.
+    private func composeWorktrees(of model: AppModel) {
+        guard !launchMode.isDemo else { return }
+        let defaults = UserDefaults.standard
+        model.worktrees.inspector = GitWorktreeInspector()
+        model.worktrees.approvals = WorktreeApprovals(
+            stored: defaults.stringArray(forKey: Self.worktreeApprovalsKey) ?? [],
+            save: { defaults.set($0, forKey: Self.worktreeApprovalsKey) })
+        model.worktrees.confirmRemoval = { [weak self] prompt in
+            await WorktreeRemovalAlert.ask(prompt, in: self?.mainWindowController?.window)
+        }
+    }
+
+    /// The preferences key of the approved worktree scripts.
+    static let worktreeApprovalsKey = "worktree.approvedScripts"
+
     /// The services that read the user's files and tools for the model.
     private func composeFileServices(of model: AppModel) {
         // The inspector's explorer: local directories, and remote ones over the user's ssh (ADR-0016).
         model.explorerService = FileSystemExplorer()
         // The changes tabs read working trees through the user's git; the demo shows a fixed example.
         model.workingTrees = launchMode.isDemo ? DemoChangesService() : GitWorkingTreeReader()
+        composeWorktrees(of: model)
         // The sidebar's context (ADR-0024): ports from libproc, pull requests from the user's gh — asked only
         // while the user shows them. The demo shows fixed values instead.
         if !launchMode.isDemo {

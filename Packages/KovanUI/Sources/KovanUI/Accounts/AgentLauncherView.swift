@@ -37,6 +37,7 @@ public struct AgentLauncherView: View {
             accountSection
             modelSection
             directorySection
+            if model.worktree.isOffered { WorktreeLauncherSection(model: model) }
             groupSection
         }
         .padding(16)

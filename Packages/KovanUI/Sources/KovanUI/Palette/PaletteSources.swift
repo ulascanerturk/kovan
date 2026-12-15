@@ -47,22 +47,32 @@ struct CommandItemSource: PaletteItemSource {
     let app: AppModel
     var section: PaletteSection { .commands }
 
+    /// The commands for the session in front: starting it again, closing it, removing its worktree.
+    private func sessionCommands() -> [CommandSpec] {
+        guard let active = app.sessions.activeSession else { return [] }
+        var commands: [CommandSpec] = []
+        // An ended session can be started again where it is.
+        if app.sessions.canResume(active.id) {
+            commands.append(CommandSpec(.restartSession(resume: true), "palette.command.resume", .restart, ""))
+            commands.append(CommandSpec(.restartSession(resume: false), "palette.command.startNew", .plus, ""))
+        } else if app.sessions.canRestart(active.id) {
+            commands.append(CommandSpec(.restartSession(resume: false), "palette.command.restart", .restart, ""))
+        }
+        commands.append(CommandSpec(.closeTab, "palette.command.closeTab", .close, "⌘W"))
+        if app.canRemoveWorktree {
+            commands.append(CommandSpec(.removeWorktree, "palette.command.removeWorktree", .gitBranch, ""))
+        }
+        return commands
+    }
+
     func items() -> [PaletteItem] {
         var commands = [
             CommandSpec(.newAgent, "palette.command.newAgent", .plus, "⌘T"),
+            CommandSpec(.newAgentInWorktree, "palette.command.newAgentInWorktree", .gitBranch, ""),
             CommandSpec(.newShellTab, "palette.command.newShell", .shell, "⌘⇧T"),
             CommandSpec(.newGroup, "palette.command.newGroup", .folderPlus, "⌘⇧N"),
         ]
-        if let active = app.sessions.activeSession {
-            // An ended session can be started again where it is.
-            if app.sessions.canResume(active.id) {
-                commands.append(CommandSpec(.restartSession(resume: true), "palette.command.resume", .restart, ""))
-                commands.append(CommandSpec(.restartSession(resume: false), "palette.command.startNew", .plus, ""))
-            } else if app.sessions.canRestart(active.id) {
-                commands.append(CommandSpec(.restartSession(resume: false), "palette.command.restart", .restart, ""))
-            }
-            commands.append(CommandSpec(.closeTab, "palette.command.closeTab", .close, "⌘W"))
-        }
+        commands += sessionCommands()
         if app.sessions.waitingCount > 0 {
             commands.append(CommandSpec(.nextWaiting, "palette.command.nextWaiting", .shieldAlert, "⌘⇧U"))
         }

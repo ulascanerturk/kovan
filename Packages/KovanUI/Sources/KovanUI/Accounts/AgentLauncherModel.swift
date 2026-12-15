@@ -11,7 +11,7 @@ import Observation
 public final class AgentLauncherModel: OverlayKeyHandling {
     /// The fields the keyboard moves between.
     public enum Field: CaseIterable, Sendable {
-        case account, model, directory, group
+        case account, model, directory, worktree, group
     }
 
     /// One choice in the model row: the CLI's default or a catalog model.
@@ -42,6 +42,9 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     /// Asks the user for a directory; nil when cancelled. Set by `App/`, which owns the panels.
     @ObservationIgnored public var chooseDirectory: (@MainActor (URL) async -> URL?)?
 
+    /// Opening the agent in a new worktree of the directory's repository (ADR-0031).
+    public let worktree: WorktreeChoice
+
     @ObservationIgnored private let app: AppModel
     @ObservationIgnored private let services: any ProfileServicing
 
@@ -51,6 +54,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     public init(app: AppModel, services: any ProfileServicing) {
         self.app = app
         self.services = services
+        worktree = WorktreeChoice(center: app.worktrees)
     }
 
     // MARK: Reading
@@ -122,6 +126,10 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         directory = app.defaultAgentDirectory
         selectedGroupID = app.activeGroup?.id
         resetModel()
+        worktree.reset()
+        worktree.load(directory: directory)
+        // "Open in a worktree" comes for the name.
+        if worktree.isOn { field = .worktree }
         // Opening the launcher asks a local profile's server for its models again.
         if let account = selectedAccount, account.isLocal { app.loadModels(for: account, again: true) }
     }
@@ -149,6 +157,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     /// Chooses the directory directly.
     public func setDirectory(_ url: URL) {
         directory = url
+        worktree.load(directory: url)
     }
 
     /// Gives the keyboard to a field.
@@ -160,7 +169,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     public func pickDirectory() async {
         focus(.directory)
         guard let chosen = await chooseDirectory?(directory) else { return }
-        directory = chosen
+        setDirectory(chosen)
     }
 
     /// Starts the agent and closes the launcher. A failure appears in ``AppModel/lastError``.
@@ -168,12 +177,25 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     @discardableResult
     public func start() -> Task<Void, Never>? {
         guard let account = selectedAccount, isSupported(account) else { return nil }
+        // A worktree needs a name Git accepts: say what is wrong instead of starting.
+        guard worktree.canStart else {
+            worktree.reportIssue()
+            field = .worktree
+            return nil
+        }
         let model = selectedModel
         let group = selectedGroup?.id
         let cwd = directory
         // Close first: the keyboard focus goes back to where it was, then the new tab takes it.
         onDismiss?()
-        return app.launchAgent(profile: account, model: model, in: group, cwd: cwd)
+        guard worktree.isOn else { return app.launchAgent(profile: account, model: model, in: group, cwd: cwd) }
+        let app = app
+        let choice = worktree
+        return Task {
+            // What is known about the name (does its branch exist, is there a setup script) is read first.
+            let plan = await choice.plan()
+            await app.launchAgent(profile: account, model: model, in: group, cwd: cwd, worktree: plan).value
+        }
     }
 
     /// Handles a key; see ``OverlayKeyHandling``.
@@ -191,11 +213,17 @@ public final class AgentLauncherModel: OverlayKeyHandling {
             move(-1, vertical: true)
         case .down:
             move(1, vertical: true)
-        case .left:
-            move(-1, vertical: false)
-        case .right:
-            move(1, vertical: false)
+        case .left, .right:
+            // In the worktree's name the arrows move the caret.
+            if field == .worktree { return false }
+            move(key == .left ? -1 : 1, vertical: false)
         case .space:
+            if field == .worktree {
+                // Space ticks the box; once it is ticked the key belongs to the name field.
+                guard !worktree.isOn else { return false }
+                worktree.setOn(true)
+                return true
+            }
             guard field == .directory else { return false }
             Task { await pickDirectory() }
         }
@@ -211,7 +239,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     }
 
     private func cycleField(forward: Bool) {
-        let fields = canStart ? Field.allCases : [.account]
+        let fields = canStart ? Field.allCases.filter { $0 != .worktree || worktree.isOffered } : [.account]
         guard let index = fields.firstIndex(of: field) else { return }
         field = fields[(index + (forward ? 1 : fields.count - 1)) % fields.count]
     }
@@ -232,7 +260,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         case .group:
             guard let index = groups.firstIndex(where: { $0.id == selectedGroup?.id }), !groups.isEmpty else { return }
             selectedGroupID = groups[(index + step + groups.count) % groups.count].id
-        case .directory:
+        case .directory, .worktree:
             break
         }
     }

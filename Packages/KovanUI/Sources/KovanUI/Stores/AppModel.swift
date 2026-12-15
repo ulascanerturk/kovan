@@ -20,6 +20,8 @@ public final class AppModel {
     public let changes = ChangesStore()
     /// The browser tabs of the sessions (design §15.12).
     public let browser = BrowserStore()
+    /// What the worktree features need from the app (design §15.13).
+    public let worktrees = WorktreeCenter()
     /// Reads working trees for the changes tabs; set by the app. Nil leaves them without content.
     public var workingTrees: (any WorkingTreeDiffing)? {
         get { changes.service }
