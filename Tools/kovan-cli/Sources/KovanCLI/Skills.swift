@@ -50,6 +50,14 @@ enum Skills {
         - `kovan browser close`
         - Add `--json` to any command for one line of JSON instead of text.
 
+        ## If the command cannot reach Kovan
+
+        Some agent CLIs run shell commands in a sandbox that blocks local sockets (Codex does by default).
+        `kovan` then exits with status 4 and says that the sandbox blocks Kovan's socket. That is not a
+        failure of the page or of Kovan: ask the user for approval to run the same `kovan` command outside
+        the sandbox (in Codex: request escalated permissions for it) and run it again. Every `kovan`
+        command needs this, so ask once for `kovan` as a whole if your CLI allows it.
+
         ## Rules
 
         - References are renumbered by every snapshot. After a click, a navigation or a re-render, take a

@@ -10,6 +10,9 @@ public enum ClientError: Error, Equatable, Sendable {
     case badSocketPath
     /// Nothing answers on the socket (Kovan is not running, or the session is from another run).
     case cannotConnect
+    /// The system refused the connection itself: the command runs in a sandbox that does not let it reach
+    /// a socket — an agent CLI's own sandbox, such as Codex's.
+    case blockedBySandbox
     /// Kovan did not answer in time.
     case timedOut
     /// The answer was not a control result.
@@ -57,13 +60,21 @@ public enum ControlClient {
             }
         }
         if result == 0 { return descriptor }
-        if errno == EINPROGRESS || errno == EAGAIN, wait(descriptor, Int16(POLLOUT), milliseconds: timeout) {
+        let failure = errno
+        if failure == EINPROGRESS || failure == EAGAIN, wait(descriptor, Int16(POLLOUT), milliseconds: timeout) {
             var error: Int32 = 0
             var length = socklen_t(MemoryLayout<Int32>.size)
             if getsockopt(descriptor, SOL_SOCKET, SO_ERROR, &error, &length) == 0, error == 0 { return descriptor }
         }
         close(descriptor)
-        throw .cannotConnect
+        throw connectFailure(errno: failure)
+    }
+
+    /// What a failed `connect` means. A missing or dead socket is a session of an earlier run; a refusal
+    /// by the system (`EPERM`, `EACCES`) is a sandbox around the caller — the socket is the user's own
+    /// and its directory lets the user in.
+    static func connectFailure(errno code: Int32) -> ClientError {
+        code == EPERM || code == EACCES ? .blockedBySandbox : .cannotConnect
     }
 
     private static func write(_ bytes: [UInt8], to descriptor: Int32, until deadline: Date) throws(ClientError) {

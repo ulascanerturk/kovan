@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import KovanCore
 import KovanIPC
@@ -179,6 +180,21 @@ struct KovanCommandTests {
         #expect(outside.status == 3)
         #expect(outside.sent == nil)
         #expect(run(["status"], answer: .failure(.cannotConnect)).status == 3)
+    }
+
+    @Test("a sandbox that blocks the socket is told apart: status 4 and what to do about it")
+    func blockedBySandbox() {
+        #expect(ControlClient.connectFailure(errno: EPERM) == .blockedBySandbox)
+        #expect(ControlClient.connectFailure(errno: EACCES) == .blockedBySandbox)
+        #expect(ControlClient.connectFailure(errno: ENOENT) == .cannotConnect)
+        #expect(ControlClient.connectFailure(errno: ECONNREFUSED) == .cannotConnect)
+
+        let blocked = run(["browser", "open", "3000"], answer: .failure(.blockedBySandbox))
+        #expect(blocked.status == 4)
+        #expect(blocked.errors.count == 1)
+        #expect(blocked.errors.first?.contains("sandbox") == true)
+        #expect(blocked.errors.first?.contains("outside the sandbox") == true)
+        #expect(Skills.browser.contains("status 4"))
     }
 
     @Test("--json prints the answer as one line, errors included")

@@ -15,6 +15,8 @@ public enum KovanCommand {
         public static let usage: Int32 = 2
         /// Not inside a Kovan session, or Kovan does not answer.
         public static let noSession: Int32 = 3
+        /// A sandbox around the caller keeps it from Kovan's socket.
+        public static let blocked: Int32 = 4
     }
 
     /// Sends a request and returns the answer; the socket client unless a test gives another.
@@ -60,7 +62,7 @@ public enum KovanCommand {
                 outcome = try send(request, socket)
             } catch {
                 errors("kovan: \(describe(error))")
-                return Status.noSession
+                return error == .blockedBySandbox ? Status.blocked : Status.noSession
             }
             return report(outcome, of: command, json: json, output: output, errors: errors)
         }
@@ -130,6 +132,9 @@ public enum KovanCommand {
         switch error {
         case .badSocketPath: "the socket path in KOVAN_SOCKET is not usable"
         case .cannotConnect: "Kovan does not answer on its socket (is this session from an earlier run?)"
+        case .blockedBySandbox:
+            "the sandbox this command runs in blocks Kovan's socket. Run the same command outside the sandbox "
+                + "(an agent asks for approval to run it unsandboxed), then it works"
         case .timedOut: "Kovan did not answer in time"
         case .badReply: "Kovan's answer could not be read"
         }
@@ -177,6 +182,7 @@ enum Usage {
               close                   close the pane; its page and cookies are gone
             References are new with every snapshot: after the page changed, take a snapshot again.
             Passwords are never read. Exit status 1 with (noSuchElement), (noBrowser) or (timeout) tells why.
+            Exit status 4: your sandbox blocks Kovan's socket; ask to run the command outside the sandbox.
             """
         case "skill":
             """
@@ -193,7 +199,8 @@ enum Usage {
               browser   open, read and drive this session's browser pane
               skill     print a skill text for agents
               help      show the usage of a command
-            Works inside a Kovan session only. Exit status: 0 done, 1 refused, 2 usage, 3 no Kovan session.
+            Works inside a Kovan session only. Exit status: 0 done, 1 refused, 2 usage, 3 no Kovan session,
+            4 a sandbox blocks Kovan's socket (run the command outside the sandbox).
             """
         }
     }
