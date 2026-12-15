@@ -13,6 +13,9 @@ email-domain example.org
 email-domain example.net
 email-domain example
 email-domain ornek.com
+# Test fixtures of 0.3.0: invented addresses (BrowserPageTests, DiagnosticScrubberTests)
+email-domain ornek.dev
+email-domain example.co.uk
 email-domain users.noreply.github.com
 email-domain test
 email-domain invalid
@@ -25,5 +28,10 @@ home-user someone
 home-user x
 home-user user
 home-user me
+# Test fixtures of 0.3.0: the invented /Users/ada and /Users/grace of device, tool and diagnostics tests
+home-user ada
+home-user grace
+# DiagnosticScrubberTests: the invented two-letter user of the "short name" case
+home-user al
 # KovanCLITests: the invented /Users/u of its first version (now /tmp)
 home-user u
