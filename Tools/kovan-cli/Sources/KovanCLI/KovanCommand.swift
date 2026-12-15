@@ -26,6 +26,7 @@ public enum KovanCommand {
     public static func run(
         arguments: [String], environment: [String: String], currentDirectory: String,
         output: (String) -> Void, errors: (String) -> Void,
+        readLine: () -> String? = { Swift.readLine(strippingNewline: true) },
         send: Sender = { request, path throws(ClientError) in try ControlClient.send(request, socketPath: path) }
     ) -> Int32 {
         let invocation: Invocation
@@ -46,6 +47,17 @@ public enum KovanCommand {
         case .skill(let name):
             // Printed from the program itself: no session and no socket are needed.
             output(name.flatMap(Skills.text(named:)) ?? Skills.index)
+            return Status.ok
+        case .mcpConfig(let cli):
+            output(MCPServer.registration(for: cli) ?? "")
+            return Status.ok
+        case .mcpServe:
+            // One JSON-RPC message per line until the agent CLI closes the input; nothing else is ever
+            // written to standard output.
+            let server = MCPServer(environment: environment, currentDirectory: currentDirectory)
+            while let line = readLine() {
+                if let reply = server.handle(line: line, send: send) { output(reply) }
+            }
             return Status.ok
         case .request(let command, let fields, let json):
             guard let sessionText = environment[Wire.Environment.sessionID], let uuid = UUID(uuidString: sessionText),
@@ -128,7 +140,7 @@ public enum KovanCommand {
         }
     }
 
-    private static func describe(_ error: ClientError) -> String {
+    static func describe(_ error: ClientError) -> String {
         switch error {
         case .badSocketPath: "the socket path in KOVAN_SOCKET is not usable"
         case .cannotConnect: "Kovan does not answer on its socket (is this session from an earlier run?)"
@@ -167,6 +179,28 @@ enum Usage {
             usage: kovan status [--json]
               Shows whether this shell is linked to Kovan, and which session it is.
             """
+        case "browser", "mcp", "skill":
+            agentText(for: command)
+        default:
+            """
+            usage: kovan <command> [options]
+              new       open a shell or agent tab, or a pane beside this one
+              notify    post a notification for this session
+              purpose   set this tab's purpose
+              status    show the link to Kovan
+              browser   open, read and drive this session's browser pane
+              skill     print a skill text for agents
+              mcp       serve these commands as MCP tools (kovan mcp config codex|claude)
+              help      show the usage of a command
+            Works inside a Kovan session only. Exit status: 0 done, 1 refused, 2 usage, 3 no Kovan session,
+            4 a sandbox blocks Kovan's socket (run the command outside the sandbox).
+            """
+        }
+    }
+
+    /// The usage of the commands an agent uses: the browser pane, the MCP server and the skill texts.
+    private static func agentText(for command: String?) -> String {
+        switch command {
         case "browser":
             """
             usage: kovan browser <action> [--json]
@@ -185,24 +219,22 @@ enum Usage {
             Passwords are never read. Exit status 1 with (noSuchElement), (noBrowser) or (timeout) tells why.
             Exit status 4: your sandbox blocks Kovan's socket; ask to run the command outside the sandbox.
             """
+        case "mcp":
+            """
+            usage: kovan mcp
+                   kovan mcp config codex|claude
+              Serves the kovan commands as tools of a Model Context Protocol server on standard input and
+              output: browser_open, browser_snapshot, browser_click, browser_fill, browser_wait, browser_close,
+              new_tab, notify, set_purpose, status. An agent CLI starts it outside its sandbox, so the tools
+              work where `kovan` in a sandboxed shell does not. `config` prints how to register it.
+            """
         case "skill":
             """
             usage: kovan skill [browser]
               Prints a skill text (SKILL.md) that teaches an agent a kovan command; without a name, the names.
             """
         default:
-            """
-            usage: kovan <command> [options]
-              new       open a shell or agent tab, or a pane beside this one
-              notify    post a notification for this session
-              purpose   set this tab's purpose
-              status    show the link to Kovan
-              browser   open, read and drive this session's browser pane
-              skill     print a skill text for agents
-              help      show the usage of a command
-            Works inside a Kovan session only. Exit status: 0 done, 1 refused, 2 usage, 3 no Kovan session,
-            4 a sandbox blocks Kovan's socket (run the command outside the sandbox).
-            """
+            ""
         }
     }
 }

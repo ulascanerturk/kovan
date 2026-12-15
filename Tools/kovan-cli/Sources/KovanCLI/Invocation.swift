@@ -11,6 +11,10 @@ public enum Invocation: Equatable, Sendable {
     case version
     /// Print a skill text for agents (`kovan skill browser`), or the names of the skills (nil).
     case skill(String?)
+    /// Serve the commands as MCP tools on standard input and output (`kovan mcp`, ADR-0030).
+    case mcpServe
+    /// Print how to register the MCP server with an agent CLI (`kovan mcp config codex`).
+    case mcpConfig(String)
 }
 
 /// A command line that does not make sense; printed with the usage, exit status 2.
@@ -40,6 +44,12 @@ public enum InvocationParser {
         case "notify": return try parseNotify(rest)
         case "purpose": return try parsePurpose(rest)
         case "browser": return try parseBrowser(rest)
+        case "mcp":
+            if rest.isEmpty { return .mcpServe }
+            guard rest.count == 2, rest[0] == "config", MCPServer.registration(for: rest[1]) != nil else {
+                throw UsageError("mcp takes no argument, or: config codex|claude", command: "mcp")
+            }
+            return .mcpConfig(rest[1])
         case "skill":
             guard rest.count <= 1 else { throw UsageError("skill takes one name", command: "skill") }
             if let name = rest.first, Skills.text(named: name) == nil {
