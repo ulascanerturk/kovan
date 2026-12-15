@@ -30,7 +30,14 @@ many agent sessions run at once:
 - **Split panes and changes.** Split a tab into up to six panes; the Changes pane shows the git diff of the
   working directory next to the terminal, and comments on its lines go to the agent as one prompt.
 - **The `kovan` command.** Scripts and agents inside a Kovan terminal can open a tab or pane, send a notification
-  and set the tab's purpose — only for their own session.
+  and set the tab's purpose — only for their own session. `kovan mcp` offers the same as MCP tools.
+- **Browser pane.** ⌥⌘B opens a browser next to the terminal; links clicked in a terminal open there. With
+  `kovan browser` an agent can open, read and drive a page your dev server serves from this Mac.
+- **Worktrees.** Open an agent in a new git worktree beside the repository; project scripts run only after you
+  approved them.
+- **Device panes.** An Android emulator started from ⌘K runs without a window and shows in a pane you can click
+  and type on. The same for an iOS simulator is experimental and off by default.
+- **Account limits.** The session and weekly limits your CLIs report, per account, as bars.
 - **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
   account.
 - **Assistant autopilot (experimental).** Off by default. When you turn it on and give the side assistant an
@@ -106,6 +113,12 @@ approved it.
 - Profiles are isolated: each one has its own configuration directory. A profile linked to an existing account
   uses that account's directory and Kovan never deletes it.
 
+**Tools at launch.** An agent you start from Kovan is also given Kovan's own tools (`kovan mcp`) as a launch
+argument — `--mcp-config` for Claude Code, `-c mcp_servers.kovan.…` for Codex. Nothing is written into the CLI's
+configuration, and a box in the account profile turns it off. Two more boxes, off by default, add the
+third-party servers MobileBuildMCP and mobile-mcp the same way; your CLI then fetches and runs them with `npx`
+at the start of each session, with their telemetry switched off.
+
 **Removing the hooks.** Remove the profile in Accounts…: Kovan uninstalls its hooks and restores your status
 line; the profile's directory is deleted only if Kovan created it and you tick the box. To undo by hand, delete
 the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy back.
@@ -119,7 +132,11 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
   token shapes masked first (a safety net, not a guarantee). Kovan stores none of it.
 - Autopilot acts on your behalf: it can approve what an agent asks for and type into agents. Text shown in a
   terminal can mislead it. It is off until you turn it on, and off again each time Kovan starts.
-- Kovan makes four kinds of network connection of its own, each only when you ask for it:
+- The device panes show a screen and forget it: pictures of an emulator or a simulator are never stored. The
+  experimental iOS simulator pane uses parts of your Xcode that Apple does not document; a separate helper
+  process inside Kovan loads them, and a new Xcode version can stop it from working.
+- The diagnostic bundle (Help menu) is a text you create and read yourself; Kovan sends it nowhere.
+- Kovan makes five kinds of network connection of its own, each only when you ask for it:
   - **Update checks** (Sparkle) — Kovan asks before checking automatically; you can turn them off in the Kovan
     menu.
   - **The remote file explorer** — when a terminal is connected over `ssh`, Kovan lists the remote directory
@@ -128,6 +145,8 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
     for its model list; only loopback addresses are allowed.
   - **Open pull requests** — off by default; when you turn it on, the sidebar asks your own `gh` for the open
     pull request of each session's branch.
+  - **The browser pane** — it loads the pages you open in it, like any browser. Its cookies and storage are
+    kept in memory per session and never written to disk; sites without `https` load only from this Mac.
 
 ## Documentation
 
