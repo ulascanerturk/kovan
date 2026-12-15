@@ -317,7 +317,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             agentSpec: { request in
                 guard let agents else { throw SessionError.agentsUnavailable }
                 timing.begin(request.sessionID)
-                return try agents.agentSpec(for: request)
+                return try agents.agentSpec(for: await agents.withLoadedContext(request))
             },
             processStarted: { session, pid in
                 timing.end(session)

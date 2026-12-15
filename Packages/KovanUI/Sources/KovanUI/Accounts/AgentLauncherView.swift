@@ -130,6 +130,7 @@ public struct AgentLauncherView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            if let advice = model.localModelAdvice { LocalModelAdviceView(advice: advice) }
         }
     }
 

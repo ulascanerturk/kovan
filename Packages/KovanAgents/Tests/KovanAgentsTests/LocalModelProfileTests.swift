@@ -33,11 +33,15 @@ struct LocalModelLaunchTests {
     func claudeOllama() throws {
         let plan = try claude.launchPlan(profile: localProfile(.claudeCode, .ollama), model: nil, resume: nil)
         #expect(plan.command == ["claude", "--model", "qwen-test"], "the profile's model, not the CLI's default")
+        var expected = [
+            "ANTHROPIC_BASE_URL": "http://localhost:11434", "ANTHROPIC_AUTH_TOKEN": "ollama",
+            "ANTHROPIC_API_KEY": "",
+        ]
+        // The model is made known to the CLI under every name it would otherwise ask a Claude model for.
+        for name in ClaudeCodeAdapter.localModelVariables { expected[name] = "qwen-test" }
+        #expect(plan.pinnedEnvironment == expected)
         #expect(
-            plan.pinnedEnvironment == [
-                "ANTHROPIC_BASE_URL": "http://localhost:11434", "ANTHROPIC_AUTH_TOKEN": "ollama",
-                "ANTHROPIC_API_KEY": "",
-            ])
+            plan.pinnedEnvironment["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] == nil, "unknown context: the CLI is not told one")
         #expect(plan.environment["CLAUDE_CONFIG_DIR"] == "/tmp/kovan-test/profiles/yerel/claude-code")
         #expect(plan.secretEnvironment.isEmpty, "the placeholder is not a secret")
         // What the profile pins is not removed; the rest of the account switches still are.
@@ -52,11 +56,37 @@ struct LocalModelLaunchTests {
         let model = ModelRef(id: "openai/gpt-oss-20b", displayName: "gpt-oss-20b", provider: .local)
         let plan = try claude.launchPlan(profile: profile, model: model, resume: "abc123")
         #expect(plan.command == ["claude", "--model", "openai/gpt-oss-20b", "--resume", "abc123"])
+        var expected = [
+            "ANTHROPIC_BASE_URL": "http://127.0.0.1:4321", "ANTHROPIC_AUTH_TOKEN": "lmstudio",
+            "ANTHROPIC_API_KEY": "", "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+        ]
+        for name in ClaudeCodeAdapter.localModelVariables { expected[name] = "openai/gpt-oss-20b" }
+        #expect(plan.pinnedEnvironment == expected)
+    }
+
+    @Test("a model whose loaded context is known tells both CLIs the window (ADR-0022, 2026-12-15)")
+    func loadedContext() throws {
+        let model = ModelRef(id: "acme/coder-20b", displayName: "coder-20b", provider: .local, contextWindow: 32_768)
+        let claudePlan = try claude.launchPlan(profile: localProfile(.claudeCode, .lmStudio), model: model, resume: nil)
+        #expect(claudePlan.pinnedEnvironment["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] == "32768")
+        #expect(claudePlan.pinnedEnvironment["ANTHROPIC_CUSTOM_MODEL_OPTION"] == "acme/coder-20b")
+        #expect(claudePlan.pinnedEnvironment["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "acme/coder-20b")
+        #expect(claudePlan.command == ["claude", "--model", "acme/coder-20b"])
+
+        let codexPlan = try codex.launchPlan(profile: localProfile(.codex, .lmStudio), model: model, resume: nil)
         #expect(
-            plan.pinnedEnvironment == [
-                "ANTHROPIC_BASE_URL": "http://127.0.0.1:4321", "ANTHROPIC_AUTH_TOKEN": "lmstudio",
-                "ANTHROPIC_API_KEY": "", "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+            codexPlan.command == [
+                "codex", "--oss", "--local-provider", "lmstudio", "-c", "model_context_window=32768", "--model",
+                "acme/coder-20b",
             ])
+
+        // A cloud profile is never told a window or a custom model.
+        let cloud = AccountProfile(
+            id: AccountID(), displayName: "Bulut", badgeLetter: "B", colorToken: "account.teal", provider: .anthropic,
+            agent: .claudeCode, configDirectory: URL(fileURLWithPath: "/tmp/kovan-test/profiles/bulut/claude-code"))
+        let cloudModel = ModelRef(id: "claude-opus-5-5", displayName: "Opus", provider: .anthropic, contextWindow: 9)
+        let cloudPlan = try claude.launchPlan(profile: cloud, model: cloudModel, resume: nil)
+        #expect(cloudPlan.pinnedEnvironment.isEmpty)
     }
 
     @Test("what the profile sets itself wins over the local defaults")
@@ -170,6 +200,21 @@ struct LocalModelListingTests {
                 """#))
         #expect(listed.map(\.id) == ["acme/vision-26b", "acme/coder-20b"])
         #expect(listed.map(\.contextWindow) == [262144, 131072])
+        #expect(listed.map(\.isLoaded) == [false, nil], "the state is taken when the server gives it")
+    }
+
+    @Test("a loaded model carries the context it was loaded with; one that is not loaded carries none")
+    func loadedContext() throws {
+        let listed = try #require(
+            models(
+                #"""
+                {"data":[
+                  {"id":"acme/small","state":"loaded","max_context_length":131072,"loaded_context_length":8192},
+                  {"id":"acme/idle","state":"not-loaded","max_context_length":131072,"loaded_context_length":4096},
+                  {"id":"acme/odd","state":"loaded","loaded_context_length":-5}]}
+                """#))
+        #expect(listed.map(\.isLoaded) == [true, false, true])
+        #expect(listed.map(\.loadedContextWindow) == [8192, nil, nil])
     }
 
     @Test("without a kind, a name that says embedding is left out")

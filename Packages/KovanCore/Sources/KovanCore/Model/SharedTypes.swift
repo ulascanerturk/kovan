@@ -8,12 +8,16 @@ public struct ModelRef: Codable, Sendable, Hashable {
     public var displayName: String
     /// The vendor of the model.
     public var provider: ProviderKind
+    /// The context the model runs with, in tokens, when the caller knows it: the length a local model
+    /// server loaded the model with (ADR-0022). Nil for a cloud model; never stored.
+    public var contextWindow: Int?
 
     /// Creates a model reference.
-    public init(id: String, displayName: String, provider: ProviderKind) {
+    public init(id: String, displayName: String, provider: ProviderKind, contextWindow: Int? = nil) {
         self.id = id
         self.displayName = displayName
         self.provider = provider
+        self.contextWindow = contextWindow
     }
 }
 

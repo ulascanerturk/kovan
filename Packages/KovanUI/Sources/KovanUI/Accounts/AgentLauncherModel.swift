@@ -76,7 +76,9 @@ public final class AgentLauncherModel: OverlayKeyHandling {
             if account.isLocal {
                 // The local server's models; until it listed them, the profile's own (ADR-0022).
                 choices += app.models(for: account).map {
-                    let model = ModelRef(id: $0.id, displayName: $0.display, provider: account.provider)
+                    let model = ModelRef(
+                        id: $0.id, displayName: $0.display, provider: account.provider,
+                        contextWindow: $0.loadedContextWindow)
                     return ModelChoice(id: $0.id, title: $0.display, model: model)
                 }
             } else {
@@ -86,6 +88,14 @@ public final class AgentLauncherModel: OverlayKeyHandling {
             }
         }
         return choices
+    }
+
+    /// What to say about the context the chosen local model runs with (ADR-0022); nil for a cloud
+    /// account and for a model that is loaded with enough.
+    public var localModelAdvice: LocalModelAdvice? {
+        guard let account = selectedAccount, let server = account.localServer else { return nil }
+        return LocalModelAdvice.advice(
+            for: selectedModel?.id ?? account.defaultModelID, in: app.models(for: account), kind: server.kind)
     }
 
     /// The model the agent will start with; nil for the CLI's default.

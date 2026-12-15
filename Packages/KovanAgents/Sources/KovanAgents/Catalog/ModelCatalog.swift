@@ -11,13 +11,23 @@ public struct CatalogModel: Codable, Sendable, Hashable, Identifiable {
     public var short: String
     /// Size of the context window in tokens, when known.
     public var contextWindow: Int?
+    /// Whether a local model server has the model loaded; nil when the server does not say (ADR-0022).
+    public var isLoaded: Bool?
+    /// The context length a local model server loaded the model with, in tokens; nil when the model is
+    /// not loaded or the server does not say. An agent CLI needs far more than a server's default.
+    public var loadedContextWindow: Int?
 
     /// Creates a catalog entry.
-    public init(id: String, display: String, short: String, contextWindow: Int? = nil) {
+    public init(
+        id: String, display: String, short: String, contextWindow: Int? = nil, isLoaded: Bool? = nil,
+        loadedContextWindow: Int? = nil
+    ) {
         self.id = id
         self.display = display
         self.short = short
         self.contextWindow = contextWindow
+        self.isLoaded = isLoaded
+        self.loadedContextWindow = loadedContextWindow
     }
 }
 

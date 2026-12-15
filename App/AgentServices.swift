@@ -189,6 +189,23 @@ final class AgentServices {
             workingDirectory: request.workingDirectory)
     }
 
+    /// A launch request of a local profile with the context length its server loaded the model with
+    /// (ADR-0022, 2026-12-15): the model list is asked once more, right before the session starts. A
+    /// server that does not answer, or does not say, leaves the request as it is.
+    nonisolated func withLoadedContext(_ request: AgentLaunchRequest) async -> AgentLaunchRequest {
+        guard let server = request.profile.localServer,
+            let id = request.model?.id ?? request.profile.defaultModelID,
+            request.model?.contextWindow == nil,
+            let models = try? await LocalModelClient().models(on: server).get(),
+            let window = models.first(where: { $0.id == id })?.loadedContextWindow
+        else { return request }
+        var resolved = request
+        resolved.model = ModelRef(
+            id: id, displayName: request.model?.displayName ?? id, provider: request.profile.provider,
+            contextWindow: window)
+        return resolved
+    }
+
     // MARK: Side assistant
 
     /// Whether the agent's CLI has a mode the side assistant can use.

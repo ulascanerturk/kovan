@@ -3,8 +3,8 @@ import KovanCore
 
 /// The model list of a local model server (ADR-0022): where to ask and how to read the answer.
 ///
-/// The answer is untrusted input. Nothing in it is kept except identifiers that look like model names
-/// and a context length.
+/// The answer is untrusted input. Nothing in it is kept except identifiers that look like model names,
+/// context lengths and whether a model is loaded.
 public enum LocalModelListing {
     /// The most models taken from one answer.
     public static let maximumModels = 500
@@ -43,7 +43,13 @@ public enum LocalModelListing {
                 seen.insert(id).inserted
             else { continue }
             let context = (entry["max_context_length"] as? Int).flatMap { $0 > 0 ? $0 : nil }
-            models.append(CatalogModel(id: id, display: id, short: shortName(of: id), contextWindow: context))
+            // LM Studio's own listing also says whether the model is loaded, and with how much context.
+            let isLoaded = (entry["state"] as? String).map { $0.lowercased() == "loaded" }
+            let loaded = (entry["loaded_context_length"] as? Int).flatMap { $0 > 0 ? $0 : nil }
+            models.append(
+                CatalogModel(
+                    id: id, display: id, short: shortName(of: id), contextWindow: context, isLoaded: isLoaded,
+                    loadedContextWindow: isLoaded == true ? loaded : nil))
         }
         return models
     }

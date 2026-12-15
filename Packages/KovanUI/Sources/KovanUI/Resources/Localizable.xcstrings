@@ -1041,6 +1041,108 @@
         }
       }
     },
+    "accounts.local.context.copied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyalandı"
+          }
+        }
+      }
+    },
+    "accounts.local.context.copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyala"
+          }
+        }
+      }
+    },
+    "accounts.local.context.general.lmStudio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An agent needs a context of at least %@ tokens: load the model in LM Studio with that much or more."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan en az %@ token bağlam ister: modeli LM Studio'da bu kadar ya da daha fazlasıyla yükle."
+          }
+        }
+      }
+    },
+    "accounts.local.context.general.ollama" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An agent needs a context of at least %@ tokens (Ollama recommends 64,000). Start Ollama with:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan en az %@ token bağlam ister (Ollama 64.000 önerir). Ollama'yı şöyle başlat:"
+          }
+        }
+      }
+    },
+    "accounts.local.context.notLoaded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is not loaded. At the first request the server loads it with its default context, usually far less than the %@ tokens an agent needs. Load it first:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model yüklü değil. Sunucu onu ilk istekte varsayılan bağlamla yükler; bu genellikle ajanın istediği %@ token'dan çok azdır. Önce yükle:"
+          }
+        }
+      }
+    },
+    "accounts.local.context.small" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is loaded with a context of %1$@ tokens; an agent needs at least %2$@. Load it with a larger context:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model %1$@ token bağlamla yüklü; ajan en az %2$@ ister. Daha büyük bağlamla yükle:"
+          }
+        }
+      }
+    },
     "accounts.local.list.badResponse" : {
       "extractionState" : "manual",
       "localizations" : {

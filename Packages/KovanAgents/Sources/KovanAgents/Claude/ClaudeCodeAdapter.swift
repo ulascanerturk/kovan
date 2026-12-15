@@ -43,7 +43,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         var command = [Self.command]
         command += Self.modelArguments(model, for: profile)
         if let agentSessionID { command += ["--resume", agentSessionID] }
-        return try plan(for: profile, command: command)
+        return try plan(for: profile, command: command, model: model)
     }
 
     /// At Claude Code's permission prompt ⏎ takes the first option ("Yes") and esc refuses (ADR-0027;
@@ -81,7 +81,7 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         }
         command += Self.modelArguments(model, for: profile)
         command += [turn.isFirst ? "--session-id" : "--resume", turn.conversationID]
-        return try plan(for: profile, command: command)
+        return try plan(for: profile, command: command, model: model)
     }
 
     /// The CLI's result event: `{"type":"result","result":"…","session_id":"…","is_error":false}` — the last
@@ -129,12 +129,17 @@ public struct ClaudeCodeAdapter: AgentAdapter {
 
     /// The command with the profile's account around it: its configuration directory, its own
     /// variables and secrets, and none of the variables that would switch the account.
-    private func plan(for profile: AccountProfile, command: [String]) throws -> AgentLaunchPlan {
+    private func plan(for profile: AccountProfile, command: [String], model: ModelRef? = nil) throws -> AgentLaunchPlan
+    {
         guard profile.agent == kind else { throw AgentAdapterError.wrongAgent(expected: kind, actual: profile.agent) }
         var environment = profile.environment
         var removed = Self.accountOverridingVariables
         // A local profile's endpoint; what the profile sets itself wins.
-        let pinned = (profile.localServer.map(Self.localEnvironment) ?? [:]).filter { environment[$0.key] == nil }
+        let local = profile.localServer.map {
+            Self.localEnvironment(
+                for: $0, modelID: model?.id ?? profile.defaultModelID, contextWindow: model?.contextWindow)
+        }
+        let pinned = (local ?? [:]).filter { environment[$0.key] == nil }
         if let directory = profile.configDirectory {
             let home = FileManager.default.homeDirectoryForCurrentUser
             if ClaudeAccountDiscovery.isDefaultDirectory(directory, home: home) {
@@ -163,15 +168,36 @@ public struct ClaudeCodeAdapter: AgentAdapter {
     /// What points Claude Code at a model server on this Mac, as the servers' own guides give it: the
     /// address, a placeholder token the server ignores and an empty API key; LM Studio's guide also
     /// switches the attribution header off.
-    static func localEnvironment(for server: LocalModelServer) -> [String: String] {
+    ///
+    /// The model is made known to the CLI as well (ADR-0022, 2026-12-15; Claude Code 2.1.347): as a custom
+    /// model, which the CLI lists in its model picker and does not validate (print mode still logs
+    /// `unrecognized_model`; that line is harmless); as the model behind the `haiku`, `sonnet` and
+    /// `opus` names and of subagents, so that background requests do not ask the local server for a
+    /// Claude model it does not have; and — when the server said how much context it loaded the model
+    /// with — as the window the CLI compacts to. Without that the CLI assumes a million tokens.
+    static func localEnvironment(
+        for server: LocalModelServer, modelID: String? = nil, contextWindow: Int? = nil
+    ) -> [String: String] {
         var environment = [
             "ANTHROPIC_BASE_URL": server.baseURL.absoluteString,
             "ANTHROPIC_AUTH_TOKEN": server.kind.placeholderToken,
             "ANTHROPIC_API_KEY": "",
         ]
         if server.kind == .lmStudio { environment["CLAUDE_CODE_ATTRIBUTION_HEADER"] = "0" }
+        if let modelID, !modelID.isEmpty {
+            for name in Self.localModelVariables { environment[name] = modelID }
+        }
+        if let contextWindow, contextWindow > 0 {
+            environment["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] = String(contextWindow)
+        }
         return environment
     }
+
+    /// The variables that name a local profile's model to Claude Code.
+    static let localModelVariables = [
+        "ANTHROPIC_CUSTOM_MODEL_OPTION", "ANTHROPIC_DEFAULT_HAIKU_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL",
+    ]
 
     /// Variables that make Claude Code use an account or an endpoint other than the one signed in in
     /// its configuration directory. A session of an account profile must not inherit them.

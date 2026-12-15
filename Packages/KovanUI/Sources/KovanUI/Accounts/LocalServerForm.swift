@@ -54,6 +54,13 @@ public final class LocalServerForm {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// What to say about the context the chosen model runs with; nil while there is nothing to say —
+    /// no model, or one that is loaded with enough (ADR-0022).
+    public var contextAdvice: LocalModelAdvice? {
+        guard listState == .loaded || listState == .idle else { return nil }
+        return LocalModelAdvice.advice(for: chosenModelID, in: models, kind: kind)
+    }
+
     // MARK: Intents
 
     /// Chooses the product. An address that was the old product's default becomes the new one's.

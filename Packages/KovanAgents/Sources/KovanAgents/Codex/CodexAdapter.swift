@@ -46,7 +46,7 @@ public struct CodexAdapter: AgentAdapter {
     {
         var command = [Self.command]
         if let agentSessionID { command += ["resume", agentSessionID] }
-        command += Self.localArguments(for: profile)
+        command += Self.localArguments(for: profile, model: model)
         command += Self.modelArguments(model, for: profile)
         return try plan(for: profile, command: command)
     }
@@ -70,7 +70,7 @@ public struct CodexAdapter: AgentAdapter {
     public func assistantPlan(profile: AccountProfile, model: ModelRef?, turn: AssistantTurn) throws -> AgentLaunchPlan?
     {
         var command = [Self.command, "exec", "--json", "--sandbox", "read-only", "--skip-git-repo-check"]
-        command += Self.localArguments(for: profile)
+        command += Self.localArguments(for: profile, model: model)
         command += Self.modelArguments(model, for: profile)
         if !turn.isFirst { command += ["resume", turn.conversationID] }
         command.append("-")
@@ -131,9 +131,15 @@ public struct CodexAdapter: AgentAdapter {
 
     /// `--oss --local-provider <ollama|lmstudio>` for a local profile (codex-cli 0.175.0): the provider
     /// is always named, because without it `codex` asks and `codex exec` fails.
-    static func localArguments(for profile: AccountProfile) -> [String] {
+    ///
+    /// When the server said how much context it loaded the model with, Codex is told (`-c
+    /// model_context_window=<n>`, ADR-0022, 2026-12-15): it has no metadata for a local model and would
+    /// plan with a fallback window.
+    static func localArguments(for profile: AccountProfile, model: ModelRef? = nil) -> [String] {
         guard let server = profile.localServer else { return [] }
-        return ["--oss", "--local-provider", server.kind.codexProviderName]
+        var arguments = ["--oss", "--local-provider", server.kind.codexProviderName]
+        if let window = model?.contextWindow, window > 0 { arguments += ["-c", "model_context_window=\(window)"] }
+        return arguments
     }
 
     /// `--model <id>` for the chosen model, or for a local profile's own when none was chosen.

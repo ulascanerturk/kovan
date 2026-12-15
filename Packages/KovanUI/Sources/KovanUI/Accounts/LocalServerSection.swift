@@ -114,6 +114,7 @@ struct LocalServerSection: View {
             } else if let status = statusText {
                 note(status.text, color: status.isError ? KovanColor.statusFailed : KovanColor.inkMuted)
             }
+            if let advice = form.contextAdvice { LocalModelAdviceView(advice: advice) }
         }
     }
 
