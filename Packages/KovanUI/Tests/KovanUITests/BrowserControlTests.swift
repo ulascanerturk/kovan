@@ -139,6 +139,36 @@ struct BrowserControlTests {
         #expect(code(await model.perform(.browser(.snapshot), from: one)) == .noBrowser)
     }
 
+    @Test("the agent works on pages of this Mac only: on a site the user went to, every action is refused")
+    func externalPage() async throws {
+        let setup = try await setup()
+        let model = setup.model
+        let one = setup.shells[0]
+        setup.displays.replies = [
+            "snapshot": #"{"ok":true,"snapshot":"- text \"gizli\"","url":"u","title":"t","truncated":false}"#,
+            "click": #"{"ok":true}"#, "fill": #"{"ok":true}"#, "probe": #"{"ok":true,"met":true}"#,
+        ]
+        // The user opens a site in the pane; the agent did not.
+        model.sessions.handle(.hyperlink(address("https://example.com/hesap")), for: one)
+        let display = try #require(setup.displays.all.last)
+        display.send(.committed)
+        display.send(.state(BrowserNavigationState(url: address("https://example.com/hesap"), title: "Hesap")))
+
+        for action: BrowserAction in [
+            .snapshot, .click(ref: "e1"), .fill(ref: "e1", text: "x", submit: false), .wait(.loaded, timeout: 0.2),
+            .wait(.text("gizli"), timeout: 0.2), .open(address: nil),
+        ] {
+            #expect(code(await model.perform(.browser(action), from: one)) == .unavailable, "\(action.name)")
+        }
+        #expect(!display.calls.contains { if case .run = $0 { true } else { false } }, "the script never ran")
+        #expect(code(await model.perform(.browser(.open(address: "https://example.com")), from: one)) == .badRequest)
+
+        // Opening a local page brings the agent back.
+        let outcome = await open(setup, one)
+        #expect(values(outcome)["url"] == .text("http://localhost:3000/"))
+        #expect(values(await model.perform(.browser(.snapshot), from: one))["snapshot"] == .text("- text \"gizli\""))
+    }
+
     // MARK: snapshot, click, fill
 
     @Test("snapshot answers the page tree; click and fill pass their texts as values and map what the page refuses")

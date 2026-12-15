@@ -328,6 +328,13 @@ function kovanAutomation(action, payload) {
         return { ok: true, met: kind === "gone" ? !shown : shown };
     }
 
+    // Kovan checked that the page is served from the user's own computer and says which host it saw. A
+    // document of another host — the page navigated in between — is not read and not touched.
+    const here = location.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+    if (String(payload.expectedHost || "") !== here || String(payload.expectedPort || "") !== location.port) {
+        return refused("unavailable", "the page changed to another site; kovan browser works on local pages only");
+    }
+
     switch (action) {
     case "snapshot": return snapshot();
     case "click": return click(String(payload.ref));

@@ -48,7 +48,7 @@ struct BrowserPageTests {
         <body><h1>Merhaba Kovan</h1><p id="state">bekliyor</p>
         <script>
         if (location.search === "?leave") {
-            setTimeout(function () { location.href = "https://kovan-test.invalid/away"; }, 100);
+            setTimeout(function () { location.href = "file:///etc/hosts"; }, 100);
         }
         </script></body></html>
         """
@@ -93,8 +93,8 @@ struct BrowserPageTests {
         }
     }
 
-    @Test("a page that sends itself to another site is stopped: the pane is told, nothing else is loaded")
-    func blocksLeaving() async throws {
+    @Test("a page that sends itself to a file is stopped where it is; the script answers for local pages only")
+    func staysOnTheWeb() async throws {
         let server = try LoopbackPageServer(html: Self.html)
         let port = try await server.start()
         defer { server.stop() }
@@ -102,16 +102,27 @@ struct BrowserPageTests {
         var events: [BrowserDisplayEvent] = []
         host.onEvent = { events.append($0) }
         let window = window(for: host)
+        #expect(await host.run("snapshot", arguments: [:]) == BrowserWebHost.notLocalReply, "no page yet")
         host.load(try #require(URL(string: "http://127.0.0.1:\(port)/?leave")))
+        #expect(await eventually(timeout: .seconds(30)) { events.contains(.committed) })
 
-        let away = try #require(URL(string: "https://kovan-test.invalid/away"))
-        #expect(await eventually(timeout: .seconds(30)) { events.contains(.blocked(away)) })
-        #expect(!events.contains(.openExternally(away)), "a redirect is not a click")
+        // The page tries to leave for a file after 100 ms; half a second later it is still there.
+        try await Task.sleep(for: .milliseconds(600))
         let last = events.compactMap { event -> BrowserNavigationState? in
             if case .state(let state) = event { state } else { nil }
         }.last
-        #expect(last?.url?.host == "127.0.0.1", "the page stayed where it was")
+        #expect(last?.url?.host == "127.0.0.1" && last?.url?.scheme == "http")
         #expect(!events.contains { if case .failed = $0 { true } else { false } })
+
+        // The script runs for the host Kovan checked, and only for it.
+        let fine = try #require(await host.run("probe", arguments: ["kind": "url", "value": "127.0.0.1"]))
+        #expect(try JSONDecoder().decode(BrowserScriptReply.self, from: Data(fine.utf8)).met == true)
+        let other = try #require(
+            await host.evaluate("snapshot", payload: ["expectedHost": "example.com", "expectedPort": ""]))
+        let refused = try JSONDecoder().decode(BrowserScriptReply.self, from: Data(other.utf8))
+        #expect(!refused.ok && refused.code == "unavailable" && refused.snapshot == nil)
+        #expect(BrowserWebHost.explicitPort(of: try #require(URL(string: "http://localhost:80/"))) == "")
+        #expect(BrowserWebHost.explicitPort(of: try #require(URL(string: "https://localhost:8443/"))) == "8443")
         host.close()
         window.close()
     }

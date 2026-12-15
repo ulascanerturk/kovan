@@ -2,18 +2,16 @@ import Foundation
 
 /// Where a link that was clicked in a terminal goes (ADR-0028).
 enum LinkDestination: Equatable {
-    /// A page of this Mac: the session's browser pane shows it.
+    /// A web page: the session's browser pane shows it.
     case browserPane(URL)
-    /// Another web page: the default browser opens it.
-    case external(URL)
     /// A scheme that is not opened.
     case ignored
 }
 
-/// The addresses the browser pane opens (ADR-0028): `http` and `https` on this Mac, nothing else.
-///
-/// The same check runs where an address is typed, where a terminal link is routed and where the web
-/// view asks whether it may navigate.
+/// The addresses the browser pane opens (ADR-0028): `http` and `https`, nothing else. Since 2026-12-15
+/// that is any site, not only this Mac; what is still told apart is whether an address is this Mac's —
+/// an agent's `kovan browser` works on those pages only (ADR-0029), and only they may have a certificate
+/// nobody signed.
 enum BrowserAddress {
     /// Whether a host names this Mac: `localhost`, a name under `.localhost`, `127.0.0.0/8`, `::1`, or one
     /// of the "every interface" addresses servers print (`0.0.0.0`, `::`).
@@ -60,8 +58,17 @@ enum BrowserAddress {
         URL(string: "http://localhost:\(port)") ?? URL(fileURLWithPath: "/")
     }
 
-    /// What the user typed into the address field: a port (`3000`), an address without a scheme
-    /// (`localhost:5173/x`) or a whole URL. Nil when it is not a web page of this Mac.
+    /// Whether a URL is a web page: `http` or `https` with a host.
+    static func isWebPage(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+            let host = url.host, !host.isEmpty
+        else { return false }
+        return true
+    }
+
+    /// What the user typed into the address field: a port (`3000`), an address of this Mac without a
+    /// scheme (`localhost:5173/x`, loaded over `http`), a site (`example.com/docs`, loaded over `https`) or
+    /// a whole `http(s)` URL. Nil when it is no web address: a word, a sentence, another scheme.
     static func parse(_ text: String) -> URL? {
         let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !typed.isEmpty, !typed.contains(where: \.isWhitespace) else { return nil }
@@ -69,18 +76,32 @@ enum BrowserAddress {
             guard let port = UInt16(typed), port > 0 else { return nil }
             return url(forPort: port)
         }
-        let candidate = typed.contains("://") ? typed : "http://" + typed
-        guard let url = URL(string: candidate), isLoopback(url) else { return nil }
-        return normalized(url)
+        if typed.contains("://") {
+            guard let url = URL(string: typed), isWebPage(url) else { return nil }
+            return normalized(url)
+        }
+        if let local = URL(string: "http://" + typed), isLoopback(local) { return normalized(local) }
+        guard let site = URL(string: "https://" + typed), isWebPage(site), let host = site.host, isSiteName(host)
+        else { return nil }
+        return site
     }
 
-    /// Where a link clicked in a terminal goes: the browser pane for a page of this Mac, the default
-    /// browser for another web page, nowhere for any other scheme.
+    /// What `kovan browser open` takes (ADR-0029): a port or an address of this Mac, nothing else.
+    static func parseLoopback(_ text: String) -> URL? {
+        guard let url = parse(text), isLoopback(url) else { return nil }
+        return url
+    }
+
+    /// Whether a host typed without a scheme reads as a site: dotted, as `example.com` or an address is.
+    /// A single word is more likely a slip than a machine's name.
+    private static func isSiteName(_ host: String) -> Bool {
+        host.contains(".") && !host.hasPrefix(".") && !host.hasSuffix(".")
+    }
+
+    /// Where a link clicked in a terminal goes: the browser pane for a web page, nowhere for any other
+    /// scheme.
     static func destination(for url: URL) -> LinkDestination {
-        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
-            let host = url.host, !host.isEmpty
-        else { return .ignored }
-        return isLoopbackHost(host) ? .browserPane(normalized(url)) : .external(url)
+        isWebPage(url) ? .browserPane(normalized(url)) : .ignored
     }
 
     /// The address as the field shows it: without `http://` and without a lone trailing slash.
@@ -104,11 +125,7 @@ enum BrowserNavigationPolicy {
     enum Decision: Equatable {
         /// The web view loads it.
         case allow
-        /// It is cancelled and handed to the default browser: the user clicked a link that leaves this Mac.
-        case openExternally(URL)
-        /// It is cancelled and the pane says so: the page itself tried to leave this Mac.
-        case block(URL)
-        /// It is cancelled without a word: a scheme the pane does not open.
+        /// It is cancelled: a scheme the pane does not open.
         case cancel
     }
 
@@ -119,14 +136,11 @@ enum BrowserNavigationPolicy {
     /// - Parameters:
     ///   - url: where it goes.
     ///   - isMainFrame: whether the whole page would change; a request for a new window counts as one.
-    ///   - isUserClick: whether the user clicked a link (not a redirect or a script).
-    static func decide(url: URL?, isMainFrame: Bool, isUserClick: Bool) -> Decision {
+    static func decide(url: URL?, isMainFrame: Bool) -> Decision {
         guard let url, let scheme = url.scheme?.lowercased() else { return .cancel }
         guard isMainFrame else { return subframeSchemes.contains(scheme) ? .allow : .cancel }
         if scheme == "about" { return url.absoluteString == "about:blank" ? .allow : .cancel }
-        guard scheme == "http" || scheme == "https" else { return .cancel }
-        if BrowserAddress.isLoopback(url) { return .allow }
-        return isUserClick ? .openExternally(url) : .block(url)
+        return BrowserAddress.isWebPage(url) ? .allow : .cancel
     }
 }
 

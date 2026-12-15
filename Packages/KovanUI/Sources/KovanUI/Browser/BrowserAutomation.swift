@@ -32,6 +32,13 @@ extension BrowserStore {
         return page.url != nil && page.failure == nil
     }
 
+    /// Whether a session's tab shows a page served from this Mac: the only kind `kovan browser` reads
+    /// and drives (ADR-0029).
+    func hasLocalPage(_ session: SessionID) -> Bool {
+        guard hasPage(session), let url = pages[session]?.url else { return false }
+        return BrowserAddress.isLoopback(url)
+    }
+
     /// Runs one action of the automation script on a session's page and notes that the page is driven.
     /// - Returns: nil when the tab has no page or the page could not run the script.
     func run(_ action: String, _ arguments: [String: String] = [:], in session: SessionID) async -> BrowserScriptReply?

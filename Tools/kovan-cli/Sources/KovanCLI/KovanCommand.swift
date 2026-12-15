@@ -170,7 +170,8 @@ enum Usage {
         case "browser":
             """
             usage: kovan browser <action> [--json]
-              Opens, reads and drives the browser pane of this session. Pages on this computer only.
+              Opens, reads and drives the browser pane of this session. Pages served from this computer only:
+              when the pane shows another site, the commands answer (unavailable).
               open [<port|address>]   show the pane beside this terminal and load a page (3000, localhost:5173/x)
               snapshot                print the page as a tree; interactive elements carry [ref=e…]
               click <ref>             click an element of the last snapshot

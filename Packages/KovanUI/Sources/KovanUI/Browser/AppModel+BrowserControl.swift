@@ -2,8 +2,8 @@ import Foundation
 import KovanCore
 
 /// `kovan browser` (design §11.5, ADR-0029): a process of a session opens, reads and drives the browser
-/// tab of that session — never another session's, never an address outside this Mac, never with a script
-/// of its own.
+/// tab of that session — never another session's, never a page that is not served from this Mac (the
+/// pane itself may show one), never with a script of its own.
 extension AppModel {
     /// How often a wait looks at the page.
     static let browserPollInterval: Duration = .milliseconds(150)
@@ -37,7 +37,7 @@ extension AppModel {
     private func openBrowser(_ address: String?, for runtime: SessionRuntime) async -> ControlOutcome {
         let session = runtime.id
         if let address {
-            guard let url = BrowserAddress.parse(address) else {
+            guard let url = BrowserAddress.parseLoopback(address) else {
                 return .failed(
                     .badRequest,
                     message: "only a port or an address on this Mac opens here (3000, localhost:3000): \(address)")
@@ -49,6 +49,8 @@ extension AppModel {
         guard let page = browser.pages[session], page.url != nil else {
             return .failed(.noBrowser, message: "no page to show: give a port or an address (kovan browser open 3000)")
         }
+        // The pane may show a site the user went to; an agent does not work there (ADR-0029).
+        guard browser.hasLocalPage(session) || page.failure != nil else { return notLocal }
         browser.markDriven(session)
         let clock = ContinuousClock()
         let deadline = clock.now + Self.browserOpenWait
@@ -77,7 +79,7 @@ extension AppModel {
     // MARK: snapshot, click, fill
 
     private func snapshotBrowser(of session: SessionID) async -> ControlOutcome {
-        guard browser.hasPage(session) else { return noBrowser }
+        if let refusal = refusal(for: session) { return refusal }
         guard let reply = await browser.run("snapshot", in: session), reply.ok, let tree = reply.snapshot else {
             return .failed(.unavailable, message: "the page could not be read; try again when it has loaded")
         }
@@ -93,7 +95,7 @@ extension AppModel {
     private func act(
         _ action: BrowserAction, _ name: String, _ arguments: [String: String], ref: String, in session: SessionID
     ) async -> ControlOutcome {
-        guard browser.hasPage(session) else { return noBrowser }
+        if let refusal = refusal(for: session) { return refusal }
         guard let reply = await browser.run(name, arguments, in: session) else {
             return .failed(.unavailable, message: "the page could not carry out the action")
         }
@@ -109,11 +111,12 @@ extension AppModel {
     private func waitInBrowser(
         for condition: BrowserWaitCondition, timeout: Double, in session: SessionID
     ) async -> ControlOutcome {
-        guard browser.hasPage(session) else { return noBrowser }
+        if let refusal = refusal(for: session) { return refusal }
         let clock = ContinuousClock()
         let deadline = clock.now + .milliseconds(Int(min(timeout, BrowserAction.maximumWait) * 1000))
         while true {
             guard let page = browser.pages[session] else { return noBrowser }
+            guard browser.hasLocalPage(session) else { return notLocal }
             if await holds(condition, on: page) {
                 return done(.wait(condition, timeout: timeout), ["met": .flag(true)])
             }
@@ -138,6 +141,19 @@ extension AppModel {
     }
 
     // MARK: Answers
+
+    /// Why an action cannot work on a session's page: there is none, or it is not served from this Mac.
+    private func refusal(for session: SessionID) -> ControlOutcome? {
+        guard browser.hasPage(session) else { return noBrowser }
+        return browser.hasLocalPage(session) ? nil : notLocal
+    }
+
+    private var notLocal: ControlOutcome {
+        .failed(
+            .unavailable,
+            message: "the page in the browser pane is not served from this computer; kovan browser works on "
+                + "local pages only (kovan browser open <port>)")
+    }
 
     private var noBrowser: ControlOutcome {
         .failed(.noBrowser, message: "this session's browser has no page: kovan browser open <port>")

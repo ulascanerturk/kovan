@@ -11,7 +11,7 @@ struct BrowserPaneView: View {
     var onClick: (@MainActor () -> Void)?
     /// What the address field says; the page's address unless the user is typing.
     @State private var address = ""
-    /// Whether the last address typed was refused: not a page of this Mac.
+    /// Whether the last address typed was refused: no web address.
     @State private var isRefused = false
     @FocusState private var isEditingAddress: Bool
 
@@ -19,7 +19,6 @@ struct BrowserPaneView: View {
         VStack(spacing: 0) {
             header
             if isRefused { note(Strings.text("browser.address.invalid"), isWarning: true) }
-            if let blocked = page.blocked { blockedBar(blocked) }
             content
         }
         .background(KovanColor.surfaceGround)
@@ -117,35 +116,6 @@ struct BrowserPaneView: View {
 
     // MARK: Notes
 
-    /// A navigation that left this Mac was not followed: says so and offers the default browser.
-    private func blockedBar(_ url: URL) -> some View {
-        HStack(spacing: KovanSpace.s2) {
-            Text(verbatim: Strings.format("browser.blocked", BrowserAddress.hostLabel(url)))
-                .font(KovanFont.interface(12))
-                .foregroundStyle(KovanColor.inkSecondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Spacer(minLength: 8)
-            Button {
-                model.browser.openInDefaultBrowser(page.id, blocked: true)
-            } label: {
-                Text(kv: "browser.openExternally")
-            }
-            .buttonStyle(KovanButtonStyle(kind: .secondary, size: .sm))
-            Button {
-                model.browser.dismissBlocked(page.id)
-            } label: {
-                IconView(.close, size: 12)
-            }
-            .buttonStyle(KovanIconButtonStyle(kind: .ghost, size: .sm))
-            .accessibilityLabel(Text(kv: "browser.dismiss"))
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 6)
-        .background(KovanColor.surfaceChrome)
-        .overlay(alignment: .bottom) { KovanColor.lineSubtle.frame(height: 1) }
-    }
-
     private func note(_ text: String, isWarning: Bool) -> some View {
         Text(verbatim: text)
             .font(KovanFont.interface(12))
@@ -234,7 +204,8 @@ struct BrowserPaneView: View {
         isRefused = false
     }
 
-    /// ⏎ in the address field: loads a port or an address of this Mac; anything else is refused in place.
+    /// ⏎ in the address field: loads a port, an address of this Mac or a site; anything else is refused
+    /// in place.
     private func submitAddress() {
         guard !address.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         if model.browser.submit(address, in: page.id) {

@@ -79,7 +79,7 @@ struct BrowserAddressTests {
         #expect(!BrowserAddress.isLoopback(url("javascript:alert(1)")))
     }
 
-    @Test("the address field takes a port, an address without a scheme or a whole URL — of this Mac only")
+    @Test("the address field takes a port, an address of this Mac, a site or a whole URL — web addresses only")
     func parsing() {
         #expect(BrowserAddress.parse("3000") == url("http://localhost:3000"))
         #expect(BrowserAddress.parse("  5173 ") == url("http://localhost:5173"))
@@ -87,24 +87,35 @@ struct BrowserAddressTests {
         #expect(BrowserAddress.parse("127.0.0.1:8080") == url("http://127.0.0.1:8080"))
         #expect(BrowserAddress.parse("https://localhost:8443/a") == url("https://localhost:8443/a"))
         #expect(BrowserAddress.parse("http://0.0.0.0:8000/") == url("http://localhost:8000/"))
-        #expect(BrowserAddress.parse("0") == nil)
-        #expect(BrowserAddress.parse("70000") == nil)
-        #expect(BrowserAddress.parse("") == nil)
-        #expect(BrowserAddress.parse("example.com") == nil)
-        #expect(BrowserAddress.parse("https://example.com") == nil)
-        #expect(BrowserAddress.parse("file:///etc/hosts") == nil)
-        #expect(BrowserAddress.parse("localhost 3000") == nil)
-        #expect(BrowserAddress.parse("javascript:alert(1)") == nil)
+        // A site without a scheme is loaded over https; with one, as written.
+        #expect(BrowserAddress.parse("example.com") == url("https://example.com"))
+        #expect(BrowserAddress.parse("docs.example.com/a?b=1") == url("https://docs.example.com/a?b=1"))
+        #expect(BrowserAddress.parse("http://example.com/x") == url("http://example.com/x"))
+        for refused in [
+            "0", "70000", "", "word", "two words", "localhost 3000", "file:///etc/hosts", "javascript:alert(1)",
+            "ftp://example.com", ".com", "example.",
+        ] {
+            #expect(BrowserAddress.parse(refused) == nil, "\(refused)")
+        }
     }
 
-    @Test("a terminal link goes to the browser pane, to the default browser or nowhere")
+    @Test("an agent's open takes a port or an address of this Mac only")
+    func parsingLoopback() {
+        #expect(BrowserAddress.parseLoopback("3000") == url("http://localhost:3000"))
+        #expect(BrowserAddress.parseLoopback("localhost:5173/x") == url("http://localhost:5173/x"))
+        #expect(BrowserAddress.parseLoopback("example.com") == nil)
+        #expect(BrowserAddress.parseLoopback("https://example.com") == nil)
+        #expect(BrowserAddress.isWebPage(url("https://example.com/a")) && !BrowserAddress.isWebPage(url("file:///x")))
+    }
+
+    @Test("a terminal link to a web page goes to the browser pane; any other scheme goes nowhere")
     func destinations() {
         let local = url("http://localhost:3000/")
         let away = url("https://example.com/a")
         #expect(BrowserAddress.destination(for: local) == .browserPane(local))
         #expect(
             BrowserAddress.destination(for: url("http://0.0.0.0:8000")) == .browserPane(url("http://localhost:8000")))
-        #expect(BrowserAddress.destination(for: away) == .external(away))
+        #expect(BrowserAddress.destination(for: away) == .browserPane(away))
         #expect(BrowserAddress.destination(for: url("file:///etc/hosts")) == .ignored)
         #expect(BrowserAddress.destination(for: url("mailto:a@example.com")) == .ignored)
         #expect(BrowserAddress.destination(for: url("x-custom://localhost/")) == .ignored)
@@ -119,23 +130,20 @@ struct BrowserAddressTests {
         #expect(BrowserAddress.hostLabel(url("http://localhost:3000/a")) == "localhost:3000")
     }
 
-    @Test("the whole page goes to this Mac only; a click that leaves is handed on, a redirect is refused")
+    @Test("the whole page goes to web addresses only; what the page embeds is the page's business")
     func navigationPolicy() {
         typealias Policy = BrowserNavigationPolicy
-        let local = url("http://localhost:3000/next")
-        let away = url("https://example.com/login")
-        #expect(Policy.decide(url: local, isMainFrame: true, isUserClick: false) == .allow)
-        #expect(Policy.decide(url: url("about:blank"), isMainFrame: true, isUserClick: false) == .allow)
-        #expect(Policy.decide(url: away, isMainFrame: true, isUserClick: true) == .openExternally(away))
-        #expect(Policy.decide(url: away, isMainFrame: true, isUserClick: false) == .block(away))
-        #expect(Policy.decide(url: url("file:///etc/hosts"), isMainFrame: true, isUserClick: true) == .cancel)
-        #expect(Policy.decide(url: url("mailto:a@example.com"), isMainFrame: true, isUserClick: true) == .cancel)
-        #expect(Policy.decide(url: url("data:text/html,x"), isMainFrame: true, isUserClick: false) == .cancel)
-        #expect(Policy.decide(url: nil, isMainFrame: true, isUserClick: false) == .cancel)
-        // What the page embeds is the page's business.
-        #expect(Policy.decide(url: away, isMainFrame: false, isUserClick: false) == .allow)
-        #expect(Policy.decide(url: url("about:srcdoc"), isMainFrame: false, isUserClick: false) == .allow)
-        #expect(Policy.decide(url: url("file:///etc/hosts"), isMainFrame: false, isUserClick: false) == .cancel)
+        #expect(Policy.decide(url: url("http://localhost:3000/next"), isMainFrame: true) == .allow)
+        #expect(Policy.decide(url: url("https://example.com/login"), isMainFrame: true) == .allow)
+        #expect(Policy.decide(url: url("about:blank"), isMainFrame: true) == .allow)
+        #expect(Policy.decide(url: url("file:///etc/hosts"), isMainFrame: true) == .cancel)
+        #expect(Policy.decide(url: url("mailto:a@example.com"), isMainFrame: true) == .cancel)
+        #expect(Policy.decide(url: url("data:text/html,x"), isMainFrame: true) == .cancel)
+        #expect(Policy.decide(url: url("x-custom://run"), isMainFrame: true) == .cancel)
+        #expect(Policy.decide(url: nil, isMainFrame: true) == .cancel)
+        #expect(Policy.decide(url: url("https://example.com/embed"), isMainFrame: false) == .allow)
+        #expect(Policy.decide(url: url("about:srcdoc"), isMainFrame: false) == .allow)
+        #expect(Policy.decide(url: url("file:///etc/hosts"), isMainFrame: false) == .cancel)
     }
 
     @Test("the page keeps the clipboard and undo keys; the other command keys go to the menu; ⌘R reloads")
@@ -333,37 +341,46 @@ struct BrowserTests {
         #expect(setup.displays.last?.calls.last == .load(url("http://localhost:4000/")))
     }
 
-    @Test("a link to another site goes to the default browser; other schemes go nowhere")
+    @Test("a link to another site opens in the pane too; other schemes go nowhere")
     func otherLinks() async throws {
         let setup = try await setup()
         let model = setup.model
         let one = setup.shells[0]
 
-        model.sessions.handle(.hyperlink(url("https://example.com/a")), for: one)
-        #expect(setup.displays.opened == [url("https://example.com/a")])
         model.sessions.handle(.hyperlink(url("file:///etc/hosts")), for: one)
         model.sessions.handle(.hyperlink(url("x-custom://localhost/run")), for: one)
-        #expect(setup.displays.opened.count == 1)
-        #expect(model.browser.pages.isEmpty)
-        #expect(model.visibleLayout == nil)
+        #expect(model.browser.pages.isEmpty && model.visibleLayout == nil)
+
+        model.sessions.handle(.hyperlink(url("https://example.com/a")), for: one)
+        #expect(model.browser.pages[one]?.url == url("https://example.com/a"))
+        #expect(setup.displays.last?.calls == [.load(url("https://example.com/a"))])
+        #expect(model.isBrowserVisible(one) && model.frontTab == .session(one))
+        #expect(setup.displays.opened.isEmpty, "nothing is handed to the default browser")
+        #expect(!model.browser.hasLocalPage(one), "a page that is not this Mac's")
     }
 
     // MARK: Pages
 
-    @Test("the address field loads addresses of this Mac and refuses the rest")
+    @Test("the address field loads web addresses and refuses what is none")
     func submit() async throws {
         let setup = try await setup()
         let model = setup.model
         let one = setup.shells[0]
         model.toggleBrowser()
 
-        #expect(!model.browser.submit("https://example.com", in: one))
-        #expect(!model.browser.load(url("https://example.com"), in: one))
+        #expect(!model.browser.submit("not an address", in: one))
+        #expect(!model.browser.submit("file:///etc/hosts", in: one))
+        #expect(!model.browser.load(url("file:///etc/hosts"), in: one))
         #expect(setup.displays.all.isEmpty && model.browser.pages[one]?.url == nil)
 
         #expect(model.browser.submit("3000", in: one))
         #expect(setup.displays.last?.calls == [.load(url("http://localhost:3000"))])
         #expect(model.browser.pages[one]?.isLoading == true)
+        #expect(model.browser.hasPage(one) && model.browser.hasLocalPage(one))
+
+        #expect(model.browser.submit("example.com/docs", in: one))
+        #expect(setup.displays.last?.calls.last == .load(url("https://example.com/docs")))
+        #expect(model.browser.hasPage(one) && !model.browser.hasLocalPage(one))
     }
 
     @Test("the page follows what its surface reports; a failure keeps the address and can be tried again")
@@ -410,26 +427,19 @@ struct BrowserTests {
         #expect(page.failure == nil && page.url == url("http://localhost:3000/home"))
     }
 
-    @Test("a navigation that left this Mac is noted; the default browser opens it only when the user asks")
-    func blocked() async throws {
+    @Test("the default browser opens the page only when the user asks")
+    func openInDefaultBrowser() async throws {
         let setup = try await setup()
         let model = setup.model
         let one = setup.shells[0]
         model.toggleBrowser()
-        model.browser.submit("3000", in: one)
-        let display = try #require(setup.displays.last)
-
-        display.send(.blocked(url("https://example.com/login")))
-        #expect(model.browser.pages[one]?.blocked == url("https://example.com/login"))
-        #expect(setup.displays.opened.isEmpty)
-        model.browser.openInDefaultBrowser(one, blocked: true)
-        #expect(setup.displays.opened == [url("https://example.com/login")])
-        #expect(model.browser.pages[one]?.blocked == nil)
-
-        display.send(.openExternally(url("https://example.com/docs")))
-        #expect(setup.displays.opened.last == url("https://example.com/docs"))
         model.browser.openInDefaultBrowser(one)
-        #expect(setup.displays.opened.last == url("http://localhost:3000"))
+        #expect(setup.displays.opened.isEmpty, "no page, nothing to hand over")
+
+        model.browser.submit("3000", in: one)
+        #expect(setup.displays.opened.isEmpty)
+        model.browser.openInDefaultBrowser(one)
+        #expect(setup.displays.opened == [url("http://localhost:3000")])
     }
 
     // MARK: Palette and assistant

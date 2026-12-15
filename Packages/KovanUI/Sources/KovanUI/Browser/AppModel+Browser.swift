@@ -53,23 +53,18 @@ extension AppModel {
         showBrowser(of: session)
     }
 
-    /// Opens a page of this Mac in a session's browser tab and shows the tab beside its terminal.
-    /// An address anywhere else is not opened.
+    /// Opens a web page in a session's browser tab and shows the tab beside its terminal.
     func openInBrowser(_ url: URL, for session: SessionID) {
-        guard sessions.sessions[session] != nil, BrowserAddress.isLoopback(url) else { return }
+        guard sessions.sessions[session] != nil, BrowserAddress.isWebPage(url) else { return }
         browser.open(for: session)
         browser.load(url, in: session)
         showBrowser(of: session)
     }
 
-    /// A link was clicked in a session's terminal (ADR-0028): a page of this Mac opens in the session's
-    /// browser, another web page in the default browser, and no other scheme is opened.
+    /// A link was clicked in a session's terminal (ADR-0028): a web page opens in the session's browser
+    /// pane — any site since 2026-12-15 — and no other scheme is opened.
     func openLink(_ url: URL, from session: SessionID) {
-        switch BrowserAddress.destination(for: url) {
-        case .browserPane(let page): openInBrowser(page, for: session)
-        case .external(let page): browser.openExternally?(page)
-        case .ignored: break
-        }
+        if case .browserPane(let page) = BrowserAddress.destination(for: url) { openInBrowser(page, for: session) }
     }
 
     /// Puts a session's browser tab on screen: in a pane beside its terminal when the group has room,

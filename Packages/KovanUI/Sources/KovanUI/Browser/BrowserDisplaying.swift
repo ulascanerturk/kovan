@@ -33,10 +33,6 @@ enum BrowserDisplayEvent: Equatable, Sendable {
     case committed
     /// Loading a page failed.
     case failed(BrowserFailure)
-    /// The page tried to leave this Mac by itself; nothing was opened.
-    case blocked(URL)
-    /// The user clicked a link that leaves this Mac: the default browser should open it.
-    case openExternally(URL)
 }
 
 /// The surface that shows the page of one browser tab. `BrowserWebHost` is the real one (a `WKWebView`,
@@ -47,7 +43,7 @@ protocol BrowserDisplaying: AnyObject {
     var view: NSView { get }
     /// Receives what the surface reports.
     var onEvent: (@MainActor (BrowserDisplayEvent) -> Void)? { get set }
-    /// Loads a page of this Mac.
+    /// Loads a web page.
     func load(_ url: URL)
     /// Loads the page again.
     func reload()
@@ -64,7 +60,8 @@ protocol BrowserDisplaying: AnyObject {
     /// The text the page shows; nil when it has none.
     func text() async -> String?
     /// Runs one action of the app's automation script on the page, in a world the page's own scripts
-    /// cannot reach (ADR-0029), and returns its answer as JSON; nil when the page could not run it.
+    /// cannot reach (ADR-0029), and returns its answer as JSON; nil when the page could not run it. A page
+    /// that is not served from this Mac is answered for with a refusal: the script never runs on it.
     /// - Parameters:
     ///   - action: `snapshot`, `click`, `fill` or `probe`.
     ///   - arguments: the action's texts; they reach the script as values, never as code.

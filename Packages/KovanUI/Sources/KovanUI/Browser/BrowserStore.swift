@@ -22,8 +22,6 @@ final class BrowserPage: Identifiable {
     var canGoForward = false
     /// Why no page is shown, when loading failed.
     var failure: BrowserFailure?
-    /// A navigation that left this Mac and was not followed; the pane offers the default browser for it.
-    var blocked: URL?
     /// Whether a process of the session read or drove the page with `kovan browser` a moment ago
     /// (ADR-0029); the pane says so.
     var isDriven = false
@@ -121,24 +119,23 @@ public final class BrowserStore {
         return display
     }
 
-    /// Loads a page of this Mac in a session's tab. An address anywhere else is not loaded.
-    /// - Returns: false when the tab is not open or the address is not one of this Mac.
+    /// Loads a web page in a session's tab. Anything but an `http(s)` address is not loaded.
+    /// - Returns: false when the tab is not open or the address is no web page.
     @discardableResult
     func load(_ url: URL, in session: SessionID) -> Bool {
-        guard let page = pages[session], BrowserAddress.isLoopback(url) else { return false }
+        guard let page = pages[session], BrowserAddress.isWebPage(url) else { return false }
         let target = BrowserAddress.normalized(url)
         page.url = target
         page.title = ""
         page.failure = nil
-        page.blocked = nil
         page.isLoading = true
         page.progress = 0
         display(for: page).load(target)
         return true
     }
 
-    /// Loads what the user typed into the address field: a port or an address of this Mac.
-    /// - Returns: false when the text is neither; nothing is loaded then.
+    /// Loads what the user typed into the address field: a port, an address of this Mac or a site.
+    /// - Returns: false when the text is no web address; nothing is loaded then.
     @discardableResult
     func submit(_ text: String, in session: SessionID) -> Bool {
         guard let url = BrowserAddress.parse(text) else { return false }
@@ -156,7 +153,6 @@ public final class BrowserStore {
             if page.failure != nil {
                 load(url, in: session)
             } else {
-                page.blocked = nil
                 display(for: page).reload()
             }
         }
@@ -171,7 +167,6 @@ public final class BrowserStore {
     func goBack(_ session: SessionID) {
         guard let page = pages[session], page.canGoBack else { return }
         page.failure = nil
-        page.blocked = nil
         page.display?.goBack()
     }
 
@@ -179,20 +174,13 @@ public final class BrowserStore {
     func goForward(_ session: SessionID) {
         guard let page = pages[session], page.canGoForward else { return }
         page.failure = nil
-        page.blocked = nil
         page.display?.goForward()
     }
 
-    /// Hands the tab's page — or the navigation it refused — to the default browser.
-    func openInDefaultBrowser(_ session: SessionID, blocked: Bool = false) {
-        guard let page = pages[session], let url = blocked ? page.blocked : page.url else { return }
-        if blocked { page.blocked = nil }
+    /// Hands the tab's page to the default browser.
+    func openInDefaultBrowser(_ session: SessionID) {
+        guard let url = pages[session]?.url else { return }
         openExternally?(url)
-    }
-
-    /// Takes the note about a refused navigation away.
-    func dismissBlocked(_ session: SessionID) {
-        pages[session]?.blocked = nil
     }
 
     /// Gives a tab's page the keyboard.
@@ -229,10 +217,6 @@ public final class BrowserStore {
         case .failed(let failure):
             page.failure = failure
             page.isLoading = false
-        case .blocked(let url):
-            page.blocked = url
-        case .openExternally(let url):
-            openExternally?(url)
         }
     }
 }

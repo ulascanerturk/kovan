@@ -3019,13 +3019,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only addresses on this Mac open here (localhost, 127.0.0.1)."
+            "value" : "Not a web address. Type a port, a localhost address or a site like example.com."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burada yalnızca bu Mac'teki adresler açılır (localhost, 127.0.0.1)."
+            "value" : "Web adresi değil. Bir port, localhost adresi ya da example.com gibi bir site yaz."
           }
         }
       }
@@ -3053,13 +3053,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Port or localhost address"
+            "value" : "Port, localhost or web address"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Port ya da localhost adresi"
+            "value" : "Port, localhost ya da web adresi"
           }
         }
       }
@@ -3077,23 +3077,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri"
-          }
-        }
-      }
-    },
-    "browser.blocked" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ does not open in Kovan."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ Kovan'da açılmaz."
           }
         }
       }
@@ -3128,23 +3111,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamam"
-          }
-        }
-      }
-    },
-    "browser.dismiss" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dismiss"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapat"
           }
         }
       }
@@ -3189,13 +3155,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type a port or a localhost address, or click a localhost link in the terminal."
+            "value" : "Type a port or an address, or click a link in the terminal."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir port ya da localhost adresi yaz ya da terminaldeki bir localhost bağlantısına tıkla."
+            "value" : "Bir port ya da adres yaz ya da terminaldeki bir bağlantıya tıkla."
           }
         }
       }

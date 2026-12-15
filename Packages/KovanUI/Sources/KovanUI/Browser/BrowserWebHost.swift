@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-/// The page of one browser tab: a `WKWebView` that goes to addresses of this Mac only (ADR-0028).
+/// The page of one browser tab: a `WKWebView` for `http(s)` pages (ADR-0028).
 ///
 /// Nothing is stored on disk and nothing is shared between tabs: every host has a non-persistent data
 /// store of its own. There is no bridge between the page and the app — no script message handler, no
@@ -11,17 +11,12 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
     private let webView: BrowserWebView
     private var observations: [NSKeyValueObservation] = []
     private var lastState = BrowserNavigationState()
-    /// When the automation script last clicked or filled something for a caller (ADR-0029).
-    private var lastScriptedAt: Date?
-
     /// The world the automation script runs in: the page's scripts cannot see it.
     private static let automationWorld = WKContentWorld.world(name: "app.kovan.automation")
     /// The automation script, from the package's resources.
     private static let automationSource: String? = Bundle.module.url(
         forResource: "BrowserAutomation", withExtension: "js"
     ).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-    /// How long after a scripted action a navigation that leaves this Mac is still the script's doing.
-    private static let scriptedWindow: TimeInterval = 1.5
 
     var onEvent: (@MainActor (BrowserDisplayEvent) -> Void)?
 
@@ -97,14 +92,39 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
     }
 
     func run(_ action: String, arguments: [String: String]) async -> String? {
+        // The script works on pages of this Mac only (ADR-0029): the address is checked here, and the
+        // script checks that the document it runs in is the one that was checked.
+        guard let url = webView.url, BrowserAddress.isLoopback(url), let host = url.host(percentEncoded: false) else {
+            return Self.notLocalReply
+        }
+        var payload = arguments
+        payload["expectedHost"] = host.lowercased()
+        payload["expectedPort"] = Self.explicitPort(of: url)
+        return await evaluate(action, payload: payload)
+    }
+
+    /// What `run` answers for a page that is not served from this Mac.
+    static let notLocalReply =
+        #"{"ok":false,"code":"unavailable","message":"the page in the browser pane is not served from this "#
+        + #"computer; kovan browser works on local pages only (kovan browser open <port>)"}"#
+
+    /// The port as the page's `location.port` gives it: empty for the scheme's own port.
+    static func explicitPort(of url: URL) -> String {
+        guard let port = url.port else { return "" }
+        let standard = url.scheme?.lowercased() == "https" ? 443 : 80
+        return port == standard ? "" : String(port)
+    }
+
+    /// Evaluates one action of the automation script with the payload as it is; `run` adds the host the
+    /// page was checked for.
+    func evaluate(_ action: String, payload: [String: String]) async -> String? {
         guard let source = Self.automationSource else { return nil }
-        if action == "click" || action == "fill" { lastScriptedAt = Date() }
         // The texts go as arguments. The completion-handler form: the async overload traps when the
         // result does not bridge.
         return await withCheckedContinuation { continuation in
             webView.callAsyncJavaScript(
                 source + "\nreturn JSON.stringify(kovanAutomation(action, payload));",
-                arguments: ["action": action, "payload": arguments], in: nil, in: Self.automationWorld
+                arguments: ["action": action, "payload": payload], in: nil, in: Self.automationWorld
             ) { result in
                 continuation.resume(returning: (try? result.get()) as? String)
             }
@@ -156,26 +176,10 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
         }
     }
 
-    /// Applies the navigation policy to a request for a whole page: followed here, handed to the default
-    /// browser, or refused with a note.
+    /// Applies the navigation policy to a request.
     /// - Returns: true when the web view may load it.
     private func follows(_ action: WKNavigationAction, isMainFrame: Bool) -> Bool {
-        // A click the automation script made is not the user's: it never opens the default browser.
-        let isScripted = lastScriptedAt.map { Date().timeIntervalSince($0) < Self.scriptedWindow } ?? false
-        let decision = BrowserNavigationPolicy.decide(
-            url: action.request.url, isMainFrame: isMainFrame,
-            isUserClick: action.navigationType == .linkActivated && !isScripted)
-        switch decision {
-        case .allow:
-            return true
-        case .openExternally(let url):
-            onEvent?(.openExternally(url))
-        case .block(let url):
-            onEvent?(.blocked(url))
-        case .cancel:
-            break
-        }
-        return false
+        BrowserNavigationPolicy.decide(url: action.request.url, isMainFrame: isMainFrame) == .allow
     }
 }
 
@@ -243,7 +247,7 @@ extension BrowserWebHost: WKUIDelegate {
         _ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
         for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        // No second window: a page of this Mac loads here, anything else goes the way of a link.
+        // No second window: the page loads here.
         if follows(navigationAction, isMainFrame: true) { webView.load(navigationAction.request) }
         return nil
     }
