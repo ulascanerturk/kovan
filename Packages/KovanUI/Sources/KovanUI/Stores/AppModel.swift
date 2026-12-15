@@ -355,6 +355,10 @@ public final class AppModel {
             browser.close(session)
             return
         }
+        if let session = devices.screens.activeID {
+            devices.screens.close(session)
+            return
+        }
         guard let id = sessions.activeSessionID else { return }
         requestClose(id)
     }

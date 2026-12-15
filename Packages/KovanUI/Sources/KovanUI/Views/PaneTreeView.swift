@@ -119,6 +119,10 @@ private struct PaneView: View {
             if let page = model.browser.pages[id] {
                 BrowserPaneView(page: page, onClick: focus).id(page.id)
             }
+        case .device(let id):
+            if let screen = model.devices.screens.screens[id] {
+                DevicePaneView(screen: screen, onClick: focus).id(screen.id)
+            }
         }
     }
 }

@@ -93,7 +93,7 @@ struct DeviceTests {
         _ = try #require(await fixture.model.startDevice(pixel.id))
         #expect(
             String(bytes: try #require(fixture.host.processes.last).written, encoding: .utf8)
-                == "\(Self.emulator) -avd Pixel_8\n")
+                == "\(Self.emulator) -avd Pixel_8 -no-window\n")
         #expect(fixture.model.sessions.sessions.count == 3, "one tab per device, beside the one that was there")
     }
 

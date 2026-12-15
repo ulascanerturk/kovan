@@ -65,7 +65,7 @@ extension TabRef {
     var stored: StoredPane? {
         switch self {
         case .session(let id): StoredPane(session: id)
-        case .editor, .browser: nil
+        case .editor, .browser, .device: nil
         case .changes(let id): StoredPane(changesOf: id)
         }
     }

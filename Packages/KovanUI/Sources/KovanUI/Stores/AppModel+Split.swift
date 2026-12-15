@@ -39,6 +39,8 @@ extension AppModel {
         case .changes(let id): changes.panes[id] != nil ? sessions.sessions[id]?.meta.groupID : nil
         // So does a browser tab.
         case .browser(let id): browser.pages[id] != nil ? sessions.sessions[id]?.meta.groupID : nil
+        // And a device tab.
+        case .device(let id): devices.screens.screens[id] != nil ? sessions.sessions[id]?.meta.groupID : nil
         }
     }
 
@@ -185,6 +187,7 @@ extension AppModel {
         // A changes tab and a browser tab go with their session.
         changes.closeOrphans { sessions.sessions[$0] != nil }
         browser.closeOrphans { sessions.sessions[$0] != nil }
+        devices.screens.closeOrphans { sessions.sessions[$0] != nil }
         syncPanes()
         paneFocusAfterClose.removeAll()
     }

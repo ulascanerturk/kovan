@@ -21,6 +21,7 @@ extension AppModel {
             return self.takeFocusAfterClose(in: group)
         }
         browser.openExternally = { url in NSWorkspace.shared.open(url) }
+        wireDeviceScreens()
         sessions.onLinkActivated = { [weak self] session, url in self?.openLink(url, from: session) }
     }
 

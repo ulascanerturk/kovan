@@ -24,6 +24,9 @@ public struct ContentAreaView: View {
             } else if let page = model.browser.activePage {
                 BrowserPaneView(page: page)
                     .id(page.id)
+            } else if let screen = model.devices.screens.activeScreen {
+                DevicePaneView(screen: screen)
+                    .id(screen.id)
             } else if let session = model.sessions.activeSession {
                 TerminalPaneView(session: session)
             } else {

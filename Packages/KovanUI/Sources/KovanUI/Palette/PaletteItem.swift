@@ -62,6 +62,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case removeWorktree
     /// Start a simulator or an emulator in a shell tab (design §15.14).
     case startDevice(LaunchableDevice.ID)
+    /// Show the device tab of a session that runs an emulator again (design §15.15).
+    case showDevice(SessionID)
     case newShellTab
     case newGroup
     case openAccounts

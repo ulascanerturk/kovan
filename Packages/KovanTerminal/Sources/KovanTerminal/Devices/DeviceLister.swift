@@ -99,11 +99,7 @@ public struct DeviceLister: DeviceListing {
 
     /// The SDK's `emulator`: under `ANDROID_HOME`, `ANDROID_SDK_ROOT` or the SDK's default place.
     static func emulatorBinary(environment: [String: String], home: URL) -> URL? {
-        let roots =
-            [environment["ANDROID_HOME"], environment["ANDROID_SDK_ROOT"]].compactMap { $0 }.filter { !$0.isEmpty }
-            + [home.appendingPathComponent("Library/Android/sdk").path]
-        return roots.map { URL(fileURLWithPath: $0).appendingPathComponent("emulator/emulator") }
-            .first { FileManager.default.isExecutableFile(atPath: $0.path) }
+        AndroidSDK.tool("emulator/emulator", environment: environment, home: home)
     }
 
     /// The names in `emulator -list-avds`: one per line. The tool sometimes prints notices among them;

@@ -30,7 +30,9 @@ let package = Package(
         ),
         .testTarget(
             name: "KovanUITests",
-            dependencies: ["KovanUI"]
+            dependencies: ["KovanUI"],
+            // A short real H.264 recording of an emulator's screen, for the device surface (ADR-0033).
+            resources: [.copy("Fixtures")]
         ),
     ],
     swiftLanguageModes: [.v6]

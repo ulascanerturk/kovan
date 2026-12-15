@@ -47,16 +47,27 @@ struct CommandItemSource: PaletteItemSource {
     let app: AppModel
     var section: PaletteSection { .commands }
 
-    /// One command per simulator and emulator of the last listing (design §15.14).
+    /// One command per simulator and emulator of the last listing (design §15.14), after one per running
+    /// emulator whose device tab is closed (design §15.15).
     private func deviceItems() -> [PaletteItem] {
-        app.devices.devices.map { device in
-            let key = device.kind == .iosSimulator ? "palette.command.openSimulator" : "palette.command.startEmulator"
+        let hidden = app.hiddenDevices.map { entry in
             var item = PaletteItem(
-                id: "command:device.\(device.id)", section: .commands, title: Strings.format(key, device.name),
-                subtitle: device.detail, action: .command(.startDevice(device.id)))
+                id: "command:showDevice.\(entry.session.raw.uuidString)", section: .commands,
+                title: Strings.format("palette.command.showDevice", entry.name),
+                action: .command(.showDevice(entry.session)))
             item.icon = .play
             return item
         }
+        return hidden
+            + app.devices.devices.map { device in
+                let key =
+                    device.kind == .iosSimulator ? "palette.command.openSimulator" : "palette.command.startEmulator"
+                var item = PaletteItem(
+                    id: "command:device.\(device.id)", section: .commands, title: Strings.format(key, device.name),
+                    subtitle: device.detail, action: .command(.startDevice(device.id)))
+                item.icon = .play
+                return item
+            }
     }
 
     /// The commands for the session in front: starting it again, closing it, removing its worktree.

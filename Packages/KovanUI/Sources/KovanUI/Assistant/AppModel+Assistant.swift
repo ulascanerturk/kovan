@@ -170,6 +170,9 @@ extension AppModel {
             return AssistantContextSource(
                 tab: tab, kind: .browser, title: title, location: page.url?.absoluteString,
                 directory: session.meta.workingDirectory)
+        case .device:
+            // A device's screen is pictures, shown and forgotten: the assistant gets nothing of it (ADR-0033).
+            return nil
         }
     }
 
@@ -189,6 +192,8 @@ extension AppModel {
             }
         case .browser(let id):
             text = await browser.text(of: id)
+        case .device:
+            text = nil
         }
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return AssistantContext(kind: source.kind, title: source.title, location: source.location, text: text)

@@ -98,6 +98,9 @@ struct AgentToolServerTests {
         let emulator = LaunchableDevice(
             kind: .androidEmulator, identifier: "Pixel_8", name: "Pixel_8",
             launcher: "/Users/ada/Library/Android/sdk/emulator/emulator")
-        #expect(emulator.commands == [["/Users/ada/Library/Android/sdk/emulator/emulator", "-avd", "Pixel_8"]])
+        #expect(
+            emulator.commands == [
+                ["/Users/ada/Library/Android/sdk/emulator/emulator", "-avd", "Pixel_8", "-no-window"]
+            ])
     }
 }

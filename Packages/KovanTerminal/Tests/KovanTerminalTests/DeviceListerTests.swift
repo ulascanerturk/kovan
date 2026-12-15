@@ -121,6 +121,6 @@ struct DeviceListerTests {
         let devices = await DeviceLister(environment: [:], home: home).devices()
         let emulators = devices.filter { $0.kind == .androidEmulator }
         #expect(emulators.map(\.name) == ["Pixel_8", "Tablet"])
-        #expect(emulators.first?.commands == [[binary.path, "-avd", "Pixel_8"]])
+        #expect(emulators.first?.commands == [[binary.path, "-avd", "Pixel_8", "-no-window"]])
     }
 }

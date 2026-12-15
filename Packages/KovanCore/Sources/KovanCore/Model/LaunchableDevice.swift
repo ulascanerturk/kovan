@@ -39,16 +39,17 @@ public struct LaunchableDevice: Sendable, Equatable, Identifiable {
         self.launcher = launcher
     }
 
-    /// The commands that start the device and show its window, each as words; a later one runs only if
-    /// the one before it succeeded. A simulator that runs already is only brought to the front: booting it
-    /// again is an error.
+    /// The commands that start the device, each as words; a later one runs only if the one before it
+    /// succeeded. A simulator gets its own window, and one that runs already is only brought to the front:
+    /// booting it again is an error. An emulator starts without a window: its screen is shown in a device
+    /// pane (ADR-0033).
     public var commands: [[String]] {
         switch kind {
         case .iosSimulator:
             let open = ["open", "-a", "Simulator"]
             return isBooted ? [open] : [["xcrun", "simctl", "boot", identifier], open]
         case .androidEmulator:
-            return [[launcher ?? "emulator", "-avd", identifier]]
+            return [[launcher ?? "emulator", "-avd", identifier, "-no-window"]]
         }
     }
 }

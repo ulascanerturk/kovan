@@ -25,6 +25,11 @@ struct TabStripView: View {
                         ForEach(model.sessions.sessions(in: group.id).filter { model.browser.pages[$0.id] != nil }) {
                             SessionViewTabButton(session: $0, kind: .browser)
                         }
+                        ForEach(
+                            model.sessions.sessions(in: group.id).filter { model.devices.screens.screens[$0.id] != nil }
+                        ) {
+                            SessionViewTabButton(session: $0, kind: .device)
+                        }
                     }
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -252,7 +257,31 @@ private struct EditorTabButton: View {
 private struct SessionViewTabButton: View {
     /// What the tab shows of its session.
     enum Kind {
-        case changes, browser
+        case changes, browser, device
+
+        func tab(of session: SessionID) -> TabRef {
+            switch self {
+            case .changes: .changes(session)
+            case .browser: .browser(session)
+            case .device: .device(session)
+            }
+        }
+
+        var icon: KovanIcon {
+            switch self {
+            case .changes: .gitBranch
+            case .browser: .review
+            case .device: .play
+            }
+        }
+
+        var closeKey: String {
+            switch self {
+            case .changes: "changes.tab.close"
+            case .browser: "browser.tab.close"
+            case .device: "device.tab.close"
+            }
+        }
     }
 
     @Environment(AppModel.self) private var model
@@ -262,12 +291,12 @@ private struct SessionViewTabButton: View {
     @State private var hoveringClose = false
 
     var body: some View {
-        let tab: TabRef = kind == .changes ? .changes(session.id) : .browser(session.id)
+        let tab = kind.tab(of: session.id)
         let isActive = model.frontTab == tab
         let isBeside = !isActive && model.isOnScreen(tab)
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         HStack(spacing: KovanSpace.s2) {
-            IconView(kind == .changes ? .gitBranch : .review, size: 14)
+            IconView(kind.icon, size: 14)
             Text(verbatim: title).font(KovanFont.interface(12.5)).lineLimit(1)
             Button {
                 close()
@@ -295,7 +324,7 @@ private struct SessionViewTabButton: View {
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { model.focus(tab) }
-        .accessibilityAction(named: Text(kv: kind == .changes ? "changes.tab.close" : "browser.tab.close")) { close() }
+        .accessibilityAction(named: Text(kv: kind.closeKey)) { close() }
     }
 
     /// "Değişiklikler · <session>", or the page's title and — without one — "Tarayıcı · <session>".
@@ -306,6 +335,8 @@ private struct SessionViewTabButton: View {
         case .browser:
             let pageTitle = model.browser.pages[session.id]?.title ?? ""
             return pageTitle.isEmpty ? Strings.format("browser.tab.title", session.meta.title) : pageTitle
+        case .device:
+            return model.devices.screens.screens[session.id]?.name ?? session.meta.title
         }
     }
 
@@ -313,6 +344,7 @@ private struct SessionViewTabButton: View {
         switch kind {
         case .changes: model.changes.close(session.id)
         case .browser: model.browser.close(session.id)
+        case .device: model.devices.screens.close(session.id)
         }
     }
 }
