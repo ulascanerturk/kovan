@@ -344,6 +344,57 @@
         }
       }
     },
+    "accounts.form.deviceTools.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Third-party MCP servers for simulators and emulators. When ticked, the agent's CLI downloads and runs the latest version with npx each time it starts; their telemetry is switched off. They need Node.js, and Xcode or the Android tools."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simülatör ve emülatörler için üçüncü taraf MCP sunucuları. İşaretliyse ajanın CLI'ı her başlayışta en yeni sürümü npx ile indirip çalıştırır; telemetrileri kapatılır. Node.js ile Xcode ya da Android araçları gerekir."
+          }
+        }
+      }
+    },
+    "accounts.form.deviceTools.mobile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device automation (mobile-mcp)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihaz otomasyonu (mobile-mcp)"
+          }
+        }
+      }
+    },
+    "accounts.form.deviceTools.mobileBuild" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS build tools (MobileBuildMCP)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS derleme araçları (MobileBuildMCP)"
+          }
+        }
+      }
+    },
     "accounts.form.editTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8098,6 +8149,23 @@
         }
       }
     },
+    "palette.command.openSimulator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open simulator: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simülatörü aç: %@"
+          }
+        }
+      }
+    },
     "palette.command.removeWorktree" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8230,6 +8298,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alt alta böl"
+          }
+        }
+      }
+    },
+    "palette.command.startEmulator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start emulator: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emülatörü başlat: %@"
           }
         }
       }

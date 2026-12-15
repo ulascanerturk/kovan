@@ -70,6 +70,8 @@ public final class ProfileFormModel {
     public private(set) var errorMessage: String?
     /// Whether agents started for the profile get the `kovan` commands as tools (ADR-0030).
     public var offersKovanTools = true
+    /// The third-party device servers agents started for the profile get as well (ADR-0032).
+    public var deviceTools: Set<DeviceTool> = []
 
     @ObservationIgnored private let app: AppModel
     @ObservationIgnored private let services: any ProfileServicing
@@ -106,6 +108,7 @@ public final class ProfileFormModel {
         accountID = profile.id
         mode = .reinstallHooks(profile.id)
         offersKovanTools = profile.offersKovanTools
+        deviceTools = profile.deviceTools
         name = profile.displayName
         badgeLetter = profile.badgeLetter
         colorToken = profile.colorToken
@@ -139,6 +142,7 @@ public final class ProfileFormModel {
         colorToken = profile.colorToken
         agent = profile.agent
         offersKovanTools = profile.offersKovanTools
+        deviceTools = profile.deviceTools
         letterWasEdited = true
         local.load(from: profile)
         if profile.isLocal { local.loadModels() }
@@ -416,6 +420,7 @@ public final class ProfileFormModel {
         profile.badgeLetter = badgeLetter.first.map(String.init) ?? ""
         profile.colorToken = colorToken
         profile.offersKovanTools = offersKovanTools
+        profile.deviceTools = offersToolsChoice ? deviceTools : []
         if isLocal, let server = local.server {
             profile.provider = .local
             profile.localServer = server

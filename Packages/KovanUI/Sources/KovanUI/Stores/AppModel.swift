@@ -22,6 +22,8 @@ public final class AppModel {
     public let browser = BrowserStore()
     /// What the worktree features need from the app (design §15.13).
     public let worktrees = WorktreeCenter()
+    /// The simulators and emulators that can be started (design §15.14).
+    public let devices = DeviceCenter()
     /// Reads working trees for the changes tabs; set by the app. Nil leaves them without content.
     public var workingTrees: (any WorkingTreeDiffing)? {
         get { changes.service }

@@ -24,26 +24,27 @@ public struct GRDBAccountRepository: AccountRepository {
         let environment = try RowCoding.json(account.environment)
         let refs = try RowCoding.json(account.secretRefs)
         let localServer = try account.localServer.map { try RowCoding.json($0) }
+        let deviceTools = try RowCoding.json(account.deviceTools.sorted().map(\.rawValue))
         try await writer.write { db in
             try db.execute(
                 sql: """
                     INSERT INTO account_profile (id, display_name, badge_letter, color_token, provider, agent,
                       plan_label, config_dir, env_json, secret_refs_json, default_model, sort_index,
-                      local_server_json, kovan_tools)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      local_server_json, kovan_tools, device_tools_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET display_name = excluded.display_name,
                       badge_letter = excluded.badge_letter, color_token = excluded.color_token,
                       provider = excluded.provider, agent = excluded.agent, plan_label = excluded.plan_label,
                       config_dir = excluded.config_dir, env_json = excluded.env_json,
                       secret_refs_json = excluded.secret_refs_json, default_model = excluded.default_model,
                       sort_index = excluded.sort_index, local_server_json = excluded.local_server_json,
-                      kovan_tools = excluded.kovan_tools
+                      kovan_tools = excluded.kovan_tools, device_tools_json = excluded.device_tools_json
                     """,
                 arguments: [
                     account.id.raw.uuidString, account.displayName, account.badgeLetter, account.colorToken,
                     account.provider.rawValue, account.agent.rawValue, account.planLabel,
                     account.configDirectory?.path, environment, refs, account.defaultModelID, account.sortIndex,
-                    localServer, account.offersKovanTools,
+                    localServer, account.offersKovanTools, deviceTools,
                 ])
         }
     }
@@ -76,7 +77,11 @@ public struct GRDBAccountRepository: AccountRepository {
             localServer: localServer.flatMap {
                 try? RowCoding.decode(LocalModelServer.self, from: $0, column: "local_server_json")
             },
-            offersKovanTools: row["kovan_tools"]
+            offersKovanTools: row["kovan_tools"],
+            // A name this version does not know (a tool added later) is left out.
+            deviceTools: Set(
+                ((try? RowCoding.decode([String].self, from: row["device_tools_json"], column: "device_tools_json"))
+                    ?? []).compactMap(DeviceTool.init(rawValue:)))
         )
     }
 }

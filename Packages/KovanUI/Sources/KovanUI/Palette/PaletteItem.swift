@@ -60,6 +60,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case newAgentInWorktree
     /// Remove the linked worktree the active session works in, after asking (design §15.13).
     case removeWorktree
+    /// Start a simulator or an emulator in a shell tab (design §15.14).
+    case startDevice(LaunchableDevice.ID)
     case newShellTab
     case newGroup
     case openAccounts

@@ -8,14 +8,15 @@ import Testing
 /// configuration (ADR-0030, 2026-12-15).
 @Suite("Kovan tools at launch")
 struct KovanToolsLaunchTests {
-    private func profile(_ agent: AgentKind, tools: Bool = true, local: LocalModelServer.Kind? = nil) -> AccountProfile
-    {
+    private func profile(
+        _ agent: AgentKind, tools: Bool = true, local: LocalModelServer.Kind? = nil, devices: Set<DeviceTool> = []
+    ) -> AccountProfile {
         AccountProfile(
             id: AccountID(), displayName: "Şirket", badgeLetter: "Ş", colorToken: "account.teal",
             provider: local != nil ? .local : agent == .codex ? .openai : .anthropic, agent: agent,
             configDirectory: URL(fileURLWithPath: "/tmp/kovan-test/profiles/sirket/\(agent.rawValue)"),
             defaultModelID: local == nil ? nil : "qwen-test", localServer: local.map { LocalModelServer(kind: $0) },
-            offersKovanTools: tools)
+            offersKovanTools: tools, deviceTools: devices)
     }
 
     private static let claudeServer =
@@ -72,13 +73,36 @@ struct KovanToolsLaunchTests {
                 == ["codex"])
     }
 
+    @Test("device tools the profile turned on are given the same way, beside Kovan's own or alone (ADR-0032)")
+    func deviceTools() throws {
+        let both = profile(.claudeCode, devices: [.mobile, .mobileBuild])
+        let claude = try ClaudeCodeAdapter().launchPlan(profile: both, model: nil, resume: "abc").command
+        #expect(claude.count == 5 && claude[1] == "--mcp-config" && Array(claude[3...]) == ["--resume", "abc"])
+        #expect(claude[2] == AgentToolServer.claudeConfiguration(both.launchServers))
+        #expect(claude[2].contains(#""mobile-mcp":{"command":"npx""#) && claude[2].contains("mobilebuildmcp@latest"))
+
+        let alone = profile(.codex, tools: false, devices: [.mobile])
+        #expect(
+            try CodexAdapter().launchPlan(profile: alone, model: nil, resume: nil).command == [
+                "codex", "-c", #"mcp_servers.mobile-mcp.command="npx""#,
+                "-c", #"mcp_servers.mobile-mcp.args=["-y", "@mobilenext/mobile-mcp@latest"]"#,
+                "-c", #"mcp_servers.mobile-mcp.env={MOBILEMCP_DISABLE_TELEMETRY = "1"}"#,
+            ])
+        // Nothing needs a single quote inside: the shell hands every word on unchanged.
+        let all = profile(.codex, devices: [.mobile, .mobileBuild])
+        let words = try CodexAdapter().launchPlan(profile: all, model: nil, resume: nil).command
+        #expect(!words.joined().contains("'") && !claude[2].contains("'"))
+    }
+
     @Test("the side assistant never gets the tools: it has no session of its own")
     func assistant() throws {
         let turn = AssistantTurn(conversationID: "7E0C1D2A-0000-4000-8000-000000000001", isFirst: true)
         let claude = try #require(
-            try ClaudeCodeAdapter().assistantPlan(profile: profile(.claudeCode), model: nil, turn: turn))
+            try ClaudeCodeAdapter().assistantPlan(
+                profile: profile(.claudeCode, devices: [.mobile]), model: nil, turn: turn))
         #expect(!claude.command.contains("--mcp-config") && claude.command.contains("--strict-mcp-config"))
-        let codex = try #require(try CodexAdapter().assistantPlan(profile: profile(.codex), model: nil, turn: turn))
+        let codex = try #require(
+            try CodexAdapter().assistantPlan(profile: profile(.codex, devices: [.mobile]), model: nil, turn: turn))
         #expect(!codex.command.contains { $0.hasPrefix("mcp_servers.") })
     }
 

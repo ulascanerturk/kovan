@@ -135,6 +135,14 @@ public final class PaletteModel {
         self.query = query
         selectedID = nil
         recompute()
+        // The devices are listed again each time; when the listing differs, the items follow.
+        let known = app.devices.devices
+        Task { [weak self] in
+            await self?.app.refreshDevices().value
+            guard let self, self.app.devices.devices != known else { return }
+            self.items = self.sources.flatMap { $0.items() }
+            self.recompute()
+        }
     }
 
     /// Replaces the query.
@@ -224,14 +232,14 @@ public final class PaletteModel {
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
-            .removeWorktree:
+            .removeWorktree, .startDevice:
             performPaneCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
     }
 
-    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12) and the
-    /// worktree commands (design §15.13).
+    /// The commands that arrange the panes of the content area (design §15.4, §15.10, §15.12), the
+    /// worktree commands (design §15.13) and starting a device (design §15.14).
     private func performPaneCommand(_ command: PaletteCommand) {
         switch command {
         case .split(let axis): app.splitPane(axis)
@@ -241,6 +249,9 @@ public final class PaletteModel {
         case .toggleChanges: app.toggleChanges()
         case .toggleBrowser: app.toggleBrowser()
         case .newAgentInWorktree: app.openLauncherInWorktree()
+        case .startDevice(let id):
+            let app = app
+            Task { await app.startDevice(id) }
         case .removeWorktree:
             if let id = app.sessions.activeSessionID {
                 let app = app

@@ -380,6 +380,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The changes tabs read working trees through the user's git; the demo shows a fixed example.
         model.workingTrees = launchMode.isDemo ? DemoChangesService() : GitWorkingTreeReader()
         composeWorktrees(of: model)
+        // Simulators and emulators for the palette (ADR-0032): listed read-only, started in a shell tab.
+        if !launchMode.isDemo {
+            model.devices.lister = DeviceLister()
+            model.refreshDevices()
+        }
         // The sidebar's context (ADR-0024): ports from libproc, pull requests from the user's gh — asked only
         // while the user shows them. The demo shows fixed values instead.
         if !launchMode.isDemo {

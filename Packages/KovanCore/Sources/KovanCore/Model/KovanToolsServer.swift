@@ -23,26 +23,16 @@ public enum KovanToolsServer {
     }
 
     /// The server as Claude Code's `--mcp-config` takes it: one JSON object, on one line.
-    public static var claudeConfiguration: String {
-        #"{"mcpServers":{"\#(name)":{"command":\#(quoted(command)),"args":\#(list(arguments, separator: ","))}}}"#
-    }
+    public static var claudeConfiguration: String { AgentToolServer.claudeConfiguration([.kovan]) ?? "{}" }
 
     /// The arguments as a TOML array, for Codex's `mcp_servers.<name>.args`.
-    public static var tomlArguments: String { list(arguments, separator: ", ") }
+    public static var tomlArguments: String { AgentToolServer.Text.list(arguments, separator: ", ") }
 
     /// The variable names as a TOML array, for Codex's `mcp_servers.<name>.env_vars`.
-    public static var tomlEnvironmentVariables: String { list(environmentVariables, separator: ", ") }
+    public static var tomlEnvironmentVariables: String {
+        AgentToolServer.Text.list(environmentVariables, separator: ", ")
+    }
 
     /// The program as a TOML string.
-    public static var tomlCommand: String { quoted(command) }
-
-    private static func list(_ values: [String], separator: String) -> String {
-        "[" + values.map(quoted).joined(separator: separator) + "]"
-    }
-
-    /// A double-quoted string with `\` and `"` escaped: the same text is a JSON string and a TOML basic
-    /// string, as long as it holds no control characters — and these values hold none.
-    private static func quoted(_ value: String) -> String {
-        "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
-    }
+    public static var tomlCommand: String { AgentToolServer.Text.quoted(command) }
 }

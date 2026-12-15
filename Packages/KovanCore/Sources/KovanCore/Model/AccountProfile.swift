@@ -36,6 +36,9 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
     /// ``KovanToolsServer`` is given to the CLI at launch, nothing is written into its configuration
     /// (ADR-0030). On unless the user turned it off.
     public var offersKovanTools: Bool
+    /// The third-party device servers an agent started for this profile gets as well (ADR-0032). Empty
+    /// unless the user turned one on.
+    public var deviceTools: Set<DeviceTool>
 
     /// Creates a profile. `badgeLetter` is reduced to its first grapheme cluster.
     public init(
@@ -52,7 +55,8 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         defaultModelID: String? = nil,
         sortIndex: Int = 0,
         localServer: LocalModelServer? = nil,
-        offersKovanTools: Bool = true
+        offersKovanTools: Bool = true,
+        deviceTools: Set<DeviceTool> = []
     ) {
         self.id = id
         self.displayName = displayName
@@ -68,10 +72,12 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         self.sortIndex = sortIndex
         self.localServer = localServer
         self.offersKovanTools = offersKovanTools
+        self.deviceTools = deviceTools
     }
 
-    /// Decodes a profile. Written out because a profile encoded before ``offersKovanTools`` existed has no
-    /// such key and means "on".
+    /// Decodes a profile. Written out because a profile encoded before ``offersKovanTools`` and
+    /// ``deviceTools`` existed has no such keys and means "on" and "none"; a device tool this version does
+    /// not know is left out instead of failing the profile.
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decode(AccountID.self, forKey: .id)
@@ -88,6 +94,8 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         sortIndex = try values.decode(Int.self, forKey: .sortIndex)
         localServer = try values.decodeIfPresent(LocalModelServer.self, forKey: .localServer)
         offersKovanTools = try values.decodeIfPresent(Bool.self, forKey: .offersKovanTools) ?? true
+        let tools = try values.decodeIfPresent([String].self, forKey: .deviceTools) ?? []
+        deviceTools = Set(tools.compactMap(DeviceTool.init(rawValue:)))
     }
 
     /// Whether the profile runs against a model server on this Mac.

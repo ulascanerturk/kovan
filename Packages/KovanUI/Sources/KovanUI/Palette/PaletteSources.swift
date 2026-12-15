@@ -47,6 +47,18 @@ struct CommandItemSource: PaletteItemSource {
     let app: AppModel
     var section: PaletteSection { .commands }
 
+    /// One command per simulator and emulator of the last listing (design §15.14).
+    private func deviceItems() -> [PaletteItem] {
+        app.devices.devices.map { device in
+            let key = device.kind == .iosSimulator ? "palette.command.openSimulator" : "palette.command.startEmulator"
+            var item = PaletteItem(
+                id: "command:device.\(device.id)", section: .commands, title: Strings.format(key, device.name),
+                subtitle: device.detail, action: .command(.startDevice(device.id)))
+            item.icon = .play
+            return item
+        }
+    }
+
     /// The commands for the session in front: starting it again, closing it, removing its worktree.
     private func sessionCommands() -> [CommandSpec] {
         guard let active = app.sessions.activeSession else { return [] }
@@ -109,6 +121,7 @@ struct CommandItemSource: PaletteItemSource {
             return item
         }
         items += filterItems()
+        items += deviceItems()
         for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
             var item = PaletteItem(

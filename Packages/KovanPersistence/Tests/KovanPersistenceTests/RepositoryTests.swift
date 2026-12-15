@@ -99,6 +99,27 @@ struct RepositoryTests {
         #expect(try await repository.loadAccounts() == [account])
     }
 
+    @Test("the device tools of a profile are stored by name; a name this version does not know is left out")
+    func deviceToolsRoundTrip() async throws {
+        let database = try KovanDatabase.inMemory()
+        let repository = GRDBAccountRepository(database: database)
+        var account = Fixtures.account(sortIndex: 0)
+        try await repository.upsert(account)
+        #expect(try await repository.loadAccounts().first?.deviceTools == [])
+        account.deviceTools = [.mobileBuild, .mobile]
+        try await repository.upsert(account)
+        #expect(try await repository.loadAccounts() == [account])
+        let stored = try await database.writer.read { db in
+            try String.fetchOne(db, sql: "SELECT device_tools_json FROM account_profile")
+        }
+        #expect(stored == #"["mobile","mobile-build"]"#)
+
+        try await database.writer.write { db in
+            try db.execute(sql: #"UPDATE account_profile SET device_tools_json = '["mobile","gelecek"]'"#)
+        }
+        #expect(try await repository.loadAccounts().first?.deviceTools == [.mobile])
+    }
+
     @Test("a server value this version cannot read leaves a cloud profile instead of failing the load")
     func unreadableLocalServer() async throws {
         let database = try KovanDatabase.inMemory()
