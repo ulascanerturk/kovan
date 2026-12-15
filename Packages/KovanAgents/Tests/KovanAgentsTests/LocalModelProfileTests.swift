@@ -14,7 +14,9 @@ private func localProfile(
         id: AccountID(), displayName: "Yerel", badgeLetter: "Y", colorToken: "account.teal", provider: .local,
         agent: agent, configDirectory: URL(fileURLWithPath: "/tmp/kovan-test/profiles/yerel/\(agent.rawValue)"),
         environment: environment, defaultModelID: model,
-        localServer: LocalModelServer(kind: kind, baseURL: address.flatMap(URL.init(string:))))
+        localServer: LocalModelServer(kind: kind, baseURL: address.flatMap(URL.init(string:))),
+        // The tools Kovan offers an agent at launch have a suite of their own (KovanToolsLaunchTests).
+        offersKovanTools: false)
 }
 
 /// A secret store with nothing in it: a local profile has no secrets.

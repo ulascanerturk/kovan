@@ -109,8 +109,11 @@ struct LocalModelServerTests {
                     with: try JSONEncoder().encode(profile(server: LocalModelServer(kind: .ollama), model: "m")))
                     as? [String: Any])
         object["localServer"] = nil
+        #expect(object["offersKovanTools"] as? Bool == true)
+        object["offersKovanTools"] = nil
         let decoded = try JSONDecoder().decode(
             AccountProfile.self, from: try JSONSerialization.data(withJSONObject: object))
         #expect(decoded.localServer == nil)
+        #expect(decoded.offersKovanTools, "a profile from before the tools switch offers them")
     }
 }

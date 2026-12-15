@@ -31,6 +31,7 @@ let package = Package(
             dependencies: [
                 "KovanCLI",
                 .product(name: "KovanIPC", package: "KovanIPC"),
+                .product(name: "KovanIPCWire", package: "KovanIPC"),
                 .product(name: "KovanCore", package: "KovanCore"),
             ]
         ),

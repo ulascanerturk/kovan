@@ -15,7 +15,9 @@ struct ClaudeAdapterTests {
             id: AccountID(), displayName: "Şirket", badgeLetter: "Ş", colorToken: "account.teal",
             provider: .anthropic, agent: .claudeCode, configDirectory: directory,
             environment: ["EDITOR": "vim"],
-            secretRefs: ["ANTHROPIC_API_KEY": KeychainRef(service: "app.kovan.account", account: "x")])
+            secretRefs: ["ANTHROPIC_API_KEY": KeychainRef(service: "app.kovan.account", account: "x")],
+            // The tools Kovan offers an agent at launch have a suite of their own (KovanToolsLaunchTests).
+            offersKovanTools: false)
     }
 
     @Test("processes are recognised by name, by path or by the npm package")

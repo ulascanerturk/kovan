@@ -361,6 +361,40 @@
         }
       }
     },
+    "accounts.form.kovanTools" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the agent Kovan's tools"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan araçlarını ajana ver"
+          }
+        }
+      }
+    },
+    "accounts.form.kovanTools.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent can open the browser pane beside its terminal, read and drive pages served from this Mac, open tabs and post notifications. The tools are handed over when Kovan starts the agent; nothing is written into the CLI's configuration."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan, terminalinin yanındaki tarayıcı bölmesini açabilir, bu Mac'ten sunulan sayfaları okuyup kullanabilir, sekme açabilir ve bildirim gönderebilir. Araçlar, Kovan ajanı başlatırken verilir; CLI yapılandırmasına bir şey yazılmaz."
+          }
+        }
+      }
+    },
     "accounts.form.letter" : {
       "extractionState" : "manual",
       "localizations" : {

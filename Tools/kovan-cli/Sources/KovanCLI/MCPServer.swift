@@ -146,26 +146,27 @@ public struct MCPServer {
 }
 
 extension MCPServer {
-    /// What `kovan mcp config <cli>` prints: how to register the server with an agent CLI (ADR-0030).
-    /// The command goes through the path the session provides, so it survives the app being moved.
+    /// What `kovan mcp config <cli>` prints: how to register the server with an agent CLI the user starts
+    /// by hand (ADR-0030). An agent Kovan starts gets the same server at launch, with nothing registered.
     static func registration(for cli: String) -> String? {
+        let server = KovanToolsServer.self
         switch cli {
         case "codex":
-            """
-            # Add to $CODEX_HOME/config.toml (default: ~/.codex/config.toml).
-            # Codex passes no environment to an MCP server unless it is named here.
-            [mcp_servers.kovan]
-            command = "/bin/sh"
-            args = ["-c", "exec \\"${KOVAN_CLI:-kovan}\\" mcp"]
-            env_vars = ["KOVAN_CLI", "KOVAN_SESSION_ID", "KOVAN_TOKEN", "KOVAN_SOCKET"]
-            """
+            return """
+                # Add to $CODEX_HOME/config.toml (default: ~/.codex/config.toml).
+                # Codex passes no environment to an MCP server unless it is named here.
+                [mcp_servers.\(server.name)]
+                command = \(server.tomlCommand)
+                args = \(server.tomlArguments)
+                env_vars = \(server.tomlEnvironmentVariables)
+                """
         case "claude":
-            """
-            # Run once for the account (add CLAUDE_CONFIG_DIR=<dir> in front for another account):
-            claude mcp add --scope user kovan -- /bin/sh -c 'exec "${KOVAN_CLI:-kovan}" mcp'
-            """
+            return """
+                # Run once for the account (add CLAUDE_CONFIG_DIR=<dir> in front for another account):
+                claude mcp add --scope user \(server.name) -- \(server.command) \(server.shellArguments)
+                """
         default:
-            nil
+            return nil
         }
     }
 }

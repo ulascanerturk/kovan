@@ -2,6 +2,7 @@ import Darwin
 import Foundation
 import KovanCore
 import KovanIPC
+import KovanIPCWire
 import Testing
 
 @testable import KovanCLI
@@ -220,7 +221,17 @@ struct MCPServerTests {
         let codex = try #require(MCPServer.registration(for: "codex"))
         #expect(
             codex.contains("[mcp_servers.kovan]") && codex.contains(#"env_vars = ["KOVAN_CLI", "KOVAN_SESSION_ID""#))
-        #expect(MCPServer.registration(for: "claude")?.contains("claude mcp add --scope user kovan") == true)
+        #expect(
+            codex.contains(#"args = ["-c", "exec \"${KOVAN_CLI:-kovan}\" mcp"]"#)
+                && codex.contains(#"command = "/bin/sh""#))
+        #expect(
+            MCPServer.registration(for: "claude")?.hasSuffix(
+                #"claude mcp add --scope user kovan -- /bin/sh -c 'exec "${KOVAN_CLI:-kovan}" mcp'"#) == true)
+        // The names the server is told to pass on are the ones the session sets and the server reads.
+        #expect(
+            KovanToolsServer.environmentVariables == [
+                Wire.Environment.cli, Wire.Environment.sessionID, Wire.Environment.token, Wire.Environment.socket,
+            ])
     }
 }
 

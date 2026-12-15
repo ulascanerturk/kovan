@@ -41,6 +41,10 @@ struct ProfileFormView: View {
                     colorField
                 }
                 if form.acceptsAPIKey { keyField }
+                if form.offersToolsChoice {
+                    KovanToolsToggle(
+                        isOn: Binding(get: { form.offersKovanTools }, set: { form.offersKovanTools = $0 }))
+                }
                 if let message = form.errorMessage { errorText(message) }
             }
             .padding(16)

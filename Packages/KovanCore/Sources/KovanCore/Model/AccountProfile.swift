@@ -32,6 +32,10 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
     /// The model server on this Mac the profile runs against instead of a cloud account (ADR-0022);
     /// nil for a cloud profile. A profile with one has the provider ``ProviderKind/local``.
     public var localServer: LocalModelServer?
+    /// Whether an agent Kovan starts for this profile gets the `kovan` commands as tools: the
+    /// ``KovanToolsServer`` is given to the CLI at launch, nothing is written into its configuration
+    /// (ADR-0030). On unless the user turned it off.
+    public var offersKovanTools: Bool
 
     /// Creates a profile. `badgeLetter` is reduced to its first grapheme cluster.
     public init(
@@ -47,7 +51,8 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         secretRefs: [String: KeychainRef] = [:],
         defaultModelID: String? = nil,
         sortIndex: Int = 0,
-        localServer: LocalModelServer? = nil
+        localServer: LocalModelServer? = nil,
+        offersKovanTools: Bool = true
     ) {
         self.id = id
         self.displayName = displayName
@@ -62,6 +67,27 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         self.defaultModelID = defaultModelID
         self.sortIndex = sortIndex
         self.localServer = localServer
+        self.offersKovanTools = offersKovanTools
+    }
+
+    /// Decodes a profile. Written out because a profile encoded before ``offersKovanTools`` existed has no
+    /// such key and means "on".
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(AccountID.self, forKey: .id)
+        displayName = try values.decode(String.self, forKey: .displayName)
+        badgeLetter = try values.decode(String.self, forKey: .badgeLetter)
+        colorToken = try values.decode(String.self, forKey: .colorToken)
+        provider = try values.decode(ProviderKind.self, forKey: .provider)
+        agent = try values.decode(AgentKind.self, forKey: .agent)
+        planLabel = try values.decodeIfPresent(String.self, forKey: .planLabel)
+        configDirectory = try values.decodeIfPresent(URL.self, forKey: .configDirectory)
+        environment = try values.decode([String: String].self, forKey: .environment)
+        secretRefs = try values.decode([String: KeychainRef].self, forKey: .secretRefs)
+        defaultModelID = try values.decodeIfPresent(String.self, forKey: .defaultModelID)
+        sortIndex = try values.decode(Int.self, forKey: .sortIndex)
+        localServer = try values.decodeIfPresent(LocalModelServer.self, forKey: .localServer)
+        offersKovanTools = try values.decodeIfPresent(Bool.self, forKey: .offersKovanTools) ?? true
     }
 
     /// Whether the profile runs against a model server on this Mac.

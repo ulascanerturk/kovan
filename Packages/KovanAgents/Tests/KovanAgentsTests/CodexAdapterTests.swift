@@ -27,7 +27,9 @@ struct CodexAdapterTests {
             id: AccountID(), displayName: "Şirket", badgeLetter: "Ş", colorToken: "account.green",
             provider: .openai, agent: .codex, configDirectory: directory,
             environment: ["EDITOR": "vim"],
-            secretRefs: ["OPENAI_API_KEY": KeychainRef(service: "app.kovan.account", account: "x")])
+            secretRefs: ["OPENAI_API_KEY": KeychainRef(service: "app.kovan.account", account: "x")],
+            // The tools Kovan offers an agent at launch have a suite of their own (KovanToolsLaunchTests).
+            offersKovanTools: false)
     }
 
     @Test("processes are recognised by name, by path or by the npm package")

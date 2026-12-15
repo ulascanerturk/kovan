@@ -193,6 +193,27 @@ struct ProfileFormModelTests {
         #expect(form.apiKey.isEmpty)
     }
 
+    @Test("the tools switch is on for a new profile, is saved with it and can be turned off in an edit")
+    func kovanTools() throws {
+        let form = form()
+        #expect(form.offersKovanTools && form.offersToolsChoice)
+        form.setName("Work")
+        form.submit()
+        form.approveAndInstall()
+        let created = try #require(fixture.model.accounts.accounts.first)
+        #expect(created.offersKovanTools)
+
+        let edit = ProfileFormModel(app: fixture.model, services: services, editing: created)
+        #expect(edit.offersKovanTools)
+        edit.offersKovanTools = false
+        edit.submit()
+        let stored = try #require(fixture.model.accounts.account(created.id))
+        #expect(!stored.offersKovanTools)
+        #expect(stored.displayName == "Work", "nothing else changes")
+        // The form opens as the profile is stored.
+        #expect(!ProfileFormModel(app: fixture.model, services: services, editing: stored).offersKovanTools)
+    }
+
     @Test("approvals stay with the CLI unless the user asks for the card; the choice reaches preview and install")
     func decideInKovan() {
         let form = form()

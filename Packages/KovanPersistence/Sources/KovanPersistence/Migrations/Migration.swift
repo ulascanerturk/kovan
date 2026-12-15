@@ -17,7 +17,7 @@ struct Migration: Sendable {
 /// The ordered list of migrations and the `DatabaseMigrator` built from it.
 enum KovanMigrations {
     /// Every migration in application order.
-    static let all: [Migration] = [.v1, .v2]
+    static let all: [Migration] = [.v1, .v2, .v3]
 
     /// Builds the migrator that applies ``all``.
     static func makeMigrator() -> DatabaseMigrator {

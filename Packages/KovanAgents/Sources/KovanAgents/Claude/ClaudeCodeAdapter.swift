@@ -41,9 +41,19 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         -> AgentLaunchPlan
     {
         var command = [Self.command]
+        command += Self.toolArguments(for: profile)
         command += Self.modelArguments(model, for: profile)
         if let agentSessionID { command += ["--resume", agentSessionID] }
         return try plan(for: profile, command: command, model: model)
+    }
+
+    /// `--mcp-config <json>`: the `kovan` commands as tools for this session, when the profile offers them
+    /// (ADR-0030). Nothing is written into the CLI's configuration, and the side assistant gets none.
+    ///
+    /// The flag takes several values, so it also swallows a positional argument that follows it: what
+    /// comes next in the command must be another flag, or nothing.
+    static func toolArguments(for profile: AccountProfile) -> [String] {
+        profile.offersKovanTools ? ["--mcp-config", KovanToolsServer.claudeConfiguration] : []
     }
 
     /// At Claude Code's permission prompt ⏎ takes the first option ("Yes") and esc refuses (ADR-0027;

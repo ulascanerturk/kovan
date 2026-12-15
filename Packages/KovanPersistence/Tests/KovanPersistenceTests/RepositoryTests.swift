@@ -87,6 +87,18 @@ struct RepositoryTests {
         #expect(try await repository.loadAccounts().first?.localServer == nil)
     }
 
+    @Test("the tools switch of a profile is stored: on unless it was turned off")
+    func kovanToolsRoundTrip() async throws {
+        let repository = GRDBAccountRepository(database: try KovanDatabase.inMemory())
+        var account = Fixtures.account(sortIndex: 0)
+        #expect(account.offersKovanTools)
+        try await repository.upsert(account)
+        #expect(try await repository.loadAccounts().first?.offersKovanTools == true)
+        account.offersKovanTools = false
+        try await repository.upsert(account)
+        #expect(try await repository.loadAccounts() == [account])
+    }
+
     @Test("a server value this version cannot read leaves a cloud profile instead of failing the load")
     func unreadableLocalServer() async throws {
         let database = try KovanDatabase.inMemory()

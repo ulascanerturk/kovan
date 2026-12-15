@@ -47,8 +47,24 @@ public struct CodexAdapter: AgentAdapter {
         var command = [Self.command]
         if let agentSessionID { command += ["resume", agentSessionID] }
         command += Self.localArguments(for: profile, model: model)
+        command += Self.toolArguments(for: profile)
         command += Self.modelArguments(model, for: profile)
         return try plan(for: profile, command: command)
+    }
+
+    /// `-c mcp_servers.kovan.…`: the `kovan` commands as tools for this session, when the profile offers
+    /// them (ADR-0030). `config.toml` is neither read nor written, and `codex exec` gets none.
+    ///
+    /// Codex passes no environment to an MCP server unless the variables are named (`env_vars`). Its help
+    /// calls `-c` deprecated (codex-cli 0.175.0) while it works; registering by hand is the way back.
+    static func toolArguments(for profile: AccountProfile) -> [String] {
+        guard profile.offersKovanTools else { return [] }
+        let table = "mcp_servers.\(KovanToolsServer.name)"
+        return [
+            "-c", "\(table).command=\(KovanToolsServer.tomlCommand)",
+            "-c", "\(table).args=\(KovanToolsServer.tomlArguments)",
+            "-c", "\(table).env_vars=\(KovanToolsServer.tomlEnvironmentVariables)",
+        ]
     }
 
     /// At Codex's approval prompt `y` approves and esc refuses (ADR-0027; from the CLI's prompt text, to

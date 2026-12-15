@@ -68,6 +68,8 @@ public final class ProfileFormModel {
     public private(set) var shortCodeMessage: String?
     /// A failure of the last action, in words.
     public private(set) var errorMessage: String?
+    /// Whether agents started for the profile get the `kovan` commands as tools (ADR-0030).
+    public var offersKovanTools = true
 
     @ObservationIgnored private let app: AppModel
     @ObservationIgnored private let services: any ProfileServicing
@@ -103,6 +105,7 @@ public final class ProfileFormModel {
         original = profile
         accountID = profile.id
         mode = .reinstallHooks(profile.id)
+        offersKovanTools = profile.offersKovanTools
         name = profile.displayName
         badgeLetter = profile.badgeLetter
         colorToken = profile.colorToken
@@ -135,12 +138,16 @@ public final class ProfileFormModel {
         badgeLetter = profile.badgeLetter
         colorToken = profile.colorToken
         agent = profile.agent
+        offersKovanTools = profile.offersKovanTools
         letterWasEdited = true
         local.load(from: profile)
         if profile.isLocal { local.loadModels() }
     }
 
     // MARK: Reading
+
+    /// Whether the form offers the tools switch: the agents whose CLI takes an MCP server at launch.
+    public var offersToolsChoice: Bool { agent == .claudeCode || agent == .codex }
 
     /// Whether a key is already stored for the profile being edited.
     public var hasStoredKey: Bool { !(original?.secretRefs.isEmpty ?? true) }
@@ -408,6 +415,7 @@ public final class ProfileFormModel {
         profile.displayName = trimmed
         profile.badgeLetter = badgeLetter.first.map(String.init) ?? ""
         profile.colorToken = colorToken
+        profile.offersKovanTools = offersKovanTools
         if isLocal, let server = local.server {
             profile.provider = .local
             profile.localServer = server
