@@ -17,6 +17,7 @@ final class FakeEditorDisplay: EditorDisplaying {
         case requestSave(EditorID)
         case markSaved(EditorID, version: Int)
         case setPreview(EditorID, EditorPreviewMode)
+        case find(FindCommand)
     }
 
     let view = NSView()
@@ -54,6 +55,8 @@ final class FakeEditorDisplay: EditorDisplaying {
     }
 
     func setPreview(_ id: EditorID, mode: EditorPreviewMode) { calls.append(.setPreview(id, mode)) }
+
+    func find(_ command: FindCommand) { calls.append(.find(command)) }
 
     func text(of id: EditorID) async -> String? { texts[id] }
 

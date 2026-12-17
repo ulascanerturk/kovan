@@ -8,10 +8,12 @@ final class EditorSchemeHandler: NSObject, WKURLSchemeHandler {
     nonisolated static let scheme = "kovan-editor"
     /// The page's address.
     nonisolated static let pageURL = URL(string: "\(scheme)://app/index.html")!
-    /// The content security policy of every response; the page's own meta tag repeats it.
+    /// The content security policy of every response; the page's own meta tag repeats it. Fonts may
+    /// come from `data:` as well: the editor's style sheet carries its icon font that way, and without
+    /// it the buttons of the find box and the folding arrows are empty squares.
     nonisolated static let contentSecurityPolicy =
         "default-src 'none'; script-src kovan-editor:; style-src kovan-editor: 'unsafe-inline'; "
-        + "font-src kovan-editor:; img-src kovan-editor: data:; worker-src kovan-editor: blob:; "
+        + "font-src kovan-editor: data:; img-src kovan-editor: data:; worker-src kovan-editor: blob:; "
         + "connect-src 'none'; base-uri 'none'; form-action 'none'"
 
     /// The folder the page is served from; nil when the bundle lacks it.

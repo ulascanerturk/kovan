@@ -150,6 +150,37 @@
     return language === "markdown" || language === "mdx" || language === "plaintext" ? "on" : "off";
   }
 
+  // The editor's own actions behind the find commands of the Edit menu.
+  const findActions = {
+    show: "actions.find",
+    next: "editor.action.nextMatchFindAction",
+    previous: "editor.action.previousMatchFindAction",
+    useSelection: "actions.findWithSelection",
+  };
+
+  // ⌘F, ⌘G and ⇧⌘G pressed while the editor does not have the keyboard (the preview has it, or
+  // nothing in the page): Swift decides, because a preview-only file gets its text back first. With
+  // the keyboard in the editor or in its find box the keys are the editor's own.
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = (event.key || "").toLowerCase();
+      let action = null;
+      if (key === "f" && !event.shiftKey) action = "show";
+      else if (key === "g") action = event.shiftKey ? "previous" : "next";
+      if (!action || !editor || !current) return;
+      // Where the keyboard is, read from the document: the editor's own focus state follows focus
+      // events, which do not arrive while the window is not the key one.
+      const active = window.document.activeElement;
+      if (active && window.document.getElementById("editor").contains(active)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      post({ type: "find", action });
+    },
+    true,
+  );
+
   window.kovan = {
     /** Applies the colours of Kovan's design tokens and the editor font size. */
     configure(theme, fontSize) {
@@ -213,6 +244,17 @@
       } else if (editor) {
         editor.focus();
       }
+    },
+
+    /**
+     * Runs a find command on the file that shows: `show` opens the find box, `next` and `previous` move
+     * to a match, `useSelection` searches for the selection. The editor takes the keyboard.
+     */
+    find(action) {
+      const command = findActions[action];
+      if (!editor || !current || !command) return;
+      editor.focus();
+      editor.trigger("kovan", command, null);
     },
 
     /** Sets a Markdown file's mode: `editor`, `split` or `preview`. */

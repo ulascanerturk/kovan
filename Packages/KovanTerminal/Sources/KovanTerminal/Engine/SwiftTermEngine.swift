@@ -260,6 +260,16 @@ private final class SwiftTermSurface: NSObject, TerminalSurface, TerminalViewDel
         terminalView.window?.makeFirstResponder(terminalView)
     }
 
+    func performFind(_ action: TerminalFindAction) {
+        // The view first: closing the find bar hands the keyboard back to it, and ⌘G without a bar
+        // moves its selection.
+        focus()
+        // SwiftTerm reads the command from the tag of the menu item that sends the standard action.
+        let item = NSMenuItem()
+        item.tag = Int(action.panelAction.rawValue)
+        terminalView.performFindPanelAction(item)
+    }
+
     // MARK: TerminalViewDelegate
 
     func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
@@ -347,6 +357,19 @@ extension ProgressState {
         case .error: self = .error
         case .indeterminate: self = .indeterminate
         case .pause: self = .paused
+        }
+    }
+}
+
+extension TerminalFindAction {
+    /// The standard find panel action the command stands for; its raw value is the tag AppKit's find
+    /// menu items carry.
+    var panelAction: NSFindPanelAction {
+        switch self {
+        case .show: .showFindPanel
+        case .next: .next
+        case .previous: .previous
+        case .useSelection: .setFindString
         }
     }
 }

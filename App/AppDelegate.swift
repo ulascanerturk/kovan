@@ -77,14 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         arrangePanes(of: model, as: launchMode)
-        if launchMode.opensFind {
-            // Once the shell is up and the terminal has the focus, as ⌘F would find it.
-            Task {
-                try? await Task.sleep(for: .milliseconds(1500))
-                let item = MainMenu.findItem("menu.edit.find", .showFindPanel, "f")
-                NSApp.sendAction(#selector(NSTextView.performFindPanelAction(_:)), to: nil, from: item)
-            }
-        }
+        showFindForCapture(in: model)
         if let snapshotPath = launchMode.snapshotPath {
             WindowSnapshot.captureAndQuit(controller.window, to: snapshotPath, after: .seconds(3))
         }
@@ -228,6 +221,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// ⌘S outside the editor page (the page saves on its own ⌘S), and File → Save.
     @objc func saveFile(_ sender: Any?) {
         model?.saveActiveEditor()
+    }
+
+    /// `KOVAN_OPEN_FILE` and `KOVAN_OPEN_FIND`: a file opened as a single click in the explorer opens it
+    /// (the tab comes to the front, the keyboard stays), and the find bar of the tab in front.
+    private func showFindForCapture(in model: AppModel) {
+        let path = launchMode.openFilePath
+        if let path {
+            Task {
+                try? await Task.sleep(for: .milliseconds(800))
+                if let id = model.sessions.activeSessionID { model.openInEditor(path, from: id) }
+            }
+        }
+        guard launchMode.opensFind else { return }
+        Task {
+            // Once the shell is up, and the file loaded.
+            try? await Task.sleep(for: .milliseconds(path == nil ? 1500 : 2200))
+            // Straight to the tab in front: a capture run is often not the active application, so no
+            // window is the key one.
+            model.find(.show)
+        }
+    }
+
+    /// ⌘F, ⌘G, ⇧⌘G, ⌘E: the view that has the keyboard searches itself when it can (a terminal's find
+    /// bar); otherwise the tab in front of the main window is searched, wherever the keyboard is —
+    /// in the explorer after a click opened a file, say (design §15.8).
+    @objc func find(_ sender: Any?) {
+        guard let item = sender as? NSMenuItem else { return }
+        if let target = FindRouting.nativeTarget(for: item, from: NSApp.keyWindow?.firstResponder) {
+            NSApp.sendAction(FindRouting.panelAction, to: target, from: FindRouting.standardItem(for: item))
+            return
+        }
+        guard isMainWindowCurrent, let command = FindRouting.command(for: item) else { return }
+        model?.find(command)
+    }
+
+    /// Whether the main window is the one the user works in: find in its front tab is not for a key
+    /// press in another window (the diagnostic bundle, the account limits).
+    private var isMainWindowCurrent: Bool {
+        guard let window = mainWindowController?.window else { return false }
+        return (NSApp.keyWindow ?? NSApp.mainWindow) === window
+    }
+
+    /// Whether a find menu item has somewhere to go.
+    private func canFind(_ item: NSMenuItem) -> Bool {
+        if FindRouting.nativeTarget(for: item, from: NSApp.keyWindow?.firstResponder) != nil { return true }
+        return isMainWindowCurrent && model?.canFind == true
     }
 
     /// ⇧⌘V: a Markdown file's preview, or its text again.
@@ -503,60 +542,6 @@ struct DataLocation {
     }
 }
 
-/// How the app was started, from the environment.
-struct LaunchMode {
-    /// `KOVAN_DEMO=1`: show the demo workspace of the design mockup instead of opening a shell.
-    var isDemo: Bool
-    /// `KOVAN_SNAPSHOT=<path>`: capture the window to a PNG after a moment and exit.
-    var snapshotPath: String?
-    /// `KOVAN_OPEN_PALETTE=1`: open the command palette at launch, for design comparison.
-    var opensPalette: Bool
-    /// `KOVAN_PALETTE_QUERY=<text>`: the query the palette opens with.
-    var paletteQuery: String
-    /// `KOVAN_OPEN_LAUNCHER=1`: open the agent launcher at launch, for design comparison.
-    var opensLauncher: Bool
-    /// `KOVAN_OPEN_TERMINAL_SETTINGS=1`: open the settings of the active terminal after launch (for captures).
-    var opensTerminalSettings: Bool
-    /// `KOVAN_OPEN_FIND=1`: open the terminal's find bar after launch (for captures).
-    var opensFind: Bool
-    /// `KOVAN_OPEN_ACCOUNTS=<list|create|invalid|review|saved|remove|tested|local|local-lmstudio>` (`1` is
-    /// `list`): open the
-    /// account profiles screen in that state at launch.
-    var accountsStage: AccountsPreviewStage?
-    /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
-    var paletteScope: PaletteScope
-    /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
-    /// captures).
-    var splits: [SplitAxis]
-    /// `KOVAN_CHANGES=<1|unified|sideBySide|comments>`: open the changes of the active session in that
-    /// layout after launch (for captures); `comments` is the unified layout with sample comments.
-    var changesMode: ChangesViewMode?
-    /// `KOVAN_CHANGES=comments`: add sample comments to the changes.
-    var changesComments: Bool
-
-    static var current: LaunchMode {
-        let environment = ProcessInfo.processInfo.environment
-        let path = environment["KOVAN_SNAPSHOT"].flatMap { $0.isEmpty ? nil : $0 }
-        return LaunchMode(
-            isDemo: environment["KOVAN_DEMO"] == "1", snapshotPath: path,
-            opensPalette: environment["KOVAN_OPEN_PALETTE"] == "1",
-            paletteQuery: environment["KOVAN_PALETTE_QUERY"] ?? "",
-            opensLauncher: environment["KOVAN_OPEN_LAUNCHER"] == "1",
-            opensTerminalSettings: environment["KOVAN_OPEN_TERMINAL_SETTINGS"] == "1",
-            opensFind: environment["KOVAN_OPEN_FIND"] == "1",
-            accountsStage: environment["KOVAN_OPEN_ACCOUNTS"].flatMap {
-                $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
-            },
-            paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
-            splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
-                .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },
-            changesMode: environment["KOVAN_CHANGES"].flatMap {
-                $0 == "1" || $0 == "comments" ? .unified : ChangesViewMode(rawValue: $0)
-            },
-            changesComments: environment["KOVAN_CHANGES"] == "comments")
-    }
-}
-
 extension AppDelegate: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(saveFile(_:)) {
@@ -564,6 +549,9 @@ extension AppDelegate: NSMenuItemValidation {
         }
         if menuItem.action == #selector(toggleMarkdownPreview(_:)) {
             return model?.canTogglePreview == true
+        }
+        if menuItem.action == #selector(find(_:)) {
+            return canFind(menuItem)
         }
         if menuItem.action == #selector(splitSideBySide(_:)) || menuItem.action == #selector(splitStacked(_:)) {
             return model?.canSplit == true

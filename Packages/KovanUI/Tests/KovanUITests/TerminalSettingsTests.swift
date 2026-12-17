@@ -137,6 +137,7 @@ private final class KeySurface: TerminalSurface {
     func apply(_ appearance: TerminalAppearance) {}
     func requestImmediateFrame() {}
     func focus() {}
+    func performFind(_ action: TerminalFindAction) {}
 }
 
 @Suite("Terminal keyboard focus")

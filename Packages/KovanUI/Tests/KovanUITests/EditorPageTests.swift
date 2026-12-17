@@ -58,6 +58,110 @@ struct EditorPageTests {
         window.close()
     }
 
+    /// A page in a window with one Markdown file open: three lines, the word "elma" on each.
+    private func pageWithFile() async -> Page {
+        let host = EditorWebHost()
+        let events = EventLog()
+        host.onEvent = { events.all.append($0) }
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 900, height: 600), styleMask: [.titled], backing: .buffered,
+            defer: false)
+        // Closed by the test while Swift still holds it: AppKit must not release it a second time.
+        window.isReleasedWhenClosed = false
+        window.contentView = host.view
+        let id = EditorID()
+        host.open(id, path: "/tmp/kovan/notes.md", text: "elma armut\nkiraz elma\nelma\n")
+        host.show(id)
+        let opened = await eventually(timeout: .seconds(30)) {
+            events.all.contains { if case .opened(id, _) = $0 { true } else { false } }
+        }
+        #expect(opened)
+        return Page(host: host, window: window, id: id, events: events)
+    }
+
+    /// Asks the page until it answers `true`, for a few seconds.
+    private func becomesTrue(_ script: String, in host: EditorWebHost) async -> Bool {
+        for _ in 0..<100 {
+            if await host.evaluateJSON(script) == "true" { return true }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return false
+    }
+
+    @Test("find opens the editor's find box with its icons and moves between the matches")
+    func find() async throws {
+        let page = await pageWithFile()
+        let (host, window) = (page.host, page.window)
+        let visible = "return !!document.querySelector('.find-widget.visible')"
+        #expect(await host.evaluateJSON(visible) == "false")
+
+        host.find(.show)
+
+        #expect(await becomesTrue(visible, in: host))
+        let responder = window.firstResponder as? NSView
+        #expect(responder === host.view || responder?.isDescendant(of: host.view) == true)
+        // The buttons of the find box are glyphs of the editor's icon font, which its style sheet
+        // carries as a data: address — the page's policy has to let it load.
+        let iconFont = """
+            return [...document.fonts].some((font) => /codicon/.test(font.family) && font.status === 'loaded')
+            """
+        #expect(await becomesTrue(iconFont, in: host))
+
+        // Search for a word through the editor's own find state, then walk the matches.
+        let search = """
+            const editor = monaco.editor.getEditors()[0];
+            editor.getContribution('editor.contrib.findController').setSearchString('elma');
+            return true
+            """
+        #expect(await host.evaluateJSON(search) == "true")
+        let place = """
+            const selection = monaco.editor.getEditors()[0].getSelection();
+            return selection.startLineNumber + ':' + selection.startColumn
+            """
+        var places: [String] = []
+        for _ in 0..<3 {
+            host.find(.next)
+            try await Task.sleep(for: .milliseconds(150))
+            places.append(await host.evaluateJSON(place) ?? "")
+        }
+        #expect(Set(places).count == 3, "three matches, three different places: \(places)")
+        host.find(.previous)
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(await host.evaluateJSON(place) == places[1])
+        window.close()
+    }
+
+    @Test("a find key pressed in the preview is reported; in the editor it stays the editor's own")
+    func findKeys() async throws {
+        let page = await pageWithFile()
+        let (host, window, id) = (page.host, page.window, page.id)
+        let events = page.events
+
+        host.setPreview(id, mode: .preview)
+        let pressInPreview = """
+            document.getElementById('preview').focus();
+            const event = new KeyboardEvent('keydown', { key: 'f', metaKey: true, bubbles: true, cancelable: true });
+            document.getElementById('preview').dispatchEvent(event);
+            return event.defaultPrevented
+            """
+        #expect(await host.evaluateJSON(pressInPreview) == "true")
+        #expect(await eventually(timeout: .seconds(5)) { events.all.contains(.findRequested(.show)) })
+
+        host.setPreview(id, mode: .editor)
+        events.all.removeAll()
+        let pressInEditor = """
+            const editor = monaco.editor.getEditors()[0];
+            editor.focus();
+            const event = new KeyboardEvent('keydown', { key: 'g', metaKey: true, bubbles: true, cancelable: true });
+            editor.getDomNode().querySelector('textarea, .native-edit-context').dispatchEvent(event);
+            return document.getElementById('editor').contains(document.activeElement)
+            """
+        #expect(await host.evaluateJSON(pressInEditor) == "true")
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(!events.all.contains { if case .findRequested = $0 { true } else { false } })
+        window.close()
+    }
+
     @Test("the Markdown preview renders headings, tables and task lists, cleans HTML, keeps remote images out")
     func markdownPreview() async throws {
         let host = EditorWebHost()
@@ -146,4 +250,19 @@ struct EditorPageTests {
         }
         return result
     }
+}
+
+/// A loaded editor page in its window, with one file open.
+@MainActor
+private struct Page {
+    let host: EditorWebHost
+    let window: NSWindow
+    let id: EditorID
+    let events: EventLog
+}
+
+/// What a page reported, kept where a test and the page's handler both reach it.
+@MainActor
+private final class EventLog {
+    var all: [EditorDisplayEvent] = []
 }

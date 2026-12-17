@@ -1,0 +1,61 @@
+import Foundation
+import KovanCore
+import KovanUI
+
+/// How the app was started, from the environment.
+struct LaunchMode {
+    /// `KOVAN_DEMO=1`: show the demo workspace of the design mockup instead of opening a shell.
+    var isDemo: Bool
+    /// `KOVAN_SNAPSHOT=<path>`: capture the window to a PNG after a moment and exit.
+    var snapshotPath: String?
+    /// `KOVAN_OPEN_PALETTE=1`: open the command palette at launch, for design comparison.
+    var opensPalette: Bool
+    /// `KOVAN_PALETTE_QUERY=<text>`: the query the palette opens with.
+    var paletteQuery: String
+    /// `KOVAN_OPEN_LAUNCHER=1`: open the agent launcher at launch, for design comparison.
+    var opensLauncher: Bool
+    /// `KOVAN_OPEN_TERMINAL_SETTINGS=1`: open the settings of the active terminal after launch (for captures).
+    var opensTerminalSettings: Bool
+    /// `KOVAN_OPEN_FIND=1`: open the find bar of the tab in front after launch (for captures).
+    var opensFind: Bool
+    /// `KOVAN_OPEN_FILE=<path>`: open a local file in an editor tab after launch, without giving it the
+    /// keyboard (for captures).
+    var openFilePath: String?
+    /// `KOVAN_OPEN_ACCOUNTS=<list|create|invalid|review|saved|remove|tested|local|local-lmstudio>` (`1` is
+    /// `list`): open the
+    /// account profiles screen in that state at launch.
+    var accountsStage: AccountsPreviewStage?
+    /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
+    var paletteScope: PaletteScope
+    /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
+    /// captures).
+    var splits: [SplitAxis]
+    /// `KOVAN_CHANGES=<1|unified|sideBySide|comments>`: open the changes of the active session in that
+    /// layout after launch (for captures); `comments` is the unified layout with sample comments.
+    var changesMode: ChangesViewMode?
+    /// `KOVAN_CHANGES=comments`: add sample comments to the changes.
+    var changesComments: Bool
+
+    static var current: LaunchMode {
+        let environment = ProcessInfo.processInfo.environment
+        let path = environment["KOVAN_SNAPSHOT"].flatMap { $0.isEmpty ? nil : $0 }
+        return LaunchMode(
+            isDemo: environment["KOVAN_DEMO"] == "1", snapshotPath: path,
+            opensPalette: environment["KOVAN_OPEN_PALETTE"] == "1",
+            paletteQuery: environment["KOVAN_PALETTE_QUERY"] ?? "",
+            opensLauncher: environment["KOVAN_OPEN_LAUNCHER"] == "1",
+            opensTerminalSettings: environment["KOVAN_OPEN_TERMINAL_SETTINGS"] == "1",
+            opensFind: environment["KOVAN_OPEN_FIND"] == "1",
+            openFilePath: environment["KOVAN_OPEN_FILE"].flatMap { $0.isEmpty ? nil : $0 },
+            accountsStage: environment["KOVAN_OPEN_ACCOUNTS"].flatMap {
+                $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
+            },
+            paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
+            splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
+                .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },
+            changesMode: environment["KOVAN_CHANGES"].flatMap {
+                $0 == "1" || $0 == "comments" ? .unified : ChangesViewMode(rawValue: $0)
+            },
+            changesComments: environment["KOVAN_CHANGES"] == "comments")
+    }
+}

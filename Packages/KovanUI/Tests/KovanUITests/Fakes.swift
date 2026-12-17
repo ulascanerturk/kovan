@@ -206,9 +206,16 @@ final class FakeSurface: TerminalSurface {
         self.appearance = appearance
     }
 
+    /// The find commands the surface was given, in order.
+    private(set) var findActions: [TerminalFindAction] = []
+
     func requestImmediateFrame() {}
 
     func focus() {}
+
+    func performFind(_ action: TerminalFindAction) {
+        findActions.append(action)
+    }
 }
 
 /// A store wired to fakes, with a clock the test moves.

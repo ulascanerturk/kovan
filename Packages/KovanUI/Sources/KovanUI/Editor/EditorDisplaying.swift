@@ -14,6 +14,9 @@ public enum EditorDisplayEvent: Equatable, Sendable {
     case openLink(EditorID, href: String)
     /// The page was started again (its process ended); every file has to be opened anew.
     case restarted
+    /// A find key (⌘F, ⌘G, ⇧⌘G) was pressed in the page while its editor did not have the keyboard —
+    /// in a preview, say.
+    case findRequested(FindCommand)
 }
 
 /// The surface that edits the files of the editor tabs: one per window, one model per file.
@@ -40,6 +43,9 @@ public protocol EditorDisplaying: AnyObject {
     func markSaved(_ id: EditorID, version: Int)
     /// Shows a Markdown file as text, side by side with its preview, or as the preview only.
     func setPreview(_ id: EditorID, mode: EditorPreviewMode)
+    /// Runs a find command on the file that shows: the editor takes the keyboard and opens its find
+    /// box, or moves to a match.
+    func find(_ command: FindCommand)
     /// The current text of a file's model, unsaved changes included; nil when it has none.
     func text(of id: EditorID) async -> String?
 }

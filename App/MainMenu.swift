@@ -87,7 +87,8 @@ enum MainMenu {
             item("menu.edit.paste", #selector(NSText.paste(_:)), "v"),
             item("menu.edit.selectAll", #selector(NSText.selectAll(_:)), "a"),
             .separator(),
-            // The terminal surface answers the standard find actions with the engine's own find bar.
+            // Find goes to the view that has the keyboard when it searches itself (a terminal), else to
+            // the tab in front (`AppCommands.find`, design §15.8).
             findItem("menu.edit.find", .showFindPanel, "f"),
             findItem("menu.edit.findNext", .next, "g"),
             findItem("menu.edit.findPrevious", .previous, "g", modifiers: [.command, .shift]),
@@ -95,14 +96,13 @@ enum MainMenu {
         ]
     }
 
-    /// A menu item of the standard find commands; the tag tells the first responder which one.
+    /// A menu item of the find commands; the tag is the standard find panel action, which tells the
+    /// receiver which one.
     static func findItem(
         _ key: String, _ action: NSFindPanelAction, _ keyEquivalent: String,
         modifiers: NSEvent.ModifierFlags = .command
     ) -> NSMenuItem {
-        item(
-            key, #selector(NSTextView.performFindPanelAction(_:)), keyEquivalent, modifiers: modifiers,
-            tag: Int(action.rawValue))
+        item(key, #selector(AppCommands.find(_:)), keyEquivalent, modifiers: modifiers, tag: Int(action.rawValue))
     }
 
     private static func viewItems() -> [NSMenuItem] {
@@ -201,6 +201,7 @@ extension MainMenu {
     func newGroup(_ sender: Any?)
     func closeTab(_ sender: Any?)
     func saveFile(_ sender: Any?)
+    func find(_ sender: Any?)
     func toggleMarkdownPreview(_ sender: Any?)
     func splitSideBySide(_ sender: Any?)
     func splitStacked(_ sender: Any?)

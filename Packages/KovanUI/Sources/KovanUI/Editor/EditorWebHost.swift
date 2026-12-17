@@ -81,6 +81,11 @@ final class EditorWebHost: NSObject, EditorDisplaying {
         call("kovan.setPreview(id, mode)", ["id": id.description, "mode": mode.rawValue])
     }
 
+    func find(_ command: FindCommand) {
+        webView.window?.makeFirstResponder(webView)
+        call("kovan.find(action)", ["action": command.rawValue])
+    }
+
     func text(of id: EditorID) async -> String? {
         guard isReady else { return nil }
         // The completion-handler form: the async overload traps when the result does not bridge.
@@ -129,6 +134,11 @@ final class EditorWebHost: NSObject, EditorDisplaying {
         guard let message = body as? [String: Any], let type = message["type"] as? String else { return }
         if type == "ready" {
             pageReady()
+            return
+        }
+        if type == "find" {
+            guard let command = (message["action"] as? String).flatMap(FindCommand.init(rawValue:)) else { return }
+            onEvent?(.findRequested(command))
             return
         }
         guard let raw = message["id"] as? String, let uuid = UUID(uuidString: raw) else { return }

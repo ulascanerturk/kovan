@@ -227,6 +227,24 @@ public final class EditorStore {
         setPreviewMode(id, document.previewMode == .preview ? .editor : .preview)
     }
 
+    /// Whether the editor in front can be searched: its text is loaded.
+    public var canFind: Bool {
+        activeDocument?.phase == .ready
+    }
+
+    /// Runs a find command on the editor in front (design §15.8); the editor takes the keyboard. A
+    /// Markdown file that shows its preview only gets its text beside the preview first: the search is
+    /// the editor's and runs in the text. That does not change the mode the next Markdown file opens in.
+    public func find(_ command: FindCommand) {
+        guard let document = activeDocument, document.phase == .ready else { return }
+        if document.previewMode == .preview {
+            document.previewMode = .split
+            display.setPreview(document.id, mode: .split)
+        }
+        if shownOnSurface != document.id { showOnSurface(document.id) }
+        display.find(command)
+    }
+
     /// Hides the notice of an editor.
     public func dismissNotice(_ id: EditorID) {
         documents[id]?.notice = nil
@@ -327,6 +345,8 @@ public final class EditorStore {
             follow(href, from: id)
         case .restarted:
             reopenAll()
+        case .findRequested(let command):
+            find(command)
         }
     }
 

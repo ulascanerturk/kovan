@@ -54,6 +54,24 @@ public protocol TerminalSurface: AnyObject {
 
     /// Makes the surface the first responder of its window.
     func focus()
+
+    /// Runs a find command on the surface's own search: the surface takes the keyboard and shows its
+    /// find bar, or moves to a match. Called for the terminal in front when the keyboard is elsewhere
+    /// in the window (design §15.8); with the keyboard on the surface the engine answers the standard
+    /// find actions itself.
+    func performFind(_ action: TerminalFindAction)
+}
+
+/// The find commands a surface answers (⌘F, ⌘G, ⇧⌘G, ⌘E).
+public enum TerminalFindAction: Sendable, Equatable, CaseIterable {
+    /// Show the find bar, prefilled with the selection or the last search.
+    case show
+    /// Go to the next match.
+    case next
+    /// Go to the previous match.
+    case previous
+    /// Make the selection the search text and show the find bar.
+    case useSelection
 }
 
 /// Text of a range of visible rows.
