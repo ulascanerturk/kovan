@@ -24,7 +24,8 @@ extension SessionStore {
     ///
     /// A shell starts in its last directory (the home directory when that is gone). An agent tab
     /// starts its CLI with the same account and model; with `resume` the CLI continues its own
-    /// conversation, otherwise it begins a new one.
+    /// conversation, otherwise it begins a new one. A remote machine's tab connects again with its
+    /// profile as it is now (ADR-0035).
     public func restart(_ id: SessionID, resume: Bool) async throws {
         guard let runtime = sessions[id] else { return }
         guard runtime.process == nil, !runtime.isStarting else { throw SessionError.stillRunning }
@@ -39,8 +40,19 @@ extension SessionStore {
             directory = FileManager.default.homeDirectoryForCurrentUser
         }
 
+        // The user's own restart starts the reconnect attempts over; an attempt of theirs keeps counting.
+        cancelReconnect(runtime)
+        runtime.reconnectGaveUp = false
+        if !runtime.isReconnecting { runtime.reconnectAttempts = 0 }
+
         let spec: SpawnSpec
-        if runtime.meta.agent == .none || runtime.meta.accountID == nil {
+        var connectingTo: RemoteHost?
+        if let hostID = runtime.meta.remoteHostID {
+            // A remote machine's tab connects again; without its profile there is nothing to run.
+            guard let host = remoteHost?(hostID) else { throw SessionError.noRemoteHost }
+            spec = dependencies.remoteSpec(id, host)
+            connectingTo = host
+        } else if runtime.meta.agent == .none || runtime.meta.accountID == nil {
             spec = dependencies.shellSpec(id, directory)
         } else {
             guard let profile = runtime.meta.accountID.flatMap({ accountProfile?($0) }) else {
@@ -76,6 +88,7 @@ extension SessionStore {
         persist(runtime)
         do {
             try await start(runtime, spec)
+            if let connectingTo { noteConnecting(to: connectingTo, in: runtime) }
         } catch {
             if sessions[id] === runtime { reduce(runtime, .processExited(exitCode: nil)) }
             throw error

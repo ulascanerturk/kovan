@@ -14,6 +14,8 @@ public enum SessionError: LocalizedError, Equatable {
     case stillRunning
     /// The session has no running agent to send a prompt to.
     case noAgentForPrompt
+    /// The remote machine profile the tab was opened with has been removed.
+    case noRemoteHost
 
     /// A description of the failure.
     public var errorDescription: String? {
@@ -24,6 +26,7 @@ public enum SessionError: LocalizedError, Equatable {
         case .noAccountProfile: Strings.text("error.noAccountProfile")
         case .stillRunning: Strings.text("error.stillRunning")
         case .noAgentForPrompt: Strings.text("error.noAgentForPrompt")
+        case .noRemoteHost: Strings.text("error.noRemoteHost")
         }
     }
 }

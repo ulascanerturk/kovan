@@ -129,8 +129,15 @@ struct SessionNoticeView: View {
             InlineFailureView(message: session.failureMessage)
                 .padding(EdgeInsets(top: 4, leading: 24, bottom: 12, trailing: 24))
         } else if session.status == .exited, session.process == nil, !session.isStarting {
-            EndedSessionView(session: session)
-                .padding(EdgeInsets(top: 4, leading: 24, bottom: 12, trailing: 24))
+            Group {
+                // A remote machine's tab offers to connect, or counts down to its next attempt.
+                if session.meta.remoteHostID != nil {
+                    RemoteEndedSessionView(session: session)
+                } else {
+                    EndedSessionView(session: session)
+                }
+            }
+            .padding(EdgeInsets(top: 4, leading: 24, bottom: 12, trailing: 24))
         }
     }
 }

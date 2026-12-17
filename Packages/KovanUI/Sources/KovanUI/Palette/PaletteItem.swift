@@ -75,6 +75,10 @@ public enum PaletteCommand: Hashable, Sendable {
     case newShellTab
     case newGroup
     case openAccounts
+    /// Open the remote machines screen (design §15.17).
+    case openRemoteHosts
+    /// Open a tab that connects to a remote machine profile (design §15.17).
+    case connectRemoteHost(RemoteHostID)
     /// Start the active session again in its tab; with `resume` the agent continues its conversation.
     case restartSession(resume: Bool)
     /// Go to the next session that waits for the user.

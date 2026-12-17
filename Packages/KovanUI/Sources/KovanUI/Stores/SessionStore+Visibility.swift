@@ -32,9 +32,10 @@ extension SessionStore {
         runtime.surface.isRenderingPaused = false
         if runtime.awaitsRestore {
             // A restored shell starts again when it is first shown; a restored agent tab waits for
-            // the user (the notice under the terminal offers to resume it).
+            // the user (the notice under the terminal offers to resume it), and so does the tab of a
+            // remote machine: connecting is the user's choice or the profile's (ADR-0035).
             runtime.awaitsRestore = false
-            if runtime.meta.agent == .none {
+            if runtime.meta.agent == .none, runtime.meta.remoteHostID == nil {
                 Task { [weak self] in try? await self?.restart(id, resume: false) }
             }
         } else {

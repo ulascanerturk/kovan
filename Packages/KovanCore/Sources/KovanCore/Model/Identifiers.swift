@@ -100,3 +100,28 @@ public struct AccountID: Hashable, Codable, Sendable {
         try container.encode(raw)
     }
 }
+
+/// Identity of a remote machine profile (ADR-0035).
+///
+/// Encodes as a bare UUID string.
+public struct RemoteHostID: Hashable, Codable, Sendable {
+    /// The wrapped UUID.
+    public let raw: UUID
+
+    /// Wraps an existing UUID.
+    public init(raw: UUID) { self.raw = raw }
+
+    /// Creates a fresh random identifier.
+    public init() { self.raw = UUID() }
+
+    /// Decodes from a single UUID string.
+    public init(from decoder: any Decoder) throws {
+        self.raw = try decoder.singleValueContainer().decode(UUID.self)
+    }
+
+    /// Encodes as a single UUID string.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(raw)
+    }
+}

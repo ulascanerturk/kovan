@@ -234,16 +234,20 @@ public final class PaletteModel {
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
             .removeWorktree, .createDiagnostics, .openAccountLimits:
             performPaneCommand(command)
-        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane:
+        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost:
             performDeviceCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
     }
 
-    /// Starting, showing and shutting down a device (design §15.14 – §15.16).
+    /// Starting, showing and shutting down a device (design §15.14 – §15.16), and connecting to a
+    /// remote machine (design §15.17).
     private func performDeviceCommand(_ command: PaletteCommand) {
         let app = app
         switch command {
+        case .openRemoteHosts: app.openRemoteHosts()
+        case .connectRemoteHost(let id):
+            if let host = app.remoteHosts.host(id) { app.connect(to: host) }
         case .startDevice(let id): Task { await app.startDevice(id) }
         case .showDevice(let session): app.showDevice(of: session)
         case .shutDownDevice(let id): Task { await app.shutDownDevice(id) }

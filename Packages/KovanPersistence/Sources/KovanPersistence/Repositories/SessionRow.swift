@@ -9,7 +9,7 @@ extension SessionMeta {
         "id", "group_id", "title", "title_user_set", "cwd", "git_branch", "launch_cmd_json", "agent",
         "account_id", "model_id", "model_display", "agent_session_id", "purpose", "purpose_source", "status",
         "unread_done", "ctx_used", "ctx_window", "ctx_percent", "cost_usd", "sort_index", "created_at",
-        "last_activity_at",
+        "last_activity_at", "remote_host_id",
     ]
 
     /// `INSERT … ON CONFLICT DO UPDATE`. Never `INSERT OR REPLACE`: replacing deletes the row and would
@@ -31,7 +31,7 @@ extension SessionMeta {
             launch, agent.rawValue, accountID?.raw.uuidString, modelID, modelDisplayName, agentSessionID,
             purpose.rawValue, purposeSource.rawValue, status.rawValue, hasUnreadCompletion,
             context?.usedTokens, context?.windowTokens, context?.usedPercent, context?.costUSD, sortIndex,
-            RowCoding.seconds(createdAt), RowCoding.seconds(lastActivityAt),
+            RowCoding.seconds(createdAt), RowCoding.seconds(lastActivityAt), remoteHostID?.raw.uuidString,
         ]
         return StatementArguments(values)
     }
@@ -46,6 +46,7 @@ extension SessionMeta {
             usage.usedTokens != nil || usage.windowTokens != nil || usage.usedPercent != nil
             || usage.costUSD != nil
         let accountText: String? = row["account_id"]
+        let remoteHostText: String? = row["remote_host_id"]
         self.init(
             id: SessionID(raw: try RowCoding.uuid(row["id"], column: "session.id")),
             groupID: GroupID(raw: try RowCoding.uuid(row["group_id"], column: "session.group_id")),
@@ -59,6 +60,9 @@ extension SessionMeta {
             modelID: row["model_id"],
             modelDisplayName: row["model_display"],
             agentSessionID: row["agent_session_id"],
+            remoteHostID: try remoteHostText.map {
+                RemoteHostID(raw: try RowCoding.uuid($0, column: "session.remote_host_id"))
+            },
             purpose: try RowCoding.enumValue(Purpose.self, row["purpose"], column: "session.purpose"),
             purposeSource: try RowCoding.enumValue(
                 PurposeSource.self, row["purpose_source"], column: "session.purpose_source"),

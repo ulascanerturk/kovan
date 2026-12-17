@@ -146,7 +146,7 @@ struct CommandItemSource: PaletteItemSource {
             item.shortcut = spec.shortcut
             return item
         }
-        items += filterItems()
+        items += filterItems() + remoteHostItems()
         items += deviceItems()
         for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
@@ -178,6 +178,25 @@ private struct CommandSpec {
 }
 
 extension CommandItemSource {
+    /// The remote machines screen, and one command per profile: a tab that connects to it (design
+    /// §15.17). A profile is found by its name and by where it connects.
+    func remoteHostItems() -> [PaletteItem] {
+        var screen = PaletteItem(
+            id: "command:palette.command.remoteHosts", section: .commands,
+            title: Strings.text("palette.command.remoteHosts"), keywords: ["ssh"],
+            action: .command(.openRemoteHosts))
+        screen.icon = .external
+        return [screen]
+            + app.remoteHosts.hosts.map { host in
+                var item = PaletteItem(
+                    id: "command:remoteHost.\(host.id.raw.uuidString)", section: .commands,
+                    title: Strings.format("palette.command.connectRemote", host.displayName), subtitle: host.address,
+                    keywords: ["ssh"], action: .command(.connectRemoteHost(host.id)))
+                item.icon = .external
+                return item
+            }
+    }
+
     /// The account filter from the palette (design §16.2): one command per account that is not the
     /// filter, and — while one is on — the command that lifts it.
     func filterItems() -> [PaletteItem] {

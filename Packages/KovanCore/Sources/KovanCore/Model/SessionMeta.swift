@@ -46,6 +46,8 @@ public struct SessionMeta: Identifiable, Codable, Sendable, Hashable {
     public var modelDisplayName: String?
     /// The CLI's own session identifier, used to resume.
     public var agentSessionID: String?
+    /// The remote machine profile the tab was opened with; its process is then `ssh` (ADR-0035).
+    public var remoteHostID: RemoteHostID?
     /// What the session is for.
     public var purpose: Purpose
     /// Whether the purpose is automatic or manual.
@@ -77,6 +79,7 @@ public struct SessionMeta: Identifiable, Codable, Sendable, Hashable {
         modelID: String? = nil,
         modelDisplayName: String? = nil,
         agentSessionID: String? = nil,
+        remoteHostID: RemoteHostID? = nil,
         purpose: Purpose = .shell,
         purposeSource: PurposeSource = .automatic,
         status: SessionStatus = .starting,
@@ -98,6 +101,7 @@ public struct SessionMeta: Identifiable, Codable, Sendable, Hashable {
         self.modelID = modelID
         self.modelDisplayName = modelDisplayName
         self.agentSessionID = agentSessionID
+        self.remoteHostID = remoteHostID
         self.purpose = purpose
         self.purposeSource = purposeSource
         self.status = status

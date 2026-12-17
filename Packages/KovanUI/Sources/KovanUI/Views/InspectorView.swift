@@ -134,6 +134,15 @@ private struct SessionSection: View {
                         Text(verbatim: accountLine(account)).lineLimit(1)
                     }
                 }
+                // A remote machine's tab says where it connects (design §15.17).
+                if let host = model.sessions.remoteHost(of: session.id) {
+                    row("inspector.session.machine") {
+                        Text(verbatim: host.address)
+                            .kovanText(.monoSmall)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                }
                 row("inspector.session.directory") {
                     Text(verbatim: session.meta.workingDirectory.abbreviatedPath)
                         .kovanText(.monoSmall)

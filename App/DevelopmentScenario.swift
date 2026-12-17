@@ -13,6 +13,8 @@ import KovanUI
 /// - `KOVAN_AUTOSTART_SHELLS=<count>`: opens that many plain shell tabs in the first group.
 /// - `KOVAN_AUTOSTART_LINK=<short code>[,<short code>…]`: links existing Claude accounts of the home
 ///   the build was given (see `DataLocation.accountsHome`) and opens an agent tab with each.
+/// - `KOVAN_AUTOSTART_REMOTE=<machine>[:<port>][,…]`: saves a remote machine profile that reconnects for
+///   each and opens a tab that connects to it (ADR-0035) — `127.0.0.1:1` shows a refused connection.
 struct DevelopmentScenario {
     var profileNames: [String] = []
     var agent = AgentKind.claudeCode
@@ -20,6 +22,8 @@ struct DevelopmentScenario {
     var tabsPerGroup = 1
     var shells = 0
     var linkedShortCodes: [String] = []
+    /// The remote machines to connect to: machine and optional port.
+    var remotes: [(host: String, port: Int?)] = []
     /// `KOVAN_ASSISTANT_PROMPT=<message>[|<message>…]`: sent, one after the other, to the side
     /// assistant once the other sessions are open; the assistant runs with the active session's account
     /// when none is chosen yet.
@@ -46,7 +50,16 @@ struct DevelopmentScenario {
         scenario.assistantPrompts = (environment["KOVAN_ASSISTANT_PROMPT"] ?? "")
             .split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         scenario.assistantContext = environment["KOVAN_ASSISTANT_CONTEXT"].flatMap { ["0": false, "1": true][$0] }
-        let isEmpty = scenario.profileNames.isEmpty && scenario.shells == 0 && scenario.linkedShortCodes.isEmpty
+        scenario.remotes = (environment["KOVAN_AUTOSTART_REMOTE"] ?? "").split(separator: ",").compactMap { entry in
+            // `machine` or `machine:port`; an entry without a machine is skipped.
+            let parts = entry.trimmingCharacters(in: .whitespaces)
+                .split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+            guard let host = parts.first, !host.isEmpty else { return nil }
+            return (String(host), parts.count == 2 ? Int(parts[1]) : nil)
+        }
+        let isEmpty =
+            scenario.profileNames.isEmpty && scenario.shells == 0 && scenario.linkedShortCodes.isEmpty
+            && scenario.remotes.isEmpty
         return isEmpty ? nil : scenario
     }
 
@@ -58,6 +71,13 @@ struct DevelopmentScenario {
         do {
             for _ in 0..<shells {
                 try await model.sessions.openShell(in: first.id, cwd: home)
+            }
+            for remote in remotes {
+                let profile = RemoteHost(
+                    displayName: remote.host, host: remote.host, port: remote.port, reconnects: true)
+                let saved = model.remoteHosts.hosts.first { $0.displayName == profile.displayName }
+                if saved == nil { model.remoteHosts.save(profile) }
+                try await model.sessions.openRemote(saved ?? profile, in: first.id)
             }
             guard let agents else { return }
             for (index, shortCode) in linkedShortCodes.enumerated() {

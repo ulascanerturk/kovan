@@ -226,6 +226,8 @@ struct StoreFixture {
     let clock = ClockBox()
     let agents = AgentRecorder()
     let appActivity = AppActivityBox()
+    /// Holds the waits before reconnect attempts until the test lets them go.
+    let reconnectGate = SleepGate()
     let model: AppModel
 
     /// - Parameter modelSwitch: the adapter's answer to "how does this agent change its model".
@@ -242,6 +244,7 @@ struct StoreFixture {
         let clock = clock
         let agents = agents
         let appActivity = appActivity
+        let reconnectGate = reconnectGate
         let dependencies = SessionDependencies(
             host: host,
             makeEngine: { engines.make() },
@@ -257,7 +260,8 @@ struct StoreFixture {
             now: { clock.now },
             isAppActive: { appActivity.isActive },
             modelSwitchStrategy: modelSwitch,
-            gitBranch: gitBranch
+            gitBranch: gitBranch,
+            reconnectSleep: { await reconnectGate.sleep($0) }
         )
         model = AppModel(
             workspace: WorkspaceStore(),
@@ -355,4 +359,27 @@ final class RecordingNotifier: SystemNotifying {
 
     /// The user clicks a notification.
     func click(_ id: SessionID) { onActivate?(id) }
+}
+
+/// A wait the test ends: every `sleep` stays asleep until ``release()`` — or until its task is cancelled.
+final class SleepGate: Sendable {
+    private let state = OSAllocatedUnfairLock(initialState: (durations: [Duration](), released: 0))
+
+    /// Every wait that was asked for, in order.
+    var durations: [Duration] { state.withLock { $0.durations } }
+
+    func sleep(_ duration: Duration) async {
+        let index = state.withLock { state in
+            state.durations.append(duration)
+            return state.durations.count
+        }
+        while !Task.isCancelled, state.withLock({ $0.released < index }) {
+            try? await Task.sleep(for: .milliseconds(2))
+        }
+    }
+
+    /// Ends every wait asked for so far.
+    func release() {
+        state.withLock { $0.released = $0.durations.count }
+    }
 }

@@ -9,16 +9,20 @@ public struct PersistencePorts: Sendable {
     public var sessions: any SessionRepository
     /// Account profiles.
     public var accounts: any AccountRepository
+    /// Remote machine profiles (ADR-0035); nil keeps them in memory.
+    public var remoteHosts: (any RemoteHostRepository)?
 
     /// Creates the set of repositories.
     public init(
         workspace: any WorkspaceRepository,
         sessions: any SessionRepository,
-        accounts: any AccountRepository
+        accounts: any AccountRepository,
+        remoteHosts: (any RemoteHostRepository)? = nil
     ) {
         self.workspace = workspace
         self.sessions = sessions
         self.accounts = accounts
+        self.remoteHosts = remoteHosts
     }
 }
 

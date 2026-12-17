@@ -69,6 +69,16 @@ public final class SessionRuntime: Identifiable {
     @ObservationIgnored var decisionArmedAt: Date?
     /// True while a process is being started for the session (the launcher or the host is working).
     public internal(set) var isStarting = false
+    /// The reconnect of a remote machine's tab that waits its turn (ADR-0035); nil when none waits.
+    public internal(set) var pendingReconnect: PendingReconnect?
+    /// Whether the reconnect attempts of a remote machine's tab were used up without a connection.
+    public internal(set) var reconnectGaveUp = false
+    /// The reconnect attempts made in a row.
+    @ObservationIgnored var reconnectAttempts = 0
+    /// Waits for the next reconnect attempt.
+    @ObservationIgnored var reconnectTask: Task<Void, Never>?
+    /// True while a start is a reconnect attempt, so that it does not count as the user's own restart.
+    @ObservationIgnored var isReconnecting = false
     /// Identifies the process the session currently runs, so the exit of any other one is ignored.
     @ObservationIgnored var processGeneration: UUID?
     /// When the current process started.

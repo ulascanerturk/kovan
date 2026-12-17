@@ -14,6 +14,8 @@ public final class AppModel {
     public let sessions: SessionStore
     /// Account profiles.
     public let accounts: AccountStore
+    /// Remote machine profiles (design §15.17).
+    public let remoteHosts = RemoteHostStore()
     /// Files open in editor tabs (design §15.9).
     public let editors = EditorStore()
     /// The changes tabs of the sessions (design §15.10).
@@ -107,6 +109,8 @@ public final class AppModel {
     @ObservationIgnored public var onOpenAccounts: (@MainActor () -> Void)?
     /// Opens the window that lists every account's limits; set by the app.
     @ObservationIgnored public var onOpenAccountLimits: (@MainActor () -> Void)?
+    /// Opens the remote machines screen; set by the window controller.
+    @ObservationIgnored public var onOpenRemoteHosts: (@MainActor () -> Void)?
     /// Shows a notification a session asked for with `kovan notify`; set by the app (design §11.5).
     @ObservationIgnored public var onScriptNotification: (@MainActor (SystemNotification) -> Void)?
     /// Kovan's version, for `kovan status`; set by the app.
@@ -182,6 +186,8 @@ public final class AppModel {
         }
         editors.openExternally = { url in NSWorkspace.shared.open(url) }
         sessions.accountProfile = { [weak accounts] id in accounts?.account(id) }
+        sessions.remoteHost = { [weak remoteHosts] id in remoteHosts?.host(id) }
+        remoteHosts.onWillRemove = { [weak sessions] id in sessions?.remoteHostRemoved(id) }
         accounts.onWillRemove = { [weak self, weak sessions] id in
             sessions?.accountRemoved(id)
             if self?.workspace.accountFilter == id { self?.setAccountFilter(nil) }
@@ -209,6 +215,11 @@ public final class AppModel {
                 (try? await persistence.accounts.loadUsage()) ?? [:], at: sessions.dependencies.now())
             restoreAccountFilter(layout.preferences?.load()?.accountFilterID)
             accounts.attach(persistence.accounts, writer: writer)
+            if let repository = persistence.remoteHosts {
+                // Profiles that cannot be read are no reason to lose the workspace.
+                remoteHosts.replaceAll((try? await repository.loadHosts()) ?? [])
+                remoteHosts.attach(repository, writer: writer)
+            }
             workspace.attach(persistence.workspace, writer: writer, record: record, groups: groups)
             let known = Set(groups.map(\.id))
             sessions.attach(

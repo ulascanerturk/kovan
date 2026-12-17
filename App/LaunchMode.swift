@@ -25,6 +25,9 @@ struct LaunchMode {
     /// `list`): open the
     /// account profiles screen in that state at launch.
     var accountsStage: AccountsPreviewStage?
+    /// `KOVAN_OPEN_REMOTE_HOSTS=<1|create>`: open the remote machines screen at launch — its list, or
+    /// its form (for captures). Nil leaves it closed.
+    var remoteHostsCreating: Bool?
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
@@ -49,6 +52,9 @@ struct LaunchMode {
             openFilePath: environment["KOVAN_OPEN_FILE"].flatMap { $0.isEmpty ? nil : $0 },
             accountsStage: environment["KOVAN_OPEN_ACCOUNTS"].flatMap {
                 $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
+            },
+            remoteHostsCreating: environment["KOVAN_OPEN_REMOTE_HOSTS"].flatMap {
+                $0 == "create" ? true : ($0 == "1" ? false : nil)
             },
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
             splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")

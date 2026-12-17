@@ -41,7 +41,10 @@ extension SessionStore {
                     let hadCommand = runtime.foregroundProcess != nil
                     // An `ssh` command names the machine the explorer may list; read before the
                     // arguments are dropped.
-                    self?.noteRemoteTarget(change.flatMap { SSHCommandLine.parse($0.arguments) }, of: runtime)
+                    // A remote machine's tab knows its machine from the profile (ADR-0035).
+                    if runtime.meta.remoteHostID == nil {
+                        self?.noteRemoteTarget(change.flatMap { SSHCommandLine.parse($0.arguments) }, of: runtime)
+                    }
                     // The arguments served agent recognition only; they are not kept.
                     runtime.foregroundProcess = change.map {
                         var info = $0

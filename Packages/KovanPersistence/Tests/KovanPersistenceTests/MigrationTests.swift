@@ -7,7 +7,11 @@ import Testing
 
 @Suite("Migration")
 struct MigrationTests {
-    private static let tables = ["agent_event", "account_profile", "pane_layout", "session", "tab_group", "workspace"]
+    /// The tables of schema v1; migration v6 adds `remote_host`.
+    private static let baseTables = [
+        "agent_event", "account_profile", "pane_layout", "session", "tab_group", "workspace",
+    ]
+    private static let tables = baseTables + ["remote_host"]
 
     private func tableNames(_ writer: any DatabaseWriter) throws -> [String] {
         try writer.read { db in
@@ -20,8 +24,8 @@ struct MigrationTests {
         }
     }
 
-    @Test("The migrations create exactly the six tables")
-    func migrationCreatesSixTables() throws {
+    @Test("The migrations create exactly the six tables of v1 and the remote machines of v6")
+    func migrationCreatesTables() throws {
         let database = try KovanDatabase.inMemory()
         #expect(try tableNames(database.writer) == Self.tables.sorted())
     }
@@ -35,7 +39,7 @@ struct MigrationTests {
         #expect(Set(indexes) == ["idx_session_group", "idx_event_session_ts"])
     }
 
-    @Test("The columns match the design (v1, the local model server of v2, the tools of v3 and v4, the usage of v5)")
+    @Test("The columns match the design (v1, the additions of v2 to v5, the remote machines of v6)")
     func migrationColumns() throws {
         let database = try KovanDatabase.inMemory()
         let expected: [String: [String]] = [
@@ -47,6 +51,10 @@ struct MigrationTests {
                 "device_tools_json", "usage_json",
             ],
             "session": SessionColumns.all,
+            "remote_host": [
+                "id", "display_name", "host", "user", "port", "identity_file", "start_directory", "start_command",
+                "connects_at_launch", "reconnects", "sort_index",
+            ],
             "pane_layout": ["workspace_id", "tree_json"],
             "agent_event": ["id", "session_id", "ts", "kind", "tool_name", "summary", "payload_json"],
         ]
@@ -69,6 +77,7 @@ struct MigrationTests {
         #expect(
             applied.sorted() == [
                 "v1_initial_schema", "v2_local_model_server", "v3_kovan_tools", "v4_device_tools", "v5_account_usage",
+                "v6_remote_hosts",
             ])
     }
 
@@ -103,13 +112,40 @@ struct MigrationTests {
         if index == 0 {
             #expect(try tableNames(database.writer).isEmpty)
         } else {
-            #expect(try tableNames(database.writer) == Self.tables.sorted(), "earlier migrations stay")
+            #expect(try tableNames(database.writer) == Self.baseTables.sorted(), "earlier migrations stay")
         }
         // Applying the migrator again brings the schema back.
         try KovanMigrations.makeMigrator().migrate(database.writer)
         #expect(try tableNames(database.writer) == Self.tables.sorted())
         let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
         #expect(columns.last == "usage_json")
+    }
+
+    @Test("Rolling back v6 removes the remote machines and the session column; sessions stay")
+    func v6Rollback() async throws {
+        let seeded = try await Fixtures.seededDatabase()
+        let hosts = GRDBRemoteHostRepository(database: seeded.database)
+        let host = RemoteHost(displayName: "Üretim", host: "prod")
+        try await hosts.upsert(host)
+        let sessions = GRDBSessionRepository(database: seeded.database)
+        var session = Fixtures.session(in: seeded.group.id)
+        session.remoteHostID = host.id
+        try await sessions.upsert(session)
+
+        try await seeded.database.writer.write { db in try KovanMigrations.revert(.v6, in: db) }
+        #expect(try tableNames(seeded.database.writer) == Self.baseTables.sorted())
+        let columns = try await seeded.database.writer.read { db in try db.columns(in: "session").map(\.name) }
+        #expect(!columns.contains("remote_host_id"))
+        #expect(columns.last == "last_activity_at")
+        let kept = try await seeded.database.writer.read { db in
+            try String.fetchAll(db, sql: "SELECT id FROM session")
+        }
+        #expect(kept == [session.id.raw.uuidString])
+
+        // Applied again: the table is back, empty, and the session has no remote machine.
+        try KovanMigrations.makeMigrator().migrate(seeded.database.writer)
+        #expect(try await hosts.loadHosts().isEmpty)
+        #expect(try await sessions.loadSessions().map(\.remoteHostID) == [nil])
     }
 
     @Test("Rolling back v5 removes only its column")
@@ -211,11 +247,12 @@ struct MigrationTests {
     }
 }
 
-/// Column list of the `session` table of schema v1, in declaration order.
+/// Column list of the `session` table — schema v1 and the remote machine of v6 — in declaration order.
 enum SessionColumns {
     static let all = [
         "id", "group_id", "title", "title_user_set", "cwd", "git_branch", "launch_cmd_json", "agent", "account_id",
         "model_id", "model_display", "agent_session_id", "purpose", "purpose_source", "status", "unread_done",
         "ctx_used", "ctx_window", "ctx_percent", "cost_usd", "sort_index", "created_at", "last_activity_at",
+        "remote_host_id",
     ]
 }

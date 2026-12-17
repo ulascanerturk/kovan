@@ -13,10 +13,16 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private let overlays: OverlayPresenter
     private let launcherModel: AgentLauncherModel
     private let accountsModel: AccountsScreenModel
+    private let remoteHostsModel: RemoteHostsScreenModel
     private let terminalSettingsModel: TerminalSettingsModel
     private let limitsModel: AccountLimitsModel
 
-    init(model: AppModel, profileServices: any ProfileServicing) {
+    /// - Parameter sshConfigHosts: reads the `Host` names of the user's ssh configuration for the
+    ///   remote machines screen (ADR-0035).
+    init(
+        model: AppModel, profileServices: any ProfileServicing,
+        sshConfigHosts: @escaping @Sendable () async -> [String] = { [] }
+    ) {
         self.model = model
         mainViewController = MainViewController(model: model)
         let window = NSWindow(
@@ -43,6 +49,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         overlays = OverlayPresenter(window: window)
         launcherModel = AgentLauncherModel(app: model, services: profileServices)
         accountsModel = AccountsScreenModel(app: model, services: profileServices)
+        remoteHostsModel = RemoteHostsScreenModel(app: model, configHosts: sshConfigHosts)
         terminalSettingsModel = TerminalSettingsModel(app: model)
         limitsModel = AccountLimitsModel(app: model)
         super.init(window: window)
@@ -51,6 +58,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         model.onOpenPalette = { [weak self] in self?.openPalette() }
         model.onOpenLauncher = { [weak self] in self?.openLauncher() }
         model.onOpenAccounts = { [weak self] in self?.openAccounts() }
+        model.onOpenRemoteHosts = { [weak self] in self?.openRemoteHosts() }
         model.onOpenAccountLimits = { [weak self] in self?.openAccountLimits() }
         model.onOpenTerminalSettings = { [weak self] id in self?.openTerminalSettings(for: id) }
         model.onToggleInspector = { [weak self] in self?.toggleInspector(nil) }
@@ -114,8 +122,17 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         }
         launcherModel.chooseDirectory = { [weak self] start in await self?.chooseDirectory(startingAt: start) }
         accountsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+        remoteHostsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         terminalSettingsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         limitsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+    }
+
+    /// Opens the remote machines screen (File menu, palette), or its form straight away.
+    func openRemoteHosts(creating: Bool = false) {
+        paletteController?.dismiss()
+        accountsModel.dismiss()
+        remoteHostsModel.present(creating: creating)
+        overlays.present(RemoteHostsView(model: remoteHostsModel), keys: remoteHostsModel)
     }
 
     /// Opens the window that lists every account's limits (sidebar button, palette).

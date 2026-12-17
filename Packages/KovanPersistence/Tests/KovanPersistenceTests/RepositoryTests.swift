@@ -200,6 +200,7 @@ struct RepositoryTests {
         full.modelID = "claude-opus-5-5"
         full.modelDisplayName = "Claude Opus 5.5"
         full.agentSessionID = "abc-123"
+        full.remoteHostID = RemoteHostID()
         full.purpose = .review
         full.purposeSource = .manual
         full.status = .awaitingApproval
@@ -210,6 +211,55 @@ struct RepositoryTests {
         try await repository.upsert(full)
 
         #expect(try await repository.loadSessions() == [full, minimal])
+    }
+
+    @Test("remote machine profiles round-trip every field and load in list order")
+    func remoteHostRoundTrip() async throws {
+        let database = try KovanDatabase.inMemory()
+        let repository = GRDBRemoteHostRepository(database: database)
+        #expect(try await repository.loadHosts().isEmpty)
+
+        let plain = RemoteHost(displayName: "Yedek", host: "backup", sortIndex: 1)
+        var full = RemoteHost(
+            displayName: "Üretim API", host: "api.example.com", user: "deploy", port: 2222,
+            identityFile: "~/.ssh/id_ed25519", startDirectory: "~/işler/it's", startCommand: "tmux new -A -s main",
+            connectsAtLaunch: true, reconnects: true, sortIndex: 0)
+        try await repository.upsert(plain)
+        try await repository.upsert(full)
+        #expect(try await repository.loadHosts() == [full, plain])
+
+        full.displayName = "Üretim"
+        full.port = nil
+        full.reconnects = false
+        try await repository.upsert(full)
+        #expect(try await repository.loadHosts() == [full, plain])
+
+        try await repository.delete(plain.id)
+        #expect(try await repository.loadHosts() == [full])
+    }
+
+    @Test("the remote machine table has no column that could hold a secret")
+    func remoteHostHasNoSecretColumn() async throws {
+        let database = try KovanDatabase.inMemory()
+        let columns = try await database.writer.read { db in try db.columns(in: "remote_host").map(\.name) }
+        for word in ["password", "passphrase", "secret", "key_data", "token"] {
+            #expect(!columns.contains { $0.contains(word) }, "\(word)")
+        }
+    }
+
+    @Test("a session keeps the identifier of its remote machine when the profile is deleted")
+    func sessionKeepsRemoteHostID() async throws {
+        let seeded = try await Fixtures.seededDatabase()
+        let hosts = GRDBRemoteHostRepository(database: seeded.database)
+        let host = RemoteHost(displayName: "Üretim", host: "prod")
+        try await hosts.upsert(host)
+        let sessions = GRDBSessionRepository(database: seeded.database)
+        var session = Fixtures.session(in: seeded.group.id)
+        session.remoteHostID = host.id
+        try await sessions.upsert(session)
+
+        try await hosts.delete(host.id)
+        #expect(try await sessions.loadSessions() == [session])
     }
 
     @Test("upserting a session again updates it and keeps its events")
