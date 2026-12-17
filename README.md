@@ -38,6 +38,11 @@ many agent sessions run at once:
 - **Device panes.** An Android emulator started from ⌘K runs without a window and shows in a pane you can click
   and type on. The same for an iOS simulator is experimental and off by default.
 - **Account limits.** The session and weekly limits your CLIs report, per account, as bars.
+- **Remote machines.** Save the machines you reach over SSH as profiles and connect from ⌘K; a profile can
+  connect when Kovan starts and reconnect after the connection drops. The tab runs your own `ssh`, and Kovan
+  stores no password.
+- **Find.** ⌘F searches the tab in front — a terminal's output or a file open in the editor — wherever the
+  keyboard is.
 - **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
   account.
 - **Assistant autopilot (experimental).** Off by default. When you turn it on and give the side assistant an
@@ -136,6 +141,12 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
   experimental iOS simulator pane uses parts of your Xcode that Apple does not document; a separate helper
   process inside Kovan loads them, and a new Xcode version can stop it from working.
 - The diagnostic bundle (Help menu) is a text you create and read yourself; Kovan sends it nowhere.
+- A remote machine profile holds a name, the machine, a user, a port, the path of a key file and what to start
+  there — never a password, a key or its passphrase; when `ssh` needs one it asks in the tab. The connection is
+  made by your own `ssh` in that tab, not by Kovan: when you pick the profile, when Kovan starts if you ticked
+  "connect at launch", and — if you ticked "reconnect" — up to five times after `ssh` reports a connection
+  error, which you can stop in the tab. Kovan reads `~/.ssh/config` only for the `Host` names it offers as
+  profiles and never writes to it.
 - Kovan makes five kinds of network connection of its own, each only when you ask for it:
   - **Update checks** (Sparkle) — Kovan asks before checking automatically; you can turn them off in the Kovan
     menu.
