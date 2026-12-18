@@ -1,6 +1,7 @@
 import Foundation
 import KovanCore
 import Testing
+import os
 
 @testable import KovanTerminal
 
@@ -60,12 +61,88 @@ struct SessionEnvironmentTests {
         #expect(without["PATH"] == "/usr/bin")
     }
 
-    @Test("a missing LANG falls back to a UTF-8 locale")
+    /// The locales a test pretends the system has.
+    private static let shipped: Set<String> = ["en_US.UTF-8", "tr_TR.UTF-8", "de_DE.UTF-8", "pt_BR.UTF-8", "C"]
+
+    @Test("a missing LANG falls back to a UTF-8 locale the system has")
     func languageFallback() {
         let environment = SessionEnvironment.make(inherited: [:], link: nil, appVersion: "0.1.0")
         #expect(environment["LANG"]?.hasSuffix(".UTF-8") == true)
-        #expect(SessionEnvironment.defaultLanguage(locale: Locale(identifier: "tr_TR")) == "tr_TR.UTF-8")
-        #expect(SessionEnvironment.defaultLanguage(locale: Locale(identifier: "")) == "en_US.UTF-8")
+        #expect(environment["LANG"].map(SessionEnvironment.isInstalledLocale) == true)
+    }
+
+    @Test(
+        "the default LANG is the system's language and region, the language alone, or en_US — whichever exists",
+        arguments: [
+            ("tr_TR", "tr_TR.UTF-8"),  // language and region ship together
+            ("en_TR", "en_US.UTF-8"),  // English in Türkiye: no en_TR, the language's own region
+            ("de_TR", "de_DE.UTF-8"),
+            ("pt_TR", "pt_BR.UTF-8"),
+            ("ku_TR", "en_US.UTF-8"),  // neither the pair nor the language's own region ships
+            ("en", "en_US.UTF-8"),  // no region at all
+            ("", "en_US.UTF-8"),  // no language at all
+        ])
+    func defaultLanguage(identifier: String, expected: String) {
+        let language = SessionEnvironment.defaultLanguage(
+            locale: Locale(identifier: identifier), isInstalled: Self.shipped.contains)
+        #expect(language == expected)
+    }
+
+    @Test("an inherited LANG stays when the system has it and is replaced when it does not")
+    func inheritedLanguage() {
+        let english = Locale(identifier: "en_TR")
+        func language(_ inherited: String?) -> String {
+            SessionEnvironment.language(inherited: inherited, locale: english, isInstalled: Self.shipped.contains)
+        }
+        #expect(language("tr_TR.UTF-8") == "tr_TR.UTF-8")
+        #expect(language("C") == "C")
+        #expect(language("en_TR.UTF-8") == "en_US.UTF-8")
+        #expect(language("") == "en_US.UTF-8")
+        #expect(language(nil) == "en_US.UTF-8")
+
+        let environment = SessionEnvironment.make(inherited: ["LANG": "en_TR.UTF-8"], link: nil, appVersion: "0.1.0")
+        #expect(environment["LANG"] != "en_TR.UTF-8")
+    }
+
+    @Test("the C library knows the locales macOS ships and rejects a language and region it has no data for")
+    func installedLocales() {
+        #expect(SessionEnvironment.isInstalledLocale("en_US.UTF-8"))
+        #expect(SessionEnvironment.isInstalledLocale("tr_TR.UTF-8"))
+        #expect(!SessionEnvironment.isInstalledLocale("en_TR.UTF-8"))
+        #expect(!SessionEnvironment.isInstalledLocale(""))
+    }
+
+    @Test("locales are checked from many threads at once without the C library loading two together")
+    func concurrentLocaleChecks() throws {
+        // Every locale the system ships, each loaded for the first time while the others are loading:
+        // without the lock this corrupts the heap and the process dies.
+        let names = try FileManager.default.contentsOfDirectory(atPath: "/usr/share/locale").sorted()
+        try #require(names.count > 50)
+        let installed = OSAllocatedUnfairLock(initialState: 0)
+        DispatchQueue.concurrentPerform(iterations: names.count) { index in
+            if SessionEnvironment.isInstalledLocale(names[index]) { installed.withLock { $0 += 1 } }
+        }
+        #expect(installed.withLock { $0 } > 50)
+    }
+
+    @Test(
+        "a program started with the default LANG reads and writes UTF-8",
+        arguments: ["en_TR", "tr_TR", "de_CH", "ja_TR", ""])
+    func childCharacterSet(identifier: String) throws {
+        let language = SessionEnvironment.defaultLanguage(locale: Locale(identifier: identifier))
+        let process = Process()
+        let output = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/locale")
+        process.arguments = ["charmap"]
+        process.environment = ["PATH": "/usr/bin:/bin", "LANG": language]
+        process.standardOutput = output
+        process.standardError = Pipe()
+        try process.run()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+
+        let characterSet = String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(characterSet == "UTF-8", "LANG=\(language)")
     }
 
     @Test("profile overrides win and never reach this process's own environment")
