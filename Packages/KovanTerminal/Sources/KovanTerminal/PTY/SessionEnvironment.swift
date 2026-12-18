@@ -117,26 +117,23 @@ public enum SessionEnvironment {
         return candidates.first(where: isInstalled) ?? fallback
     }
 
-    /// The answers `isInstalledLocale` has given, behind the lock that lets the C library load one locale
-    /// at a time. A process asks about a handful of names: the inherited `LANG` and the candidates.
-    private static let installedLocales = OSAllocatedUnfairLock<[String: Bool]>(initialState: [:])
+    /// Lets the C library load one locale at a time.
+    private static let localeLoading = OSAllocatedUnfairLock()
 
     /// Whether the C library can load `name` for every locale category.
     ///
     /// `newlocale` is not safe to call from two threads at once: loading the collation tables of two
     /// locales together corrupts the heap (seen as a crash in `__collate_load_tables`, macOS 27.2). Every
-    /// load therefore happens under one lock, and a name is loaded once per process.
+    /// load therefore happens under one lock. A load takes about 0.1 ms once the files have been read.
     static func isInstalledLocale(_ name: String) -> Bool {
         // An empty name means "from the environment", which is not a statement about a name.
         guard !name.isEmpty else { return false }
-        return installedLocales.withLock { known in
-            if let answer = known[name] { return answer }
-            let everyCategory =
-                LC_COLLATE_MASK | LC_CTYPE_MASK | LC_MESSAGES_MASK | LC_MONETARY_MASK | LC_NUMERIC_MASK | LC_TIME_MASK
-            let loaded = newlocale(everyCategory, name, nil)
-            if let loaded { freelocale(loaded) }
-            known[name] = loaded != nil
-            return loaded != nil
+        let everyCategory =
+            LC_COLLATE_MASK | LC_CTYPE_MASK | LC_MESSAGES_MASK | LC_MONETARY_MASK | LC_NUMERIC_MASK | LC_TIME_MASK
+        return localeLoading.withLock {
+            guard let loaded = newlocale(everyCategory, name, nil) else { return false }
+            freelocale(loaded)
+            return true
         }
     }
 }

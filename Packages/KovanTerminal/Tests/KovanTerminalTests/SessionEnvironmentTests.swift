@@ -112,36 +112,48 @@ struct SessionEnvironmentTests {
         #expect(!SessionEnvironment.isInstalledLocale(""))
     }
 
-    @Test("locales are checked from many threads at once without the C library loading two together")
-    func concurrentLocaleChecks() throws {
-        // Every locale the system ships, each loaded for the first time while the others are loading:
-        // without the lock this corrupts the heap and the process dies.
-        let names = try FileManager.default.contentsOfDirectory(atPath: "/usr/share/locale").sorted()
-        try #require(names.count > 50)
+    @Test("locales are checked from several threads at once without the C library loading two together")
+    func concurrentLocaleChecks() async {
+        // Without the lock these 400 loads corrupt the heap and the process dies (20 of 20 runs). Four
+        // threads of their own and ten locales: the loads are short and no thread of a shared pool waits
+        // on the lock, so tests that measure time beside this one are not held up.
+        let names = [
+            "en_US.UTF-8", "tr_TR.UTF-8", "de_DE.UTF-8", "fr_FR.UTF-8", "ja_JP.UTF-8",
+            "es_ES.UTF-8", "it_IT.UTF-8", "pt_BR.UTF-8", "ru_RU.UTF-8", "en_TR.UTF-8",
+        ]
         let installed = OSAllocatedUnfairLock(initialState: 0)
-        DispatchQueue.concurrentPerform(iterations: names.count) { index in
-            if SessionEnvironment.isInstalledLocale(names[index]) { installed.withLock { $0 += 1 } }
+        await withTaskGroup(of: Void.self) { group in
+            for worker in 0..<4 {
+                group.addTask {
+                    await withCheckedContinuation { continuation in
+                        let thread = Thread {
+                            for round in 0..<100 {
+                                let name = names[(round + worker) % names.count]
+                                if SessionEnvironment.isInstalledLocale(name) { installed.withLock { $0 += 1 } }
+                            }
+                            continuation.resume()
+                        }
+                        thread.start()
+                    }
+                }
+            }
         }
-        #expect(installed.withLock { $0 } > 50)
+        // Nine of the ten exist; en_TR does not.
+        #expect(installed.withLock { $0 } == 360)
     }
 
     @Test(
         "a program started with the default LANG reads and writes UTF-8",
         arguments: ["en_TR", "tr_TR", "de_CH", "ja_TR", ""])
-    func childCharacterSet(identifier: String) throws {
+    func childCharacterSet(identifier: String) async throws {
         let language = SessionEnvironment.defaultLanguage(locale: Locale(identifier: identifier))
-        let process = Process()
-        let output = Pipe()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/locale")
-        process.arguments = ["charmap"]
-        process.environment = ["PATH": "/usr/bin:/bin", "LANG": language]
-        process.standardOutput = output
-        process.standardError = Pipe()
-        try process.run()
-        let data = output.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
+        // Not Foundation's `Process`: beside the PTY tests its `waitUntilExit` holds a pool thread for seconds.
+        let outcome = try await BoundedProcess.run(
+            executable: URL(fileURLWithPath: "/usr/bin/locale"), arguments: ["charmap"], input: Data(),
+            timeout: .seconds(10), outputLimit: 1024, environment: ["PATH": "/usr/bin:/bin", "LANG": language])
 
-        let characterSet = String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let characterSet = String(bytes: outcome.standardOutput, encoding: .utf8)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         #expect(characterSet == "UTF-8", "LANG=\(language)")
     }
 
