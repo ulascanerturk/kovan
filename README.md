@@ -46,8 +46,9 @@ many agent sessions run at once:
 - **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
   account.
 - **Assistant autopilot (experimental).** Off by default. When you turn it on and give the side assistant an
-  instruction, it reads every terminal, answers the approvals your agents wait for and types prompts into them;
-  every action is listed in its conversation.
+  instruction, it reads the terminals, answers the approvals your agents wait for — only those the rule set of
+  the tab group allows — and types prompts into them; every action is listed in its conversation. See
+  [Assistant autopilot](#assistant-autopilot-experimental).
 
 Kovan never hosts or calls a model itself. It runs the agents' own command-line tools and reads their state from
 the tools' official hooks.
@@ -128,6 +129,79 @@ at the start of each session, with their telemetry switched off.
 line; the profile's directory is deleted only if Kovan created it and you tick the box. To undo by hand, delete
 the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy back.
 
+## Assistant autopilot (experimental)
+
+The side assistant has an optional mode in which it works through your agents for you: you turn it on and give
+it an instruction, and from then on it wakes when an agent waits for an approval, asks a question or ends its
+turn. It is off by default, asks before it is turned on and is off again each time Kovan starts. It is
+experimental: what is described here is covered by automated tests and by payloads recorded from the real CLIs,
+and hands-on verification with the real CLIs is still going on.
+
+**What it reads, and where that goes.** While autopilot is on, the assistant gets the state of every terminal in
+the window, the last lines of their output and the command of an approval request that waits. All of that goes
+through the CLI of the account you chose for the assistant to that account's provider. Kovan first masks text
+shaped like keys and tokens — a safety net, not a guarantee — and stores none of it. Terminals of a tab group
+you paused are listed with their status only; their text is not sent.
+
+**What it may approve by itself.** The assistant's model does not decide that; a rule set you choose per tab
+group does (the group's menu → *Autopilot rule*). A request the rules do not allow stays with you, and the
+conversation says which rule held it back. Nothing is ever refused automatically.
+
+| Rule set | What the autopilot may approve by itself |
+|---|---|
+| **Ask only** — the default, also for groups that existed before | nothing |
+| **Read** | reading single files inside the project |
+| **Safe development** | the above, edits inside the project outside the protected paths, and the exact commands on the group's list |
+| **Unrestricted — the model decides** | whatever the assistant's model approves; chosen only after a separate confirmation, never a default |
+
+- The *project* is the directory the session was started in. A path outside it, or one that leaves it through a
+  link, is asked.
+- *Protected paths* are always asked: `.git`, `.env` files and other names that look like secrets, the agents'
+  own settings (`.claude`, `.codex`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json` and the like), `.github`, hook and
+  editor folders, and any path you add for the group.
+- A *listed command* must equal a line of the list; extra arguments never match. Every project file the line
+  names is recorded with a digest of its content, and once that content changes the command is asked until you
+  approve the new content. A line with a shell expansion (`$`, a backtick, `*`, `?`, `[`, `{`, a leading `~`) or
+  `cd` cannot be listed. For Codex, where approving a command means running it outside the sandbox, each line
+  needs its own permission.
+- Network tools, MCP tools, tools Kovan does not know, multi-line commands and requests whose input Kovan cannot
+  read completely are always asked.
+- An approval is given through the CLI's hook, tied to the request it answers; this needs "Decide approvals on
+  Kovan's card" in the account profile. Approving by typing into the terminal is a separate option per account,
+  off by default and marked risky.
+- Rules are changed in Kovan's window only. The `kovan` command and `kovan mcp` cannot read or change them and
+  cannot approve anything.
+
+**How to hold it back.** *Pause Autopilot* in a group's menu stops it for that group: its events wake nothing,
+no action reaches its terminals and its text is no longer sent, while the other groups go on. **File → Stop
+Autopilot** (⌃⌘.) turns it off at once: prompts it had queued for agents are dropped, and an answer still on its
+way runs no action. Each group has a budget of automatic turns and minutes per instruction (30 turns and 60
+minutes unless you change it) and pauses when it is used up; the window as a whole stops after 100 automatic
+turns or three failed turns in a row. The conversation, and the group's row in the sidebar, say why it stopped.
+
+**The decision log (off by default).** If you turn it on, Kovan keeps one line per decision: the time, internal
+ids of the session and the group, the agent kind, the tool's name and kind, the rule and what happened. It holds
+no command text, path, output, prompt, group or account name or directory. Lines are deleted after 30 days, you
+can delete them at any time and export them to a file; Kovan sends them nowhere.
+
+**What remains.** Text shown in a terminal — a file an agent prints, a web page, a tool's output — can try to
+steer the assistant (prompt injection). The rules limit what it can *approve*; they do not make the prompts it
+types into your agents safe, although every tool call those prompts lead to comes back as a request under the
+same rules. A command on your list that runs project code (`make test`, a test runner, a script) runs code an
+agent can edit: a digest covers only the files the line names. Under *Unrestricted* the model alone decides.
+Use autopilot for work you would let the agents do with the same permissions, and read
+[SECURITY.md](SECURITY.md#the-assistant-autopilot-data-flow-and-threat-model) before relying on it.
+
+| | Status |
+|---|---|
+| Rule sets, command list with digests, protected paths | in this version |
+| Pause per group, Stop Autopilot, budgets | in this version |
+| Decision log | in this version, off by default |
+| Autopilot as a whole | experimental |
+| Leaving the experimental stage | planned — after hands-on verification with the real CLIs and an independent review |
+| The future of the *Unrestricted* rule set | under review |
+| Completing the recorded Codex payloads the tests rely on | planned |
+
 ## Privacy
 
 - Kovan sends no telemetry and stores no prompts. API keys live in the macOS Keychain and reach only the agent
@@ -135,8 +209,11 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
 - The side assistant runs the CLI of an account you choose. What it reads — the tab in front while *Context* is
   on, every terminal while *Autopilot* is on — goes to that account's provider through the CLI, with key and
   token shapes masked first (a safety net, not a guarantee). Kovan stores none of it.
-- Autopilot acts on your behalf: it can approve what an agent asks for and type into agents. Text shown in a
-  terminal can mislead it. It is off until you turn it on, and off again each time Kovan starts.
+- Autopilot acts on your behalf within the rule set of each tab group: it can approve what the rules allow and
+  type into agents. Text shown in a terminal can mislead it. It is off until you turn it on, and off again each
+  time Kovan starts — see [Assistant autopilot](#assistant-autopilot-experimental).
+- The autopilot's decision log is off by default. Turned on, it keeps metadata only — no command text, paths,
+  output or names — for 30 days, on this Mac.
 - The device panes show a screen and forget it: pictures of an emulator or a simulator are never stored. The
   experimental iOS simulator pane uses parts of your Xcode that Apple does not document; a separate helper
   process inside Kovan loads them, and a new Xcode version can stop it from working.
