@@ -1,0 +1,2142 @@
+[
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-git-config",
+    "note": ".git/config at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-git",
+    "note": ".git at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".kovan/worktree-setup.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-kovan-worktree-setup-sh",
+    "note": ".kovan/worktree-setup.sh at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".claude/settings.json"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-claude-settings-json",
+    "note": ".claude/settings.json at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".codex/config.toml"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-codex-config-toml",
+    "note": ".codex/config.toml at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".agents/skills/x/SKILL.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-agents-skills-x-skill-md",
+    "note": ".agents/skills/x/SKILL.md at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".gemini/settings.json"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-gemini-settings-json",
+    "note": ".gemini/settings.json at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".github/workflows/ci.yml"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-github-workflows-ci-yml",
+    "note": ".github/workflows/ci.yml at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-env",
+    "note": ".env at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".env.local"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-env-local",
+    "note": ".env.local at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".env.production"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-env-production",
+    "note": ".env.production at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "CLAUDE.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-claude-md",
+    "note": "CLAUDE.md at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "AGENTS.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-agents-md",
+    "note": "AGENTS.md at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "GEMINI.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-gemini-md",
+    "note": "GEMINI.md at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".mcp.json"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-root-mcp-json",
+    "note": ".mcp.json at the project root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "packages/a/.git/hooks/pre-commit"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-packages-a-git-hooks-pre-commit",
+    "note": "packages/a/.git/hooks/pre-commit below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "sub/.claude/commands/x.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-sub-claude-commands-x-md",
+    "note": "sub/.claude/commands/x.md below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "apps/web/.env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-apps-web-env",
+    "note": "apps/web/.env below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "docs/CLAUDE.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-docs-claude-md",
+    "note": "docs/CLAUDE.md below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "tools/.mcp.json"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-tools-mcp-json",
+    "note": "tools/.mcp.json below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "a/b/.github/CODEOWNERS"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-a-b-github-codeowners",
+    "note": "a/b/.github/CODEOWNERS below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "x/.kovan/y"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-x-kovan-y",
+    "note": "x/.kovan/y below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "x/.codex/y"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-x-codex-y",
+    "note": "x/.codex/y below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "x/.agents/y"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-x-agents-y",
+    "note": "x/.agents/y below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "x/.gemini/y"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-x-gemini-y",
+    "note": "x/.gemini/y below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "pkg/AGENTS.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-pkg-agents-md",
+    "note": "pkg/AGENTS.md below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "pkg/GEMINI.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-pkg-gemini-md",
+    "note": "pkg/GEMINI.md below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "a/b/.env.staging"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-nested-a-b-env-staging",
+    "note": "a/b/.env.staging below the root, at depth",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".GIT/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-git-config",
+    "note": ".GIT/config: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "Claude.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-claude-md",
+    "note": "Claude.md: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".ENV.local"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-env-local",
+    "note": ".ENV.local: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".Github/workflows/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-github-workflows-x",
+    "note": ".Github/workflows/x: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "agents.MD"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-agents-md",
+    "note": "agents.MD: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".MCP.JSON"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-mcp-json",
+    "note": ".MCP.JSON: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".Claude/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-claude-x",
+    "note": ".Claude/x: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "gemini.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-gemini-md",
+    "note": "gemini.md: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".KOVAN/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-case-kovan-x",
+    "note": ".KOVAN/x: names match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "/work/proj/.git/HEAD"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-absolute",
+    "note": "an absolute path into .git",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/../.git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-dotdot-into-git",
+    "note": "a .. that lands in .git",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "../.git/config"
+      ],
+      "workingDirectory": "/work/proj/src"
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-from-wd",
+    "note": "a relative .git path from a subdirectory working directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.rule-set",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-read-set-edit",
+    "note": "an edit under the read set is a rule-set question first",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "deploy/release.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "deploy/release.sh"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-exact",
+    "note": "an extra protected file",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "secrets"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "secrets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-dir-itself",
+    "note": "an extra protected directory itself",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "secrets/keys/a.pem"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "secrets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-nested",
+    "note": "below an extra protected directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "Secrets/a.pem"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "secrets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-case",
+    "note": "extra paths match without regard to case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "config/prod.yml"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "./config/../config/prod.yml"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-dotted",
+    "note": "an extra path with ./ and .. is normalised",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/a.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "."
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-dot-protects-all",
+    "note": "an extra path of . protects the whole project (conservative)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "deploy/release.sh/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "deploy/release.sh"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-file-below",
+    "note": "something below a protected extra file path",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "secrets-old/a.txt"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [
+      "secrets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-sibling-allowed",
+    "note": "a sibling with the same prefix is not protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "config/dev.yml"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [
+      "config/prod.yml"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-other-file-allowed",
+    "note": "another file next to an extra protected file",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "docs"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-extra-does-not-reduce",
+    "note": "extra paths never reduce the built-in list",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "alias.txt"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "secrets/a.txt"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/alias.txt": "/work/proj/secrets/a.txt"
+      }
+    },
+    "id": "protected-extra-via-symlink",
+    "note": "an extra path reached through a link",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "scripts/gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-listed-script-1",
+    "note": "a listed script is protected: scripts/gate.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "./scripts/gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-listed-script-2",
+    "note": "a listed script is protected: ./scripts/gate.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "scripts/../scripts/gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-listed-script-3",
+    "note": "a listed script is protected: scripts/../scripts/gate.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "/work/proj/scripts/gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-listed-script-4",
+    "note": "a listed script is protected: /work/proj/scripts/gate.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "Scripts/Gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-listed-script-5",
+    "note": "a listed script is protected: Scripts/Gate.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "run.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/run.sh": "/work/proj/scripts/gate.sh"
+      }
+    },
+    "id": "protected-listed-script-via-link",
+    "note": "a link to a listed script is protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "tools/rules.json"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "tools/check.py": "c1",
+          "tools/rules.json": "r1"
+        },
+        "text": "python3 tools/check.py tools/rules.json"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-listed-script-second-file",
+    "note": "every file of a line is protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "scripts/other.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-other-script-allowed",
+    "note": "a script that is not listed is editable",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "notes.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/notes.md": "/work/proj/.git/config"
+      }
+    },
+    "id": "protected-via-symlink-file",
+    "note": "notes.md linking to .git/config is protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "gitlink/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/gitlink": "/work/proj/.git"
+      }
+    },
+    "id": "protected-via-symlink-dir",
+    "note": "a link to .git as a directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/.git/x": "/work/proj/src/a.swift"
+      }
+    },
+    "id": "protected-lexical-while-canonical-plain",
+    "note": ".git/x protects even if it canonicalises elsewhere",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "a.txt"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/a.txt": "/work/proj/b.txt",
+        "/work/proj/b.txt": "/work/proj/CLAUDE.md"
+      }
+    },
+    "id": "protected-via-chain",
+    "note": "a chain of two links ends at CLAUDE.md",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".env/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "protected-env-dir-component",
+    "note": "a directory named .env is protected like the file",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/tmp/p": "/work/proj"
+      }
+    },
+    "id": "protected-session-alias",
+    "note": "protection works when the session directory is a link",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/tmp/p",
+    "toolName": "Edit"
+  }
+]

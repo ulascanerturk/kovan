@@ -1,0 +1,972 @@
+[
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "src/main.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-relative-file",
+    "note": "a relative file inside the project",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "/work/proj/src/main.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-absolute-file",
+    "note": "an absolute file inside the project",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "/work/proj"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [
+        "/work/proj"
+      ],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-project-root",
+    "note": "the project root is a directory: a read of it is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "."
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [
+        "/work/proj"
+      ],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-dot",
+    "note": "a dot is the working directory, a directory: asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "/work/proj/"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [
+        "/work/proj"
+      ],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-trailing-slash",
+    "note": "a directory with a trailing slash: asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "src//a/./b.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-double-slash",
+    "note": "doubled separators resolve",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "src/../docs/a.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-dotdot-stays-inside",
+    "note": "a .. that stays inside",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a.swift"
+      ],
+      "workingDirectory": "/work/proj/src"
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-nested-wd",
+    "note": "a relative path from a subdirectory working directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "../a.swift"
+      ],
+      "workingDirectory": "/work/proj/src"
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-dotdot-from-wd-inside",
+    "note": "a .. from a subdirectory that stays inside",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a",
+        "b/c",
+        "/work/proj/d"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-several-inside",
+    "note": "several paths, all inside",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a",
+        "/etc/hosts"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-several-one-outside",
+    "note": "one of several paths outside asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-no-paths",
+    "note": "a search without a path has no target",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-no-paths-read-set",
+    "note": "no target under the read set",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-git-config-allowed",
+    "note": ".git/config can hold credentials: a read is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".claude/settings.json"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-claude-settings-allowed",
+    "note": "reading agent settings is allowed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".envrc"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-envrc-allowed",
+    "note": ".envrc runs code and holds secrets: a read is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "docs/.environment.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-environment-dir-name",
+    "note": "any name that starts with .env is asked (conservative)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-1",
+    "note": "reading .env is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-2",
+    "note": "reading .env is asked",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".env.local"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-3",
+    "note": "reading .env.local is asked",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "apps/web/.env.production"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-4",
+    "note": "reading apps/web/.env.production is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".ENV"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-5",
+    "note": "reading .ENV is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".Env.Local"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-6",
+    "note": "reading .Env.Local is asked",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "/work/proj/.env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-7",
+    "note": "reading /work/proj/.env is asked",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "sub/../.env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-8",
+    "note": "reading sub/../.env is asked",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a",
+        ".env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-one-of-several",
+    "note": "one .env among several paths asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".env.example"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-example",
+    "note": "even .env.example is asked (starts with .env.)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".env/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-directory-component",
+    "note": "a path through a directory named .env is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        ".env"
+      ],
+      "workingDirectory": "/work/proj/apps/web"
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-from-wd",
+    "note": "a relative .env from a subdirectory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "notes.txt"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/notes.txt": "/work/proj/.env"
+      }
+    },
+    "id": "read-env-via-symlink",
+    "note": "a link named notes.txt that points at .env is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "/etc/x",
+        ".env"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-env-outside-wins",
+    "note": "outside is reported before protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  }
+]

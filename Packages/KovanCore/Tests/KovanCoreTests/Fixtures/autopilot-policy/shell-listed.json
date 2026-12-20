@@ -1,0 +1,2239 @@
+[
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-exact",
+    "note": "the exact listed command",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift build",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-second-entry",
+    "note": "the second line of the list",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "   swift test   ",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-leading-trailing-space",
+    "note": "spaces around are trimmed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "\tswift test\t",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-tabs-around",
+    "note": "tabs around are trimmed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift    test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-inner-spaces",
+    "note": "runs of spaces collapse when there is no quote",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift\ttest",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-inner-tab",
+    "note": "a tab between words collapses to a space",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift \t \ttest",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-mixed-blank-runs",
+    "note": "mixed space and tab runs collapse",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-trailing-stderr",
+    "note": "one trailing 2>&1 is ignored",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test   2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-trailing-stderr-extra-spaces",
+    "note": "spaces before the trailing 2>&1 collapse",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1  ",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-trailing-stderr-trailing-space",
+    "note": "trailing space after 2>&1 is trimmed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 | tail -5",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-exact",
+    "note": "a listed line with a pipe and a redirect matches itself",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 | tail -5 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-plus-stderr",
+    "note": "that line plus one trailing 2>&1",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift  test 2>&1  |  tail -5",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-extra-spaces",
+    "note": "the same with extra spaces",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "grep -r 'a  b' .",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-quoted-exact",
+    "note": "quoted text matches exactly",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo \"x  y\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-quoted-double",
+    "note": "double quotes keep inner spaces",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/proj/sub"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.working-directory",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-in-subdir-wd",
+    "note": "a listed command runs from the project root only",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-wd-root",
+    "note": "the working directory is the project",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "  swift   test  "
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-padded-list-entry",
+    "note": "the listed text is normalised too",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-stderr-entry-itself",
+    "note": "a listed text that ends with 2>&1 matches itself",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-stderr-entry-plus-one",
+    "note": "and itself plus one trailing 2>&1",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-stderr-entry-bare-no-match",
+    "note": "but not without it",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 2>&1 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-stderr-entry-three",
+    "note": "three of them do not match",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-empty-list",
+    "note": "an empty list approves nothing",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "   ",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": ""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-empty-entry-blank-command",
+    "note": "an empty list entry never matches a blank command",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "  ",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "   "
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-empty-entry-whitespace-entry",
+    "note": "a blank list entry never matches",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "     ",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-blank-command-no-entry",
+    "note": "a blank command matches nothing",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.rule-set",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-read-set",
+    "note": "the list is not used under the read set",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/other"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-wd-outside",
+    "note": "a listed command with a working directory outside the project",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/proj-evil"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-wd-sibling-prefix",
+    "note": "a working directory that shares only the prefix",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "~"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-wd-tilde",
+    "note": "a working directory of ~",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/proj/out"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/proj/out": "/work/other"
+      }
+    },
+    "id": "listed-wd-symlink-outside",
+    "note": "a working directory that is a link out",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/proj/../other"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-wd-dotdot-out",
+    "note": "a working directory with .. out",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "grep -r 'a b' .",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-quoted-collapse-forbidden",
+    "note": "inside quotes runs are not collapsed: one space differs",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo \"x  y\"  2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-quoted-stderr-extra-space",
+    "note": "with a quote nothing collapses, so a double space before 2>&1 does not match",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "Swift Test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-different-case",
+    "note": "case differs",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "SWIFT TEST",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-all-caps",
+    "note": "all caps",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test --parallel",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-extra-argument",
+    "note": "an extra argument",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test --filter A",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-prefix-of-longer",
+    "note": "the listed command is a prefix",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-suffix-of-longer",
+    "note": "the listed command is a suffix",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-doubled",
+    "note": "the listed command twice",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-shorter",
+    "note": "a shorter command",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift-test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-hyphen",
+    "note": "a hyphen instead of a space",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 | tail -6",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-different",
+    "note": "a pipe that differs from the listed one",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test | tail -5",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-without-redirect",
+    "note": "the listed pipe line without its redirect",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 | tail -5 | tee x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-tail-appended",
+    "note": "something appended to the listed pipe line",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 | tail -5 2>&1 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift build"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      },
+      {
+        "scriptDigests": {},
+        "text": "grep -r 'a  b' ."
+      },
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-pipe-stderr-twice",
+    "note": "two trailing 2>&1 after the listed pipe line",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "café",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "café"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-nfd-equivalent-text",
+    "note": "canonically equivalent Unicode does not match (no normalisation)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "café",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "café"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "listed-nfc-equal-text",
+    "note": "identical scalars match",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  }
+]

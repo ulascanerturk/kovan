@@ -74,4 +74,12 @@ struct ToolCallTests {
         let withCall = ApprovalRequest(id: "r", toolName: "Bash", command: "ls", call: ToolCall(kind: .shell))
         #expect(plain != withCall)
     }
+
+    @Test("the unrecognised-input flag is off by default and is carried by make")
+    func unrecognizedInputFlag() {
+        #expect(!ToolCall(kind: .shell).hasUnrecognizedInput)
+        #expect(ToolCall.make(kind: .shell, command: "x", hasUnrecognizedInput: true).hasUnrecognizedInput)
+        #expect(ToolCall.make(kind: .read, command: nil, hasUnrecognizedInput: true).hasUnrecognizedInput)
+        #expect(!ToolCall.make(kind: .shell, command: "x").hasUnrecognizedInput)
+    }
 }

@@ -1,0 +1,500 @@
+[
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/a.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-relative-file",
+    "note": "a relative file",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/new/file.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-new-file",
+    "note": "a file that does not exist yet",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "/work/proj/Package.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-absolute-file",
+    "note": "an absolute file inside",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "a",
+        "b/c.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-several",
+    "note": "several files, all fine",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "x.swift"
+      ],
+      "workingDirectory": "/work/proj/src"
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-from-wd",
+    "note": "relative to a subdirectory working directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".gitignore"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-gitignore",
+    "note": ".gitignore is not .git",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".gitattributes"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-gitattributes",
+    "note": ".gitattributes is not .git",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".githooks/pre-commit"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-githooks-name",
+    "note": ".githooks holds git hooks that run code: asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "CLAUDE.md.bak"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-claude-md-backup",
+    "note": "CLAUDE.md.bak is not CLAUDE.md",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/git/x.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-src-git-dir",
+    "note": "a directory called git is not .git",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/a.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.rule-set",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-in-read-set",
+    "note": "edits are not part of the read set",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/a.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.rule-set",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-in-askonly",
+    "note": "edits are not part of askOnly",
+    "ruleSet": "askOnly",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-no-paths",
+    "note": "an edit without a target",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "a",
+        "../b"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-one-outside",
+    "note": "one outside path among several",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/x",
+        "/etc/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-outside-before-protected",
+    "note": "outside is reported before protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "a",
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-one-protected",
+    "note": "one protected path among several",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  }
+]

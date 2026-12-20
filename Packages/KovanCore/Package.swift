@@ -14,7 +14,8 @@ let package = Package(
         ),
         .testTarget(
             name: "KovanCoreTests",
-            dependencies: ["KovanCore"]
+            dependencies: ["KovanCore"],
+            resources: [.copy("Fixtures")]
         ),
     ],
     swiftLanguageModes: [.v6]

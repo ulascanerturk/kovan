@@ -160,4 +160,61 @@ struct ApprovalToolCallTests {
         }
         #expect(request.call == nil)
     }
+
+    @Test("every recorded approval payload carries only inputs the structured call captures")
+    func recordedPayloadsAreRecognized() throws {
+        for name in [
+            "PermissionRequest.Bash", "PermissionRequest.Bash_multiline", "PermissionRequest.Edit",
+            "PermissionRequest.Read", "PermissionRequest.WebFetch", "PermissionRequest",
+        ] {
+            let call = try #require(try Self.claude(name).call, "\(name)")
+            #expect(!call.hasUnrecognizedInput, "\(name)")
+        }
+        for name in ["PermissionRequest", "PermissionRequest.Bash_multiline"] {
+            let call = try #require(try Self.request(.codex, "0.175.0", name).call, "\(name)")
+            #expect(!call.hasUnrecognizedInput, "\(name)")
+        }
+    }
+
+    private func toolCall(tool: String, inputJSON: String) throws -> ToolCall {
+        let input = try #require(
+            try JSONSerialization.jsonObject(with: Data(inputJSON.utf8)) as? [String: Any])
+        return try #require(try toolCall(.claudeCode, ["tool_name": tool, "tool_input": input, "cwd": "/p"]))
+    }
+
+    @Test(
+        "an option or a search parameter in the tool input sets hasUnrecognizedInput",
+        arguments: [
+            ("Bash", #"{"command":"swift test","run_in_background":true}"#),
+            ("Bash", #"{"command":"swift test","dangerouslyDisableSandbox":true}"#),
+            ("Bash", #"{"command":"swift test","description":"d","timeout":5,"extra":1}"#),
+            ("Edit", #"{"file_path":"a","old_string":"x","new_string":"y","surprise":true}"#),
+            ("Read", #"{"file_path":"a","pattern":"secret"}"#),
+            ("Read", #"{"path":"a","glob":"**/*.env"}"#),
+            ("Grep", #"{"pattern":"x","path":"src"}"#),
+        ])
+    func unrecognizedInput(tool: String, inputJSON: String) throws {
+        #expect(try toolCall(tool: tool, inputJSON: inputJSON).hasUnrecognizedInput, "\(tool) \(inputJSON)")
+    }
+
+    @Test(
+        "the harmless keys leave the flag unset",
+        arguments: [
+            ("Bash", #"{"command":"swift test","description":"d","timeout":5}"#),
+            ("Edit", #"{"file_path":"a","old_string":"x","new_string":"y","replace_all":false}"#),
+            ("Write", #"{"file_path":"a","content":"c"}"#),
+            ("Read", #"{"file_path":"a","offset":1,"limit":2}"#),
+            ("Bash", #"{"command":"swift test"}"#),
+        ])
+    func harmlessInput(tool: String, inputJSON: String) throws {
+        #expect(!(try toolCall(tool: tool, inputJSON: inputJSON).hasUnrecognizedInput), "\(tool) \(inputJSON)")
+    }
+
+    @Test("a network tool is judged by its kind: unrecognised input does not hide it")
+    func networkKeepsKind() throws {
+        let call = try #require(
+            try toolCall(
+                .claudeCode, ["tool_name": "WebFetch", "tool_input": ["url": "x", "prompt": "p"], "cwd": "/p"]))
+        #expect(call.kind == .network && !call.hasUnrecognizedInput)
+    }
 }

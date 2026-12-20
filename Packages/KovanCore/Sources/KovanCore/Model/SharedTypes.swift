@@ -73,11 +73,14 @@ public struct ToolCall: Sendable, Hashable {
     public var isTruncated: Bool
     /// True when the command (without surrounding whitespace) has more than one line.
     public var isMultiline: Bool
+    /// True when the tool input carried something the structured fields do not capture (an option such as
+    /// `run_in_background`, a search pattern): the decision cannot rest on the fields alone.
+    public var hasUnrecognizedInput: Bool
 
     /// Creates a call.
     public init(
         kind: ToolKind, commandText: String? = nil, paths: [String] = [], workingDirectory: String? = nil,
-        isTruncated: Bool = false, isMultiline: Bool = false
+        isTruncated: Bool = false, isMultiline: Bool = false, hasUnrecognizedInput: Bool = false
     ) {
         self.kind = kind
         self.commandText = commandText
@@ -85,21 +88,25 @@ public struct ToolCall: Sendable, Hashable {
         self.workingDirectory = workingDirectory
         self.isTruncated = isTruncated
         self.isMultiline = isMultiline
+        self.hasUnrecognizedInput = hasUnrecognizedInput
     }
 
     /// Builds a call from a command text: cuts it to ``commandByteLimit`` bytes on a character boundary
     /// (setting `isTruncated`) and derives `isMultiline` from the command as the CLI sent it.
     public static func make(
-        kind: ToolKind, command: String?, paths: [String] = [], workingDirectory: String? = nil
+        kind: ToolKind, command: String?, paths: [String] = [], workingDirectory: String? = nil,
+        hasUnrecognizedInput: Bool = false
     ) -> ToolCall {
         guard let command else {
-            return ToolCall(kind: kind, paths: paths, workingDirectory: workingDirectory)
+            return ToolCall(
+                kind: kind, paths: paths, workingDirectory: workingDirectory,
+                hasUnrecognizedInput: hasUnrecognizedInput)
         }
         let (text, cut) = cut(command, toByteLimit: commandByteLimit)
         let multiline = command.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
         return ToolCall(
             kind: kind, commandText: text, paths: paths, workingDirectory: workingDirectory,
-            isTruncated: cut, isMultiline: multiline)
+            isTruncated: cut, isMultiline: multiline, hasUnrecognizedInput: hasUnrecognizedInput)
     }
 
     /// Cuts `text` to at most `limit` UTF-8 bytes without splitting a character.

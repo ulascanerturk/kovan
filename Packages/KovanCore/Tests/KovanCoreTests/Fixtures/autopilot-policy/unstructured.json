@@ -1,0 +1,669 @@
+[
+  {
+    "call": null,
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "nil-call-askonly",
+    "note": "no structured call under askOnly",
+    "ruleSet": "askOnly",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Unknown"
+  },
+  {
+    "call": null,
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "nil-call-read",
+    "note": "no structured call under read",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Unknown"
+  },
+  {
+    "call": null,
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "nil-call-safedevelopment",
+    "note": "no structured call under safeDevelopment",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Unknown"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-shell-listed-text",
+    "note": "a truncated command whose text equals a listed one",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift te",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-shell",
+    "note": "a truncated shell call",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-read",
+    "note": "a truncated read call",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "edit",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-edit",
+    "note": "a truncated edit call",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "network",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-network",
+    "note": "truncation is checked before the kind",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "WebFetch"
+  },
+  {
+    "call": {
+      "commandText": "x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-askonly",
+    "note": "truncation is checked before the rule set",
+    "ruleSet": "askOnly",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": true,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "truncated-read-set-shell",
+    "note": "truncated under the read set",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "shell-nil-command",
+    "note": "a shell call without a command",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "shell-empty-command",
+    "note": "a shell call with an empty command",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo a\necho b",
+      "hasUnrecognizedInput": false,
+      "isMultiline": true,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "shell-multiline-unmatched",
+    "note": "a multi-line command that is not listed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test\nrm x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": true,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "shell-multiline-listed-prefix",
+    "note": "a multi-line command whose first line is listed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test\n\nrm x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": true,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "shell-blank-line-between",
+    "note": "blank lines between commands",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-without-target-set-read",
+    "note": "a read with no path under the read set",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "edit-without-target",
+    "note": "an edit with no path",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "network",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.network-tool",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "network-with-paths",
+    "note": "paths do not turn a network tool into a read",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "WebFetch"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "other",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unknown-tool",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "other-with-command",
+    "note": "a command does not turn an unknown tool into a shell call",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Mystery"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.no-target",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "read-with-command-text",
+    "note": "a read call carrying a listed command text is judged by its kind",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "mcp",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.mcp-tool",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "mcp-listed-text",
+    "note": "an MCP call with a listed command text is still MCP",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "mcp__x__tool"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "shell-with-paths-only",
+    "note": "a shell call with paths but no command",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/proj",
+    "toolName": "Bash"
+  }
+]
