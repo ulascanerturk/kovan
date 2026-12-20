@@ -94,7 +94,7 @@ struct RecordedFixtureTests {
         switch events.first {
         case .sessionStarted(let id, _, _)?:
             #expect(id?.isEmpty == false)
-        case .toolWillRun(let name, _)?, .toolDidRun(let name, _)?:
+        case .toolWillRun(let name, _, _)?, .toolDidRun(let name, _, _)?:
             #expect(!name.isEmpty)
         case .approvalRequested(let request)?:
             #expect(!request.toolName.isEmpty || recording.event == "Notification")

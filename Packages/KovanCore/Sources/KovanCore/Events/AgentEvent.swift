@@ -8,10 +8,13 @@ public enum AgentEvent: Sendable, Equatable {
     case sessionEnded(reason: String?)
     /// The user submitted a prompt. Used by the classifier in memory only; never stored.
     case promptSubmitted(text: String)
-    /// A tool is about to run.
-    case toolWillRun(name: String, input: ToolInputSummary)
-    /// A tool finished.
-    case toolDidRun(name: String, ok: Bool)
+    /// A tool is about to run. `call` is the whole call as the adapter read it (the same structure an approval
+    /// request carries); in memory only — the event is never coded, and the event log and the diagnostic bundle
+    /// take its kind and tool name only. Nil when the adapter could not read the tool input.
+    case toolWillRun(name: String, input: ToolInputSummary, call: ToolCall? = nil)
+    /// A tool finished. `call` tells this call from another call of the same tool, so that a pending approval is
+    /// released only by its own call (design §12.1); in memory only, like ``toolWillRun(name:input:call:)``'s.
+    case toolDidRun(name: String, ok: Bool, call: ToolCall? = nil)
     /// A tool call waits for approval.
     case approvalRequested(ApprovalRequest)
     /// The agent waits for the user to reply.

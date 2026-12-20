@@ -156,7 +156,7 @@ struct CodexNormalizerTests {
     @Test("tool events carry a command prefix or a file extension, and the file a writing tool names")
     func tools() throws {
         #expect(
-            adapter.normalize(try codexFixture("PreToolUse"))
+            adapter.normalize(try codexFixture("PreToolUse")).map(\.withoutCall)
                 == [
                     .toolWillRun(
                         name: "Bash", input: ToolInputSummary(commandPrefix: "npm test --", fileExtension: nil))
@@ -164,8 +164,13 @@ struct CodexNormalizerTests {
         // The path as the CLI gave it, relative to the session's directory; never the new content.
         let edited = ToolInputSummary(commandPrefix: nil, fileExtension: "ts", writtenPaths: ["src/Checkout.TS"])
         #expect(
-            adapter.normalize(try codexFixture("PreToolUse.edit")) == [.toolWillRun(name: "Edit", input: edited)])
-        #expect(adapter.normalize(try codexFixture("PostToolUse")) == [.toolDidRun(name: "Bash", ok: true)])
+            adapter.normalize(try codexFixture("PreToolUse.edit")).map(\.withoutCall) == [
+                .toolWillRun(name: "Edit", input: edited)
+            ])
+        #expect(
+            adapter.normalize(try codexFixture("PostToolUse")).map(\.withoutCall) == [
+                .toolDidRun(name: "Bash", ok: true)
+            ])
     }
 
     @Test("a permission request becomes an approval with a one-line command and the description")
@@ -175,7 +180,10 @@ struct CodexNormalizerTests {
             explanation: "Start the test database",
             call: ToolCall(
                 kind: .shell, commandText: "docker compose up -d postgres-test\necho done",
-                workingDirectory: "/home/user/my-project", isMultiline: true))
+                workingDirectory: "/home/user/my-project", isMultiline: true,
+                // The digest covers the whole input except the description (design §12.1).
+                inputDigest: ApprovalToolCall.inputDigest(["command": "docker compose up -d postgres-test\necho done"]))
+        )
         #expect(adapter.normalize(try codexFixture("PermissionRequest")) == [.approvalRequested(expected)])
     }
 

@@ -67,7 +67,7 @@ struct WrittenPathsTests {
                 subdirectory: "Fixtures/hooks/claude-code/2.1.339-docs"))
         let raw = RawHookEvent(
             agent: .claudeCode, event: "PreToolUse", payload: try Data(contentsOf: url), receivedAt: Date())
-        guard case .toolWillRun(let name, let input)? = ClaudeCodeAdapter().normalize(raw).first else {
+        guard case .toolWillRun(let name, let input, _)? = ClaudeCodeAdapter().normalize(raw).first else {
             Issue.record("the payload did not become a tool event")
             return
         }

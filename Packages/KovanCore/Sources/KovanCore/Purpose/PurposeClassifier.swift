@@ -67,7 +67,7 @@ public struct PurposeClassifier: Sendable, Equatable {
         switch event {
         case .promptSubmitted(let text):
             return apply(PurposeSignals.contribution(forPrompt: text), isNewPrompt: true, countsAsEvent: true)
-        case .toolWillRun(let name, let input):
+        case .toolWillRun(let name, let input, _):
             let contribution = PurposeSignals.contribution(
                 forTool: name, input: input, toolIndex: toolCallCount, wroteBefore: wroteFile)
             toolCallCount += 1

@@ -43,7 +43,7 @@ struct ClaudeNormalizerTests {
     @Test("tool events carry a command prefix or a file extension, and the file a writing tool names")
     func tools() throws {
         #expect(
-            adapter.normalize(try Fixture.claude("PreToolUse"))
+            adapter.normalize(try Fixture.claude("PreToolUse")).map(\.withoutCall)
                 == [
                     .toolWillRun(
                         name: "Bash", input: ToolInputSummary(commandPrefix: "npm test --", fileExtension: nil))
@@ -54,8 +54,13 @@ struct ClaudeNormalizerTests {
             commandPrefix: nil, fileExtension: "ts",
             writtenPaths: ["/home/user/my-project/src/checkout/Handler.test.TS"])
         #expect(
-            adapter.normalize(try Fixture.claude("PreToolUse.edit")) == [.toolWillRun(name: "Edit", input: edited)])
-        #expect(adapter.normalize(try Fixture.claude("PostToolUse")) == [.toolDidRun(name: "Bash", ok: true)])
+            adapter.normalize(try Fixture.claude("PreToolUse.edit")).map(\.withoutCall) == [
+                .toolWillRun(name: "Edit", input: edited)
+            ])
+        #expect(
+            adapter.normalize(try Fixture.claude("PostToolUse")).map(\.withoutCall) == [
+                .toolDidRun(name: "Bash", ok: true)
+            ])
     }
 
     @Test("a permission request becomes an approval with a one-line command and the tool's description")
@@ -66,7 +71,10 @@ struct ClaudeNormalizerTests {
             command: "docker compose up -d postgres-test", explanation: "Start the test database",
             call: ToolCall(
                 kind: .shell, commandText: "docker compose up -d postgres-test\necho done",
-                workingDirectory: "/home/user/my-project", isMultiline: true))
+                workingDirectory: "/home/user/my-project", isMultiline: true,
+                // The digest covers the whole input except the description (design §12.1).
+                inputDigest: ApprovalToolCall.inputDigest(["command": "docker compose up -d postgres-test\necho done"]))
+        )
         #expect(events == [.approvalRequested(expected)])
     }
 

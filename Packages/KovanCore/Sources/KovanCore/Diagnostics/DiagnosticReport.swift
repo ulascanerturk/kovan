@@ -34,10 +34,10 @@ public struct DiagnosticEvent: Sendable, Equatable {
         case .sessionStarted: kind = "sessionStarted"
         case .sessionEnded: kind = "sessionEnded"
         case .promptSubmitted: kind = "promptSubmitted"
-        case .toolWillRun(let name, _):
+        case .toolWillRun(let name, _, _):
             kind = "toolWillRun"
             tool = Self.toolName(name)
-        case .toolDidRun(let name, let ok):
+        case .toolDidRun(let name, let ok, _):
             kind = "toolDidRun"
             tool = Self.toolName(name)
             isOK = ok

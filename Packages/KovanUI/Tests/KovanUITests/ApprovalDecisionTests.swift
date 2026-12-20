@@ -129,6 +129,33 @@ struct ApprovalDecisionTests {
         #expect(sent.withLock { $0.isEmpty })
     }
 
+    @Test("another call of the same tool that finishes meanwhile leaves the card; the awaited call ends it")
+    func otherCallOfTheSameTool() async throws {
+        let (store, _, sent) = makeStore()
+        let id = try await waitingSession(in: store)
+        let awaited = ToolCall(kind: .shell, commandText: "swift test", inputDigest: "sha256:aa")
+        let asked = ApprovalRequest(id: "asked", toolName: "Bash", command: "swift test", call: awaited)
+        store.apply(.approvalRequested(asked), from: .claudeCode, to: id)
+        store.approvalAwaitsDecision(id, until: Date().addingTimeInterval(30), armedAfter: 0)
+        let pending = try #require(store.sessions[id]?.state.pendingApproval)
+
+        // A parallel subagent's shell call finishes: the request, the card's offer and the waiting hook stay.
+        let other = ToolCall(kind: .shell, commandText: "ls -la", inputDigest: "sha256:bb")
+        store.apply(.toolDidRun(name: "Bash", ok: true, call: other), from: .claudeCode, to: id)
+        #expect(store.sessions[id]?.status == .awaitingApproval)
+        #expect(store.sessions[id]?.state.pendingApproval == pending)
+        #expect(store.sessions[id]?.decisionDeadline != nil)
+        #expect(released.withLock { $0.isEmpty })
+
+        // The awaited call finishes (approved in the terminal): the session moves on.
+        var finished = awaited
+        finished.workingDirectory = "/somewhere/else"
+        store.apply(.toolDidRun(name: "Bash", ok: true, call: finished), from: .claudeCode, to: id)
+        #expect(store.sessions[id]?.status == .running)
+        #expect(store.sessions[id]?.decisionDeadline == nil)
+        #expect(sent.withLock { $0.isEmpty })
+    }
+
     @Test("the offer cannot be opened for a session that waits for nothing")
     func nothingPending() async throws {
         let (store, _, _) = makeStore()

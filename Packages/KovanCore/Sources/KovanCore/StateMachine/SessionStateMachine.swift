@@ -53,14 +53,17 @@ public enum SessionStateMachine {
     }
 
     /// True for a `toolDidRun` that cannot be the call a pending approval waits for. While a request is pending the
-    /// CLI still shows its prompt; a tool that finished meanwhile (a parallel subagent's) must not release it.
-    /// The finished tool's event carries only its name, so the test is the name: a different tool is unrelated.
-    /// (A second call of the same tool, finishing while another waits, cannot be told apart from the awaited one.)
+    /// CLI still shows its prompt; a tool that finished meanwhile (a parallel subagent's, or another call of the
+    /// same tool) must not release it. A different tool name is unrelated. With the same name, when both the
+    /// pending request and the event carry the structured call, they must be the same call
+    /// (``ToolCall/isSameCall(as:)``); when either carries none, the name alone decides.
     static func isUnrelatedToolResult(_ event: AgentEvent, _ state: SessionState) -> Bool {
         guard state.status == .awaitingApproval, let pending = state.pendingApproval,
-            case .toolDidRun(let name, _) = event
+            case .toolDidRun(let name, _, let finished) = event
         else { return false }
-        return name != pending.toolName
+        guard name == pending.toolName else { return true }
+        guard let awaited = pending.call, let finished else { return false }
+        return !awaited.isSameCall(as: finished)
     }
 
     /// Whether `date` lies within the priority window before `context.now` (a future date counts as recent).

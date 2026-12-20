@@ -431,7 +431,7 @@ public final class SessionStore {
         // own "needs your permission" notification) must not replace what the buttons answer.
         if case .approvalRequested = event, runtime.decisionDeadline != nil { return }
         record(event, in: runtime)
-        if case .toolWillRun(_, let input) = event { noteWrittenFiles(input.writtenPaths, in: runtime) }
+        if case .toolWillRun(_, let input, _) = event { noteWrittenFiles(input.writtenPaths, in: runtime) }
         if event.mayChangeGitBranch {
             refreshGitBranch(runtime)
             onWorkingTreeMayHaveChanged?(id)

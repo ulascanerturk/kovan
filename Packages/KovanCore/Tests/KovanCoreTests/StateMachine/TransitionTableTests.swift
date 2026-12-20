@@ -43,6 +43,16 @@ enum TransitionTable {
         TransitionRow(
             name: "toolDidRun", input: .agent(.toolDidRun(name: "Bash", ok: true)), moves: [.awaitingApproval: .running]
         ),
+        // The table's pending request carries no structured call, so a result that carries one is matched by name.
+        TransitionRow(
+            name: "toolDidRun with its call",
+            input: .agent(.toolDidRun(name: "Bash", ok: true, call: ToolCall(kind: .shell, commandText: "make"))),
+            moves: [.awaitingApproval: .running]),
+        .none(
+            "toolWillRun with its call",
+            .agent(
+                .toolWillRun(
+                    name: "Bash", input: ToolInputSummary(), call: ToolCall(kind: .shell, commandText: "make")))),
         .everywhere("approvalRequested", .agent(.approvalRequested(Fixtures.request)), to: .awaitingApproval),
         TransitionRow(
             name: "awaitingInput", input: .agent(.awaitingInput(message: nil)), moves: [.running: .awaitingInput]),

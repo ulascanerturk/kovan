@@ -14,11 +14,15 @@ struct DiagnosticReportTests {
         let model = ModelRef(id: "ozel-model-adi", displayName: "Özel", provider: .local)
         let input = ToolInputSummary(
             commandPrefix: Self.private2, fileExtension: "swift", writtenPaths: ["/Users/ada/Projeler/gizli/a.swift"])
+        // The whole call an event carries in memory: the command, the paths and the directory must not survive.
+        let call = ToolCall(
+            kind: .shell, commandText: Self.private2, paths: ["/Users/ada/Projeler/gizli/a.swift"],
+            workingDirectory: "/Users/ada/Projeler/gizli")
         return [
             .sessionStarted(agentSessionID: "oturum-kimligi-123", model: model, source: .startup),
             .promptSubmitted(text: Self.private1),
-            .toolWillRun(name: "Bash", input: input),
-            .toolDidRun(name: "Bash", ok: false),
+            .toolWillRun(name: "Bash", input: input, call: call),
+            .toolDidRun(name: "Bash", ok: false, call: call),
             .approvalRequested(
                 ApprovalRequest(id: "1", toolName: "Bash", command: Self.private2, explanation: "gizli")),
             .awaitingInput(message: Self.private1),

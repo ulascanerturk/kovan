@@ -19,9 +19,13 @@ enum CodexEventNormalizer {
         case "UserPromptSubmit":
             return [.promptSubmitted(text: payload["prompt"] as? String ?? "")]
         case "PreToolUse":
-            return [.toolWillRun(name: toolName(payload), input: ClaudeEventNormalizer.toolSummary(payload))]
+            return [
+                .toolWillRun(
+                    name: toolName(payload), input: ClaudeEventNormalizer.toolSummary(payload),
+                    call: toolCall(payload))
+            ]
         case "PostToolUse":
-            return [.toolDidRun(name: toolName(payload), ok: true)]
+            return [.toolDidRun(name: toolName(payload), ok: true, call: toolCall(payload))]
         case "PermissionRequest":
             return [.approvalRequested(approvalRequest(payload))]
         case "PreCompact":
@@ -51,6 +55,13 @@ enum CodexEventNormalizer {
 
     private static func toolName(_ payload: [String: Any]) -> String {
         payload["tool_name"] as? String ?? "?"
+    }
+
+    /// The whole call of a tool event, built like an approval request's so that the two can be compared (design
+    /// §12.1); nil when the payload carries no tool input. In memory only.
+    private static func toolCall(_ payload: [String: Any]) -> ToolCall? {
+        guard payload["tool_input"] is [String: Any] else { return nil }
+        return ApprovalToolCall.make(payload, kind: toolKind(toolName(payload)))
     }
 
     /// The card's one-line command: the shell command, the file path, or the tool's first string argument.

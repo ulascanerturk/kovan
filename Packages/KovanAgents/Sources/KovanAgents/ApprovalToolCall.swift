@@ -1,7 +1,9 @@
+import CryptoKit
 import Foundation
 import KovanCore
 
-/// Builds the structured `ToolCall` of an approval request from a hook payload (design §10.1).
+/// Builds the structured `ToolCall` of a hook payload (design §10.1): of an approval request, and — with the same
+/// code, so that the two can be compared — of the events that say a tool is about to run and has run.
 ///
 /// The kind comes from the adapter's own tool-name table; everything else is read tolerantly from
 /// `tool_input` and the payload's `cwd`: a field of the wrong type is ignored.
@@ -35,6 +37,24 @@ enum ApprovalToolCall {
         let unrecognized = harmlessKeys[kind].map { !hasDirectory || !Set(input.keys).isSubset(of: $0) } ?? false
         return ToolCall.make(
             kind: kind, command: kind == .shell ? input["command"] as? String : nil, paths: paths,
-            workingDirectory: payload["cwd"] as? String, hasUnrecognizedInput: unrecognized)
+            workingDirectory: payload["cwd"] as? String, hasUnrecognizedInput: unrecognized,
+            inputDigest: inputDigest(payload["tool_input"]))
+    }
+
+    /// The `tool_input` keys left out of the digest. Codex adds `description` — the question it asks the user — to
+    /// the input of a `PermissionRequest` only; the same call's `PreToolUse` and `PostToolUse` do not carry it
+    /// (recorded payloads of `codex/0.175.0`).
+    private static let undigestedKeys: Set<String> = ["description"]
+
+    /// `sha256:` and the hex digest of the tool input written as JSON with sorted keys, without
+    /// ``undigestedKeys``. Nil when the payload carries no input object. Only the digest is kept: it tells one
+    /// call of a tool from another without holding a file's content, a URL or an MCP tool's arguments.
+    static func inputDigest(_ toolInput: Any?) -> String? {
+        guard var input = toolInput as? [String: Any] else { return nil }
+        for key in undigestedKeys { input[key] = nil }
+        guard JSONSerialization.isValidJSONObject(input),
+            let data = try? JSONSerialization.data(withJSONObject: input, options: [.sortedKeys])
+        else { return nil }
+        return "sha256:" + SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }

@@ -76,11 +76,16 @@ public struct ToolCall: Sendable, Hashable {
     /// True when the tool input carried something the structured fields do not capture (an option such as
     /// `run_in_background`, a search pattern): the decision cannot rest on the fields alone.
     public var hasUnrecognizedInput: Bool
+    /// A digest of the whole tool input as the adapter read it, to tell one call of a tool from another call of it
+    /// (design §12.1); nil when the adapter computed none. It identifies, it does not describe: the rules never
+    /// read it, and the input itself (a file's content, a URL, an MCP tool's arguments) is not kept.
+    public var inputDigest: String?
 
     /// Creates a call.
     public init(
         kind: ToolKind, commandText: String? = nil, paths: [String] = [], workingDirectory: String? = nil,
-        isTruncated: Bool = false, isMultiline: Bool = false, hasUnrecognizedInput: Bool = false
+        isTruncated: Bool = false, isMultiline: Bool = false, hasUnrecognizedInput: Bool = false,
+        inputDigest: String? = nil
     ) {
         self.kind = kind
         self.commandText = commandText
@@ -89,24 +94,37 @@ public struct ToolCall: Sendable, Hashable {
         self.isTruncated = isTruncated
         self.isMultiline = isMultiline
         self.hasUnrecognizedInput = hasUnrecognizedInput
+        self.inputDigest = inputDigest
+    }
+
+    /// Whether `other` is the same tool call as this one, as far as two hook payloads of one call can show: the
+    /// same kind, the same whole command, the same target paths and — when both carry one — the same digest of the
+    /// tool input (what tells two fetches, two calls of an MCP tool or two edits of one file apart). The working
+    /// directory is left out — a command that changes directory can make the CLI report another one when the call
+    /// finishes — and so are the derived flags. Two calls with identical input cannot be told apart.
+    public func isSameCall(as other: ToolCall) -> Bool {
+        guard kind == other.kind, commandText == other.commandText, paths == other.paths else { return false }
+        guard let digest = inputDigest, let otherDigest = other.inputDigest else { return true }
+        return digest == otherDigest
     }
 
     /// Builds a call from a command text: cuts it to ``commandByteLimit`` bytes on a character boundary
     /// (setting `isTruncated`) and derives `isMultiline` from the command as the CLI sent it.
     public static func make(
         kind: ToolKind, command: String?, paths: [String] = [], workingDirectory: String? = nil,
-        hasUnrecognizedInput: Bool = false
+        hasUnrecognizedInput: Bool = false, inputDigest: String? = nil
     ) -> ToolCall {
         guard let command else {
             return ToolCall(
                 kind: kind, paths: paths, workingDirectory: workingDirectory,
-                hasUnrecognizedInput: hasUnrecognizedInput)
+                hasUnrecognizedInput: hasUnrecognizedInput, inputDigest: inputDigest)
         }
         let (text, cut) = cut(command, toByteLimit: commandByteLimit)
         let multiline = command.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
         return ToolCall(
             kind: kind, commandText: text, paths: paths, workingDirectory: workingDirectory,
-            isTruncated: cut, isMultiline: multiline, hasUnrecognizedInput: hasUnrecognizedInput)
+            isTruncated: cut, isMultiline: multiline, hasUnrecognizedInput: hasUnrecognizedInput,
+            inputDigest: inputDigest)
     }
 
     /// Cuts `text` to at most `limit` UTF-8 bytes without splitting a character.
