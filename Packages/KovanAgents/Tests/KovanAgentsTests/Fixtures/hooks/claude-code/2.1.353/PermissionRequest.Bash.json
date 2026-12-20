@@ -1,0 +1,33 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "transcript_path": "/Users/kovan/.claude/projects/-Users-kovan-project/00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "prompt_id": "prompt-02",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PermissionRequest",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "python3 -m unittest -v test_hesap 2>&1",
+    "description": "Run unittest suite for hesap.py"
+  },
+  "permission_suggestions": [
+    {
+      "type": "addRules",
+      "rules": [
+        {
+          "toolName": "Bash",
+          "ruleContent": "python3 -m unittest -v test_hesap"
+        }
+      ],
+      "behavior": "allow",
+      "destination": "localSettings"
+    }
+  ]
+}

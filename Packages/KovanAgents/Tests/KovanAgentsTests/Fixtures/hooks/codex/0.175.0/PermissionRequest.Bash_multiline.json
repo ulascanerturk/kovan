@@ -1,0 +1,14 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "turn_id": "turn-04",
+  "transcript_path": "/Users/kovan/.kovan/profiles/codex/codex/sessions/2026/12/20/rollout-2026-12-20T05-06-18-00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "hook_event_name": "PermissionRequest",
+  "model": "gpt-6-luna",
+  "permission_mode": "default",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "curl -s https://example.com/robots.txt\necho tamam",
+    "description": "example.com/robots.txt adresine ağ erişimiyle istek gönderip ardından ikinci satırı çalıştırmama izin veriyor musunuz?"
+  }
+}

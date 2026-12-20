@@ -1,0 +1,14 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "turn_id": "turn-01",
+  "transcript_path": "/Users/kovan/.kovan/profiles/codex/codex/sessions/2026/12/20/rollout-2026-12-20T05-06-18-00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "default",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "mkdir -p tests && cat > tests/test_hesap.py <<'EOF'\nimport pytest\n\nfrom hesap import bol, topla\n\n\ndef test_topla_pozitif_sayilari_toplar():\n    assert topla(2, 3) == 5\n\n\ndef test_topla_negatif_sayilarla_calistir():\n    assert topla(-2, 3) == 1\n\n\ndef test_bol_tam_sayilari_boler():\n    assert bol(8, 2) == 4\n\n\ndef test_bol_kesirli_sonuc_dondurur():\n    assert bol(1, 2) == 0.5\n\n\ndef test_bol_sifira_bolmede_hata_verir():\n    with pytest.raises(ZeroDivisionError):\n        bol(1, 0)\nEOF\npython -m pytest -q"
+  },
+  "tool_use_id": "toolu-04"
+}

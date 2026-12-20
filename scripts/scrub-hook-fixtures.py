@@ -8,12 +8,14 @@ The structure, field names and value types of every payload are kept; what ident
 session is replaced:
 
 - session, turn, tool-use and prompt ids → stable placeholders (also inside paths such as transcript_path);
-- the recording project → /Users/kovan/project, the home directory → /Users/kovan, the login name → kovan;
+- the recording project → /Users/kovan/project, the home directory → /Users/kovan, the login name → kovan
+  (also where a CLI spells a path as a directory name, every other character a dash: `-Users-kovan-project`);
 - e-mail addresses → kovan@example.com;
 - prompts, assistant messages, tool output and file contents → short placeholders.
 
 One fixture is kept per event and variant (the session source, the notification type, the tool name, the
-end reason), the first one seen; of the status line the first and the last. The fixture of the first
+end reason), the first one seen; of the status line the first and the last. A tool call whose command spans
+several lines is a variant of its own (`<tool>_multiline`), so that such a request is always among the fixtures. The fixture of the first
 variant of an event is `<Event>.json`, the others `<Event>.<variant>.json`. SOURCE.txt records the CLI
 version, the date and which installed events never arrived. Stops with an error if anything from the
 home directory, the login name or an e-mail address is left in the output.
@@ -64,6 +66,11 @@ VARIANT_KEYS = {
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
+def slug(path: str) -> str:
+    """A path as a CLI writes it into a directory name: every character but letters and digits is a dash."""
+    return re.sub(r"[^A-Za-z0-9]", "-", path)
+
+
 def variants(path: str) -> set[str]:
     """The spellings of a path a CLI may report: as given, normalised (no `//`) and resolved (`/private/var`)."""
     return {path, os.path.normpath(path), os.path.realpath(path)}
@@ -78,8 +85,10 @@ class Scrubber:
         self.home_paths = variants(home)
         for path in self.project_paths:
             pairs.append((path, "/Users/kovan/project"))
+            pairs.append((slug(path), slug("/Users/kovan/project")))
         for path in self.home_paths:
             pairs.append((path, "/Users/kovan"))
+            pairs.append((slug(path), slug("/Users/kovan")))
         # Longest first, so the project wins over the home directory that contains it.
         self.paths = sorted(pairs, key=lambda pair: len(pair[0]), reverse=True)
 
@@ -155,6 +164,10 @@ def choose(records: list[tuple[str, dict]]) -> dict[str, dict]:
         if event == "StatusLine":
             continue
         variant = str(payload.get(VARIANT_KEYS.get(event, ""), "") or "")
+        tool_input = payload.get("tool_input")
+        command = tool_input.get("command") if isinstance(tool_input, dict) else None
+        if event in ("PreToolUse", "PermissionRequest") and isinstance(command, str) and "\n" in command.strip():
+            variant += "_multiline"
         variant = re.sub(r"[^A-Za-z0-9_-]", "_", variant)
         if event not in first_variant:
             first_variant[event] = variant
@@ -185,6 +198,7 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=False)
     leaks = sorted(scrubber.home_paths | scrubber.project_paths)
+    leaks += sorted({slug(path) for path in scrubber.home_paths | scrubber.project_paths})
     for name, payload in sorted(chosen.items()):
         text = json.dumps(scrubber.scrub(payload), ensure_ascii=False, indent=2) + "\n"
         problems = [leak for leak in leaks if leak and leak in text]

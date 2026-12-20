@@ -1,0 +1,29 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "transcript_path": "/Users/kovan/.claude/projects/-Users-kovan-project/00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "prompt_id": "prompt-02",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "git status --short && find . -name \"hesap*\" -not -path \"./.git/*\" && find . -name \"*.py\" -not -path \"./.git/*\" | head -50",
+    "description": "Locate hesap.py and Python files in project"
+  },
+  "tool_response": {
+    "stdout": "<çıktı>",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false,
+    "noOutputExpected": false
+  },
+  "tool_use_id": "toolu-01",
+  "duration_ms": 574
+}

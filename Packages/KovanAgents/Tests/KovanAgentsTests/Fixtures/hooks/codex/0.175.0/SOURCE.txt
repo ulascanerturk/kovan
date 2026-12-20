@@ -1,0 +1,5 @@
+Recorded from a running codex 0.175.0 on 2026-12-20 with scripts/record-hook-fixtures.sh
+and scrubbed with scripts/scrub-hook-fixtures.py (ids, paths, login, e-mail addresses, prompts,
+assistant messages, tool output and file contents replaced). The hooks printed no decision.
+Received: PermissionRequest ×2, PostToolUse ×7, PreToolUse ×8, SessionEnd ×2, SessionStart ×2, Stop ×4, UserPromptSubmit ×5.
+Installed but never received: PreCompact.

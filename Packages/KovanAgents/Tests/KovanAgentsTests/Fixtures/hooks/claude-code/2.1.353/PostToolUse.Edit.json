@@ -1,0 +1,48 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "transcript_path": "/Users/kovan/.claude/projects/-Users-kovan-project/00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "prompt_id": "prompt-05",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/Users/kovan/project/hesap.py",
+    "old_string": "<içerik>",
+    "new_string": "<içerik>",
+    "replace_all": false
+  },
+  "tool_response": {
+    "filePath": "<çıktı>",
+    "oldString": "<çıktı>",
+    "newString": "<çıktı>",
+    "originalFile": "<çıktı>",
+    "structuredPatch": [
+      {
+        "oldStart": 3,
+        "oldLines": 4,
+        "newStart": 3,
+        "newLines": 6,
+        "lines": [
+          "<çıktı>",
+          "<çıktı>",
+          "<çıktı>",
+          "<çıktı>",
+          "<çıktı>",
+          "<çıktı>"
+        ]
+      }
+    ],
+    "userModified": false,
+    "replaceAll": false
+  },
+  "tool_use_id": "toolu-07",
+  "duration_ms": 9
+}

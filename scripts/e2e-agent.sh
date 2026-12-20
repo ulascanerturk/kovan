@@ -330,7 +330,7 @@ env -u CLAUDE_CONFIG_DIR -u KOVAN_HOOK HOME="$EIGHT/home" LOGNAME=e2elogin USER=
   "$ROOT/scripts/record-hook-fixtures.sh" claude "$PROFILE8" --out "$OUT8" --no-resume </dev/null \
   >"$EIGHT/record.log" 2>&1 || { echo "  FAIL the recording script failed (see $EIGHT/record.log)"; failures=$((failures + 1)); }
 
-expect "fixtures per event and variant" "$(ls "$OUT8" 2>/dev/null | tr '\n' ' ')" \
+expect "fixtures per event and variant" "$(LC_ALL=C ls "$OUT8" 2>/dev/null | tr '\n' ' ')" \
   "PostToolUse.json PreToolUse.Write.json PreToolUse.json SOURCE.txt SessionStart.json StatusLine.early.json StatusLine.json Stop.json UserPromptSubmit.json "
 expect "the status line shows that recording is on" "$(cat "$PROFILE8/../statusline.out" 2>/dev/null)" "● Kovan hook kaydı"
 expect "nothing from the home directory" "$(grep -rl "$EIGHT/home" "$OUT8" 2>/dev/null | wc -l | tr -d ' ')" "0"

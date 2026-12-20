@@ -1,0 +1,11 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "transcript_path": "/Users/kovan/.claude/projects/-Users-kovan-project/00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "hook_event_name": "SessionStart",
+  "source": "resume",
+  "seconds_since_last_response": 104,
+  "context_tokens": 33494,
+  "prompt_cache_likely_expired": false,
+  "estimated_cache_write_usd": 0.0067
+}

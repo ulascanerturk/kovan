@@ -93,6 +93,10 @@ run_cli() { # run_cli <arguments…>
     if [ "$PROFILE" = "$HOME/.claude" ]; then profile_env=(-u CLAUDE_CONFIG_DIR); else profile_env=(CLAUDE_CONFIG_DIR="$PROFILE"); fi
   else
     profile_env=(CODEX_HOME="$PROFILE")
+    # Codex hands its work to a shared background server that keeps the environment of whatever session
+    # started it, so the hooks would run with that session's KOVAN_HOOK and nothing would be recorded.
+    # Without the server the hooks run in this process, with the environment given here.
+    set -- "$@" --no-daemon
   fi
   (
     cd "$PROJECT"

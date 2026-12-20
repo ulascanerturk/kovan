@@ -1,0 +1,30 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "transcript_path": "/Users/kovan/.claude/projects/-Users-kovan-project/00000000-0000-4000-8000-000000000001.jsonl",
+  "cwd": "/Users/kovan/project",
+  "prompt_id": "prompt-07",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "WebFetch",
+  "tool_input": {
+    "url": "https://example.com",
+    "prompt": "Sayfanın başlığını (title / h1) tam olarak yaz."
+  },
+  "tool_response": {
+    "bytes": 577,
+    "code": 200,
+    "codeText": "<çıktı>",
+    "result": "<çıktı>",
+    "durationMs": 2240,
+    "url": "<çıktı>"
+  },
+  "tool_use_id": "toolu-11",
+  "duration_ms": 2240
+}

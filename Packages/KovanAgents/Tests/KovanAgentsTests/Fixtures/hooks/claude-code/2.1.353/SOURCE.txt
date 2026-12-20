@@ -1,0 +1,5 @@
+Recorded from a running claude-code 2.1.353 on 2026-12-20 with scripts/record-hook-fixtures.sh
+and scrubbed with scripts/scrub-hook-fixtures.py (ids, paths, login, e-mail addresses, prompts,
+assistant messages, tool output and file contents replaced). The hooks printed no decision.
+Received: Notification ×8, PermissionRequest ×7, PostToolUse ×9, PreToolUse ×11, SessionEnd ×2, SessionStart ×2, StatusLine ×26, Stop ×5, UserPromptSubmit ×7.
+Installed but never received: PostToolUseFailure, StopFailure.
