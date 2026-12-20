@@ -211,7 +211,7 @@ extension SessionNoticeView {
     fileprivate var decision: ((ApprovalDecision) -> Void)? {
         guard session.decisionDeadline != nil, let request = session.state.pendingApproval?.id else { return nil }
         let id = session.id
-        return { [model] decision in model.sessions.resolveApproval(id, decision, request: request) }
+        return { [model] decision in model.decideOnCard(id, decision, request: request) }
     }
 }
 

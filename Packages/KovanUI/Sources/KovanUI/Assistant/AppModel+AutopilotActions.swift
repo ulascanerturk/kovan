@@ -153,7 +153,19 @@ extension AppModel {
                 "assistant.autopilot.result.notWaiting", "the terminal showed no pending approval when you looked")
         }
         let summary = runtime.state.pendingApproval.map(Self.summary) ?? ""
+        // What the rules would have said about the request the assistant saw, copied before the answer.
+        var captured: (DecisionContext, AutopilotPolicyPlan)?
+        if let pending = runtime.state.pendingApproval, pending.id == request,
+            let context = decisionContext(for: runtime.id, request: pending),
+            let plan = autopilotPolicyPlan(for: runtime.id)
+        {
+            captured = (context, plan)
+        }
         let answer = sessions.answerApproval(runtime.id, .deny, request: request, allowsKeystrokes: true)
+        if let (context, plan) = captured {
+            logDecision(
+                context, plan: plan, decidedBy: .assistant, outcome: Self.decisionOutcome(of: answer, approves: false))
+        }
         return outcome(
             of: answer, approves: false, request: (runtime, ref, summary), failure: failure)
     }
@@ -181,13 +193,22 @@ extension AppModel {
             return failure(
                 "assistant.autopilot.result.superseded", "it waits on a newer request now; look at it before answering")
         }
+        let context = decisionContext(for: id, request: pending)
         let computed = await autopilotVerdict(for: id)
+        func record(
+            _ verdict: PolicyVerdict?, _ by: AutopilotDecisionRecord.Decider, _ outcome: AutopilotDecisionRecord.Outcome
+        ) {
+            // Rows are written for what the rules said; without a verdict there is nothing to say.
+            guard let context, let verdict, autopilot.isOn, keepsAutopilotDecisions else { return }
+            logDecision(context, verdict: verdict, decidedBy: by, outcome: outcome)
+        }
 
         // Back on the main actor: what the evaluation was computed for must still be what is on screen.
         guard autopilot.isOn, autopilot.generation == plan.generation else { return nil }
         guard let current = sessions.sessions[id], current === runtime, current.status == .awaitingApproval,
             let now = current.state.pendingApproval
         else {
+            record(computed?.verdict, .assistant, .superseded)
             return failure("assistant.autopilot.result.notWaiting", "it no longer waits for an approval")
         }
         // The group may have been paused while the rules were evaluated.
@@ -196,6 +217,7 @@ extension AppModel {
         }
         // The id alone is not trusted: what was evaluated must be, call for call, what waits now.
         guard now.id == request, let computed, computed.request == request, computed.matches(now) else {
+            record(computed?.verdict, .assistant, .superseded)
             return failure(
                 "assistant.autopilot.result.superseded", "it waits on a newer request now; look at it before answering")
         }
@@ -204,12 +226,15 @@ extension AppModel {
         let allowsKeystrokes = accounts.account(runtime.meta.accountID)?.autopilotKeystrokeApproval ?? false
         switch verdict {
         case .ask(let rule):
+            record(verdict, .policy, .leftWaiting)
             return held(by: rule, runtime: runtime, ref: ref, summary: summary)
         case .allow, .unrestricted:
             let answer = sessions.answerApproval(id, .allowOnce, request: request, allowsKeystrokes: allowsKeystrokes)
             if answer == .keystrokesNotAllowed {
+                record(.ask(.keystrokePath), .policy, .leftWaiting)
                 return held(by: .keystrokePath, runtime: runtime, ref: ref, summary: summary)
             }
+            record(verdict, .assistant, Self.decisionOutcome(of: answer, approves: true))
             var result = outcome(
                 of: answer, approves: true, request: (runtime, ref, summary), failure: failure)
             if case .unrestricted = verdict, result.succeeded {
@@ -217,6 +242,15 @@ extension AppModel {
                 result.report = "approve \(ref): done (unrestricted group: the model decided)"
             }
             return result
+        }
+    }
+
+    /// What became of a request the assistant answered, as the decision log says it.
+    static func decisionOutcome(of answer: ApprovalAnswer, approves: Bool) -> AutopilotDecisionRecord.Outcome {
+        switch answer {
+        case .decided, .typed: approves ? .approved : .denied
+        case .unavailable, .keystrokesNotAllowed: .undelivered
+        case .notWaiting, .superseded: .superseded
         }
     }
 

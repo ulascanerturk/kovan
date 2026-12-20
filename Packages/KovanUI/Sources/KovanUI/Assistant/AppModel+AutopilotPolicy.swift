@@ -21,7 +21,7 @@ struct AutopilotVerdict: Sendable, Equatable {
 }
 
 /// Everything the evaluator needs, copied on the main actor so that the evaluation can run elsewhere.
-private struct AutopilotPolicyInput: Sendable {
+struct AutopilotPolicyInput: Sendable {
     let call: ToolCall?
     let toolName: String
     let sessionDirectory: String
@@ -29,33 +29,63 @@ private struct AutopilotPolicyInput: Sendable {
     let escapesSandbox: Bool
 }
 
+/// What to ask the rules about one pending request, captured on the main actor: either an answer that needs no
+/// disk (a doubt is `ask`) or the inputs of an evaluation to run elsewhere.
+struct AutopilotPolicyPlan: Sendable {
+    let request: String
+    let call: ToolCall?
+    let toolName: String
+    let source: Source
+
+    enum Source: Sendable {
+        case fixed(PolicyVerdict)
+        case evaluate(AutopilotPolicyInput, PolicyFileSystem)
+    }
+}
+
 extension AppModel {
-    /// The verdict of the group's rules for the approval a session waits on, computed now.
-    ///
-    /// The inputs are read on the main actor; the evaluation, whose disk questions block, runs off it. Nil
-    /// for a session that does not wait on an approval. When anything needed is missing — the file system,
-    /// the directory the session was launched in — the verdict is `ask`: a doubt is never an approval.
-    func autopilotVerdict(for id: SessionID) async -> AutopilotVerdict? {
+    /// Copies what the evaluator reads for the approval a session waits on. Nil when it waits on none.
+    /// When anything needed is missing — the file system, the directory the session was launched in — the answer is
+    /// `ask`: a doubt is never an approval.
+    func autopilotPolicyPlan(for id: SessionID) -> AutopilotPolicyPlan? {
         guard let runtime = sessions.sessions[id], runtime.meta.agent != .none, runtime.status == .awaitingApproval,
             let request = runtime.state.pendingApproval
         else { return nil }
         let rules = workspace.group(runtime.meta.groupID)?.autopilotRules ?? .default
-        func verdict(_ verdict: PolicyVerdict) -> AutopilotVerdict {
-            AutopilotVerdict(
-                session: id, request: request.id, call: request.call, toolName: request.toolName, verdict: verdict)
+        func plan(_ source: AutopilotPolicyPlan.Source) -> AutopilotPolicyPlan {
+            AutopilotPolicyPlan(request: request.id, call: request.call, toolName: request.toolName, source: source)
         }
-        func ask(_ rule: PolicyRule) -> AutopilotVerdict { verdict(.ask(rule)) }
-        guard let fileSystem = policyFileSystem else { return ask(.unstructured) }
+        guard let fileSystem = policyFileSystem else { return plan(.fixed(.ask(.unstructured))) }
         // A session on another machine runs where its launch directory means nothing.
         if rules.ruleSet != .unrestricted, runtime.meta.remoteHostID != nil || runtime.remoteTarget != nil {
-            return ask(.outsideProject)
+            return plan(.fixed(.ask(.outsideProject)))
         }
-        guard let launch = runtime.launchDirectory else { return ask(.outsideProject) }
+        guard let launch = runtime.launchDirectory else { return plan(.fixed(.ask(.outsideProject))) }
         let input = AutopilotPolicyInput(
             call: request.call, toolName: request.toolName, sessionDirectory: launch.path, rules: rules,
             escapesSandbox: runtime.meta.agent == .codex)
-        let evaluated = await Self.evaluate(input, fileSystem: fileSystem, deadline: autopilotVerdictDeadline)
-        return verdict(evaluated ?? .ask(.unstructured))
+        return plan(.evaluate(input, fileSystem))
+    }
+
+    /// The verdict of a captured plan: evaluated off the main actor, with the deadline; a slow disk reads as `ask`.
+    func autopilotVerdict(of plan: AutopilotPolicyPlan) async -> PolicyVerdict {
+        switch plan.source {
+        case .fixed(let verdict): return verdict
+        case .evaluate(let input, let fileSystem):
+            return await Self.evaluate(input, fileSystem: fileSystem, deadline: autopilotVerdictDeadline)
+                ?? .ask(.unstructured)
+        }
+    }
+
+    /// The verdict of the group's rules for the approval a session waits on, computed now.
+    ///
+    /// The inputs are read on the main actor; the evaluation, whose disk questions block, runs off it. Nil
+    /// for a session that does not wait on an approval.
+    func autopilotVerdict(for id: SessionID) async -> AutopilotVerdict? {
+        guard let plan = autopilotPolicyPlan(for: id) else { return nil }
+        let verdict = await autopilotVerdict(of: plan)
+        return AutopilotVerdict(
+            session: id, request: plan.request, call: plan.call, toolName: plan.toolName, verdict: verdict)
     }
 
     /// Evaluates off the main actor and gives up after `deadline`: nil then. A slow disk must not hold the
@@ -116,6 +146,7 @@ extension AppModel {
     /// groups with the rule set each has and what that means.
     public func autopilotConfirmationMessage() -> String {
         var parts = [Strings.text("assistant.autopilot.confirm.message")]
+        if keepsAutopilotDecisions { parts.append(Strings.text("assistant.autopilot.confirm.recording")) }
         let groups = autopilotGroupRules()
         if groups.isEmpty {
             parts.append(Strings.text("assistant.autopilot.confirm.noGroups"))

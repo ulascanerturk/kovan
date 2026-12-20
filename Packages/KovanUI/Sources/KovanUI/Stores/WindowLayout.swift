@@ -30,12 +30,15 @@ public struct WindowPreferences: Equatable, Sendable {
     /// Whether an iOS simulator started from Kovan shows in a device pane (ADR-0034); experimental, off
     /// unless turned on.
     public var showsSimulatorPane: Bool
+    /// Whether the autopilot's decisions are written to the decision log (ADR-0036 item 11); off unless turned on.
+    public var keepsAutopilotDecisions: Bool
 
     /// Creates the preferences.
     public init(
         inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true,
         assistantAccountID: AccountID? = nil, assistantModelID: String? = nil, assistantIncludesContext: Bool = true,
-        showsPullRequests: Bool = false, accountFilterID: AccountID? = nil, showsSimulatorPane: Bool = false
+        showsPullRequests: Bool = false, accountFilterID: AccountID? = nil, showsSimulatorPane: Bool = false,
+        keepsAutopilotDecisions: Bool = false
     ) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
@@ -46,6 +49,7 @@ public struct WindowPreferences: Equatable, Sendable {
         self.showsPullRequests = showsPullRequests
         self.accountFilterID = accountFilterID
         self.showsSimulatorPane = showsSimulatorPane
+        self.keepsAutopilotDecisions = keepsAutopilotDecisions
     }
 }
 
@@ -87,7 +91,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantIncludesContext: stored.assistantContext ?? true,
             showsPullRequests: stored.pullRequests ?? false,
             accountFilterID: stored.accountFilter.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)),
-            showsSimulatorPane: stored.simulatorPane ?? false)
+            showsSimulatorPane: stored.simulatorPane ?? false,
+            keepsAutopilotDecisions: stored.autopilotDecisions ?? false)
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
@@ -99,7 +104,7 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantModel: preferences.assistantModelID,
             assistantContext: preferences.assistantIncludesContext, pullRequests: preferences.showsPullRequests,
             accountFilter: preferences.accountFilterID?.raw.uuidString,
-            simulatorPane: preferences.showsSimulatorPane)
+            simulatorPane: preferences.showsSimulatorPane, autopilotDecisions: preferences.keepsAutopilotDecisions)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -123,6 +128,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var accountFilter: String?
         /// Absent in files of versions before the simulator pane: simulators open in their own window.
         var simulatorPane: Bool?
+        /// Absent in files of versions before the decision log: nothing is recorded.
+        var autopilotDecisions: Bool?
     }
 }
 

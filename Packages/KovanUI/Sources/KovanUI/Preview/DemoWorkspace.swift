@@ -81,6 +81,9 @@ public enum DemoWorkspace {
         }
         if let target = attention ? approvalSession : first { model.sessions.focus(target) }
         installServices(in: model)
+        // The decision log screen shows a log of its own.
+        model.decisionLog = DemoDecisionLog(groups: groups, now: now)
+        model.setKeepsAutopilotDecisions(true)
         showAssistant(in: model, readingFrom: first)
     }
 

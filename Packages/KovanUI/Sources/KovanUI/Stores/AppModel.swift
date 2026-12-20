@@ -86,6 +86,15 @@ public final class AppModel {
     /// Whether an iOS simulator started from Kovan boots without a window and shows in a device pane
     /// (ADR-0034). Experimental and off unless the user turns it on; kept in `window.json`.
     public internal(set) var showsSimulatorPane = false { didSet { layout.scheduleSave() } }
+    /// Whether the autopilot's decisions are written to the decision log (ADR-0036 item 11). Off unless the user
+    /// turns it on; kept in `window.json`.
+    public internal(set) var keepsAutopilotDecisions = false { didSet { layout.scheduleSave() } }
+    /// Where the decision log is kept; set by the app. Nil records nothing.
+    @ObservationIgnored public var decisionLog: (any AutopilotDecisionLog)?
+    /// The daily purge of old decision rows.
+    @ObservationIgnored var decisionRetentionLoop: Task<Void, Never>?
+    /// Opens the decision log screen; set by the window controller.
+    @ObservationIgnored public var onOpenAutopilotDecisions: (@MainActor () -> Void)?
     /// Finds a branch's open pull request; set by the app. Nil shows none.
     @ObservationIgnored public var pullRequests: (any PullRequestLookup)?
     /// The TCP ports the processes under a shell listen on; set by the app. Nil shows none.
@@ -147,6 +156,7 @@ public final class AppModel {
         self.sessions = sessions
         self.accounts = accounts
         self.persistence = persistence
+        decisionLog = persistence?.decisionLog
         writer.onError = { [weak self] error in self?.lastError = error.localizedDescription }
         sessions.onActiveSessionChanged = { [weak self, weak workspace] id in
             workspace?.setActiveSession(id)
@@ -271,6 +281,7 @@ public final class AppModel {
         assistantIncludesContext = preferences?.assistantIncludesContext ?? true
         showsPullRequests = preferences?.showsPullRequests ?? false
         showsSimulatorPane = preferences?.showsSimulatorPane ?? false
+        keepsAutopilotDecisions = preferences?.keepsAutopilotDecisions ?? false
         layout.onRestored?()
     }
 
@@ -282,7 +293,8 @@ public final class AppModel {
                 inspectorWidth: layout.inspectorWidth, inspectorTab: inspectorTab, sidebarVisible: isSidebarVisible,
                 assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
                 assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests,
-                accountFilterID: workspace.accountFilter, showsSimulatorPane: showsSimulatorPane))
+                accountFilterID: workspace.accountFilter, showsSimulatorPane: showsSimulatorPane,
+                keepsAutopilotDecisions: keepsAutopilotDecisions))
     }
 
     // MARK: Reading

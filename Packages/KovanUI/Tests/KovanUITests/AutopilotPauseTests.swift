@@ -28,14 +28,15 @@ final class TestClock: @unchecked Sendable {
 /// Two tab groups with an agent each, the autopilot on with an instruction, and a clock to move.
 @MainActor
 struct PauseWindow {
-    let window = AutopilotFixture()
+    let window: AutopilotFixture
     let clock = TestClock()
     let first: GroupID
     let second: GroupID
     let api: SessionID
     let web: SessionID
 
-    init(buffers: (String, String) = ("api text", "web text")) async throws {
+    init(buffers: (String, String) = ("api text", "web text"), allowKeys: [UInt8]? = [0x0D]) async throws {
+        window = AutopilotFixture(allowKeys: allowKeys)
         first = window.group
         second = window.model.workspace.createGroup(name: "g2")
         api = try await window.agent("api", buffer: [buffers.0])

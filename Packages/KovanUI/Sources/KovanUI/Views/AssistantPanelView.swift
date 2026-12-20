@@ -313,6 +313,7 @@ struct AssistantPanelView: View {
                 .font(KovanFont.interface(10.5))
                 .foregroundStyle(model.autopilot.isOn ? KovanColor.statusWaiting : KovanColor.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
+            DecisionLogLink()
         }
         .padding(.horizontal, 14)
         .padding(.top, 8)
@@ -430,10 +431,36 @@ private struct AutopilotToggle: View {
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
         .alert(Text(kv: "assistant.autopilot.confirm.title"), isPresented: $confirming) {
             Button(Strings.text("assistant.autopilot.confirm.turnOn")) { model.setAutopilot(true) }
+            if !model.keepsAutopilotDecisions {
+                Button(Strings.text("assistant.autopilot.confirm.turnOnAndKeep")) {
+                    model.setKeepsAutopilotDecisions(true)
+                    model.setAutopilot(true)
+                }
+            }
             Button(Strings.text("assistant.autopilot.confirm.cancel"), role: .cancel) {}
         } message: {
             Text(verbatim: model.autopilotConfirmationMessage())
         }
+    }
+}
+
+/// The small link beside the autopilot chip that opens the decision log screen (F7-CORE-02).
+private struct DecisionLogLink: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button {
+            model.openAutopilotDecisions()
+        } label: {
+            Text(kv: "assistant.autopilot.decisionsLink")
+                .font(KovanFont.interface(11))
+                .underline()
+                .foregroundStyle(KovanColor.inkMuted)
+        }
+        .buttonStyle(.plain)
+        .kovanPointerCursor()
+        .help(Strings.text("autopilot.decisions.title"))
+        .accessibilityLabel(Text(kv: "autopilot.decisions.title"))
     }
 }
 

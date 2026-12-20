@@ -109,7 +109,10 @@ struct AutopilotPauseMenuTests {
     func paletteItems() async throws {
         let ap = try await PauseWindow()
         ap.model.sessions.focus(ap.web)
-        let source = { CommandItemSource(app: ap.model).autopilotControlItems() }
+        // The decision log's command is always there; the others depend on the state.
+        let source = {
+            CommandItemSource(app: ap.model).autopilotControlItems().filter { $0.id != "command:autopilot.decisions" }
+        }
         #expect(source().isEmpty, "off and not paused")
 
         ap.model.setAutopilot(true)

@@ -34,6 +34,9 @@ struct LaunchMode {
     // `KOVAN_DEMO_AUTOPILOT=1` (with `KOVAN_DEMO=1`, read in `AppDelegate`): the demo turns the autopilot on in
     // memory, pauses its second group and shows its first as waiting for the user (for captures of the sidebar's
     // marks; `KOVAN_DEMO_ATTENTION=1` also focuses the session that awaits approval).
+    /// `KOVAN_OPEN_DECISIONS=1`: open the autopilot's decision log screen at launch (for captures; the demo
+    /// brings a log of its own).
+    var opensAutopilotDecisions: Bool
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
@@ -63,6 +66,7 @@ struct LaunchMode {
                 $0 == "create" ? true : ($0 == "1" ? false : nil)
             },
             opensAutopilotRules: environment["KOVAN_OPEN_AUTOPILOT_RULES"] == "1",
+            opensAutopilotDecisions: environment["KOVAN_OPEN_DECISIONS"] == "1",
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
             splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
                 .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },

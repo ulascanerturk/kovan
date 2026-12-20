@@ -2129,6 +2129,23 @@
         }
       }
     },
+    "assistant.autopilot.confirm.recording" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The decision log is on: metadata of the autopilot’s decisions (no commands or paths) is kept on this Mac."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar kaydı açık: otopilotun kararlarının üstverisi (komut ya da yol değil) bu Mac’te saklanıyor."
+          }
+        }
+      }
+    },
     "assistant.autopilot.confirm.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2163,6 +2180,23 @@
         }
       }
     },
+    "assistant.autopilot.confirm.turnOnAndKeep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On and Keep the Log"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç ve karar kaydını tut"
+          }
+        }
+      }
+    },
     "assistant.autopilot.confirm.unrestricted" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2176,6 +2210,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Serbest” gruplarda kararı asistanın modeli tek başına verir ve terminal çıktısı onu yanıltabilir."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.decisionsLink" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decision log"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar kaydı"
           }
         }
       }
@@ -3502,6 +3553,380 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlandı, okunmadı"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.approved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved automatically"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendiliğinden onaylanan"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.asked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorulan"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.byGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By group"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruba göre"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.byRule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By rule"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurala göre"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld satır"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the log"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı sil"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.deleteConfirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.deleteQuestion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the whole decision log? This cannot be undone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün karar kaydı silinsin mi? Bu geri alınamaz."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.deletedGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deleted group"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "silinmiş grup"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reddedilen"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decisions are recorded. While the log is on, the autopilot’s decisions appear here."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlı karar yok. Kayıt açıkken otopilotun kararları burada görünür."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışa aktar…"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The decision log could not be read."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar kaydı okunamadı."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.groupCounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld approved · %2$lld asked · %3$lld denied"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld onay · %2$lld soru · %3$lld ret"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a log of the autopilot’s decisions"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotun kararlarının kaydını tut"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunuyor…"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.operationFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The operation failed."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşlem yapılamadı."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot decision log"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot karar kaydı"
+          }
+        }
+      }
+    },
+    "autopilot.decisions.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This build cannot keep a decision log."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürümde karar kaydı tutulamıyor."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows are from a newer version; this one cannot read them and leaves them out of the numbers."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld satır daha yeni bir sürümden; bu sürüm okuyamıyor ve sayılara katmıyor."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.unrestricted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In unrestricted groups the rules would have asked %1$lld of the %2$lld approvals."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Serbest” gruplarda onaylanan %2$lld karardan kurallar %1$lld tanesini sorardı."
+          }
+        }
+      }
+    },
+    "autopilot.decisions.what" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While on, one row is written for each approval decision of the autopilot: time, agent, tool name, rule id and outcome. No command, path, output, prompt, group or account name and no directory is written. Rows are kept 30 days, stay on this Mac and are sent nowhere."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açıkken otopilotun her onay kararı için bir satır yazılır: zaman, ajan, araç adı, kuralın kimliği ve sonucu. Komut, yol, çıktı, istem, grup ya da hesap adı ve dizin yazılmaz. Satırlar 30 gün tutulur, yalnızca bu Mac’te kalır ve hiçbir yere gönderilmez."
           }
         }
       }
@@ -9883,6 +10308,23 @@
         }
       }
     },
+    "menu.file.autopilotDecisions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot Decision Log…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot Karar Kaydı…"
+          }
+        }
+      }
+    },
     "menu.file.closeTab" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10678,6 +11120,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesaplar…"
+          }
+        }
+      }
+    },
+    "palette.command.autopilotDecisions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot decision log"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot karar kaydı"
           }
         }
       }

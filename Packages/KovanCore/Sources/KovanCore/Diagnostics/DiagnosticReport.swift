@@ -170,6 +170,8 @@ public struct DiagnosticReport: Sendable, Equatable {
     public var performance: [Entry] = []
     /// The settings that are no secret.
     public var settings: [Entry] = []
+    /// The autopilot's decision log in numbers; nil when the app has none to report.
+    public var autopilotDecisions: DiagnosticDecisionCounts?
     /// The last lines of Kovan's own log of this launch.
     public var log: [LogLine] = []
 
@@ -213,6 +215,7 @@ public enum DiagnosticReportRenderer {
         }
         section("Performance", report.performance, into: &lines)
         section("Settings", report.settings, into: &lines)
+        section("Autopilot decisions", report.autopilotDecisions?.entries ?? [], into: &lines)
         lines += ["", "## Log", ""]
         if report.log.isEmpty { lines.append("none") }
         for entry in report.log {

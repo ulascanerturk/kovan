@@ -15,6 +15,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private let accountsModel: AccountsScreenModel
     private let remoteHostsModel: RemoteHostsScreenModel
     private let autopilotRulesModel: AutopilotRulesScreenModel
+    private let autopilotDecisionsModel: AutopilotDecisionsScreenModel
     private let terminalSettingsModel: TerminalSettingsModel
     private let limitsModel: AccountLimitsModel
 
@@ -52,6 +53,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         accountsModel = AccountsScreenModel(app: model, services: profileServices)
         remoteHostsModel = RemoteHostsScreenModel(app: model, configHosts: sshConfigHosts)
         autopilotRulesModel = AutopilotRulesScreenModel(app: model)
+        autopilotDecisionsModel = AutopilotDecisionsScreenModel(app: model)
         terminalSettingsModel = TerminalSettingsModel(app: model)
         limitsModel = AccountLimitsModel(app: model)
         super.init(window: window)
@@ -62,6 +64,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         model.onOpenAccounts = { [weak self] in self?.openAccounts() }
         model.onOpenRemoteHosts = { [weak self] in self?.openRemoteHosts() }
         model.onOpenAutopilotRules = { [weak self] group in self?.openAutopilotRules(group: group) }
+        model.onOpenAutopilotDecisions = { [weak self] in self?.openAutopilotDecisions() }
         model.onOpenAccountLimits = { [weak self] in self?.openAccountLimits() }
         model.onOpenTerminalSettings = { [weak self] id in self?.openTerminalSettings(for: id) }
         model.onToggleInspector = { [weak self] in self?.toggleInspector(nil) }
@@ -127,6 +130,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         accountsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         remoteHostsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         autopilotRulesModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+        autopilotDecisionsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+        autopilotDecisionsModel.exportDestination = { [weak self] name, kind in
+            await self?.chooseExportFile(named: name, kind: kind)
+        }
         terminalSettingsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         limitsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
     }
@@ -146,6 +153,24 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         autopilotRulesModel.present(group: group)
         guard autopilotRulesModel.groupID != nil else { return }
         overlays.present(AutopilotRulesView(model: autopilotRulesModel), keys: autopilotRulesModel)
+    }
+
+    /// Opens the autopilot's decision log screen (assistant panel, palette, File menu).
+    func openAutopilotDecisions() {
+        paletteController?.dismiss()
+        accountsModel.dismiss()
+        autopilotDecisionsModel.present()
+        overlays.present(AutopilotDecisionsView(model: autopilotDecisionsModel), keys: autopilotDecisionsModel)
+    }
+
+    /// Asks where to save an export of the decision log, in a sheet of the main window.
+    private func chooseExportFile(named name: String, kind: AutopilotDecisionsScreenModel.ExportKind) async -> URL? {
+        guard let window else { return nil }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name
+        panel.allowedContentTypes = [kind == .json ? .json : .plainText]
+        panel.canCreateDirectories = true
+        return await panel.beginSheetModal(for: window) == .OK ? panel.url : nil
     }
 
     /// Opens the window that lists every account's limits (sidebar button, palette).

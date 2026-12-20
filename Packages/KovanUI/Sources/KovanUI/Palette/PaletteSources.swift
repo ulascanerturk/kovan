@@ -203,7 +203,13 @@ extension CommandItemSource {
     /// Stopping the autopilot (while it is on) and pausing or resuming it in the group in front (while it is on, or
     /// the group is paused) — F7-UI-02.
     func autopilotControlItems() -> [PaletteItem] {
-        var items: [PaletteItem] = []
+        var decisions = PaletteItem(
+            id: "command:autopilot.decisions", section: .commands,
+            title: Strings.text("palette.command.autopilotDecisions"),
+            keywords: ["karar", "kayıt", "decisions", "log", "autopilot", "otopilot"],
+            action: .command(.openAutopilotDecisions))
+        decisions.icon = .shieldAlert
+        var items: [PaletteItem] = [decisions]
         if app.autopilot.isOn {
             var stop = PaletteItem(
                 id: "command:autopilot.stop", section: .commands, title: Strings.text("palette.command.autopilotStop"),

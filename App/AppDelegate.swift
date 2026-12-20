@@ -8,8 +8,8 @@ import KovanUI
 /// Composition root: builds the concrete services, injects them into the stores and owns the main window.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var mainWindowController: MainWindowController?
-    private var model: AppModel?
+    private(set) var mainWindowController: MainWindowController?
+    private(set) var model: AppModel?
     private let host = PTYHost()
     private let launchMode = LaunchMode.current
     private let locations = DataLocation.current
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let creating = launchMode.remoteHostsCreating {
             controller.openRemoteHosts(creating: creating)
         }
-        if launchMode.opensAutopilotRules { openAutopilotRulesForCapture(of: model, in: controller) }
+        openAutopilotScreensForCapture(of: model, in: controller, launchMode: launchMode)
         // `KOVAN_OPEN_LIMITS=1`: open the window of all account limits at launch (for captures).
         if ProcessInfo.processInfo.environment["KOVAN_OPEN_LIMITS"] == "1" { controller.openAccountLimits() }
         if launchMode.opensTerminalSettings {
@@ -88,22 +88,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showFindForCapture(in: model)
         if let snapshotPath = launchMode.snapshotPath {
             WindowSnapshot.captureAndQuit(controller.window, to: snapshotPath, after: .seconds(3))
-        }
-    }
-
-    /// `KOVAN_DEMO_AUTOPILOT=1`: the autopilot is on, one group paused and one waiting for the user (for captures).
-    private func showAutopilotMarksForCapture(in model: AppModel) {
-        if ProcessInfo.processInfo.environment["KOVAN_DEMO_AUTOPILOT"] == "1" {
-            DemoWorkspace.showAutopilotMarks(in: model)
-        }
-    }
-
-    /// `KOVAN_OPEN_AUTOPILOT_RULES=1`: opens the rules screen of the group in front once the demo sessions or the
-    /// restored ones are there.
-    private func openAutopilotRulesForCapture(of model: AppModel, in controller: MainWindowController) {
-        Task {
-            try? await Task.sleep(for: .milliseconds(600))
-            if let group = model.activeGroup?.id { controller.openAutopilotRules(group: group) }
         }
     }
 
@@ -170,11 +154,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// File → "Uzak Makineler…": the remote machine profiles (design §15.17).
-    /// Turns the assistant's autopilot off at once (File menu, ⌃⌘.).
-    @objc func stopAutopilot(_ sender: Any?) {
-        model?.stopAutopilotNow()
-    }
-
     @objc func openRemoteHosts(_ sender: Any?) {
         mainWindowController?.openRemoteHosts()
     }
@@ -458,6 +437,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The side assistant runs the account's CLI; without agent support (the demo) it stays unavailable.
         model.assistantService = agents.map { AssistantRunner(agents: $0) }
         composeFileServices(of: model)
+        // Rows of the decision log older than 30 days go at launch and once a day, whether the log is kept or not.
+        if !launchMode.isDemo { model.startDecisionRetention() }
         return model
     }
 
@@ -514,7 +495,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 workspace: GRDBWorkspaceRepository(database: database),
                 sessions: DebouncedSessionRepository(base: GRDBSessionRepository(database: database)),
                 accounts: GRDBAccountRepository(database: database),
-                remoteHosts: GRDBRemoteHostRepository(database: database)
+                remoteHosts: GRDBRemoteHostRepository(database: database),
+                decisionLog: GRDBAutopilotDecisionLog(database: database)
             )
         } catch {
             NSLog("Kovan: the database could not be opened; nothing will be saved. %@", error.localizedDescription)

@@ -90,6 +90,7 @@ extension AppModel {
         var report = DiagnosticReport(generatedAt: now)
         report.application = applicationEntries(at: now)
         report.events = diagnostics.events.events
+        report.autopilotDecisions = await decisionCounts()
         let profiles = accounts.accounts
         guard let services = diagnostics.services else {
             report.accounts = profiles.enumerated().map { index, profile in

@@ -71,6 +71,7 @@ enum MainMenu {
             item("menu.file.newShell", #selector(AppCommands.newShellTab(_:)), "t", modifiers: [.command, .shift]),
             item("menu.file.newGroup", #selector(AppCommands.newGroup(_:)), "n", modifiers: [.command, .shift]),
             item("menu.file.remoteHosts", #selector(AppCommands.openRemoteHosts(_:))),
+            item("menu.file.autopilotDecisions", #selector(AppCommands.openAutopilotDecisions(_:))),
             // Disabled while the autopilot is off, so that ⌃⌘. then goes on to the terminal.
             item(
                 "menu.file.stopAutopilot", #selector(AppCommands.stopAutopilot(_:)), ".",
@@ -204,6 +205,7 @@ extension MainMenu {
     func openAccounts(_ sender: Any?)
     func openRemoteHosts(_ sender: Any?)
     func stopAutopilot(_ sender: Any?)
+    func openAutopilotDecisions(_ sender: Any?)
     func newShellTab(_ sender: Any?)
     func newGroup(_ sender: Any?)
     func closeTab(_ sender: Any?)
