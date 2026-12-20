@@ -112,8 +112,24 @@ enum ClaudeEventNormalizer {
                 ?? "claude",
             toolName: toolName(payload),
             command: String(line.prefix(400)),
-            explanation: (input["description"] as? String).map { String($0.prefix(400)) }
+            explanation: (input["description"] as? String).map { String($0.prefix(400)) },
+            call: ApprovalToolCall.make(payload, kind: toolKind(toolName(payload)))
         )
+    }
+
+    /// Tool name → kind. Bash, Edit, Write, Read and WebFetch are backed by the recorded fixtures of
+    /// `claude-code/2.1.353`; the other names come from the Claude Code documentation. Anything not
+    /// listed is `.other`, never a guess.
+    private static let toolKinds: [String: ToolKind] = [
+        "Bash": .shell,
+        "Read": .read, "Grep": .read, "Glob": .read, "LS": .read, "NotebookRead": .read,
+        "Edit": .edit, "Write": .edit, "MultiEdit": .edit, "NotebookEdit": .edit,
+        "WebFetch": .network, "WebSearch": .network,
+    ]
+
+    static func toolKind(_ name: String) -> ToolKind {
+        if name.hasPrefix("mcp__") { return .mcp }
+        return toolKinds[name] ?? .other
     }
 
     private static func notification(_ payload: [String: Any]) -> [AgentEvent] {

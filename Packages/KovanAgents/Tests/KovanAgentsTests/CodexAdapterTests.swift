@@ -172,7 +172,10 @@ struct CodexNormalizerTests {
     func permissionRequest() throws {
         let expected = ApprovalRequest(
             id: "turn-1", toolName: "Bash", command: "docker compose up -d postgres-test",
-            explanation: "Start the test database")
+            explanation: "Start the test database",
+            call: ToolCall(
+                kind: .shell, commandText: "docker compose up -d postgres-test\necho done",
+                workingDirectory: "/home/user/my-project", isMultiline: true))
         #expect(adapter.normalize(try codexFixture("PermissionRequest")) == [.approvalRequested(expected)])
     }
 

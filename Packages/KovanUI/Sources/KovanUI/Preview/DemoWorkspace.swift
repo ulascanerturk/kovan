@@ -128,7 +128,13 @@ public enum DemoWorkspace {
                 approval: ApprovalRequest(
                     id: "demo-approval", toolName: "Bash", command: "docker compose up -d postgres-test",
                     explanation: "Entegrasyon testleri için yerel test veritabanı konteynerini başlatacak. "
-                        + "Yalnızca yerel Docker kullanılır.")),
+                        + "Yalnızca yerel Docker kullanılır.",
+                    call: .make(
+                        kind: .shell,
+                        command: "docker compose up -d postgres-test\n"
+                            + "until docker compose exec -T postgres-test pg_isready; do sleep 1; done\n"
+                            + "swift test --filter ApiTests",
+                        paths: [], workingDirectory: "code/odeme-servisi"))),
             DemoSession(
                 title: "PR #482 inceleme", group: 0, purpose: .review, status: .completed, account: 2,
                 model: "GPT-5", directory: "code/odeme-servisi", branch: "pr-482"),
@@ -157,7 +163,8 @@ public enum DemoWorkspace {
                 title: "Veritabanı göçü", group: 2, purpose: .deploy, status: .awaitingApproval, account: 0,
                 model: "Claude Sonnet 5.5", directory: "code/altyapi", branch: "db/migrate",
                 approval: ApprovalRequest(
-                    id: "demo-approval-2", toolName: "Bash", command: "kubectl rollout restart deployment/api")),
+                    id: "demo-approval-2", toolName: "Bash", command: "kubectl rollout restart deployment/api",
+                    call: .make(kind: .shell, command: "kubectl rollout restart deployment/api"))),
             DemoSession(
                 title: "Log toplama", group: 2, purpose: .debug, status: .failed, account: 1,
                 model: "Claude Sonnet 5.5", directory: "code/altyapi", branch: "ops/logs"),

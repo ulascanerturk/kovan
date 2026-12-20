@@ -65,7 +65,17 @@ enum CodexEventNormalizer {
                 ?? "codex",
             toolName: toolName(payload),
             command: String(line.prefix(400)),
-            explanation: (input["description"] as? String).map { String($0.prefix(400)) }
+            explanation: (input["description"] as? String).map { String($0.prefix(400)) },
+            call: ApprovalToolCall.make(payload, kind: toolKind(toolName(payload)))
         )
+    }
+
+    /// Tool name → kind. `Bash` is backed by the recorded fixtures of `codex/0.175.0`; `shell`,
+    /// `apply_patch` and `mcp__…` come from the Codex documentation. Anything else is `.other`.
+    private static let toolKinds: [String: ToolKind] = ["Bash": .shell, "shell": .shell, "apply_patch": .edit]
+
+    static func toolKind(_ name: String) -> ToolKind {
+        if name.hasPrefix("mcp__") { return .mcp }
+        return toolKinds[name] ?? .other
     }
 }

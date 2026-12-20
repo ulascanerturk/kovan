@@ -1772,6 +1772,57 @@
         }
       }
     },
+    "approval.card.lines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld lines"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld satır"
+          }
+        }
+      }
+    },
+    "approval.card.truncated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command cut at 64 KB. The whole command is in the terminal."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut 64 KB'ta kesildi. Komutun tamamı terminalde."
+          }
+        }
+      }
+    },
+    "approval.card.unstructured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan has no details of this request. The whole request is in the terminal."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan bu isteğin ayrıntılarını almadı. İsteğin tamamı terminalde."
+          }
+        }
+      }
+    },
     "approval.card.title" : {
       "extractionState" : "manual",
       "localizations" : {

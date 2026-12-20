@@ -35,7 +35,94 @@ public struct KeychainRef: Codable, Sendable, Hashable {
     }
 }
 
+/// What kind of thing a tool does, as the adapter classifies it from the CLI's tool name.
+///
+/// A tool the adapter does not know is `.other`; the kind is never guessed.
+public enum ToolKind: String, Codable, Sendable, CaseIterable {
+    /// Reads files or searches them.
+    case read
+    /// Writes or edits files.
+    case edit
+    /// Runs a shell command.
+    case shell
+    /// Reaches the network.
+    case network
+    /// A tool of an MCP server.
+    case mcp
+    /// Anything the adapter does not know.
+    case other
+}
+
+/// The structured input of a tool call that waits for a decision (design §10.1, ADR-0036).
+///
+/// It exists for the decision only: it is in memory, is not `Codable`, and `ApprovalRequest` leaves it
+/// out of its encoded form, so it can never reach the event log, the database or a diagnostic bundle.
+public struct ToolCall: Sendable, Hashable {
+    /// The most bytes of a command that are kept (64 KiB, UTF-8).
+    public static let commandByteLimit = 65_536
+
+    /// What kind of tool this is.
+    public var kind: ToolKind
+    /// The whole shell command, line breaks kept; nil for a tool that runs no command.
+    public var commandText: String?
+    /// The paths the tool targets, as the CLI named them.
+    public var paths: [String]
+    /// The working directory the CLI reported.
+    public var workingDirectory: String?
+    /// True when the command was longer than ``commandByteLimit`` and was cut.
+    public var isTruncated: Bool
+    /// True when the command (without surrounding whitespace) has more than one line.
+    public var isMultiline: Bool
+
+    /// Creates a call.
+    public init(
+        kind: ToolKind, commandText: String? = nil, paths: [String] = [], workingDirectory: String? = nil,
+        isTruncated: Bool = false, isMultiline: Bool = false
+    ) {
+        self.kind = kind
+        self.commandText = commandText
+        self.paths = paths
+        self.workingDirectory = workingDirectory
+        self.isTruncated = isTruncated
+        self.isMultiline = isMultiline
+    }
+
+    /// Builds a call from a command text: cuts it to ``commandByteLimit`` bytes on a character boundary
+    /// (setting `isTruncated`) and derives `isMultiline` from the command as the CLI sent it.
+    public static func make(
+        kind: ToolKind, command: String?, paths: [String] = [], workingDirectory: String? = nil
+    ) -> ToolCall {
+        guard let command else {
+            return ToolCall(kind: kind, paths: paths, workingDirectory: workingDirectory)
+        }
+        let (text, cut) = cut(command, toByteLimit: commandByteLimit)
+        let multiline = command.trimmingCharacters(in: .whitespacesAndNewlines).contains(where: \.isNewline)
+        return ToolCall(
+            kind: kind, commandText: text, paths: paths, workingDirectory: workingDirectory,
+            isTruncated: cut, isMultiline: multiline)
+    }
+
+    /// Cuts `text` to at most `limit` UTF-8 bytes without splitting a character.
+    static func cut(_ text: String, toByteLimit limit: Int) -> (text: String, truncated: Bool) {
+        guard text.utf8.count > limit else { return (text, false) }
+        var end = text.startIndex
+        var used = 0
+        for index in text.indices {
+            let next = text.index(after: index)
+            let size = text[index..<next].utf8.count
+            if used + size > limit { break }
+            used += size
+            end = next
+        }
+        return (String(text[..<end]), true)
+    }
+}
+
 /// A tool call that waits for the user's approval.
+///
+/// The coded form carries `id`, `toolName`, `command` and `explanation` only. `call` is the structured
+/// input for the decision: it is left out of encoding (decoding gives nil) so that the tool input can never
+/// reach the event log, the database or a diagnostic bundle.
 public struct ApprovalRequest: Codable, Sendable, Hashable {
     /// Identity of the IPC request, used to answer it.
     public var id: String
@@ -45,13 +132,22 @@ public struct ApprovalRequest: Codable, Sendable, Hashable {
     public var command: String
     /// Explanation the adapter supplied.
     public var explanation: String?
+    /// The whole tool call, in memory only; nil when the source carried no tool details.
+    public var call: ToolCall?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, toolName, command, explanation
+    }
 
     /// Creates a request.
-    public init(id: String, toolName: String, command: String, explanation: String? = nil) {
+    public init(
+        id: String, toolName: String, command: String, explanation: String? = nil, call: ToolCall? = nil
+    ) {
         self.id = id
         self.toolName = toolName
         self.command = command
         self.explanation = explanation
+        self.call = call
     }
 }
 

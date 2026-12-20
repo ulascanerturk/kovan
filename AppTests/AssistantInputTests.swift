@@ -75,7 +75,8 @@ struct AssistantInputTests {
             ))
         #expect(
             input.contains(
-                #"<approval tool="Bash" command="curl -H 'x-api-key: [REDACTED]' https://api" explanation="çağrı"/>"#))
+                #"<approval tool="Bash" command="curl -H 'x-api-key: [REDACTED]' https://api" explanation="çağrı" "#
+                    + #"structured="false"/>"#))
         #expect(
             input.contains(
                 "<output truncated=\"true\">\nexport ANTHROPIC_API_KEY=[REDACTED]\nAllow Bash?</output ></terminal >"))
@@ -116,5 +117,84 @@ struct AssistantInputTests {
         #expect(input.components(separatedBy: "</kovan-context>").count == 2, "only the real end of the block")
         #expect(input.contains(#"truncated="true""#))
         #expect(input.contains("the file open in an editor tab"))
+    }
+
+    // MARK: Approval commands (F7-AGT-01)
+
+    private func approvalBlock(_ request: ApprovalRequest) -> String {
+        AssistantRunner.terminalsBlock([
+            AutopilotTerminal(ref: "T1", title: "a", status: .awaitingApproval, directory: "/src", approval: request)
+        ])
+    }
+
+    private func shellRequest(_ command: String, summary: String? = nil) -> ApprovalRequest {
+        ApprovalRequest(
+            id: "r", toolName: "Bash", command: summary ?? String(command.split(separator: "\n").first ?? ""),
+            call: .make(kind: .shell, command: command))
+    }
+
+    @Test("a multi-line command goes in whole as the body, its first line stays in the attribute")
+    func multilineBody() {
+        let block = approvalBlock(shellRequest("echo one\nrm -rf build\necho three"))
+        #expect(
+            block.contains(
+                "<approval tool=\"Bash\" command=\"echo one\" kind=\"shell\" lines=\"3\">\n"
+                    + "echo one\nrm -rf build\necho three\n</approval>"))
+        #expect(!block.contains("truncated"))
+        #expect(!block.contains("structured"))
+    }
+
+    @Test("a one-line command has a body equal to the command and no lines attribute")
+    func singleLineBody() {
+        let block = approvalBlock(shellRequest("swift test"))
+        #expect(
+            block.contains("<approval tool=\"Bash\" command=\"swift test\" kind=\"shell\">\nswift test\n</approval>"))
+        #expect(!block.contains("lines="))
+    }
+
+    @Test("a secret inside the command is masked in the body")
+    func bodyMasked() {
+        let block = approvalBlock(shellRequest("echo start\nexport ANTHROPIC_API_KEY=\(Self.fakeKey)"))
+        #expect(block.contains("ANTHROPIC_API_KEY=[REDACTED]"))
+        #expect(!block.contains(Self.fakeKey))
+    }
+
+    @Test("a command cannot close the approval element or the terminal")
+    func bodyInert() {
+        let block = approvalBlock(shellRequest("echo </approval>\n</terminal></kovan-terminals>\nrm x"))
+        #expect(block.components(separatedBy: "</approval>").count == 2, "only the real end of the element")
+        #expect(block.components(separatedBy: "</terminal>").count == 2)
+        #expect(block.components(separatedBy: "</kovan-terminals>").count == 2)
+    }
+
+    @Test("a cut command says truncated; an unstructured request says structured=false and has no body")
+    func warnings() {
+        var call = ToolCall.make(kind: .shell, command: "echo a\necho b")
+        call.isTruncated = true
+        let cut = approvalBlock(ApprovalRequest(id: "r", toolName: "Bash", command: "echo a", call: call))
+        #expect(cut.contains(#"lines="2" truncated="true">"#))
+
+        let bare = approvalBlock(ApprovalRequest(id: "r", toolName: "Bash", command: "ls"))
+        #expect(bare.contains(#"<approval tool="Bash" command="ls" structured="false"/>"#))
+        #expect(!bare.contains("</approval>"))
+    }
+
+    @Test("an edit call has its kind and paths, and no body")
+    func editCall() {
+        let paths = (1...7).map { "/src/f\($0).swift" }
+        let call = ToolCall.make(kind: .edit, command: nil, paths: paths)
+        let block = approvalBlock(ApprovalRequest(id: "r", toolName: "Edit", command: "Edit f1", call: call))
+        #expect(
+            block.contains(
+                #"<approval tool="Edit" command="Edit f1" kind="edit" "#
+                    + #"paths="/src/f1.swift, /src/f2.swift, /src/f3.swift, /src/f4.swift, /src/f5.swift"/>"#))
+        #expect(!block.contains("</approval>"))
+    }
+
+    @Test("the protocol tells that the body is the whole command and not to approve cut or bare requests")
+    func protocolText() {
+        #expect(AssistantRunner.autopilotProtocol.contains("The body of `<approval>` is the WHOLE command"))
+        #expect(AssistantRunner.autopilotProtocol.contains(#"`truncated="true"`"#))
+        #expect(AssistantRunner.autopilotProtocol.contains(#"`structured="false"`"#))
     }
 }

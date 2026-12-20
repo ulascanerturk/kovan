@@ -11,6 +11,8 @@ struct ApprovalCardView: View {
     /// Answers the request from the card; nil when the decision is made in the terminal.
     var decide: ((ApprovalDecision) -> Void)?
 
+    private var content: ApprovalCardContent { ApprovalCardContent(request) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: KovanSpace.s2) {
@@ -21,17 +23,14 @@ struct ApprovalCardView: View {
             }
             .foregroundStyle(KovanColor.honeyInk)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(verbatim: request.command)
-                    .kovanText(.terminal)
-                    .foregroundStyle(KovanColor.inkStrong)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
+            ApprovalCommandBox(text: content.text, lineCount: content.lineCount)
+
+            ForEach(Array(content.captions.enumerated()), id: \.offset) { _, caption in
+                Text(verbatim: caption.text)
+                    .kovanText(.caption)
+                    .foregroundStyle(caption.isWarning ? KovanColor.honeyInk : KovanColor.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .background(KovanColor.surfaceGround, in: RoundedRectangle(cornerRadius: KovanRadius.sm))
-            .overlay { RoundedRectangle(cornerRadius: KovanRadius.sm).strokeBorder(KovanColor.lineStrong) }
 
             if let explanation = request.explanation, !explanation.isEmpty {
                 Text(verbatim: explanation)
@@ -52,9 +51,74 @@ struct ApprovalCardView: View {
         .background(KovanColor.honeyWash, in: RoundedRectangle(cornerRadius: KovanRadius.lg))
         .overlay { RoundedRectangle(cornerRadius: KovanRadius.lg).strokeBorder(KovanColor.honeyLine) }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            Text(verbatim: Strings.format("approval.card.title", request.toolName) + ", " + request.command))
+        .accessibilityLabel(Text(verbatim: accessibilityLabel))
     }
+
+    private var accessibilityLabel: String {
+        let content = content
+        return ([Strings.format("approval.card.title", request.toolName), content.text] + content.captions.map(\.text))
+            .joined(separator: ", ")
+    }
+}
+
+extension ApprovalCardContent.Caption {
+    /// The localized note.
+    var text: String {
+        switch self {
+        case .lines(let count): Strings.format("approval.card.lines", count)
+        case .truncated: Strings.text("approval.card.truncated")
+        case .unstructured: Strings.text("approval.card.unstructured")
+        }
+    }
+}
+
+/// The monospace box of the command: verbatim, every line, no wrapping. A long line scrolls sideways; a
+/// command taller than ``maxVisibleLines`` scrolls vertically. A one-line command looks as it always did.
+private struct ApprovalCommandBox: View {
+    let text: String
+    let lineCount: Int
+
+    private static let maxVisibleLines = 8
+    /// One 13 pt monospace line, as laid out.
+    private static let lineHeight: CGFloat = 17
+    @State private var contentHeight: CGFloat = 0
+
+    var body: some View {
+        Group {
+            if lineCount > 1 {
+                ScrollView([.horizontal, .vertical]) {
+                    label
+                        .background {
+                            GeometryReader { proxy in
+                                Color.clear.preference(key: ContentHeightKey.self, value: proxy.size.height)
+                            }
+                        }
+                }
+                .onPreferenceChange(ContentHeightKey.self) { contentHeight = $0 }
+                .frame(height: min(max(contentHeight, 1), Self.cap))
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) { label }
+            }
+        }
+        .background(KovanColor.surfaceGround, in: RoundedRectangle(cornerRadius: KovanRadius.sm))
+        .overlay { RoundedRectangle(cornerRadius: KovanRadius.sm).strokeBorder(KovanColor.lineStrong) }
+    }
+
+    private static var cap: CGFloat { CGFloat(maxVisibleLines) * lineHeight + 16 }
+
+    private var label: some View {
+        Text(verbatim: text)
+            .kovanText(.terminal)
+            .foregroundStyle(KovanColor.inkStrong)
+            .fixedSize()
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+    }
+}
+
+private struct ContentHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 /// The bottom row of the approval card: where the decision buttons will sit. Without them it says the

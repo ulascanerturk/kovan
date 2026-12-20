@@ -63,7 +63,10 @@ struct ClaudeNormalizerTests {
         let events = adapter.normalize(try Fixture.claude("PermissionRequest"))
         let expected = ApprovalRequest(
             id: "550e8400-e29b-41d4-a716-446655440000", toolName: "Bash",
-            command: "docker compose up -d postgres-test", explanation: "Start the test database")
+            command: "docker compose up -d postgres-test", explanation: "Start the test database",
+            call: ToolCall(
+                kind: .shell, commandText: "docker compose up -d postgres-test\necho done",
+                workingDirectory: "/home/user/my-project", isMultiline: true))
         #expect(events == [.approvalRequested(expected)])
     }
 
