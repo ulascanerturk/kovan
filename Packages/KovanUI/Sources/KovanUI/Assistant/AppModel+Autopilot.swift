@@ -28,6 +28,9 @@ private struct AutopilotOutcome {
     var line: String
     /// The line of the model's next input.
     var report: String
+    /// The transcript role when it is not the usual one for success or failure: an approval the rules left
+    /// to the user is not an error.
+    var role: AssistantConversation.Message.Role?
 }
 
 /// The assistant's autopilot (ADR-0027, design §15.11): reading every terminal, waking on what happens in
@@ -184,23 +187,35 @@ extension AppModel {
         scheduleAutopilotTurn()
     }
 
-    /// A prompt was typed into a session's agent. The comments of its changes went with it — unless the
-    /// prompt was the autopilot's and no comments waited with it.
-    func promptDelivered(to id: SessionID) {
-        let wasAutopilot = autopilot.prompts.remove(id) != nil
-        if wasAutopilot, changes.panes[id]?.commentsAreQueued != true { return }
+    /// A prompt was typed into a session's agent. The comments of its changes went with it when it was the
+    /// user's own; the autopilot's prompt carries none.
+    func promptDelivered(to id: SessionID, origin: PromptOrigin) {
+        guard origin == .user else { return }
         changes.clearComments(in: id)
+    }
+
+    /// A prompt of the autopilot that waited for a turn to end was given up, because no hook of the agent
+    /// confirmed that the turn had ended: it is said in the transcript and to the model.
+    func autopilotPromptRefused(_ id: SessionID, _ reason: PromptRefusal) {
+        guard autopilot.isOn, let runtime = sessions.sessions[id] else { return }
+        let ref = autopilot.ref(for: id)
+        assistant.messages.append(
+            .init(role: .error, text: Strings.format("assistant.autopilot.result.promptDropped", runtime.meta.title)))
+        autopilot.results.append(
+            "send \(ref): the queued prompt was dropped — the end of the agent's turn was not confirmed by its hooks")
     }
 
     // MARK: Reading the terminals
 
-    /// The working directories of the local terminals, for the assistant's CLI to read project documents
-    /// in: without the one it runs in, each once, in sidebar order.
+    /// The project directories of the local terminals, for the assistant's CLI to read project documents
+    /// in: without the one it runs in, each once, in sidebar order. These are the directories the sessions were
+    /// started in, never where a terminal says it wandered to (OSC 7): that text is not to widen what the
+    /// assistant's CLI may read.
     func autopilotDirectories(besides own: URL) -> [URL] {
         var seen: Set<String> = [own.standardizedFileURL.path]
         var directories: [URL] = []
         for runtime in orderedSessions where runtime.remoteTarget == nil {
-            let directory = runtime.meta.workingDirectory.standardizedFileURL
+            guard let directory = runtime.launchDirectory?.standardizedFileURL else { continue }
             guard seen.insert(directory.path).inserted else { continue }
             directories.append(directory)
             if directories.count == Self.autopilotDirectoryLimit { break }
@@ -214,8 +229,7 @@ extension AppModel {
     func autopilotBrief(for plan: AutopilotTurnPlan) async -> (AutopilotBrief, [SessionID: String]) {
         let runtimes = orderedSessions
         let share = max(Self.autopilotMinimumShare, Self.autopilotTextBudget / max(runtimes.count, 1))
-        var terminals: [AutopilotTerminal] = []
-        var approvals: [SessionID: String] = [:]
+        var read: [BriefEntry] = []
         for runtime in runtimes {
             var lines = 0
             var limit = 0
@@ -229,22 +243,67 @@ extension AppModel {
             var text: String?
             var isTruncated = false
             if lines > 0 {
-                let read = await runtime.engine.bufferText(lastLines: lines).joined(separator: "\n")
+                let output = await runtime.engine.bufferText(lastLines: lines).joined(separator: "\n")
                     .trimmingCharacters(in: .whitespacesAndNewlines)
-                if !read.isEmpty {
-                    isTruncated = read.count > limit
-                    text = isTruncated ? String(read.suffix(limit)) : read
+                if !output.isEmpty {
+                    isTruncated = output.count > limit
+                    text = isTruncated ? String(output.suffix(limit)) : output
                 }
             }
             // The state is read after the text: what the assistant answers is what the session shows now.
             guard sessions.sessions[runtime.id] != nil else { continue }
-            let terminal = autopilotTerminal(runtime, text: text, isTruncated: isTruncated)
-            if let approval = terminal.approval { approvals[runtime.id] = approval.id }
+            read.append(
+                BriefEntry(
+                    runtime: runtime, text: text, isTruncated: isTruncated,
+                    terminal: autopilotTerminal(runtime, text: text, isTruncated: isTruncated)))
+        }
+        // The verdicts of all the waiting approvals are computed together: the worst case is one deadline.
+        let first = await autopilotVerdicts(for: read.filter { $0.terminal.approval != nil }.map(\.runtime.id))
+        var terminals: [AutopilotTerminal] = []
+        var approvals: [SessionID: String] = [:]
+        for entry in read {
+            var terminal = entry.terminal
+            // The rules' verdict for the request the assistant is shown, and for that request only: when another
+            // one arrives while it is computed, the terminal is read again. A doubt reads as `ask`.
+            var verdict = first[entry.runtime.id]
+            for _ in 0..<3 {
+                guard let shown = terminal.approval else { break }
+                if let verdict, verdict.matches(shown) {
+                    terminal.policy = verdict.verdict
+                    break
+                }
+                guard let current = sessions.sessions[entry.runtime.id] else { break }
+                terminal = autopilotTerminal(current, text: entry.text, isTruncated: entry.isTruncated)
+                verdict = await autopilotVerdict(for: entry.runtime.id)
+            }
+            guard sessions.sessions[entry.runtime.id] != nil else { continue }
+            if terminal.approval != nil, terminal.policy == nil { terminal.policy = .ask(.unstructured) }
+            if let approval = terminal.approval { approvals[entry.runtime.id] = approval.id }
             terminals.append(terminal)
         }
         let brief = AutopilotBrief(
             terminals: terminals, events: plan.events, results: plan.results, instruction: plan.instruction)
         return (brief, approvals)
+    }
+
+    /// A terminal read for the brief, before its verdict is known.
+    private struct BriefEntry {
+        let runtime: SessionRuntime
+        let text: String?
+        let isTruncated: Bool
+        let terminal: AutopilotTerminal
+    }
+
+    /// The verdicts of several sessions' approvals, computed at the same time; the evaluations run off the main
+    /// actor, so a slow disk costs one deadline and not one per terminal.
+    private func autopilotVerdicts(for ids: [SessionID]) async -> [SessionID: AutopilotVerdict] {
+        // Every task starts before the first is awaited; each one's evaluation runs off the main actor.
+        let tasks = ids.map { id in Task { await autopilotVerdict(for: id) } }
+        var verdicts: [SessionID: AutopilotVerdict] = [:]
+        for task in tasks {
+            if let verdict = await task.value { verdicts[verdict.session] = verdict }
+        }
+        return verdicts
     }
 
     /// One terminal's state for the brief.
@@ -262,26 +321,38 @@ extension AppModel {
             account: accounts.account(meta.accountID)?.displayName, model: meta.modelDisplayName ?? meta.modelID,
             status: runtime.status, directory: directory, isFront: frontTab == .session(runtime.id),
             approval: runtime.status == .awaitingApproval ? runtime.state.pendingApproval : nil,
-            hasQueuedPrompt: runtime.pendingPrompt != nil, text: text, isTruncated: isTruncated)
+            hasQueuedPrompt: runtime.pendingPrompt != nil || runtime.pendingAutopilotPrompt != nil, text: text,
+            isTruncated: isTruncated)
     }
 
     // MARK: Actions
 
-    /// Runs the actions of an answer and writes what became of each into the transcript; the results go
-    /// to the model with its next turn. Nothing runs when the autopilot was turned off — or off and on
-    /// again — since the turn started.
-    func applyAutopilot(_ reply: AutopilotReply, plan: AutopilotTurnPlan, approvals: [SessionID: String]) {
-        guard autopilot.isOn, autopilot.generation == plan.generation else {
-            if !reply.actions.isEmpty {
-                assistant.messages.append(
-                    .init(
-                        role: .notice, text: Strings.format("assistant.autopilot.notice.skipped", reply.actions.count)))
-            }
+    /// Runs the actions of an answer, one after the other, and writes what became of each into the
+    /// transcript; the results go to the model with its next turn. Nothing runs when the autopilot was turned
+    /// off — or off and on again — since the turn started, and an approval that is being decided when it is
+    /// turned off is not applied; the actions after it do not run either.
+    func applyAutopilot(_ reply: AutopilotReply, plan: AutopilotTurnPlan, approvals: [SessionID: String]) async {
+        func isCurrent() -> Bool { autopilot.isOn && autopilot.generation == plan.generation }
+        func skipped(_ count: Int) {
+            guard count > 0 else { return }
+            assistant.messages.append(
+                .init(role: .notice, text: Strings.format("assistant.autopilot.notice.skipped", count)))
+        }
+        guard isCurrent() else {
+            skipped(reply.actions.count)
             return
         }
-        for action in reply.actions {
-            let outcome = perform(action, approvals: approvals)
-            assistant.messages.append(.init(role: outcome.succeeded ? .action : .error, text: outcome.line))
+        for (index, action) in reply.actions.enumerated() {
+            guard isCurrent() else {
+                skipped(reply.actions.count - index)
+                return
+            }
+            guard let outcome = await perform(action, plan: plan, approvals: approvals) else {
+                skipped(reply.actions.count - index)
+                return
+            }
+            assistant.messages.append(
+                .init(role: outcome.role ?? (outcome.succeeded ? .action : .error), text: outcome.line))
             autopilot.results.append(outcome.report)
         }
         if reply.rejected > 0 {
@@ -293,8 +364,11 @@ extension AppModel {
         }
     }
 
-    /// Runs one action after checking it against what the window shows now.
-    private func perform(_ action: AutopilotAction, approvals: [SessionID: String]) -> AutopilotOutcome {
+    /// Runs one action after checking it against what the window shows now. Nil when the autopilot was
+    /// turned off while an approval was being decided: nothing was applied.
+    private func perform(
+        _ action: AutopilotAction, plan: AutopilotTurnPlan, approvals: [SessionID: String]
+    ) async -> AutopilotOutcome? {
         let (name, ref): (String, String) =
             switch action {
             case .approve(let terminal): ("approve", terminal)
@@ -313,8 +387,10 @@ extension AppModel {
                 succeeded: false, line: Strings.format(key, title), report: "\(name) \(ref): failed — \(reason)")
         }
         switch action {
-        case .approve, .deny:
-            return answer(action, in: runtime, ref: ref, request: approvals[id], failure: failure)
+        case .approve:
+            return await approve(in: runtime, ref: ref, request: approvals[id], plan: plan, failure: failure)
+        case .deny:
+            return deny(in: runtime, ref: ref, request: approvals[id], failure: failure)
         case .send(_, let text):
             let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !prompt.isEmpty, prompt.count <= AssistantAutopilot.maxPromptLength else {
@@ -322,11 +398,13 @@ extension AppModel {
                     "assistant.autopilot.result.badPrompt",
                     "the text is empty or longer than \(AssistantAutopilot.maxPromptLength) characters")
             }
-            autopilot.prompts.insert(id)
-            guard let delivery = try? sessions.sendPrompt(prompt, to: id) else {
-                autopilot.prompts.remove(id)
+            let delivery: PromptDelivery
+            do {
+                delivery = try sessions.sendPrompt(prompt, to: id, origin: .autopilot)
+            } catch {
                 return failure("assistant.autopilot.result.noAgent", "no agent is running in this terminal")
             }
+            if case .refused(let reason) = delivery { return refusedPrompt(reason, title: title, ref: ref) }
             let isSent = delivery == .sent
             return AutopilotOutcome(
                 succeeded: true,
@@ -343,18 +421,119 @@ extension AppModel {
         }
     }
 
-    /// Gives the decision of an `approve` or `deny` to the request the assistant saw.
-    private func answer(
-        _ action: AutopilotAction, in runtime: SessionRuntime, ref: String, request: String?,
-        failure: (String, String) -> AutopilotOutcome
+    /// The outcome of a prompt the rules for typing refused.
+    private func refusedPrompt(_ reason: PromptRefusal, title: String, ref: String) -> AutopilotOutcome {
+        let (key, report): (String, String) =
+            switch reason {
+            case .promptNotConfirmedByHook:
+                (
+                    "assistant.autopilot.result.promptNotConfirmed",
+                    "Kovan does not know from the agent's own hooks that it waits at its prompt"
+                )
+            case .approvalPending:
+                (
+                    "assistant.autopilot.result.promptApprovalPending",
+                    "an approval request of this terminal is unanswered"
+                )
+            case .noAccountProfile:
+                (
+                    "assistant.autopilot.result.promptNoAccount",
+                    "this agent was not started by Kovan with an account profile"
+                )
+            }
+        return AutopilotOutcome(
+            succeeded: false, line: Strings.format(key, title), report: "send \(ref): not typed — \(report)")
+    }
+
+    /// Refuses the request the assistant saw. The rules never hold a refusal back, and it may be typed.
+    private func deny(
+        in runtime: SessionRuntime, ref: String, request: String?, failure: (String, String) -> AutopilotOutcome
     ) -> AutopilotOutcome {
-        let approves = if case .approve = action { true } else { false }
         guard let request else {
             return failure(
                 "assistant.autopilot.result.notWaiting", "the terminal showed no pending approval when you looked")
         }
         let summary = runtime.state.pendingApproval.map(Self.summary) ?? ""
-        switch sessions.answerApproval(runtime.id, approves ? .allowOnce : .deny, request: request) {
+        let answer = sessions.answerApproval(runtime.id, .deny, request: request, allowsKeystrokes: true)
+        return outcome(
+            of: answer, approves: false, request: (runtime, ref, summary), failure: failure)
+    }
+
+    /// Approves the request the assistant saw — only when the group's rules let it (ADR-0036).
+    ///
+    /// The verdict is computed now, not taken from the start of the turn: a script the rule vouches for may
+    /// have changed since. The evaluation runs off the main actor; afterwards everything that could have
+    /// changed meanwhile is checked again — the autopilot is on and of the same generation, the session is
+    /// the same and waits on the same request — and anything that does not hold leaves the request unanswered.
+    private func approve(
+        in runtime: SessionRuntime, ref: String, request: String?, plan: AutopilotTurnPlan,
+        failure: (String, String) -> AutopilotOutcome
+    ) async -> AutopilotOutcome? {
+        guard let request else {
+            return failure(
+                "assistant.autopilot.result.notWaiting", "the terminal showed no pending approval when you looked")
+        }
+        let id = runtime.id
+        // Cheap checks first: nothing is evaluated for a request the assistant did not see.
+        guard runtime.status == .awaitingApproval, let pending = runtime.state.pendingApproval else {
+            return failure("assistant.autopilot.result.notWaiting", "it no longer waits for an approval")
+        }
+        guard pending.id == request else {
+            return failure(
+                "assistant.autopilot.result.superseded", "it waits on a newer request now; look at it before answering")
+        }
+        let computed = await autopilotVerdict(for: id)
+
+        // Back on the main actor: what the evaluation was computed for must still be what is on screen.
+        guard autopilot.isOn, autopilot.generation == plan.generation else { return nil }
+        guard let current = sessions.sessions[id], current === runtime, current.status == .awaitingApproval,
+            let now = current.state.pendingApproval
+        else {
+            return failure("assistant.autopilot.result.notWaiting", "it no longer waits for an approval")
+        }
+        // The id alone is not trusted: what was evaluated must be, call for call, what waits now.
+        guard now.id == request, let computed, computed.request == request, computed.matches(now) else {
+            return failure(
+                "assistant.autopilot.result.superseded", "it waits on a newer request now; look at it before answering")
+        }
+        let summary = Self.summary(of: now)
+        let verdict = computed.verdict
+        let allowsKeystrokes = accounts.account(runtime.meta.accountID)?.autopilotKeystrokeApproval ?? false
+        switch verdict {
+        case .ask(let rule):
+            return held(by: rule, runtime: runtime, ref: ref, summary: summary)
+        case .allow, .unrestricted:
+            let answer = sessions.answerApproval(id, .allowOnce, request: request, allowsKeystrokes: allowsKeystrokes)
+            if answer == .keystrokesNotAllowed {
+                return held(by: .keystrokePath, runtime: runtime, ref: ref, summary: summary)
+            }
+            var result = outcome(
+                of: answer, approves: true, request: (runtime, ref, summary), failure: failure)
+            if case .unrestricted = verdict, result.succeeded {
+                result.line = Strings.format("assistant.autopilot.result.approvedFree", runtime.meta.title, summary)
+                result.report = "approve \(ref): done (unrestricted group: the model decided)"
+            }
+            return result
+        }
+    }
+
+    /// An approval the rules leave to the user: not applied, the request keeps waiting, and the transcript and the
+    /// model are told which rule said so.
+    private func held(by rule: PolicyRule, runtime: SessionRuntime, ref: String, summary: String) -> AutopilotOutcome {
+        AutopilotOutcome(
+            succeeded: false,
+            line: Strings.format(
+                "assistant.autopilot.result.heldByRule", runtime.meta.title, summary, rule.reason, rule.rawValue),
+            report: "approve \(ref): not applied — the rule leaves this to the user (\(rule.rawValue))", role: .notice)
+    }
+
+    /// What became of an `approve` or `deny` that was handed to the session.
+    private func outcome(
+        of answer: ApprovalAnswer, approves: Bool, request: (runtime: SessionRuntime, ref: String, summary: String),
+        failure: (String, String) -> AutopilotOutcome
+    ) -> AutopilotOutcome {
+        let (runtime, ref, summary) = request
+        switch answer {
         case .decided, .typed:
             return AutopilotOutcome(
                 succeeded: true,
@@ -367,7 +546,7 @@ extension AppModel {
         case .superseded:
             return failure(
                 "assistant.autopilot.result.superseded", "it waits on a newer request now; look at it before answering")
-        case .unavailable:
+        case .unavailable, .keystrokesNotAllowed:
             return failure(
                 "assistant.autopilot.result.unavailable",
                 "this agent's approval cannot be answered from Kovan; the user has to answer in the terminal")

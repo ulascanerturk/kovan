@@ -22,7 +22,7 @@
     "id": "nil-call-askonly",
     "note": "no structured call under askOnly",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Unknown"
   },
   {
@@ -48,7 +48,7 @@
     "id": "nil-call-read",
     "note": "no structured call under read",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Unknown"
   },
   {
@@ -74,7 +74,7 @@
     "id": "nil-call-safedevelopment",
     "note": "no structured call under safeDevelopment",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Unknown"
   },
   {
@@ -108,7 +108,7 @@
     "id": "truncated-shell-listed-text",
     "note": "a truncated command whose text equals a listed one",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -137,7 +137,7 @@
     "id": "truncated-shell",
     "note": "a truncated shell call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -168,7 +168,7 @@
     "id": "truncated-read",
     "note": "a truncated read call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -199,7 +199,7 @@
     "id": "truncated-edit",
     "note": "a truncated edit call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -228,7 +228,7 @@
     "id": "truncated-network",
     "note": "truncation is checked before the kind",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -257,7 +257,7 @@
     "id": "truncated-askonly",
     "note": "truncation is checked before the rule set",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -286,7 +286,7 @@
     "id": "truncated-read-set-shell",
     "note": "truncated under the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -315,7 +315,7 @@
     "id": "shell-nil-command",
     "note": "a shell call without a command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -344,7 +344,7 @@
     "id": "shell-empty-command",
     "note": "a shell call with an empty command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -373,7 +373,7 @@
     "id": "shell-multiline-unmatched",
     "note": "a multi-line command that is not listed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -407,7 +407,7 @@
     "id": "shell-multiline-listed-prefix",
     "note": "a multi-line command whose first line is listed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -441,7 +441,7 @@
     "id": "shell-blank-line-between",
     "note": "blank lines between commands",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -470,7 +470,7 @@
     "id": "read-without-target-set-read",
     "note": "a read with no path under the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -499,7 +499,7 @@
     "id": "edit-without-target",
     "note": "an edit with no path",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -530,7 +530,7 @@
     "id": "network-with-paths",
     "note": "paths do not turn a network tool into a read",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -564,7 +564,7 @@
     "id": "other-with-command",
     "note": "a command does not turn an unknown tool into a shell call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Mystery"
   },
   {
@@ -598,7 +598,7 @@
     "id": "read-with-command-text",
     "note": "a read call carrying a listed command text is judged by its kind",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -632,7 +632,7 @@
     "id": "mcp-listed-text",
     "note": "an MCP call with a listed command text is still MCP",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "mcp__x__tool"
   },
   {
@@ -663,7 +663,7 @@
     "id": "shell-with-paths-only",
     "note": "a shell call with paths but no command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   }
 ]

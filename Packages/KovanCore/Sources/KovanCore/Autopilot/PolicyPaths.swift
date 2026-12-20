@@ -22,7 +22,8 @@ struct PolicyProject {
     ]
     /// File names an edit never reaches by rule (compared after folding).
     static let protectedFileNames: Set<String> = [
-        "claude.md", "agents.md", "gemini.md", ".mcp.json", "claude.local.md", ".envrc", ".gitmodules", ".npmrc",
+        "claude.md", "agents.md", "agents.override.md", "gemini.md", ".mcp.json", "claude.local.md", ".envrc",
+        ".gitmodules", ".npmrc",
         ".netrc",
     ]
 
@@ -47,7 +48,7 @@ struct PolicyProject {
                 Self.isAbsolutePath(fileSystem.homeDirectory), Self.isAbsolutePath(home)
             {
                 let candidate = Self.normalise(canonical)
-                if candidate != "/", !Self.contains(candidate, Self.normalise(home)) {
+                if Self.isProject(candidate, home: Self.normalise(home)) {
                     root = candidate
                     lexicalRoot = lexical
                 }
@@ -55,6 +56,18 @@ struct PolicyProject {
         }
         self.root = root
         self.lexicalRoot = lexicalRoot
+    }
+
+    /// Whether a canonical directory can be a project: at least three components (not `/Volumes`, `/private`,
+    /// `/Applications`, `/private/tmp`), not the home directory or one of its ancestors, and not inside a
+    /// dot-directory of the home directory (`~/.ssh`, `~/.config/x`) or inside `~/Library`.
+    static func isProject(_ directory: String, home: String) -> Bool {
+        let parts = PolicyText.components(directory)
+        guard parts.count >= 3, !contains(directory, home) else { return false }
+        let homeParts = PolicyText.components(home)
+        guard parts.count > homeParts.count, contains(home, directory) else { return true }
+        let first = parts[homeParts.count]
+        return !first.unicodeScalars.starts(with: ".".unicodeScalars) && PolicyText.fold(first) != "library"
     }
 
     static func isAbsolutePath(_ path: String) -> Bool { path.unicodeScalars.first == "/" }
@@ -169,6 +182,11 @@ struct PolicyProject {
                 for command in rules.commands {
                     for key in command.scriptDigests.keys {
                         exact.append(contentsOf: Self.forms(of: key, project: project, root: root))
+                    }
+                    // Every string of the line that may name a file: a listed script is protected even when the
+                    // settings forgot to record it.
+                    for word in PolicyCommandText.fileCandidates(in: command.text) {
+                        exact.append(contentsOf: Self.forms(of: word, project: project, root: root))
                     }
                 }
                 for extra in rules.extraProtectedPaths {

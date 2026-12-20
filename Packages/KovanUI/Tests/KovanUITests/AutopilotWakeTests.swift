@@ -15,6 +15,8 @@ struct AutopilotWakeTests {
         let window = AutopilotFixture()
         let api = try await window.agent("api", buffer: ["Allow Bash: npm test?"])
         let web = try await window.agent("web", buffer: ["idle"])
+        window.use(.unrestricted)
+        window.allowKeystrokes()
         window.model.setAutopilot(true)
         await window.ask("onayları ver")
         window.service.queue(window.answer(#"[{"action":"approve","terminal":"T1"}]"#))

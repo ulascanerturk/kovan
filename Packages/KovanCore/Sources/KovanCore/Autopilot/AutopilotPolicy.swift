@@ -24,23 +24,38 @@ public enum AutopilotPolicy {
     ///   - toolName: The tool's name as the CLI reports it. It never influences the verdict: only the kind does.
     ///   - sessionDirectory: The session's working directory (the worktree for a worktree session); the project.
     ///   - rules: The rules of the session's tab group.
+    ///   - escapesSandbox: True when approving a shell request runs the command outside the CLI's sandbox (every
+    ///     Codex request). Every listed line that matches must then allow it, else `ask.sandbox-escape`.
+    ///     Reads and edits are not affected.
     ///   - fileSystem: What the evaluator may know about the disk.
     /// - Returns: `.allow`, `.ask`, or for the `unrestricted` rule set `.unrestricted` with the shadow verdict.
     public static func evaluate(
         _ call: ToolCall?, toolName: String, sessionDirectory: String, rules: AutopilotGroupRules,
-        fileSystem: PolicyFileSystem
+        escapesSandbox: Bool = false, fileSystem: PolicyFileSystem
     ) -> PolicyVerdict {
-        let input = Input(call: call, sessionDirectory: sessionDirectory, rules: rules, fileSystem: fileSystem)
+        let input = Input(
+            call: call, sessionDirectory: sessionDirectory, rules: rules, escapesSandbox: escapesSandbox,
+            fileSystem: fileSystem)
         if rules.ruleSet == .unrestricted {
             return .unrestricted(shadow: decide(input, ruleSet: .safeDevelopment))
         }
         return decide(input, ruleSet: rules.ruleSet).verdict
     }
 
+    /// The strings of a command line that might name a file, built generously: shell words without quotes and
+    /// escapes, the pieces between every delimiter, the text after `=` and after a short option, and the inside of
+    /// a word that holds a whole command. A string may name no file at all; callers check what exists. The
+    /// evaluator uses it for "every existing project file of a listed line needs a digest" and for "a listed script
+    /// is protected from edits"; a list editor should use it to find the files whose digests it must record.
+    public static func fileCandidates(inCommand command: String) -> [String] {
+        PolicyCommandText.fileCandidates(in: command)
+    }
+
     private struct Input {
         let call: ToolCall?
         let sessionDirectory: String
         let rules: AutopilotGroupRules
+        let escapesSandbox: Bool
         let fileSystem: PolicyFileSystem
     }
 
@@ -109,6 +124,9 @@ public enum AutopilotPolicy {
         // Relative names in the line (a Makefile, a script) mean the files of the directory it runs in; only the
         // project root is the directory whose files the digests and the user's approval cover.
         guard directory.canonicals.allSatisfy({ PolicyText.equal($0, root) }) else { return .ask(.workingDirectory) }
+        // Order: working directory, then the sandbox question, then the script checks; each only ever turns an
+        // allow into an ask.
+        if input.escapesSandbox, !matched.allSatisfy(\.allowsSandboxEscape) { return .ask(.sandboxEscape) }
         for listed in matched {
             if let failure = checkScripts(of: listed, project: project, root: root) { return failure }
         }
@@ -128,14 +146,7 @@ public enum AutopilotPolicy {
             else { return .ask(.scriptChanged) }
             covered.append(script.lexical)
         }
-        let words = PolicyCommandText.normalised(listed.text).split(separator: " ").map { word in
-            var text = String(String.UnicodeScalarView(word))
-            for quote in ["'", "\""] where text.hasPrefix(quote) && text.hasSuffix(quote) && text.count > 1 {
-                text = String(text.dropFirst().dropLast())
-            }
-            return text
-        }
-        for word in words.flatMap(fileCandidates) {
+        for word in fileCandidates(inCommand: listed.text) {
             guard let file = project.resolve(word, base: root), file.isInside else { continue }
             if covered.contains(where: { PolicyText.equal($0, file.lexical) }) { continue }
             if project.fileSystem.digest(file.lexical) != nil { return .ask(.scriptChanged) }
@@ -143,16 +154,4 @@ public enum AutopilotPolicy {
         return nil
     }
 
-    /// The parts of a word that may name a file: the word itself unless it is an option, and what follows
-    /// the first `=` (`--config=scripts/x.sh`, `OUT=build/x`).
-    private static func fileCandidates(in word: String) -> [String] {
-        var candidates: [String] = []
-        if !word.isEmpty, !word.hasPrefix("-") { candidates.append(word) }
-        if let equals = word.unicodeScalars.firstIndex(of: "=") {
-            let value = String(
-                String.UnicodeScalarView(word.unicodeScalars[word.unicodeScalars.index(after: equals)...]))
-            if !value.isEmpty { candidates.append(value) }
-        }
-        return candidates
-    }
 }

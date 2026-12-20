@@ -232,7 +232,7 @@ public final class PaletteModel {
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
-            .removeWorktree, .createDiagnostics, .openAccountLimits:
+            .removeWorktree, .createDiagnostics, .openAccountLimits, .setAutopilotRules:
             performPaneCommand(command)
         case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost:
             performDeviceCommand(command)
@@ -269,6 +269,11 @@ public final class PaletteModel {
         case .newAgentInWorktree: app.openLauncherInWorktree()
         case .createDiagnostics: app.openDiagnostics()
         case .openAccountLimits: app.onOpenAccountLimits?()
+        case .setAutopilotRules(let ruleSet):
+            if let group = app.activeGroup?.id {
+                let app = app
+                Task { await app.setAutopilotRuleSet(ruleSet, for: group) }
+            }
         case .removeWorktree:
             if let id = app.sessions.activeSessionID {
                 let app = app

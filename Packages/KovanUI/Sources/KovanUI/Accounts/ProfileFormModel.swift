@@ -70,6 +70,9 @@ public final class ProfileFormModel {
     public private(set) var errorMessage: String?
     /// Whether agents started for the profile get the `kovan` commands as tools (ADR-0030).
     public var offersKovanTools = true
+    /// Whether the autopilot may approve this profile's requests by typing into the terminal (ADR-0036
+    /// item 8). Off unless the user turns it on.
+    public var autopilotKeystrokeApproval = false
     /// The third-party device servers agents started for the profile get as well (ADR-0032).
     public var deviceTools: Set<DeviceTool> = []
 
@@ -108,6 +111,7 @@ public final class ProfileFormModel {
         accountID = profile.id
         mode = .reinstallHooks(profile.id)
         offersKovanTools = profile.offersKovanTools
+        autopilotKeystrokeApproval = profile.autopilotKeystrokeApproval
         deviceTools = profile.deviceTools
         name = profile.displayName
         badgeLetter = profile.badgeLetter
@@ -142,6 +146,7 @@ public final class ProfileFormModel {
         colorToken = profile.colorToken
         agent = profile.agent
         offersKovanTools = profile.offersKovanTools
+        autopilotKeystrokeApproval = profile.autopilotKeystrokeApproval
         deviceTools = profile.deviceTools
         letterWasEdited = true
         local.load(from: profile)
@@ -420,6 +425,7 @@ public final class ProfileFormModel {
         profile.badgeLetter = badgeLetter.first.map(String.init) ?? ""
         profile.colorToken = colorToken
         profile.offersKovanTools = offersKovanTools
+        profile.autopilotKeystrokeApproval = offersToolsChoice && autopilotKeystrokeApproval
         profile.deviceTools = offersToolsChoice ? deviceTools : []
         if isLocal, let server = local.server {
             profile.provider = .local

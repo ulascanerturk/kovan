@@ -271,7 +271,7 @@ extension AppModel {
             conversation.finishWaiting()
             conversation.task = nil
             guard let self else { return }
-            let failed = self.finishAssistantTurn(outcome, autopilot: plan, approvals: approvals)
+            let failed = await self.finishAssistantTurn(outcome, autopilot: plan, approvals: approvals)
             if let plan { self.autopilotTurnEnded(plan, failed: failed) }
         }
         conversation.task = task
@@ -283,7 +283,7 @@ extension AppModel {
     /// - Returns: whether the turn failed.
     private func finishAssistantTurn(
         _ outcome: AssistantOutcome, autopilot plan: AutopilotTurnPlan?, approvals: [SessionID: String]
-    ) -> Bool {
+    ) async -> Bool {
         let conversation = assistant
         let reply: AssistantReply
         switch outcome {
@@ -309,7 +309,7 @@ extension AppModel {
         // The actions are Kovan's to run; the transcript shows what became of them.
         let parsed = AutopilotReply.parse(reply.text)
         if !parsed.text.isEmpty { conversation.messages.append(.init(role: .assistant, text: parsed.text)) }
-        applyAutopilot(parsed, plan: plan, approvals: approvals)
+        await applyAutopilot(parsed, plan: plan, approvals: approvals)
         return false
     }
 

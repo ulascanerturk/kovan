@@ -39,6 +39,9 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
     /// The third-party device servers an agent started for this profile gets as well (ADR-0032). Empty
     /// unless the user turned one on.
     public var deviceTools: Set<DeviceTool>
+    /// Whether the autopilot may approve a request of this profile's sessions by typing the answer into the
+    /// terminal when the hook decision path is not open (ADR-0036 item 8). Off unless the user turned it on.
+    public var autopilotKeystrokeApproval: Bool
 
     /// Creates a profile. `badgeLetter` is reduced to its first grapheme cluster.
     public init(
@@ -56,7 +59,8 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         sortIndex: Int = 0,
         localServer: LocalModelServer? = nil,
         offersKovanTools: Bool = true,
-        deviceTools: Set<DeviceTool> = []
+        deviceTools: Set<DeviceTool> = [],
+        autopilotKeystrokeApproval: Bool = false
     ) {
         self.id = id
         self.displayName = displayName
@@ -73,6 +77,7 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         self.localServer = localServer
         self.offersKovanTools = offersKovanTools
         self.deviceTools = deviceTools
+        self.autopilotKeystrokeApproval = autopilotKeystrokeApproval
     }
 
     /// Decodes a profile. Written out because a profile encoded before ``offersKovanTools`` and
@@ -96,6 +101,7 @@ public struct AccountProfile: Identifiable, Codable, Sendable, Hashable {
         offersKovanTools = try values.decodeIfPresent(Bool.self, forKey: .offersKovanTools) ?? true
         let tools = try values.decodeIfPresent([String].self, forKey: .deviceTools) ?? []
         deviceTools = Set(tools.compactMap(DeviceTool.init(rawValue:)))
+        autopilotKeystrokeApproval = try values.decodeIfPresent(Bool.self, forKey: .autopilotKeystrokeApproval) ?? false
     }
 
     /// Whether the profile runs against a model server on this Mac.

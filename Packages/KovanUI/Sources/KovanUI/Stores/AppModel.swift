@@ -62,6 +62,14 @@ public final class AppModel {
     }
     /// Runs the side assistant of the inspector; set by the app. Nil leaves the assistant unavailable.
     @ObservationIgnored public var assistantService: (any AssistantServicing)?
+    /// What the autopilot's rules may know about the disk (ADR-0036); set by the app. Nil makes every
+    /// `approve` of the autopilot a request the rules leave to the user (fail closed).
+    @ObservationIgnored public var policyFileSystem: PolicyFileSystem?
+    /// How long the evaluation of a verdict may take before it counts as `ask` (a slow disk).
+    @ObservationIgnored public var autopilotVerdictDeadline: Duration = .seconds(2)
+    /// Asks before a group's autopilot rule set becomes "unrestricted", naming the group; set by the app.
+    /// The answer is true to go on. Nil refuses the change (fail closed).
+    @ObservationIgnored public var confirmUnrestrictedRules: (@MainActor (String) async -> Bool)?
     /// The side assistant's conversation: one per window, kept while tabs and groups change (ADR-0015).
     public let assistant = AssistantConversation()
     /// The account the assistant runs under; kept in `window.json`.
@@ -170,11 +178,9 @@ public final class AppModel {
             self?.sessionContextMayHaveChanged(id)
         }
         // The agent has the comments now; or it is gone, and they can be changed again.
-        sessions.onPromptDelivered = { [weak self] id in self?.promptDelivered(to: id) }
-        sessions.onPromptDropped = { [weak self] id in
-            self?.autopilot.prompts.remove(id)
-            self?.changes.setCommentsQueued(false, in: id)
-        }
+        sessions.onPromptDelivered = { [weak self] id, origin in self?.promptDelivered(to: id, origin: origin) }
+        sessions.onPromptDropped = { [weak self] id in self?.changes.setCommentsQueued(false, in: id) }
+        sessions.onAutopilotPromptRefused = { [weak self] id, reason in self?.autopilotPromptRefused(id, reason) }
         sessions.onStateChanged = { [weak self] id, old, new in self?.autopilotStateChanged(id, from: old, to: new) }
         editors.onClosed = { [weak self] _ in self?.panesChanged() }
         sessions.onMembershipChanged = { [weak self] in self?.panesChanged() }
@@ -324,7 +330,7 @@ public final class AppModel {
     public func newShellTab(in group: GroupID? = nil) {
         guard let target = group ?? activeGroup?.id ?? workspace.groups.first?.id else { return }
         let directory =
-            sessions.activeSession?.meta.workingDirectory
+            sessions.activeSession?.newTabDirectory
             ?? workspace.group(target)?.rootDirectory
             ?? FileManager.default.homeDirectoryForCurrentUser
         Task {

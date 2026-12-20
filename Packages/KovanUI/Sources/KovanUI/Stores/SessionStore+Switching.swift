@@ -110,7 +110,7 @@ extension SessionStore {
     {
         guard let profile else { throw SessionError.noAccountProfile }
         return try await openAgent(
-            profile: profile, model: model, in: runtime.meta.groupID, cwd: runtime.meta.workingDirectory)
+            profile: profile, model: model, in: runtime.meta.groupID, cwd: runtime.newTabDirectory)
     }
 
     /// Types a model command into the session and shows the model at once.

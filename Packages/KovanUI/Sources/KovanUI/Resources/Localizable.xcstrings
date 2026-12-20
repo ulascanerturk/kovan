@@ -276,6 +276,40 @@
         }
       }
     },
+    "accounts.form.autopilotKeystroke" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The autopilot may approve by keystroke (risky)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot tuşla onay verebilir (riskli)"
+          }
+        }
+      }
+    },
+    "accounts.form.autopilotKeystroke.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a waiting hook the approval is typed into the terminal: the keystroke goes to whatever prompt is on screen at that moment."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekleyen bir hook yoksa onay terminale yazılır: tuş, o anda ekranda hangi istem varsa ona gider."
+          }
+        }
+      }
+    },
     "accounts.form.back" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1789,6 +1823,23 @@
         }
       }
     },
+    "approval.card.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approval needed · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onay gerekiyor · %@"
+          }
+        }
+      }
+    },
     "approval.card.truncated" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1819,23 +1870,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kovan bu isteğin ayrıntılarını almadı. İsteğin tamamı terminalde."
-          }
-        }
-      }
-    },
-    "approval.card.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approval needed · %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onay gerekiyor · %@"
           }
         }
       }
@@ -2010,6 +2044,23 @@
         }
       }
     },
+    "assistant.autopilot.confirm.askOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups set to “Ask only” have nothing approved automatically: every approval there stays with you."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Yalnızca sor” grupları için hiçbir şey kendiliğinden onaylanmaz: oradaki her onay sende kalır."
+          }
+        }
+      }
+    },
     "assistant.autopilot.confirm.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2027,6 +2078,23 @@
         }
       }
     },
+    "assistant.autopilot.confirm.groups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the autopilot may approve, by group:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotun neyi onaylayabileceği, gruba göre:"
+          }
+        }
+      }
+    },
     "assistant.autopilot.confirm.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2040,6 +2108,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asistan bütün terminalleri okur, ajanların beklediği onayları senin adına verir ve ajanlara istem yazar. Terminal içerikleri asistanın hesabının sağlayıcısına gider. Terminaldeki bir metin asistanı yanıltabilir: ne yaptığını konuşmadan izle. Sıradaki mesajın talimatın olur."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.confirm.noGroups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tab group has an agent session yet; the rule set of a group is chosen from its menu in the sidebar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz hiçbir sekme grubunda ajan oturumu yok; grubun kural kümesi kenar çubuğundaki menüsünden seçilir."
           }
         }
       }
@@ -2074,6 +2159,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aç"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.confirm.unrestricted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a group set to “Unrestricted” the assistant's model decides alone, and terminal output can mislead it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Serbest” gruplarda kararı asistanın modeli tek başına verir ve terminal çıktısı onu yanıltabilir."
           }
         }
       }
@@ -2350,6 +2452,23 @@
         }
       }
     },
+    "assistant.autopilot.result.approvedFree" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved — %@: %@ (unrestricted group, the model decided)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylandı — %@: %@ (serbest grup, kararı model verdi)"
+          }
+        }
+      }
+    },
     "assistant.autopilot.result.badPrompt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2380,6 +2499,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reddedildi — %@: %@"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.heldByRule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@: left to you, %3$@ (%4$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@: sana bırakıldı, %3$@ (%4$@)"
           }
         }
       }
@@ -2431,6 +2567,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Karar verilmedi: %@ onay beklemiyor"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.promptApprovalPending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not typed — %@: an approval request of this terminal is unanswered"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılmadı — %@: bu terminalin yanıtlanmamış bir onay isteği var"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.promptDropped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting prompt dropped — %@: the end of its turn was not confirmed by the agent's hooks"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekleyen istem atıldı — %@: turun bittiği ajanın hook'larıyla doğrulanmadı"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.promptNoAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not typed — %@: this agent was not started by Kovan with an account profile"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılmadı — %@: bu ajan Kovan tarafından bir hesap profiliyle başlatılmadı"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.promptNotConfirmed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not typed — %@: Kovan does not know from the agent's own hooks that it waits at its prompt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılmadı — %@: Kovan, ajanın kendi hook'larından istemde beklediğini bilmiyor"
           }
         }
       }
@@ -3145,6 +3349,533 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamamlandı, okunmadı"
+          }
+        }
+      }
+    },
+    "autopilot.rule.allow.edit-in-project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "an edit inside the project"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "proje içinde düzenleme"
+          }
+        }
+      }
+    },
+    "autopilot.rule.allow.listed-command" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a command on the group's list"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grubun listesindeki komut"
+          }
+        }
+      }
+    },
+    "autopilot.rule.allow.read-in-project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a read inside the project"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "proje içinde okuma"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.compound-command" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the command chains or redirects"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "komut zincirleme ya da yönlendirme içeriyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.keystroke-path" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it would have to be typed into the terminal and this account does not allow that"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminale yazılması gerekirdi ve bu hesap buna izin vermiyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.mcp-tool" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it is a tool of an MCP server"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bir MCP sunucusunun aracı"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.network-tool" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the tool reaches the network"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "araç ağa erişiyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.no-target" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the call names no file"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çağrı bir dosya belirtmiyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.outside-project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it reaches outside the project"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "proje dışına uzanıyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.protected-path" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it touches a protected path"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "korunan bir yola dokunuyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.rule-set" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the group's rule set does not cover this kind of call"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grubun kural kümesi bu tür çağrıyı kapsamıyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.sandbox-escape" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "approving would run the command outside the sandbox and the list does not allow that"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "onaylamak komutu sandbox dışında çalıştırır ve liste buna izin vermiyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.script-changed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the listed script changed or cannot be checked"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "listedeki betik değişmiş ya da denetlenemiyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.unknown-tool" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan does not know the tool"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "araç Kovan'ın tanımadığı bir araç"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.unmatched" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the command is not on the group's list"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "komut grubun listesinde yok"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.unstructured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan has no complete details of this request"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kovan bu isteğin eksiksiz ayrıntılarını almadı"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.working-directory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the listed command is not run from the project root"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "listedeki komut proje kökünden çalıştırılmıyor"
+          }
+        }
+      }
+    },
+    "autopilot.rule.free.model-decides" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the group is unrestricted; the model decides"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grup serbest; karar modelde"
+          }
+        }
+      }
+    },
+    "autopilot.rule.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot rule: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot kuralı: %@"
+          }
+        }
+      }
+    },
+    "autopilot.rule.menu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot rule"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot kuralı"
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.askOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask only"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca sor"
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.askOnly.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is approved automatically."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey kendiliğinden onaylanmaz."
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuma"
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.read.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local reads inside the project."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje içinde yerel okuma."
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.safeDevelopment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safe development"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenli geliştirme"
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.safeDevelopment.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads, edits inside the project and the listed commands."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuma, proje içinde düzenleme ve listedeki komutlar."
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.unrestricted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrestricted — the model decides"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serbest — model karar verir"
+          }
+        }
+      }
+    },
+    "autopilot.ruleSet.unrestricted.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules decide nothing; the assistant's model alone decides."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurallar karar vermez; yalnızca asistanın modeli karar verir."
+          }
+        }
+      }
+    },
+    "autopilot.unrestricted.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let the Model Decide"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karar Modelde Olsun"
+          }
+        }
+      }
+    },
+    "autopilot.unrestricted.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In this group the assistant's model alone decides what gets approved; no rule holds an approval back. Text in a terminal can mislead the model into approving something harmful. You can change the rule set again at any time."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu grupta neyin onaylanacağına yalnızca asistanın modeli karar verir; hiçbir kural bir onayı bekletmez. Terminaldeki bir metin modeli zararlı bir şeyi onaylamaya yönlendirebilir. Kural kümesini istediğin zaman değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "autopilot.unrestricted.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let the model decide in “%@”?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” grubunda karar modele bırakılsın mı?"
           }
         }
       }
@@ -8604,6 +9335,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesaplar…"
+          }
+        }
+      }
+    },
+    "palette.command.autopilotRule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot rule: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot kuralı: %@"
+          }
+        }
+      }
+    },
+    "palette.command.autopilotRule.current" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — current"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — geçerli"
           }
         }
       }

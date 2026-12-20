@@ -13,7 +13,8 @@ enum PolicyText {
         for scalar in text.decomposedStringWithCompatibilityMapping.unicodeScalars where !isIgnorable(scalar) {
             kept.append(scalar)
         }
-        return String(kept).uppercased().lowercased()
+        // Lower first: U+1E9E (capital sharp s) is `ß` only after lowercasing, and then `ss` after uppercasing.
+        return String(kept).lowercased().uppercased().lowercased()
     }
 
     /// Combining marks and format or default-ignorable scalars (zero width, variation selectors, BOM).

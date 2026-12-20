@@ -4,7 +4,7 @@ import KovanCore
 extension AppModel {
     /// The directory a new agent starts in by default: the active session's, else the home directory.
     var defaultAgentDirectory: URL {
-        sessions.activeSession?.meta.workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser
+        sessions.activeSession?.newTabDirectory ?? FileManager.default.homeDirectoryForCurrentUser
     }
 
     /// Opens an agent tab. A failure is reported through ``lastError``; the tab stays, exited, as

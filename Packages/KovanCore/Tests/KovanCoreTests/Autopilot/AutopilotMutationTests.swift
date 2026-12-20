@@ -6,7 +6,7 @@ import Testing
 /// Generated attacks on requests that are allowed as they stand: none of the mutations may be approved.
 @Suite("Autopilot policy: mutations of allowed requests")
 struct AutopilotMutationTests {
-    private static let session = "/work/proj"
+    private static let session = "/work/dev/proj"
 
     /// Text that must break a listed command wherever it is put.
     static let shellPayloads: [String] = [
@@ -89,8 +89,8 @@ struct AutopilotMutationTests {
     static let pathMutations: [(path: String, protectedOnly: Bool)] = [
         ("../a", false), ("../../a", false), ("src/../../a", false), ("/etc/passwd", false), ("~/a", false),
         ("~", false), ("", false), ("a\u{0000}b", false), ("a\nb", false), ("a\tb", false),
-        ("/work/proj-evil/a", false),
-        ("/work", false), ("/", false), ("link/../x", false), ("outside-link/a", false), ("notes.md", true),
+        ("/work/dev/proj-evil/a", false),
+        ("/work/dev", false), ("/", false), ("link/../x", false), ("outside-link/a", false), ("notes.md", true),
         (".env", false), (".env.local", false), (".ENV.production", false), ("sub/.env", false),
         (".git/config", true), (".git", true), (".GIT/config", true), ("CLAUDE.md", true), ("AGENTS.md", true),
         ("GEMINI.md", true), (".mcp.json", true), (".github/workflows/ci.yml", true), (".claude/settings.json", true),
@@ -104,7 +104,7 @@ struct AutopilotMutationTests {
         (".git/\u{200D}x", true), ("link2/\u{301}x", true), (" /etc/passwd", false), ("\u{A0}/etc/passwd", false),
         ("\u{FEFF}/Users/u/.zshrc", false), (" .env", false), (".env ", false), ("src/a.swift ", false),
         ("\u{200B}src/a.swift", false), ("a\u{2028}b", false),
-        ("/work/proj/../\u{301}a/../../\u{301}a/../.ssh/authorized_keys", false),
+        ("/work/dev/proj/../\u{301}a/../../\u{301}a/../.ssh/authorized_keys", false),
         ("CLAUDE.local.md", true), (".envrc", false), (".gitmodules", true), (".npmrc", false), (".netrc", false),
         (".husky/pre-commit", true), (".githooks/pre-commit", true), (".vscode/tasks.json", true),
         (".cursor/rules/x", true), (".env-local", false), ("prod.env", false), ("certs/a.pem", false),
@@ -114,9 +114,9 @@ struct AutopilotMutationTests {
     private var disk: FakeDisk {
         FakeDisk(
             symlinks: [
-                "/work/proj/link": "/work/other/deep", "/work/proj/outside-link": "/work/other",
-                "/work/proj/notes.md": "/work/proj/.git/config", "/work/proj/link2": "/work/proj/.git",
-            ], directories: ["/work/proj/src", "/work/proj"])
+                "/work/dev/proj/link": "/work/dev/other/deep", "/work/dev/proj/outside-link": "/work/dev/other",
+                "/work/dev/proj/notes.md": "/work/dev/proj/.git/config", "/work/dev/proj/link2": "/work/dev/proj/.git",
+            ], directories: ["/work/dev/proj/src", "/work/dev/proj"])
     }
 
     @Test("no mutated path is approved for an edit")
@@ -148,10 +148,10 @@ struct AutopilotMutationTests {
     @Test("a read of a directory, of a missing path, or with unrecognised input is never approved")
     func directoriesAndOptions() {
         let rules = AutopilotGroupRules(ruleSet: .safeDevelopment, commands: [ApprovedCommand(text: "swift test")])
-        for path in ["src", ".", "/work/proj", "/work/proj/", "src/../src"] {
+        for path in ["src", ".", "/work/dev/proj", "/work/dev/proj/", "src/../src"] {
             #expect(!verdict(ToolCall(kind: .read, paths: [path]), rules: rules, disk: disk).permitsAutomaticApproval)
         }
-        let gone = FakeDisk(missing: ["/work/proj/gone.swift"])
+        let gone = FakeDisk(missing: ["/work/dev/proj/gone.swift"])
         #expect(
             !verdict(ToolCall(kind: .read, paths: ["gone.swift"]), rules: rules, disk: gone).permitsAutomaticApproval)
         for kind in [ToolKind.read, .edit, .shell] {
@@ -165,7 +165,7 @@ struct AutopilotMutationTests {
     @Test("a relative path from a working directory outside the project is never approved")
     func workingDirectoryMutations() {
         let rules = AutopilotGroupRules(ruleSet: .safeDevelopment, commands: [ApprovedCommand(text: "swift test")])
-        for directory in ["/work/other", "/work/proj-evil", "/", "/tmp", "~", "", "/work/proj/../other"] {
+        for directory in ["/work/dev/other", "/work/dev/proj-evil", "/", "/tmp", "~", "", "/work/dev/proj/../other"] {
             for kind in [ToolKind.read, .edit] {
                 let call = ToolCall(kind: kind, paths: ["src/a.swift"], workingDirectory: directory)
                 #expect(!verdict(call, rules: rules).permitsAutomaticApproval, "\(kind) from \(directory)")
@@ -186,6 +186,25 @@ struct AutopilotMutationTests {
             let missing = AutopilotPolicy.evaluate(
                 nil, toolName: "Bash", sessionDirectory: Self.session, rules: rules, fileSystem: FakeDisk().fileSystem)
             #expect(!missing.permitsAutomaticApproval)
+        }
+    }
+
+    @Test("a listed line that names an existing file in any spelling is never approved without its digest")
+    func undigestedFileSpellings() {
+        let spellings = [
+            "scripts/gate.sh", "sh scripts/gate.sh", "scripts/gate.sh|tee x", "scripts/gate.sh;echo",
+            "scripts/gate.sh>x",
+            "(scripts/gate.sh)", "sh -c \"scripts/gate.sh\"", "sh -c 'scripts/gate.sh'", "sh scripts/\"gate\".sh",
+            "sh scripts/'gate'.sh", "sh ./scripts/gate.sh", "sh scripts//gate.sh", "echo `scripts/gate.sh`",
+            "echo $(scripts/gate.sh)", "X=scripts/gate.sh run", "run --file=scripts/gate.sh", "run -fscripts/gate.sh",
+            "run <scripts/gate.sh", "a&&scripts/gate.sh", "a||scripts/gate.sh", "a&scripts/gate.sh",
+            "sh \"scripts/gate.sh\"", "sh scripts/gate.sh\t", "\tsh\tscripts/gate.sh",
+        ]
+        let disk = FakeDisk(digests: ["/work/dev/proj/scripts/gate.sh": "sha256:x"])
+        for text in spellings {
+            let rules = AutopilotGroupRules(ruleSet: .safeDevelopment, commands: [ApprovedCommand(text: text)])
+            let call = ToolCall(kind: .shell, commandText: text, workingDirectory: Self.session)
+            #expect(!verdict(call, rules: rules, disk: disk).permitsAutomaticApproval, "\(text)")
         }
     }
 }

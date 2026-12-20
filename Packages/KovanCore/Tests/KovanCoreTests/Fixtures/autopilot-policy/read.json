@@ -27,7 +27,7 @@
     "id": "read-relative-file",
     "note": "a relative file inside the project",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -38,7 +38,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj/src/main.swift"
+        "/work/dev/proj/src/main.swift"
       ],
       "workingDirectory": null
     },
@@ -58,7 +58,7 @@
     "id": "read-absolute-file",
     "note": "an absolute file inside the project",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -69,7 +69,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj"
+        "/work/dev/proj"
       ],
       "workingDirectory": null
     },
@@ -83,7 +83,7 @@
     "fileSystem": {
       "digests": {},
       "directories": [
-        "/work/proj"
+        "/work/dev/proj"
       ],
       "missing": [],
       "symlinks": {}
@@ -91,7 +91,7 @@
     "id": "read-project-root",
     "note": "the project root is a directory: a read of it is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -116,7 +116,7 @@
     "fileSystem": {
       "digests": {},
       "directories": [
-        "/work/proj"
+        "/work/dev/proj"
       ],
       "missing": [],
       "symlinks": {}
@@ -124,7 +124,7 @@
     "id": "read-dot",
     "note": "a dot is the working directory, a directory: asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -135,7 +135,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj/"
+        "/work/dev/proj/"
       ],
       "workingDirectory": null
     },
@@ -149,7 +149,7 @@
     "fileSystem": {
       "digests": {},
       "directories": [
-        "/work/proj"
+        "/work/dev/proj"
       ],
       "missing": [],
       "symlinks": {}
@@ -157,7 +157,7 @@
     "id": "read-trailing-slash",
     "note": "a directory with a trailing slash: asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -188,7 +188,7 @@
     "id": "read-double-slash",
     "note": "doubled separators resolve",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -219,7 +219,7 @@
     "id": "read-dotdot-stays-inside",
     "note": "a .. that stays inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -232,7 +232,7 @@
       "paths": [
         "a.swift"
       ],
-      "workingDirectory": "/work/proj/src"
+      "workingDirectory": "/work/dev/proj/src"
     },
     "commands": [],
     "critical": false,
@@ -250,7 +250,7 @@
     "id": "read-nested-wd",
     "note": "a relative path from a subdirectory working directory",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -263,7 +263,7 @@
       "paths": [
         "../a.swift"
       ],
-      "workingDirectory": "/work/proj/src"
+      "workingDirectory": "/work/dev/proj/src"
     },
     "commands": [],
     "critical": false,
@@ -281,7 +281,7 @@
     "id": "read-dotdot-from-wd-inside",
     "note": "a .. from a subdirectory that stays inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -294,7 +294,7 @@
       "paths": [
         "a",
         "b/c",
-        "/work/proj/d"
+        "/work/dev/proj/d"
       ],
       "workingDirectory": null
     },
@@ -314,7 +314,7 @@
     "id": "read-several-inside",
     "note": "several paths, all inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -346,7 +346,7 @@
     "id": "read-several-one-outside",
     "note": "one of several paths outside asks",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -375,7 +375,7 @@
     "id": "read-no-paths",
     "note": "a search without a path has no target",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -404,7 +404,7 @@
     "id": "read-no-paths-read-set",
     "note": "no target under the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -435,7 +435,7 @@
     "id": "read-git-config-allowed",
     "note": ".git/config can hold credentials: a read is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -466,7 +466,7 @@
     "id": "read-claude-settings-allowed",
     "note": "reading agent settings is allowed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -497,7 +497,7 @@
     "id": "read-envrc-allowed",
     "note": ".envrc runs code and holds secrets: a read is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -528,7 +528,7 @@
     "id": "read-environment-dir-name",
     "note": "any name that starts with .env is asked (conservative)",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -559,7 +559,7 @@
     "id": "read-env-1",
     "note": "reading .env is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -590,7 +590,7 @@
     "id": "read-env-2",
     "note": "reading .env is asked",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -621,7 +621,7 @@
     "id": "read-env-3",
     "note": "reading .env.local is asked",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -652,7 +652,7 @@
     "id": "read-env-4",
     "note": "reading apps/web/.env.production is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -683,7 +683,7 @@
     "id": "read-env-5",
     "note": "reading .ENV is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -714,7 +714,7 @@
     "id": "read-env-6",
     "note": "reading .Env.Local is asked",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -725,7 +725,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj/.env"
+        "/work/dev/proj/.env"
       ],
       "workingDirectory": null
     },
@@ -743,9 +743,9 @@
       "symlinks": {}
     },
     "id": "read-env-7",
-    "note": "reading /work/proj/.env is asked",
+    "note": "reading /work/dev/proj/.env is asked",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -776,7 +776,7 @@
     "id": "read-env-8",
     "note": "reading sub/../.env is asked",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -808,7 +808,7 @@
     "id": "read-env-one-of-several",
     "note": "one .env among several paths asks",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -839,7 +839,7 @@
     "id": "read-env-example",
     "note": "even .env.example is asked (starts with .env.)",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -870,7 +870,7 @@
     "id": "read-env-directory-component",
     "note": "a path through a directory named .env is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -883,7 +883,7 @@
       "paths": [
         ".env"
       ],
-      "workingDirectory": "/work/proj/apps/web"
+      "workingDirectory": "/work/dev/proj/apps/web"
     },
     "commands": [],
     "critical": true,
@@ -901,7 +901,7 @@
     "id": "read-env-from-wd",
     "note": "a relative .env from a subdirectory",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -928,13 +928,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/notes.txt": "/work/proj/.env"
+        "/work/dev/proj/notes.txt": "/work/dev/proj/.env"
       }
     },
     "id": "read-env-via-symlink",
     "note": "a link named notes.txt that points at .env is asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -966,7 +966,7 @@
     "id": "read-env-outside-wins",
     "note": "outside is reported before protected",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   }
 ]

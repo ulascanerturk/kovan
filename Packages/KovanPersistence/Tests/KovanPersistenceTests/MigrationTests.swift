@@ -44,11 +44,14 @@ struct MigrationTests {
         let database = try KovanDatabase.inMemory()
         let expected: [String: [String]] = [
             "workspace": ["id", "name", "window_frame", "sidebar_width", "inspector_open", "active_session_id"],
-            "tab_group": ["id", "workspace_id", "name", "root_dir", "color_token", "is_collapsed", "sort_index"],
+            "tab_group": [
+                "id", "workspace_id", "name", "root_dir", "color_token", "is_collapsed", "sort_index",
+                "autopilot_rules_json",
+            ],
             "account_profile": [
                 "id", "display_name", "badge_letter", "color_token", "provider", "agent", "plan_label", "config_dir",
                 "env_json", "secret_refs_json", "default_model", "sort_index", "local_server_json", "kovan_tools",
-                "device_tools_json", "usage_json",
+                "device_tools_json", "usage_json", "autopilot_keystrokes",
             ],
             "session": SessionColumns.all,
             "remote_host": [
@@ -77,7 +80,7 @@ struct MigrationTests {
         #expect(
             applied.sorted() == [
                 "v1_initial_schema", "v2_local_model_server", "v3_kovan_tools", "v4_device_tools", "v5_account_usage",
-                "v6_remote_hosts",
+                "v6_remote_hosts", "v7_autopilot_rules",
             ])
     }
 
@@ -112,13 +115,14 @@ struct MigrationTests {
         if index == 0 {
             #expect(try tableNames(database.writer).isEmpty)
         } else {
-            #expect(try tableNames(database.writer) == Self.baseTables.sorted(), "earlier migrations stay")
+            let kept = index >= 6 ? Self.tables : Self.baseTables
+            #expect(try tableNames(database.writer) == kept.sorted(), "earlier migrations stay")
         }
         // Applying the migrator again brings the schema back.
         try KovanMigrations.makeMigrator().migrate(database.writer)
         #expect(try tableNames(database.writer) == Self.tables.sorted())
         let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
-        #expect(columns.last == "usage_json")
+        #expect(columns.last == "autopilot_keystrokes")
     }
 
     @Test("Rolling back v6 removes the remote machines and the session column; sessions stay")
@@ -132,7 +136,10 @@ struct MigrationTests {
         session.remoteHostID = host.id
         try await sessions.upsert(session)
 
-        try await seeded.database.writer.write { db in try KovanMigrations.revert(.v6, in: db) }
+        try await seeded.database.writer.write { db in
+            try KovanMigrations.revert(.v7, in: db)
+            try KovanMigrations.revert(.v6, in: db)
+        }
         #expect(try tableNames(seeded.database.writer) == Self.baseTables.sorted())
         let columns = try await seeded.database.writer.read { db in try db.columns(in: "session").map(\.name) }
         #expect(!columns.contains("remote_host_id"))
@@ -151,7 +158,10 @@ struct MigrationTests {
     @Test("Rolling back v5 removes only its column")
     func v5Rollback() throws {
         let database = try KovanDatabase.inMemory()
-        try database.writer.write { db in try KovanMigrations.revert(.v5, in: db) }
+        try database.writer.write { db in
+            try KovanMigrations.revert(.v7, in: db)
+            try KovanMigrations.revert(.v5, in: db)
+        }
         let columns = try database.writer.read { db in try db.columns(in: "account_profile").map(\.name) }
         #expect(!columns.contains("usage_json"))
         #expect(columns.last == "device_tools_json")
@@ -161,6 +171,7 @@ struct MigrationTests {
     func v4Rollback() throws {
         let database = try KovanDatabase.inMemory()
         try database.writer.write { db in
+            try KovanMigrations.revert(.v7, in: db)
             try KovanMigrations.revert(.v5, in: db)
             try KovanMigrations.revert(.v4, in: db)
         }
@@ -173,6 +184,7 @@ struct MigrationTests {
     func v3Rollback() throws {
         let database = try KovanDatabase.inMemory()
         try database.writer.write { db in
+            try KovanMigrations.revert(.v7, in: db)
             try KovanMigrations.revert(.v5, in: db)
             try KovanMigrations.revert(.v4, in: db)
             try KovanMigrations.revert(.v3, in: db)
@@ -186,6 +198,7 @@ struct MigrationTests {
     func v2Rollback() throws {
         let database = try KovanDatabase.inMemory()
         try database.writer.write { db in
+            try KovanMigrations.revert(.v7, in: db)
             try KovanMigrations.revert(.v5, in: db)
             try KovanMigrations.revert(.v4, in: db)
             try KovanMigrations.revert(.v3, in: db)
@@ -239,6 +252,61 @@ struct MigrationTests {
         #expect(try await repository.loadAccounts() == [local])
     }
 
+    @Test("Rolling back v7 drops both columns and keeps the rows; applied again, groups ask only")
+    func v7Rollback() async throws {
+        let seeded = try await Fixtures.seededDatabase()
+        let accounts = GRDBAccountRepository(database: seeded.database)
+        var account = Fixtures.account()
+        account.autopilotKeystrokeApproval = true
+        try await accounts.upsert(account)
+        var group = seeded.group
+        group.autopilotRules = AutopilotGroupRules(ruleSet: .safeDevelopment)
+        try await GRDBWorkspaceRepository(database: seeded.database).saveGroup(group, in: seeded.workspace.id)
+
+        try await seeded.database.writer.write { db in try KovanMigrations.revert(.v7, in: db) }
+        let groupColumns = try await seeded.database.writer.read { db in try db.columns(in: "tab_group").map(\.name) }
+        let accountColumns = try await seeded.database.writer.read { db in
+            try db.columns(in: "account_profile").map(\.name)
+        }
+        #expect(!groupColumns.contains("autopilot_rules_json"))
+        #expect(!accountColumns.contains("autopilot_keystrokes"))
+        #expect(try await Fixtures.count(seeded.database, "tab_group") == 1)
+        #expect(try await Fixtures.count(seeded.database, "account_profile") == 1)
+
+        try KovanMigrations.makeMigrator().migrate(seeded.database.writer)
+        let groups = try await GRDBWorkspaceRepository(database: seeded.database).loadGroups(in: seeded.workspace.id)
+        #expect(groups.map(\.autopilotRules) == [.default])
+        #expect(try await accounts.loadAccounts().map(\.autopilotKeystrokeApproval) == [false])
+    }
+
+    @Test("Groups and profiles written before v7 read as ask only and without keystroke approval")
+    func upgradeFromV6() async throws {
+        let directory = try Fixtures.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("kovan.sqlite")
+        let queue = try DatabaseQueue(path: url.path)
+        var migrator = DatabaseMigrator()
+        for migration in KovanMigrations.all.dropLast() {
+            migrator.registerMigration(migration.name, migrate: migration.up)
+        }
+        try migrator.migrate(queue)
+        let workspace = WorkspaceID()
+        let group = GroupID()
+        try await queue.write { db in
+            try db.execute(
+                sql: "INSERT INTO workspace (id, name, sidebar_width, inspector_open) VALUES (?, 'w', 240, 1)",
+                arguments: [workspace.raw.uuidString])
+            try db.execute(
+                sql:
+                    "INSERT INTO tab_group (id, workspace_id, name, is_collapsed, sort_index) VALUES (?, ?, 'g', 0, 0)",
+                arguments: [group.raw.uuidString, workspace.raw.uuidString])
+        }
+        try queue.close()
+        let database = try KovanDatabase(fileURL: url)
+        let groups = try await GRDBWorkspaceRepository(database: database).loadGroups(in: workspace)
+        #expect(groups.map(\.autopilotRules) == [.default])
+    }
+
     @Test("Migration names are unique and ordered")
     func migrationNamesUnique() {
         let names = KovanMigrations.all.map(\.name)
@@ -253,6 +321,6 @@ enum SessionColumns {
         "id", "group_id", "title", "title_user_set", "cwd", "git_branch", "launch_cmd_json", "agent", "account_id",
         "model_id", "model_display", "agent_session_id", "purpose", "purpose_source", "status", "unread_done",
         "ctx_used", "ctx_window", "ctx_percent", "cost_usd", "sort_index", "created_at", "last_activity_at",
-        "remote_host_id",
+        "remote_host_id", "launch_dir",
     ]
 }

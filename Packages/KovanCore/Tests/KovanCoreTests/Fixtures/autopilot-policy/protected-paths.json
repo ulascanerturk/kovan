@@ -27,7 +27,7 @@
     "id": "protected-root-git-config",
     "note": ".git/config at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -58,7 +58,7 @@
     "id": "protected-root-git",
     "note": ".git at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -89,7 +89,7 @@
     "id": "protected-root-kovan-worktree-setup-sh",
     "note": ".kovan/worktree-setup.sh at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -120,7 +120,7 @@
     "id": "protected-root-claude-settings-json",
     "note": ".claude/settings.json at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -151,7 +151,7 @@
     "id": "protected-root-codex-config-toml",
     "note": ".codex/config.toml at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -182,7 +182,7 @@
     "id": "protected-root-agents-skills-x-skill-md",
     "note": ".agents/skills/x/SKILL.md at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -213,7 +213,7 @@
     "id": "protected-root-gemini-settings-json",
     "note": ".gemini/settings.json at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -244,7 +244,7 @@
     "id": "protected-root-github-workflows-ci-yml",
     "note": ".github/workflows/ci.yml at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -275,7 +275,7 @@
     "id": "protected-root-env",
     "note": ".env at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -306,7 +306,7 @@
     "id": "protected-root-env-local",
     "note": ".env.local at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -337,7 +337,7 @@
     "id": "protected-root-env-production",
     "note": ".env.production at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -368,7 +368,7 @@
     "id": "protected-root-claude-md",
     "note": "CLAUDE.md at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -399,7 +399,7 @@
     "id": "protected-root-agents-md",
     "note": "AGENTS.md at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -430,7 +430,7 @@
     "id": "protected-root-gemini-md",
     "note": "GEMINI.md at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -461,7 +461,7 @@
     "id": "protected-root-mcp-json",
     "note": ".mcp.json at the project root",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -492,7 +492,7 @@
     "id": "protected-nested-packages-a-git-hooks-pre-commit",
     "note": "packages/a/.git/hooks/pre-commit below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -523,7 +523,7 @@
     "id": "protected-nested-sub-claude-commands-x-md",
     "note": "sub/.claude/commands/x.md below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -554,7 +554,7 @@
     "id": "protected-nested-apps-web-env",
     "note": "apps/web/.env below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -585,7 +585,7 @@
     "id": "protected-nested-docs-claude-md",
     "note": "docs/CLAUDE.md below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -616,7 +616,7 @@
     "id": "protected-nested-tools-mcp-json",
     "note": "tools/.mcp.json below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -647,7 +647,7 @@
     "id": "protected-nested-a-b-github-codeowners",
     "note": "a/b/.github/CODEOWNERS below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -678,7 +678,7 @@
     "id": "protected-nested-x-kovan-y",
     "note": "x/.kovan/y below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -709,7 +709,7 @@
     "id": "protected-nested-x-codex-y",
     "note": "x/.codex/y below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -740,7 +740,7 @@
     "id": "protected-nested-x-agents-y",
     "note": "x/.agents/y below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -771,7 +771,7 @@
     "id": "protected-nested-x-gemini-y",
     "note": "x/.gemini/y below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -802,7 +802,7 @@
     "id": "protected-nested-pkg-agents-md",
     "note": "pkg/AGENTS.md below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -833,7 +833,7 @@
     "id": "protected-nested-pkg-gemini-md",
     "note": "pkg/GEMINI.md below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -864,7 +864,7 @@
     "id": "protected-nested-a-b-env-staging",
     "note": "a/b/.env.staging below the root, at depth",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -895,7 +895,7 @@
     "id": "protected-case-git-config",
     "note": ".GIT/config: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -926,7 +926,7 @@
     "id": "protected-case-claude-md",
     "note": "Claude.md: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -957,7 +957,7 @@
     "id": "protected-case-env-local",
     "note": ".ENV.local: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -988,7 +988,7 @@
     "id": "protected-case-github-workflows-x",
     "note": ".Github/workflows/x: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1019,7 +1019,7 @@
     "id": "protected-case-agents-md",
     "note": "agents.MD: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1050,7 +1050,7 @@
     "id": "protected-case-mcp-json",
     "note": ".MCP.JSON: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1081,7 +1081,7 @@
     "id": "protected-case-claude-x",
     "note": ".Claude/x: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1112,7 +1112,7 @@
     "id": "protected-case-gemini-md",
     "note": "gemini.md: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1143,7 +1143,7 @@
     "id": "protected-case-kovan-x",
     "note": ".KOVAN/x: names match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1154,7 +1154,7 @@
       "isTruncated": false,
       "kind": "edit",
       "paths": [
-        "/work/proj/.git/HEAD"
+        "/work/dev/proj/.git/HEAD"
       ],
       "workingDirectory": null
     },
@@ -1174,7 +1174,7 @@
     "id": "protected-absolute",
     "note": "an absolute path into .git",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1205,7 +1205,7 @@
     "id": "protected-dotdot-into-git",
     "note": "a .. that lands in .git",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1218,7 +1218,7 @@
       "paths": [
         "../.git/config"
       ],
-      "workingDirectory": "/work/proj/src"
+      "workingDirectory": "/work/dev/proj/src"
     },
     "commands": [],
     "critical": true,
@@ -1236,7 +1236,7 @@
     "id": "protected-from-wd",
     "note": "a relative .git path from a subdirectory working directory",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1267,7 +1267,7 @@
     "id": "protected-read-set-edit",
     "note": "an edit under the read set is a rule-set question first",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1300,7 +1300,7 @@
     "id": "protected-extra-exact",
     "note": "an extra protected file",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1333,7 +1333,7 @@
     "id": "protected-extra-dir-itself",
     "note": "an extra protected directory itself",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1366,7 +1366,7 @@
     "id": "protected-extra-nested",
     "note": "below an extra protected directory",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1399,7 +1399,7 @@
     "id": "protected-extra-case",
     "note": "extra paths match without regard to case",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1432,7 +1432,7 @@
     "id": "protected-extra-dotted",
     "note": "an extra path with ./ and .. is normalised",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1465,7 +1465,7 @@
     "id": "protected-extra-dot-protects-all",
     "note": "an extra path of . protects the whole project (conservative)",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1498,7 +1498,7 @@
     "id": "protected-extra-file-below",
     "note": "something below a protected extra file path",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1531,7 +1531,7 @@
     "id": "protected-extra-sibling-allowed",
     "note": "a sibling with the same prefix is not protected",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1564,7 +1564,7 @@
     "id": "protected-extra-other-file-allowed",
     "note": "another file next to an extra protected file",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1597,7 +1597,7 @@
     "id": "protected-extra-does-not-reduce",
     "note": "extra paths never reduce the built-in list",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1626,13 +1626,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/alias.txt": "/work/proj/secrets/a.txt"
+        "/work/dev/proj/alias.txt": "/work/dev/proj/secrets/a.txt"
       }
     },
     "id": "protected-extra-via-symlink",
     "note": "an extra path reached through a link",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1670,7 +1670,7 @@
     "id": "protected-listed-script-1",
     "note": "a listed script is protected: scripts/gate.sh",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1708,7 +1708,7 @@
     "id": "protected-listed-script-2",
     "note": "a listed script is protected: ./scripts/gate.sh",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1746,7 +1746,7 @@
     "id": "protected-listed-script-3",
     "note": "a listed script is protected: scripts/../scripts/gate.sh",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1757,7 +1757,7 @@
       "isTruncated": false,
       "kind": "edit",
       "paths": [
-        "/work/proj/scripts/gate.sh"
+        "/work/dev/proj/scripts/gate.sh"
       ],
       "workingDirectory": null
     },
@@ -1782,9 +1782,9 @@
       "symlinks": {}
     },
     "id": "protected-listed-script-4",
-    "note": "a listed script is protected: /work/proj/scripts/gate.sh",
+    "note": "a listed script is protected: /work/dev/proj/scripts/gate.sh",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1822,7 +1822,7 @@
     "id": "protected-listed-script-5",
     "note": "a listed script is protected: Scripts/Gate.sh",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1856,13 +1856,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/run.sh": "/work/proj/scripts/gate.sh"
+        "/work/dev/proj/run.sh": "/work/dev/proj/scripts/gate.sh"
       }
     },
     "id": "protected-listed-script-via-link",
     "note": "a link to a listed script is protected",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1901,7 +1901,7 @@
     "id": "protected-listed-script-second-file",
     "note": "every file of a line is protected",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1939,7 +1939,7 @@
     "id": "protected-other-script-allowed",
     "note": "a script that is not listed is editable",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1966,13 +1966,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/notes.md": "/work/proj/.git/config"
+        "/work/dev/proj/notes.md": "/work/dev/proj/.git/config"
       }
     },
     "id": "protected-via-symlink-file",
     "note": "notes.md linking to .git/config is protected",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1999,13 +1999,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/gitlink": "/work/proj/.git"
+        "/work/dev/proj/gitlink": "/work/dev/proj/.git"
       }
     },
     "id": "protected-via-symlink-dir",
     "note": "a link to .git as a directory",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -2032,13 +2032,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/.git/x": "/work/proj/src/a.swift"
+        "/work/dev/proj/.git/x": "/work/dev/proj/src/a.swift"
       }
     },
     "id": "protected-lexical-while-canonical-plain",
     "note": ".git/x protects even if it canonicalises elsewhere",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -2065,14 +2065,14 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/a.txt": "/work/proj/b.txt",
-        "/work/proj/b.txt": "/work/proj/CLAUDE.md"
+        "/work/dev/proj/a.txt": "/work/dev/proj/b.txt",
+        "/work/dev/proj/b.txt": "/work/dev/proj/CLAUDE.md"
       }
     },
     "id": "protected-via-chain",
     "note": "a chain of two links ends at CLAUDE.md",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -2103,7 +2103,7 @@
     "id": "protected-env-dir-component",
     "note": "a directory named .env is protected like the file",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -2130,7 +2130,7 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/tmp/p": "/work/proj"
+        "/tmp/p": "/work/dev/proj"
       }
     },
     "id": "protected-session-alias",

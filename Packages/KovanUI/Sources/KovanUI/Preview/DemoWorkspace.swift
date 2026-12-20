@@ -39,6 +39,9 @@ public enum DemoWorkspace {
             "ödeme-servisi", "mobil-uygulama", "altyapı", Strings.text("sidebar.group.default"),
         ].map { model.workspace.createGroup(name: $0) }
         model.workspace.toggleCollapsed(groups[2])
+        // The rule sets of the autopilot (ADR-0036): the mark of an unrestricted group shows in the sidebar.
+        model.workspace.setAutopilotRuleSet(.safeDevelopment, for: groups[0])
+        model.workspace.setAutopilotRuleSet(.unrestricted, for: groups[1])
 
         let home = FileManager.default.homeDirectoryForCurrentUser
         var first: SessionID?

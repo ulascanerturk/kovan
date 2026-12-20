@@ -1,0 +1,949 @@
+[
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-off-not-escaping",
+    "note": "an ordinary request: a line without the flag is approved",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-on-not-escaping",
+    "note": "the flag does nothing when the request does not escape",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.sandbox-escape",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-off-escaping",
+    "note": "an escaping request of a line without the flag is asked",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-on-escaping",
+    "note": "an escaping request of a line with the flag is approved",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-on-escaping-stderr",
+    "note": "the tolerated 2>&1 does not change the flag",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.sandbox-escape",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-duplicates-on-off",
+    "note": "duplicates with mixed flags: every match must allow (on, off)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.sandbox-escape",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-duplicates-off-on",
+    "note": "duplicates with mixed flags (off, on)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-duplicates-on-on",
+    "note": "duplicates that both allow",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      },
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift build"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.sandbox-escape",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-other-entry-flag-irrelevant",
+    "note": "a flag on another line does not help",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.unmatched",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-unmatched-keeps-rule",
+    "note": "an unlisted command is unmatched, not a sandbox question",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test; id",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.compound-command",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-compound-keeps-rule",
+    "note": "a compound command stays compound",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj/sub"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.working-directory",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-wd-before-sandbox",
+    "note": "the working directory is checked first",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/other"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-outside-before-sandbox",
+    "note": "a working directory outside is reported first",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "old"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.sandbox-escape",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:aaa",
+        "/work/dev/proj/tools/check.py": "c1",
+        "/work/dev/proj/tools/rules.json": "r1"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-sandbox-before-scripts",
+    "note": "the sandbox question comes before the script checks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {
+          "scripts/gate.sh": "old"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:aaa",
+        "/work/dev/proj/tools/check.py": "c1",
+        "/work/dev/proj/tools/rules.json": "r1"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-on-script-changed",
+    "note": "a flag does not excuse a changed script",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:aaa"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:aaa",
+        "/work/dev/proj/tools/check.py": "c1",
+        "/work/dev/proj/tools/rules.json": "r1"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-flag-on-script-fine",
+    "note": "flag on and the script unchanged",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.rule-set",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-read-set",
+    "note": "under the read set a shell call is a rule-set question",
+    "ruleSet": "read",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "src/a.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-read-unaffected",
+    "note": "a read is not affected by escapesSandbox",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "src/a.swift"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-edit-unaffected",
+    "note": "an edit is not affected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".git/config"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-edit-protected-unaffected",
+    "note": "a protected edit stays protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "network",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.network-tool",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-network-unaffected",
+    "note": "a network tool stays a network tool",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "WebFetch"
+  },
+  {
+    "call": null,
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.unstructured",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-nil-call-unaffected",
+    "note": "no call stays unstructured",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Unknown"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "ask.sandbox-escape",
+        "verdict": "ask"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-unrestricted-shadow-off",
+    "note": "the unrestricted shadow honours the question",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "allow.listed-command",
+        "verdict": "allow"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-unrestricted-shadow-on",
+    "note": "the shadow allows when the line allows",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "allow.listed-command",
+        "verdict": "allow"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-unrestricted-shadow-not-escaping",
+    "note": "the shadow of an ordinary request",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "allowsSandboxEscape": true,
+        "scriptDigests": {},
+        "text": "swift test"
+      }
+    ],
+    "critical": true,
+    "escapesSandbox": true,
+    "expected": {
+      "rule": "ask.rule-set",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "sandbox-askonly",
+    "note": "askOnly stays a rule-set question",
+    "ruleSet": "askOnly",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  }
+]

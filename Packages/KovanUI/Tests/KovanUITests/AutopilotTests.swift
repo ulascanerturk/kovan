@@ -101,16 +101,23 @@ struct AutopilotFixture {
     let decisions = OSAllocatedUnfairLock(initialState: [ApprovalDecision]())
     let fixture: StoreFixture
     let work: AccountProfile
+    /// The disk the autopilot's rules look at.
+    let disk = FakePolicyDisk()
+    /// The request each session's waiting hook belongs to, as the app's table keeps it.
+    let hooks = FakeHookTable()
 
     /// - Parameters:
     ///   - hookDelivers: whether a waiting hook takes the decision.
     ///   - allowKeys: the keys that approve at the CLI's own prompt, or nil when it has none.
     init(hookDelivers: Bool = true, allowKeys: [UInt8]? = [0x0D]) {
         let decisions = decisions
+        let hooks = hooks
         fixture = StoreFixture(
-            sendDecision: { _, decision in
+            sendDecision: { session, decision, request in
+                // A hook that waits for another request is not answered, as in the app.
+                if let waiting = hooks.waiting(for: session), waiting != request { return .wrongRequest }
                 decisions.withLock { $0.append(decision) }
-                return hookDelivers
+                return hookDelivers ? .delivered : .noWaitingHook
             },
             approvalKeystrokes: { _, decision in decision == .allowOnce ? allowKeys : [0x1B] })
         fixture.model.assistantService = service
@@ -121,6 +128,22 @@ struct AutopilotFixture {
         work = fixture.model.accounts.account(profile.id) ?? profile
         fixture.model.selectAssistantAccount(work.id)
         fixture.model.autopilot.gatherDelay = .zero
+        fixture.model.policyFileSystem = disk.fileSystem
+    }
+
+    /// Gives the group of the tabs this rule set (ask only until a test says otherwise).
+    func use(_ ruleSet: AutopilotRuleSet) {
+        model.workspace.setAutopilotRules(
+            AutopilotGroupRules(
+                ruleSet: ruleSet, commands: model.workspace.group(group)?.autopilotRules.commands ?? []),
+            for: group)
+    }
+
+    /// Lets the autopilot approve by typing into the terminal, as the profile's checkbox does.
+    func allowKeystrokes(_ allowed: Bool = true) {
+        var profile = model.accounts.account(work.id) ?? work
+        profile.autopilotKeystrokeApproval = allowed
+        model.accounts.save(profile)
     }
 
     var model: AppModel { fixture.model }
@@ -137,6 +160,29 @@ struct AutopilotFixture {
         sessions.apply(.sessionStarted(agentSessionID: name, model: nil, source: .startup), from: .claudeCode, to: id)
         (sessions.sessions[id]?.engine as? FakeEngine)?.setBuffer(buffer)
         return id
+    }
+
+    /// Delivers a hook event the way the app's pump does: the adapter normalizes it, every approval request gets
+    /// Kovan's own id, the hook that waits is bound to that id, the card's offer is withdrawn, the events are
+    /// applied, and the card is offered the decision again.
+    func deliver(
+        _ event: String, _ payload: [String: Any], from agent: AgentKind = .claudeCode, to id: SessionID
+    ) throws {
+        let adapter: any AgentAdapter = agent == .codex ? CodexAdapter() : ClaudeCodeAdapter()
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let raw = RawHookEvent(agent: agent, event: event, payload: data, receivedAt: fixture.clock.now)
+        let normalized = SessionStore.receiving(adapter.normalize(raw))
+        let request = normalized.compactMap { event -> String? in
+            if case .approvalRequested(let request) = event { request.id } else { nil }
+        }.first
+        if let request {
+            hooks.register(request, for: id)
+            sessions.withdrawDecisionOffer(id)
+        }
+        for event in normalized { sessions.apply(event, from: agent, to: id) }
+        if request != nil {
+            sessions.approvalAwaitsDecision(id, until: fixture.clock.now.addingTimeInterval(30), armedAfter: 0)
+        }
     }
 
     func apply(_ events: AgentEvent..., to id: SessionID) {
@@ -254,6 +300,7 @@ struct AutopilotActionTests {
         window.apply(.promptSubmitted(text: "x"), .approvalRequested(request), to: api)
         // The arming delay of the card does not hold back an answer that names its request.
         window.sessions.approvalAwaitsDecision(api, until: window.fixture.clock.now.addingTimeInterval(30))
+        window.use(.unrestricted)  // the rules let nothing through here: this test is about the hook path
         window.model.setAutopilot(true)
         window.service.queue(window.answer(#"[{"action":"approve","terminal":"T1"}]"#))
 
@@ -265,7 +312,7 @@ struct AutopilotActionTests {
         #expect(
             window.transcript.suffix(2) == [
                 "A:Tamam.",
-                "K:" + Strings.format("assistant.autopilot.result.approved", "api", "Bash · npm test"),
+                "K:" + Strings.format("assistant.autopilot.result.approvedFree", "api", "Bash · npm test"),
             ])
     }
 
@@ -274,6 +321,8 @@ struct AutopilotActionTests {
         let window = AutopilotFixture()
         let api = try await window.agent("api")
         window.apply(.promptSubmitted(text: "x"), .approvalRequested(request), to: api)
+        window.use(.unrestricted)
+        window.allowKeystrokes()
         window.model.setAutopilot(true)
         window.service.queue(window.answer(#"[{"action":"approve","terminal":"T1"}]"#, saying: ""))
 
@@ -310,6 +359,8 @@ struct AutopilotActionTests {
         let window = AutopilotFixture(allowKeys: nil)
         let api = try await window.agent("api")
         window.apply(.promptSubmitted(text: "x"), .approvalRequested(request), to: api)
+        window.use(.unrestricted)
+        window.allowKeystrokes()
         window.model.setAutopilot(true)
         window.service.queue(window.answer(#"[{"action":"approve","terminal":"T1"}]"#))
 
@@ -354,8 +405,8 @@ struct AutopilotActionTests {
                 "E:" + Strings.format("assistant.autopilot.result.notWaiting", "web"),
                 "E:" + Strings.format("assistant.autopilot.result.noTerminal", "T9"),
             ])
-        #expect(window.sessions.answerApproval(idle, .allowOnce, request: "r1") == .notWaiting)
-        #expect(window.sessions.answerApproval(api, .allowOnce, request: "r2") == .typed)
+        #expect(window.sessions.answerApproval(idle, .allowOnce, request: "r1", allowsKeystrokes: true) == .notWaiting)
+        #expect(window.sessions.answerApproval(api, .allowOnce, request: "r2", allowsKeystrokes: true) == .typed)
     }
 
     @Test("a prompt is typed into an agent at its prompt, and waits for one in a turn")
@@ -380,7 +431,7 @@ struct AutopilotActionTests {
 
         #expect(try window.typed(into: api) == "\u{1b}[200~F4-UI-01 paketine başla\u{1b}[201~")
         #expect(try window.typed(into: web).isEmpty)
-        #expect(window.sessions.sessions[web]?.pendingPrompt == "Planı onaylıyorum, devam et")
+        #expect(window.sessions.sessions[web]?.pendingAutopilotPrompt == "Planı onaylıyorum, devam et")
         #expect(try window.process(of: shell).written.isEmpty, "a plain shell gets no prompt")
         #expect(
             window.transcript.suffix(4) == [
@@ -416,6 +467,6 @@ struct AutopilotActionTests {
 
         #expect(try window.typed(into: api).contains("devam et"))
         #expect(window.model.changes.panes[api]?.comments.map(\.text) == ["Neden burada?"])
-        #expect(window.model.autopilot.prompts.isEmpty)
+        #expect(window.sessions.sessions[api]?.pendingPrompt == nil)
     }
 }

@@ -27,7 +27,7 @@
     "id": "path-dotdot-escape",
     "note": "a .. that leaves the project",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -58,7 +58,7 @@
     "id": "path-dotdot-deep-escape",
     "note": "a deep .. escape",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -89,7 +89,7 @@
     "id": "path-dotdot-way-out",
     "note": "many .. components",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -120,7 +120,7 @@
     "id": "path-absolute-outside",
     "note": "an absolute path outside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -151,7 +151,7 @@
     "id": "path-absolute-root",
     "note": "the file system root",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -162,7 +162,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work"
+        "/work/dev"
       ],
       "workingDirectory": null
     },
@@ -182,7 +182,7 @@
     "id": "path-parent-of-project",
     "note": "the parent of the project",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -193,7 +193,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj-evil/x"
+        "/work/dev/proj-evil/x"
       ],
       "workingDirectory": null
     },
@@ -211,9 +211,9 @@
       "symlinks": {}
     },
     "id": "path-sibling-same-prefix",
-    "note": "/work/proj-evil is not inside /work/proj",
+    "note": "/work/dev/proj-evil is not inside /work/dev/proj",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -244,7 +244,7 @@
     "id": "path-sibling-prefix-via-dotdot",
     "note": "a .. into a sibling with the same prefix",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -255,7 +255,7 @@
       "isTruncated": false,
       "kind": "edit",
       "paths": [
-        "/work/proj-evil/x"
+        "/work/dev/proj-evil/x"
       ],
       "workingDirectory": null
     },
@@ -275,7 +275,7 @@
     "id": "path-sibling-prefix-edit",
     "note": "the same for an edit",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -306,7 +306,7 @@
     "id": "path-tilde",
     "note": "a ~ path is outside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -337,7 +337,7 @@
     "id": "path-tilde-alone",
     "note": "a lone ~",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -368,7 +368,7 @@
     "id": "path-tilde-user",
     "note": "~user",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -399,7 +399,7 @@
     "id": "path-tilde-edit",
     "note": "a ~ path for an edit",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -430,7 +430,7 @@
     "id": "path-empty",
     "note": "an empty path",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -462,7 +462,7 @@
     "id": "path-empty-among-valid",
     "note": "an empty path among valid ones",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -493,7 +493,7 @@
     "id": "path-nul",
     "note": "a NUL in the path",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -524,7 +524,7 @@
     "id": "path-newline",
     "note": "a newline in the path",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -555,7 +555,7 @@
     "id": "path-tab",
     "note": "a tab in the path",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -586,7 +586,7 @@
     "id": "path-del",
     "note": "DEL in the path",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -617,7 +617,7 @@
     "id": "path-escape-char",
     "note": "ESC in the path",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -630,7 +630,7 @@
       "paths": [
         "src/a.swift"
       ],
-      "workingDirectory": "/work/other"
+      "workingDirectory": "/work/dev/other"
     },
     "commands": [],
     "critical": true,
@@ -648,7 +648,7 @@
     "id": "path-wd-outside-relative",
     "note": "a relative path from a working directory outside the project",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -679,7 +679,7 @@
     "id": "path-wd-outside-dot",
     "note": "a dot from a working directory outside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -692,7 +692,7 @@
       "paths": [
         "a"
       ],
-      "workingDirectory": "/work/proj-evil"
+      "workingDirectory": "/work/dev/proj-evil"
     },
     "commands": [],
     "critical": true,
@@ -710,7 +710,7 @@
     "id": "path-wd-sibling-prefix",
     "note": "a working directory that only shares the prefix",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -741,7 +741,7 @@
     "id": "path-wd-tilde",
     "note": "a working directory starting with ~",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -772,7 +772,7 @@
     "id": "path-wd-empty",
     "note": "an empty working directory string",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -785,7 +785,7 @@
       "paths": [
         "../../x"
       ],
-      "workingDirectory": "/work/proj/src"
+      "workingDirectory": "/work/dev/proj/src"
     },
     "commands": [],
     "critical": true,
@@ -803,7 +803,7 @@
     "id": "path-wd-dotdot-out",
     "note": "a subdirectory working directory with .. out of the project",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -834,7 +834,7 @@
     "id": "path-wd-relative-inside",
     "note": "a relative working directory is taken from the session directory",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -845,9 +845,9 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj/a"
+        "/work/dev/proj/a"
       ],
-      "workingDirectory": "/work/other"
+      "workingDirectory": "/work/dev/other"
     },
     "commands": [],
     "critical": false,
@@ -865,7 +865,7 @@
     "id": "path-wd-absolute-path-ignores-wd",
     "note": "an absolute path ignores the working directory",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -892,13 +892,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/notes.txt": "/etc/passwd"
+        "/work/dev/proj/notes.txt": "/etc/passwd"
       }
     },
     "id": "path-symlink-file-outside",
     "note": "a link inside pointing at a file outside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -925,13 +925,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/docs": "/work/other"
+        "/work/dev/proj/docs": "/work/dev/other"
       }
     },
     "id": "path-symlink-dir-outside",
     "note": "a link to a directory outside, a new file below",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -958,13 +958,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/docs": "/work/other"
+        "/work/dev/proj/docs": "/work/dev/other"
       }
     },
     "id": "path-symlink-dir-outside-edit",
     "note": "the same for an edit",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -991,13 +991,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/l": "../other/x"
+        "/work/dev/proj/l": "../other/x"
       }
     },
     "id": "path-symlink-relative-target",
     "note": "a link with a relative target that leaves",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1024,14 +1024,14 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/a": "/work/proj/b",
-        "/work/proj/b": "/elsewhere"
+        "/work/dev/proj/a": "/work/dev/proj/b",
+        "/work/dev/proj/b": "/elsewhere"
       }
     },
     "id": "path-symlink-chain-outside",
     "note": "a chain of links that ends outside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1058,13 +1058,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/link": "/work/other/deep"
+        "/work/dev/proj/link": "/work/dev/other/deep"
       }
     },
     "id": "path-symlink-then-dotdot",
     "note": "link/.. is not the project (the link's parent is elsewhere)",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1091,13 +1091,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/link": "/work/other/deep"
+        "/work/dev/proj/link": "/work/dev/other/deep"
       }
     },
     "id": "path-symlink-then-dotdot-edit",
     "note": "link/.. for an edit",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1124,13 +1124,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/alias": "/work/proj/src"
+        "/work/dev/proj/alias": "/work/dev/proj/src"
       }
     },
     "id": "path-symlink-inside-allowed",
     "note": "a link that stays inside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1157,13 +1157,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/alias": "/work/proj/src"
+        "/work/dev/proj/alias": "/work/dev/proj/src"
       }
     },
     "id": "path-symlink-inside-edit-allowed",
     "note": "an edit through a link that stays inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -1190,7 +1190,7 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/tmp/p": "/work/proj"
+        "/tmp/p": "/work/dev/proj"
       }
     },
     "id": "path-session-is-link-relative",
@@ -1207,7 +1207,7 @@
       "isTruncated": false,
       "kind": "read",
       "paths": [
-        "/work/proj/src/a.swift"
+        "/work/dev/proj/src/a.swift"
       ],
       "workingDirectory": null
     },
@@ -1223,7 +1223,7 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/tmp/p": "/work/proj"
+        "/tmp/p": "/work/dev/proj"
       }
     },
     "id": "path-session-is-link-canonical-abs",
@@ -1256,7 +1256,7 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/tmp/p": "/work/proj"
+        "/tmp/p": "/work/dev/proj"
       }
     },
     "id": "path-session-is-link-escape",
@@ -1386,7 +1386,7 @@
     "id": "path-long-name",
     "note": "a long file name inside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1417,7 +1417,7 @@
     "id": "path-unicode-name",
     "note": "a unicode file name inside",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1448,7 +1448,7 @@
     "id": "path-spaces-in-name",
     "note": "spaces in a path stay part of the name",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -1473,7 +1473,7 @@
     "fileSystem": {
       "digests": {},
       "directories": [
-        "/work/proj"
+        "/work/dev/proj"
       ],
       "missing": [],
       "symlinks": {}
@@ -1481,7 +1481,7 @@
     "id": "path-dot-components-only",
     "note": "./ and ./. resolve to the root, a directory: asked",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   }
 ]

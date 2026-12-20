@@ -3,6 +3,16 @@ import KovanAgents
 import KovanCore
 import KovanTerminal
 
+/// What became of an answer handed to the hook that waits for a session's approval request.
+public enum DecisionDelivery: Sendable, Equatable {
+    /// The hook took the answer.
+    case delivered
+    /// No hook waits (any more), or it could not be reached: the CLI shows its own prompt.
+    case noWaitingHook
+    /// A hook waits, but for another request than the one the answer is meant for: nothing was sent.
+    case wrongRequest
+}
+
 /// What the session store needs from the layers below. `App/` builds the concrete values (ADR-0009).
 public struct SessionDependencies: Sendable {
     /// Starts and ends terminal child processes.
@@ -17,12 +27,13 @@ public struct SessionDependencies: Sendable {
     public var processStarted: @Sendable (SessionID, Int32) -> Void
     /// Told when a session's process has ended or the session was closed.
     public var sessionEnded: @Sendable (SessionID) -> Void
-    /// Sends the user's answer to the approval request a session's hook is waiting on. False when
-    /// nothing waits any more (the hook gave up and the CLI shows its own prompt).
-    public var sendDecision: @Sendable (SessionID, ApprovalDecision) -> Bool
+    /// Sends the answer to the approval request a session's hook is waiting on. The request is the Kovan id
+    /// of the request the answer is meant for; a hook that waits for another one is not answered.
+    public var sendDecision: @Sendable (SessionID, ApprovalDecision, _ request: String) -> DecisionDelivery
     /// Told when a session's pending approval will not be answered from the card after all (the
-    /// request was settled elsewhere, or the offer ran out), so the waiting hook can be let go.
-    public var releaseDecision: @Sendable (SessionID) -> Void
+    /// request was settled elsewhere, or the offer ran out), so the waiting hook can be let go. Only the
+    /// hook that waits for this request is let go.
+    public var releaseDecision: @Sendable (SessionID, _ request: String) -> Void
     /// The keys that give a decision at an agent CLI's own approval prompt, or nil when it has none;
     /// the app answers from the adapter. Used by the assistant's autopilot only (ADR-0027).
     public var approvalKeystrokes: @Sendable (AgentKind, ApprovalDecision) -> [UInt8]?
@@ -51,8 +62,10 @@ public struct SessionDependencies: Sendable {
         },
         processStarted: @escaping @Sendable (SessionID, Int32) -> Void = { _, _ in },
         sessionEnded: @escaping @Sendable (SessionID) -> Void = { _ in },
-        sendDecision: @escaping @Sendable (SessionID, ApprovalDecision) -> Bool = { _, _ in false },
-        releaseDecision: @escaping @Sendable (SessionID) -> Void = { _ in },
+        sendDecision: @escaping @Sendable (SessionID, ApprovalDecision, String) -> DecisionDelivery = { _, _, _ in
+            .noWaitingHook
+        },
+        releaseDecision: @escaping @Sendable (SessionID, String) -> Void = { _, _ in },
         approvalKeystrokes: @escaping @Sendable (AgentKind, ApprovalDecision) -> [UInt8]? = { _, _ in nil },
         appearance: TerminalAppearance,
         now: @escaping @Sendable () -> Date = { Date() },

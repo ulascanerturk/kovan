@@ -1,0 +1,1857 @@
+[
+  {
+    "call": {
+      "commandText": "scripts/gate.sh|tee build.log",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh|tee build.log"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-pipe-glued",
+    "note": "an existing script glued to a pipe has no digest",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh;echo done",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh;echo done"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-semicolon-glued",
+    "note": "an existing script glued to a semicolon",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh>build.log",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh>build.log"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-redirect-glued",
+    "note": "an existing script glued to a redirection",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "(scripts/gate.sh)",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "(scripts/gate.sh)"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-subshell",
+    "note": "an existing script inside parentheses",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash -c \"scripts/gate.sh --strict\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash -c \"scripts/gate.sh --strict\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-inside-quoted-argument",
+    "note": "an existing script as the first word of a quoted -c argument",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh \"scripts/my gate.sh\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh \"scripts/my gate.sh\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/my gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-quoted-name-with-space",
+    "note": "a quoted script name that holds a space",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh scripts/my\\ gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh scripts/my\\ gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/my gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-escaped-space",
+    "note": "a script name with an escaped space",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "psql app <db/seed.sql",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "psql app <db/seed.sql"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/db/seed.sql": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-input-redirect",
+    "note": "an existing file glued to an input redirection",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make -fbuild/rules.mk test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make -fbuild/rules.mk test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-option-glued",
+    "note": "an existing file glued to its option",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "\"sh\"\tscripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "\"sh\"\tscripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-tab-in-quoted-line",
+    "note": "a tab separates the words of a line that holds a quote",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh scripts/\"gate\".sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh scripts/\"gate\".sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:now"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-partly-quoted",
+    "note": "a script name with a quoted part",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "/work/dev/proj/aẞets/logo.svg"
+      ],
+      "workingDirectory": "/work/dev/proj"
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "assets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-fold-capital-sharp-s",
+    "note": "APFS opens aẞets as assets (capital sharp s folds to ss); the extra path does not exist yet",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Write"
+  },
+  {
+    "call": {
+      "commandText": "echo `scripts/gate.sh`",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo `scripts/gate.sh`"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-backtick",
+    "note": "a script inside backticks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo $(scripts/gate.sh)",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo $(scripts/gate.sh)"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-dollar-paren",
+    "note": "a script inside $( )",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "tool --config=build/rules.mk",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "tool --config=build/rules.mk"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-option-equals",
+    "note": "a file after = in an option",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "env X=scripts/gate.sh run",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "env X=scripts/gate.sh run"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-env-equals",
+    "note": "a file after = in an assignment word",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh -c \"sh 'scripts/gate.sh'\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh -c \"sh 'scripts/gate.sh'\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-single-quoted-inner",
+    "note": "a script in single quotes inside double quotes",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "true&&scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "true&&scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-and-and",
+    "note": "a script after &&",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "./scripts/gate.sh>x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "./scripts/gate.sh>x"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-dotslash-glued",
+    "note": "./ spelled script glued to a redirect",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "python3 tools/check.py|scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "tools/check.py": "c"
+        },
+        "text": "python3 tools/check.py|scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-undigested-second-file-glued",
+    "note": "a second file glued after a pipe",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh|tee build.log",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:now"
+        },
+        "text": "scripts/gate.sh|tee build.log"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-digested-glued-fine",
+    "note": "a glued script with its digest recorded is approved",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh \"scripts/my gate.sh\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/my gate.sh": "m"
+        },
+        "text": "sh \"scripts/my gate.sh\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "r",
+        "/work/dev/proj/db/seed.sql": "s",
+        "/work/dev/proj/scripts/gate.sh": "sha256:now",
+        "/work/dev/proj/scripts/my gate.sh": "m",
+        "/work/dev/proj/tools/check.py": "c"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-digested-quoted-space-fine",
+    "note": "a quoted name with a space and its digest",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "scripts/gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh|tee build.log"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-protected-glued-script",
+    "note": "an edit of a script that is only named inside a glued listed line",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "build/rules.mk"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make -fbuild/rules.mk test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-protected-option-file",
+    "note": "an edit of a file named after a short option",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "scripts/my gate.sh"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh \"scripts/my gate.sh\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-protected-quoted-space-file",
+    "note": "an edit of a quoted script with a space",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "db/seed.sql"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "psql app <db/seed.sql"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-protected-redirect-file",
+    "note": "an edit of the input file of a listed redirect",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        ".agentẞ/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.edit-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-fold-capital-sharp-s-name",
+    "note": "a name with a capital sharp s that does not fold to a protected name is a plain name",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "aẞets/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "assets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-fold-capital-sharp-s-extra",
+    "note": "an extra path with ss against a name with the capital sharp s",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "aßets/x"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [
+      "assets"
+    ],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-fold-sharp-s-extra",
+    "note": "a lowercase sharp s",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "AGENTS.override.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-override-md",
+    "note": "AGENTS.override.md is protected",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "edit",
+      "paths": [
+        "pkg/agents.OVERRIDE.md"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.protected-path",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-override-md-nested-case",
+    "note": "nested and in other case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Edit"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-1",
+    "note": "the .ssh directory of the home directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/.ssh",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-2",
+    "note": "~/.aws",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/.aws",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-3",
+    "note": "inside ~/.config",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/.config/app",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-4",
+    "note": "deep inside ~/.ssh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/.ssh/keys/deploy",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-5",
+    "note": "~/Library/LaunchAgents",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/Library/LaunchAgents",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-6",
+    "note": "inside ~/Library",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/Library/Application Support/x",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-7",
+    "note": "~/Library in another case",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/library/x",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-8",
+    "note": "/Volumes",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Volumes",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-9",
+    "note": "/private",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/private",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-10",
+    "note": "/Applications",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Applications",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-11",
+    "note": "/private/tmp (two components)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/private/tmp",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-12",
+    "note": "a volume itself",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Volumes/Disk",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-13",
+    "note": "a dot-directory of the home directory itself",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/.hidden",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-14",
+    "note": "the home directory",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-15",
+    "note": "above home",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-refused-16",
+    "note": "the root",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-control-three-components",
+    "note": "three components below home",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-control-dev",
+    "note": "a project in ~/dev",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/dev/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-control-volume",
+    "note": "a project on another volume",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Volumes/Disk/dev/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-control-hidden-below-dev",
+    "note": "a dot-directory deeper than the home level is fine",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/tester/dev/.hidden-proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": false,
+    "expected": {
+      "rule": "allow.read-in-project",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "redteam2-project-control-other-user-dot",
+    "note": "a dot-directory of another home is just a path",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/Users/other/.ssh/proj",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/dev/p": "/Users/tester/.ssh/keys"
+      }
+    },
+    "id": "redteam2-project-link-to-ssh",
+    "note": "a session directory that is a link into ~/.ssh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/p",
+    "toolName": "Read"
+  },
+  {
+    "call": {
+      "commandText": null,
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "read",
+      "paths": [
+        "a"
+      ],
+      "workingDirectory": null
+    },
+    "commands": [],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/dev/lib": "/Users/tester/Library/x/y"
+      }
+    },
+    "id": "redteam2-project-link-into-library",
+    "note": "a link into ~/Library",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/lib",
+    "toolName": "Read"
+  }
+]

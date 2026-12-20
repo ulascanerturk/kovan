@@ -75,6 +75,11 @@ struct SidebarGroupRow: View {
                 IconView(.folder).foregroundStyle(KovanColor.inkSecondary)
                 title(group)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if group.autopilotRules.ruleSet == .unrestricted {
+                    // The one rule set that lets the model decide alone: marked, quietly, in the warning ink.
+                    IconView(.shieldAlert, size: 11)
+                        .foregroundStyle(KovanColor.honeyInk)
+                }
                 if let mark = attention.mark {
                     GroupAttentionMark(mark: mark, approvalCount: attention.approvalCount)
                 }
@@ -98,11 +103,17 @@ struct SidebarGroupRow: View {
             .kovanPointerCursor(ui.renaming != .group(group.id))
             .padding(.horizontal, 8)
             .padding(.top, isFirst ? 0 : SidebarMetrics.groupGap)
+            .help(Text(verbatim: group.autopilotRules.ruleSet == .askOnly ? "" : ruleSetHint(group)))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel(group, count: shown.count))
             .accessibilityAddTraits(.isButton)
             .accessibilityValue(Text(kv: group.isCollapsed ? "a11y.collapsed" : "a11y.expanded"))
         }
+    }
+
+    /// "Otopilot kuralı: Serbest — model karar verir", for the tooltip.
+    private func ruleSetHint(_ group: TabGroup) -> String {
+        Strings.format("autopilot.rule.hint", group.autopilotRules.ruleSet.title)
     }
 
     @ViewBuilder
@@ -116,7 +127,10 @@ struct SidebarGroupRow: View {
     }
 
     private func accessibilityLabel(_ group: TabGroup, count: Int) -> String {
-        Strings.format("a11y.group", group.name, count)
+        let label = Strings.format("a11y.group", group.name, count)
+        // The default says nothing; a group the autopilot may act in names its rule set.
+        let ruleSet = group.autopilotRules.ruleSet
+        return ruleSet == .askOnly ? label : label + ", " + Strings.format("autopilot.rule.hint", ruleSet.title)
     }
 }
 

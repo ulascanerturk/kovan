@@ -26,11 +26,11 @@ struct ApprovalDecisionTests {
             makeEngine: { FakeEngine() },
             shellSpec: { SpawnSpec(executable: "/bin/zsh", workingDirectory: $1, environment: [:]) },
             agentSpec: { SpawnSpec(executable: "/bin/zsh", workingDirectory: $0.workingDirectory, environment: [:]) },
-            sendDecision: { _, decision in
+            sendDecision: { _, decision, _ in
                 sent.withLock { $0.append(decision) }
-                return delivers
+                return delivers ? .delivered : .noWaitingHook
             },
-            releaseDecision: { id in released.withLock { $0.append(id) } },
+            releaseDecision: { id, _ in released.withLock { $0.append(id) } },
             appearance: TerminalTheme.dark
         )
         return (SessionStore(dependencies: dependencies), host, sent)

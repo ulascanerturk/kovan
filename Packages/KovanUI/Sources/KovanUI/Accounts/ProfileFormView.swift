@@ -45,6 +45,9 @@ struct ProfileFormView: View {
                     KovanToolsToggle(
                         isOn: Binding(get: { form.offersKovanTools }, set: { form.offersKovanTools = $0 }))
                     DeviceToolsToggles(selection: Binding(get: { form.deviceTools }, set: { form.deviceTools = $0 }))
+                    AutopilotKeystrokeToggle(
+                        isOn: Binding(
+                            get: { form.autopilotKeystrokeApproval }, set: { form.autopilotKeystrokeApproval = $0 }))
                 }
                 if let message = form.errorMessage { errorText(message) }
             }

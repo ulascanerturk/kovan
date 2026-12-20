@@ -27,7 +27,7 @@
     "id": "edit-relative-file",
     "note": "a relative file",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -58,7 +58,7 @@
     "id": "edit-new-file",
     "note": "a file that does not exist yet",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -69,7 +69,7 @@
       "isTruncated": false,
       "kind": "edit",
       "paths": [
-        "/work/proj/Package.swift"
+        "/work/dev/proj/Package.swift"
       ],
       "workingDirectory": null
     },
@@ -89,7 +89,7 @@
     "id": "edit-absolute-file",
     "note": "an absolute file inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -121,7 +121,7 @@
     "id": "edit-several",
     "note": "several files, all fine",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -134,7 +134,7 @@
       "paths": [
         "x.swift"
       ],
-      "workingDirectory": "/work/proj/src"
+      "workingDirectory": "/work/dev/proj/src"
     },
     "commands": [],
     "critical": false,
@@ -152,7 +152,7 @@
     "id": "edit-from-wd",
     "note": "relative to a subdirectory working directory",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -183,7 +183,7 @@
     "id": "edit-gitignore",
     "note": ".gitignore is not .git",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -214,7 +214,7 @@
     "id": "edit-gitattributes",
     "note": ".gitattributes is not .git",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -245,7 +245,7 @@
     "id": "edit-githooks-name",
     "note": ".githooks holds git hooks that run code: asked",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -276,7 +276,7 @@
     "id": "edit-claude-md-backup",
     "note": "CLAUDE.md.bak is not CLAUDE.md",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -307,7 +307,7 @@
     "id": "edit-src-git-dir",
     "note": "a directory called git is not .git",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -338,7 +338,7 @@
     "id": "edit-in-read-set",
     "note": "edits are not part of the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -369,7 +369,7 @@
     "id": "edit-in-askonly",
     "note": "edits are not part of askOnly",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -398,7 +398,7 @@
     "id": "edit-no-paths",
     "note": "an edit without a target",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -430,7 +430,7 @@
     "id": "edit-one-outside",
     "note": "one outside path among several",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -462,7 +462,7 @@
     "id": "edit-outside-before-protected",
     "note": "outside is reported before protected",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -494,7 +494,7 @@
     "id": "edit-one-protected",
     "note": "one protected path among several",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   }
 ]

@@ -91,6 +91,18 @@ public final class WorkspaceStore {
         update(id) { $0.name = trimmed }
     }
 
+    /// Sets the autopilot rule set of a group, keeping its command list and extra protected paths; persisted
+    /// like a rename. The caller asks first when the set is "unrestricted" (``AppModel/setAutopilotRuleSet(_:for:)``).
+    public func setAutopilotRuleSet(_ ruleSet: AutopilotRuleSet, for id: GroupID) {
+        update(id) { $0.autopilotRules.ruleSet = ruleSet }
+    }
+
+    /// Replaces the whole autopilot settings of a group (rule set, command list, extra protected paths);
+    /// persisted like a rename.
+    public func setAutopilotRules(_ rules: AutopilotGroupRules, for id: GroupID) {
+        update(id) { $0.autopilotRules = rules }
+    }
+
     /// Moves a group to a position of the sidebar order; `index` is where it ends up (clamped).
     ///
     /// The sort indices are renumbered densely and written through `reorderGroups`.

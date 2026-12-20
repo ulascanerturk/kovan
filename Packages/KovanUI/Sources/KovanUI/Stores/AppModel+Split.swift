@@ -71,7 +71,7 @@ extension AppModel {
         // opened from instead of in its place.
         pendingPane = PendingPane(group: group, target: front, axis: axis, known: Set(tabs(in: group)))
         let directory =
-            sessions.activeSession?.meta.workingDirectory
+            sessions.activeSession?.newTabDirectory
             ?? workspace.group(group)?.rootDirectory
             ?? FileManager.default.homeDirectoryForCurrentUser
         Task {

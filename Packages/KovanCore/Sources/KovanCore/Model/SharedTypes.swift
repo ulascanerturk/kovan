@@ -131,7 +131,9 @@ public struct ToolCall: Sendable, Hashable {
 /// input for the decision: it is left out of encoding (decoding gives nil) so that the tool input can never
 /// reach the event log, the database or a diagnostic bundle.
 public struct ApprovalRequest: Codable, Sendable, Hashable {
-    /// Identity of the IPC request, used to answer it.
+    /// Identity of the IPC request, used to answer it. It must be unique per received request and is assigned by
+    /// the receiver: it is not derived from the payload (the recorded `PermissionRequest` payloads carry no
+    /// `tool_use_id`, and `prompt_id` / `turn_id` repeat within a turn, so a payload-derived id can collide).
     public var id: String
     /// Name of the tool, for example `Bash`.
     public var toolName: String

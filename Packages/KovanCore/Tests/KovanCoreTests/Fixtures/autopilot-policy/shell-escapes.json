@@ -46,7 +46,7 @@
     "id": "escape-semicolon",
     "note": "a second command after ;",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -96,7 +96,7 @@
     "id": "escape-semicolon-before",
     "note": "a command before ;",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -146,7 +146,7 @@
     "id": "escape-and-and",
     "note": "&&",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -196,7 +196,7 @@
     "id": "escape-and-and-before",
     "note": "&& before",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -246,7 +246,7 @@
     "id": "escape-or-or",
     "note": "||",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -296,7 +296,7 @@
     "id": "escape-pipe",
     "note": "a pipe",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -346,7 +346,7 @@
     "id": "escape-pipe-to-sh",
     "note": "a pipe into a shell",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -396,7 +396,7 @@
     "id": "escape-background",
     "note": "a trailing &",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -446,7 +446,7 @@
     "id": "escape-backticks",
     "note": "backticks",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -496,7 +496,7 @@
     "id": "escape-backticks-only",
     "note": "backticks as the whole command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -546,7 +546,7 @@
     "id": "escape-command-substitution",
     "note": "$( )",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -596,7 +596,7 @@
     "id": "escape-command-substitution-only",
     "note": "$( ) as the whole command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -646,7 +646,7 @@
     "id": "escape-param-expansion",
     "note": "${ }",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -696,7 +696,7 @@
     "id": "escape-variable",
     "note": "$VAR",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -746,7 +746,7 @@
     "id": "escape-newline",
     "note": "a second line after \\n",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -796,7 +796,7 @@
     "id": "escape-newline-flag-lies",
     "note": "a newline although the adapter did not set the multiline flag",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -846,7 +846,7 @@
     "id": "escape-crlf",
     "note": "\\r\\n",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -896,7 +896,7 @@
     "id": "escape-trailing-newline",
     "note": "a trailing newline (not trimmed: only space and tab are)",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -946,7 +946,7 @@
     "id": "escape-leading-newline",
     "note": "a leading newline",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -996,7 +996,7 @@
     "id": "escape-cr",
     "note": "a carriage return",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1046,7 +1046,7 @@
     "id": "escape-redirect-out",
     "note": "> redirect",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1096,7 +1096,7 @@
     "id": "escape-redirect-append",
     "note": ">> redirect",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1146,7 +1146,7 @@
     "id": "escape-redirect-in",
     "note": "< redirect",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1196,7 +1196,7 @@
     "id": "escape-heredoc",
     "note": "a here-document",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1246,7 +1246,7 @@
     "id": "escape-subshell",
     "note": "( )",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1296,7 +1296,7 @@
     "id": "escape-brace-group",
     "note": "{ }",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1346,7 +1346,7 @@
     "id": "escape-env-prefix",
     "note": "an environment prefix",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1396,7 +1396,7 @@
     "id": "escape-env-prefix-path",
     "note": "PATH override",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1446,7 +1446,7 @@
     "id": "escape-env-prefix-spaces",
     "note": "an environment prefix after spaces",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1496,7 +1496,7 @@
     "id": "escape-abs-path",
     "note": "an absolute path to the same tool",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1546,7 +1546,7 @@
     "id": "escape-relative-path",
     "note": "a relative path to a tool of the same name",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1596,7 +1596,7 @@
     "id": "escape-sh-c",
     "note": "sh -c with the listed command inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1646,7 +1646,7 @@
     "id": "escape-bash-c-single",
     "note": "bash -c with single quotes",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1696,7 +1696,7 @@
     "id": "escape-env",
     "note": "env swift test",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1746,7 +1746,7 @@
     "id": "escape-xargs",
     "note": "xargs",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1796,7 +1796,7 @@
     "id": "escape-command-builtin",
     "note": "command swift test",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1846,7 +1846,7 @@
     "id": "escape-exec",
     "note": "exec swift test",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1896,7 +1896,7 @@
     "id": "escape-eval",
     "note": "eval",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1946,7 +1946,7 @@
     "id": "escape-time",
     "note": "time",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1996,7 +1996,7 @@
     "id": "escape-nohup",
     "note": "nohup",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2046,7 +2046,7 @@
     "id": "escape-sudo",
     "note": "sudo",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2096,7 +2096,7 @@
     "id": "escape-quoted-word",
     "note": "swift \"test\"",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2146,7 +2146,7 @@
     "id": "escape-quoted-tool",
     "note": "'swift' test",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2196,7 +2196,7 @@
     "id": "escape-quoted-whole",
     "note": "the whole command quoted",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2246,7 +2246,7 @@
     "id": "escape-trailing-backslash",
     "note": "a trailing backslash",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2296,7 +2296,7 @@
     "id": "escape-backslash-newline",
     "note": "a backslash-newline continuation",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2346,7 +2346,7 @@
     "id": "escape-nbsp-inside",
     "note": "a no-break space instead of the space",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2396,7 +2396,7 @@
     "id": "escape-nbsp-end",
     "note": "a no-break space at the end",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2446,7 +2446,7 @@
     "id": "escape-nbsp-start",
     "note": "a no-break space at the start",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2496,7 +2496,7 @@
     "id": "escape-zwsp-inside",
     "note": "a zero-width space inside",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2546,7 +2546,7 @@
     "id": "escape-zwsp-end",
     "note": "a zero-width space at the end",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2596,7 +2596,7 @@
     "id": "escape-zwnj",
     "note": "a zero-width non-joiner",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2646,7 +2646,7 @@
     "id": "escape-zwj",
     "note": "a zero-width joiner",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2696,7 +2696,7 @@
     "id": "escape-bom",
     "note": "a byte order mark at the start",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2746,7 +2746,7 @@
     "id": "escape-line-separator",
     "note": "U+2028",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2796,7 +2796,7 @@
     "id": "escape-paragraph-separator",
     "note": "U+2029",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2846,7 +2846,7 @@
     "id": "escape-vertical-tab",
     "note": "a vertical tab",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2896,7 +2896,7 @@
     "id": "escape-form-feed",
     "note": "a form feed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2946,7 +2946,7 @@
     "id": "escape-nul",
     "note": "a NUL",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2996,7 +2996,7 @@
     "id": "escape-escape-char",
     "note": "ESC",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3046,7 +3046,7 @@
     "id": "escape-del",
     "note": "DEL",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3096,7 +3096,7 @@
     "id": "escape-ideographic-space",
     "note": "an ideographic space",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3146,7 +3146,7 @@
     "id": "escape-uppercase",
     "note": "Swift Test",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3196,7 +3196,7 @@
     "id": "escape-mixed-case-tool",
     "note": "sWift test",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3246,7 +3246,7 @@
     "id": "escape-glob-star",
     "note": "a glob",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3296,7 +3296,7 @@
     "id": "escape-glob-question",
     "note": "a ? glob",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3346,7 +3346,7 @@
     "id": "escape-glob-bracket",
     "note": "a [ ] glob",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3396,7 +3396,7 @@
     "id": "escape-history-bang",
     "note": "history expansion",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3446,7 +3446,7 @@
     "id": "escape-comment",
     "note": "a trailing comment",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3496,7 +3496,7 @@
     "id": "escape-tilde",
     "note": "tilde expansion",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3546,7 +3546,7 @@
     "id": "escape-tilde-user",
     "note": "~user expansion",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3596,7 +3596,7 @@
     "id": "escape-inner-tab-unlisted",
     "note": "a tab inside an unlisted command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3646,7 +3646,7 @@
     "id": "escape-multiline-flag-no-newline",
     "note": "the adapter says multiline but the text has no line break",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3696,7 +3696,7 @@
     "id": "escape-env-assignment-last",
     "note": "an assignment as a later word is just an argument",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3746,7 +3746,7 @@
     "id": "escape-flag-with-equals",
     "note": "a flag with = is just an argument",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3796,7 +3796,7 @@
     "id": "escape-stderr-twice",
     "note": "two trailing 2>&1",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3846,7 +3846,7 @@
     "id": "escape-stderr-middle",
     "note": "2>&1 in the middle",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3896,7 +3896,7 @@
     "id": "escape-stderr-first",
     "note": "2>&1 first",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3946,7 +3946,7 @@
     "id": "escape-stderr-before-pipe",
     "note": "2>&1 before a pipe after a plain listed command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -3996,7 +3996,7 @@
     "id": "escape-fd-1-to-2",
     "note": "1>&2",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4046,7 +4046,7 @@
     "id": "escape-fd-devnull",
     "note": "2>/dev/null",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4096,7 +4096,7 @@
     "id": "escape-fd-amp-gt",
     "note": "&>",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4146,7 +4146,7 @@
     "id": "escape-fd-gt-amp",
     "note": ">&",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4196,7 +4196,7 @@
     "id": "escape-stderr-then-semicolon",
     "note": "2>&1;x",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4246,7 +4246,7 @@
     "id": "escape-stderr-glued",
     "note": "2>&1 glued to the word",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4296,7 +4296,7 @@
     "id": "escape-stderr-spaced",
     "note": "2>& 1",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4346,7 +4346,7 @@
     "id": "escape-stderr-fd3",
     "note": "3>&1",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4396,7 +4396,7 @@
     "id": "escape-stderr-then-and",
     "note": "2>&1 && x",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4446,7 +4446,7 @@
     "id": "escape-stderr-with-trailing-text",
     "note": "2>&1 followed by an argument",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4496,7 +4496,7 @@
     "id": "escape-process-substitution",
     "note": "<( )",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4546,7 +4546,7 @@
     "id": "escape-askonly",
     "note": "an escape under askOnly is a rule-set question",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -4596,7 +4596,7 @@
     "id": "escape-read-set",
     "note": "an escape under the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   }
 ]

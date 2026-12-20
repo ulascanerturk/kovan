@@ -18,6 +18,37 @@ public final class SessionRuntime: Identifiable {
     public let engine: any TerminalEngine
     /// The child process, once it has been started and until it has ended.
     public internal(set) var process: (any TerminalProcess)?
+    /// The session's project: the directory the session was started in, which the autopilot's rules measure
+    /// paths against (ADR-0036). For a worktree launch it is the worktree's directory. It is kept in
+    /// ``SessionMeta/launchDirectory`` — stored with the session, set when the session is first started and not
+    /// cleared when its process ends — and an agent tab starts again in it.
+    ///
+    /// It never follows the terminal's `workingDirectory` signal (OSC 7), which updates
+    /// ``SessionMeta/workingDirectory``: output the agent or a program prints could otherwise widen "the
+    /// project" with one line. Nil when the session has no project — it was opened outside its caller's, or its
+    /// directory is gone — and every approval then asks.
+    public var launchDirectory: URL? { projectIsUnavailable || meta.hasNoProject ? nil : meta.launchDirectory }
+    /// Where a new tab opened from this session starts by default. From an agent tab that is its project: what
+    /// the terminal printed about wandering elsewhere (OSC 7) must not carry the next agent there. From a plain
+    /// shell it is the shell's own directory, which follows the user's `cd`.
+    public var newTabDirectory: URL {
+        if meta.agent != .none, meta.accountID != nil, let project = launchDirectory { return project }
+        return meta.workingDirectory
+    }
+    /// Whether the stored project directory is gone or is no directory any more; decided at every start.
+    public internal(set) var projectIsUnavailable = false
+    /// Whether the status the session shows came from one of the agent's own hook events and not from reading
+    /// the terminal's output or its activity. The autopilot types a prompt only into a prompt it knows about by
+    /// a hook. Hook events that only carry data, a status that changed by inference, a process that ended and a
+    /// restart all set it to false; so does typing a prompt, until the agent's next hook says what became of it.
+    public internal(set) var statusIsFromHook = false
+    /// The status is not known from a hook, and no typed prompt waits for its turn: a process ended or started.
+    func forgetHowStatusIsKnown() {
+        statusIsFromHook = false
+        typedPromptAwaitsTurn = false
+    }
+    /// Whether a prompt was typed and the agent has not yet reported that its turn began.
+    @ObservationIgnored var typedPromptAwaitsTurn = false
     /// The command running in the foreground of the terminal, when known. Nil while the shell itself is in the
     /// foreground. The arguments are always empty: they are read for agent recognition only and not kept.
     public internal(set) var foregroundProcess: ProcessInfoSnapshot?
@@ -91,6 +122,10 @@ public final class SessionRuntime: Identifiable {
     var pendingModelSwitch: PendingModelSwitch?
     /// A prompt that waits for the running turn to end before it is typed (design §15.10). In memory only.
     public internal(set) var pendingPrompt: String?
+    /// A prompt of the assistant's autopilot that waits for the running turn to end. Kept apart from
+    /// ``pendingPrompt`` so that what the user queued (the comments on the changes) is never mixed with it, nor
+    /// dropped with it: the autopilot's is typed only into a prompt the agent's hooks vouch for. In memory only.
+    public internal(set) var pendingAutopilotPrompt: String?
     /// Tasks that consume the engine's streams; cancelled when the session closes.
     @ObservationIgnored var tasks: [Task<Void, Never>] = []
     /// When the running child's terminal wrote and when the user typed; nil without a child.

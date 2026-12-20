@@ -26,6 +26,10 @@ public struct AutopilotTerminal: Sendable, Equatable {
     public var isFront: Bool
     /// The tool approval the agent waits for.
     public var approval: ApprovalRequest?
+    /// What the group's autopilot rules say about ``approval`` now (ADR-0036); nil without an approval or
+    /// without a verdict. Information for the assistant: the verdict that counts is computed again when its
+    /// `approve` action is applied.
+    public var policy: PolicyVerdict?
     /// Whether a prompt waits for the agent's turn to end.
     public var hasQueuedPrompt: Bool
     /// The last lines of the terminal, when this turn reads them.
@@ -37,8 +41,8 @@ public struct AutopilotTerminal: Sendable, Equatable {
     public init(
         ref: String, title: String, group: String? = nil, kind: AssistantContext.Kind = .agentTerminal,
         agent: AgentKind? = nil, account: String? = nil, model: String? = nil, status: SessionStatus,
-        directory: String, isFront: Bool = false, approval: ApprovalRequest? = nil, hasQueuedPrompt: Bool = false,
-        text: String? = nil, isTruncated: Bool = false
+        directory: String, isFront: Bool = false, approval: ApprovalRequest? = nil, policy: PolicyVerdict? = nil,
+        hasQueuedPrompt: Bool = false, text: String? = nil, isTruncated: Bool = false
     ) {
         self.ref = ref
         self.title = title
@@ -51,6 +55,7 @@ public struct AutopilotTerminal: Sendable, Equatable {
         self.directory = directory
         self.isFront = isFront
         self.approval = approval
+        self.policy = policy
         self.hasQueuedPrompt = hasQueuedPrompt
         self.text = text
         self.isTruncated = isTruncated
@@ -287,8 +292,6 @@ public final class AssistantAutopilot {
     @ObservationIgnored var failures = 0
     /// Changes whenever the autopilot is turned on or off: an answer of an older generation runs no action.
     @ObservationIgnored var generation = 0
-    /// The sessions a prompt of the autopilot waits in or was just typed into; see `AppModel.promptDelivered`.
-    @ObservationIgnored var prompts: Set<SessionID> = []
     /// The task that waits to start the next automatic turn.
     @ObservationIgnored var wake: Task<Void, Never>?
     /// The number behind each session's short name; stable for the launch.

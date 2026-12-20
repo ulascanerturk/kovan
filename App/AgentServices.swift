@@ -34,7 +34,7 @@ final class AgentServices {
     /// Root process of each session's terminal, for checking that a hook really runs under it.
     private let roots = OSAllocatedUnfairLock(initialState: [SessionID: Int32]())
     /// The approval request each session's hook is waiting on, with the way to answer it.
-    private let pending = OSAllocatedUnfairLock(initialState: [SessionID: PendingApproval]())
+    private let pending = PendingDecisions<PendingApproval>()
     /// `KOVAN_AUTODECIDE=allow|deny` (unbundled builds only): answers every decidable approval at once,
     /// for the end-to-end check of the decision path.
     private let autoDecision: ApprovalDecision?
@@ -118,18 +118,20 @@ final class AgentServices {
                     event.responder?.respond(.ask(reason: Self.leftToCLI))
                     continue
                 }
-                let normalized = adapter.normalize(event.raw)
+                // Kovan's own id for every request: the payload's would be shared by every request of a turn.
+                let normalized = SessionStore.receiving(adapter.normalize(event.raw))
                 // A hook that waits for a decision gets one from the card when the adapter can express
                 // it and the event really is an approval request; anything else is left to the CLI at
                 // once instead of letting the hook wait for the bridge's timeout.
                 var isDecidable = false
                 if let responder = event.responder {
-                    let asksApproval = normalized.contains { if case .approvalRequested = $0 { true } else { false } }
-                    if adapter.approvalCapability == .hookDecision, asksApproval {
-                        let superseded = pending.withLock { waiting in
-                            waiting.updateValue(
-                                PendingApproval(responder: responder, request: event.raw), forKey: event.session)
-                        }
+                    let requestID = normalized.compactMap { event -> String? in
+                        if case .approvalRequested(let request) = event { request.id } else { nil }
+                    }.first
+                    if adapter.approvalCapability == .hookDecision, let requestID {
+                        let superseded = pending.register(
+                            PendingApproval(responder: responder, request: event.raw), request: requestID,
+                            for: event.session)
                         // The older request goes back to the CLI's own prompt, and the card lets go
                         // of it before it shows the newer one.
                         superseded?.responder.respond(.ask(reason: Self.leftToCLI))
@@ -167,13 +169,19 @@ final class AgentServices {
     nonisolated private static let leftToCLI = "Kovan: this approval is decided in the terminal"
 
     /// Answers the approval request a session's hook is waiting on with the adapter's output for the
-    /// decision. False when no hook waits any more.
-    nonisolated func sendDecision(_ session: SessionID, _ decision: ApprovalDecision) -> Bool {
-        guard let waiting = pending.withLock({ $0.removeValue(forKey: session) }),
-            let adapter = adapters.adapter(for: waiting.request.agent)
-        else { return false }
-        let output = adapter.decisionOutput(for: decision, request: waiting.request)
-        return waiting.responder.respond(DecisionMessage(approval: decision, stdout: output))
+    /// decision of the request `request`. Nothing is sent when the hook that waits is for another request.
+    nonisolated func sendDecision(_ session: SessionID, _ decision: ApprovalDecision, request: String)
+        -> DecisionDelivery
+    {
+        switch pending.take(for: session, request: request) {
+        case .none: return .noWaitingHook
+        case .otherRequest: return .wrongRequest
+        case .taken(let waiting):
+            guard let adapter = adapters.adapter(for: waiting.request.agent) else { return .noWaitingHook }
+            let output = adapter.decisionOutput(for: decision, request: waiting.request)
+            return waiting.responder.respond(DecisionMessage(approval: decision, stdout: output))
+                ? .delivered : .noWaitingHook
+        }
     }
 
     func stop() async {
@@ -270,8 +278,10 @@ final class AgentServices {
 
     /// The card will not answer the session's waiting hook after all: it is told to leave the
     /// decision to the CLI's own prompt instead of waiting for the bridge's timeout.
-    nonisolated func releaseDecision(_ session: SessionID) {
-        pending.withLock { $0.removeValue(forKey: session) }?.responder.respond(.ask(reason: Self.leftToCLI))
+    nonisolated func releaseDecision(_ session: SessionID, request: String) {
+        if case .taken(let waiting) = pending.take(for: session, request: request) {
+            waiting.responder.respond(.ask(reason: Self.leftToCLI))
+        }
     }
 
     nonisolated func processStarted(_ session: SessionID, pid: Int32) {
@@ -279,7 +289,7 @@ final class AgentServices {
     }
 
     nonisolated func sessionEnded(_ session: SessionID) {
-        pending.withLock { $0.removeValue(forKey: session) }?.responder.respond(.ask(reason: Self.leftToCLI))
+        pending.takeAny(for: session)?.responder.respond(.ask(reason: Self.leftToCLI))
         registry.unregister(session)
         roots.withLock { $0[session] = nil }
         let transcripts = transcripts

@@ -146,7 +146,7 @@ struct CommandItemSource: PaletteItemSource {
             item.shortcut = spec.shortcut
             return item
         }
-        items += filterItems() + remoteHostItems()
+        items += filterItems() + remoteHostItems() + autopilotRuleItems()
         items += deviceItems()
         for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
@@ -178,6 +178,23 @@ private struct CommandSpec {
 }
 
 extension CommandItemSource {
+    /// One command per autopilot rule set for the group in front, the current one marked in its subtitle
+    /// (ADR-0036). Without an active group there is nothing to set.
+    func autopilotRuleItems() -> [PaletteItem] {
+        guard let group = app.activeGroup else { return [] }
+        let current = group.autopilotRules.ruleSet
+        return AutopilotRuleSet.allCases.map { ruleSet in
+            var item = PaletteItem(
+                id: "command:autopilotRule.\(ruleSet.rawValue)", section: .commands,
+                title: Strings.format("palette.command.autopilotRule", ruleSet.title),
+                subtitle: ruleSet == current
+                    ? Strings.format("palette.command.autopilotRule.current", group.name) : group.name,
+                keywords: ["autopilot", "otopilot"], action: .command(.setAutopilotRules(ruleSet)))
+            item.icon = .shieldAlert
+            return item
+        }
+    }
+
     /// The remote machines screen, and one command per profile: a tab that connects to it (design
     /// §15.17). A profile is found by its name and by where it connects.
     func remoteHostItems() -> [PaletteItem] {

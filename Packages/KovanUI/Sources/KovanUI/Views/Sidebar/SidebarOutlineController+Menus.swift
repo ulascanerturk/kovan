@@ -45,6 +45,7 @@ extension SidebarOutlineController {
                 SidebarMenuItem(Strings.text("sidebar.group.newTab")) { [weak self] in
                     self?.model.newShellTab(in: id)
                 })
+            menu.addItem(autopilotRuleMenuItem(for: id))
             menu.addItem(.separator())
             menu.addItem(
                 SidebarMenuItem(Strings.text("sidebar.group.remove")) { [weak self] in
@@ -52,6 +53,24 @@ extension SidebarOutlineController {
                 })
         }
         return menu
+    }
+
+    /// "Otopilot kuralı ▸": the four rule sets with the group's current one ticked (ADR-0036). "Serbest" asks
+    /// first, saying what it means.
+    private func autopilotRuleMenuItem(for id: GroupID) -> NSMenuItem {
+        let item = NSMenuItem(title: Strings.text("autopilot.rule.menu"), action: nil, keyEquivalent: "")
+        let submenu = NSMenu()
+        let current = model.autopilotRuleSet(of: id)
+        for ruleSet in AutopilotRuleSet.allCases {
+            let entry = SidebarMenuItem(ruleSet.title) { [weak self] in
+                guard let model = self?.model else { return }
+                Task { await model.setAutopilotRuleSet(ruleSet, for: id) }
+            }
+            entry.state = current == ruleSet ? .on : .off
+            submenu.addItem(entry)
+        }
+        item.submenu = submenu
+        return item
     }
 
     /// "Amaç ▸": the purposes with the current one ticked, and the way back to automatic.

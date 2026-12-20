@@ -109,7 +109,8 @@ struct AutopilotPolicyUnitTests {
             ("AGENT\u{17F}.md", "agents.md"), (".agent\u{17F}", ".agents"), ("fa\u{FB06}lane", "fastlane"),
             ("con\u{FB01}g", "config"), ("\u{212A}ovan", "kovan"), ("\u{FF0E}\u{FF47}\u{FF49}\u{FF54}", ".git"),
             (".G\u{130}T", ".git"), (".g\u{131}t", ".git"), (".gi\u{301}t", ".git"), (".g\u{200D}it", ".git"),
-            (".GIT", ".git"), ("plain", "plain"), ("\u{FB00}", "ff"), ("\u{FB02}", "fl"),
+            (".GIT", ".git"), ("plain", "plain"), ("\u{FB00}", "ff"), ("\u{FB02}", "fl"), ("\u{1E9E}", "ss"),
+            ("a\u{1E9E}ets", "assets"), ("\u{DF}", "ss"),
         ])
     func folding(input: String, expected: String) {
         #expect(PolicyText.fold(input) == expected)
@@ -147,14 +148,14 @@ struct AutopilotPolicyUnitTests {
 
     @Test("resolution gives the lexical, canonical and kept-parent forms")
     func resolutionForms() throws {
-        let disk = FakeDisk(symlinks: ["/work/proj/link": "/work/other/deep"])
-        let project = PolicyProject(sessionDirectory: "/work/proj", fileSystem: disk.fileSystem)
+        let disk = FakeDisk(symlinks: ["/work/dev/proj/link": "/work/dev/other/deep"])
+        let project = PolicyProject(sessionDirectory: "/work/dev/proj", fileSystem: disk.fileSystem)
         let resolved = try #require(project.resolve("link/../x", base: nil))
-        #expect(resolved.lexical == "/work/proj/x")
-        #expect(resolved.forms.contains("/work/other/x"))
+        #expect(resolved.lexical == "/work/dev/proj/x")
+        #expect(resolved.forms.contains("/work/dev/other/x"))
         #expect(!resolved.isInside)
-        let plain = try #require(project.resolve("src/a.swift", base: "/work/proj"))
-        #expect(plain.forms == ["/work/proj/src/a.swift"])
+        let plain = try #require(project.resolve("src/a.swift", base: "/work/dev/proj"))
+        #expect(plain.forms == ["/work/dev/proj/src/a.swift"])
         #expect(plain.isInside)
         #expect(project.resolve("", base: nil) == nil)
         #expect(project.resolve("~/x", base: nil) == nil)
@@ -172,7 +173,7 @@ struct AutopilotPolicyUnitTests {
 
     private func evaluate(_ call: ToolCall?, rules: AutopilotGroupRules, disk: FakeDisk) -> PolicyVerdict {
         AutopilotPolicy.evaluate(
-            call, toolName: "Bash", sessionDirectory: "/work/proj", rules: rules, fileSystem: disk.fileSystem)
+            call, toolName: "Bash", sessionDirectory: "/work/dev/proj", rules: rules, fileSystem: disk.fileSystem)
     }
 
     @Test("same input, same output, same calls to the file system")
@@ -187,8 +188,8 @@ struct AutopilotPolicyUnitTests {
             ToolCall(kind: .shell, commandText: "scripts/gate.sh", hasUnrecognizedInput: true),
         ]
         for call in calls {
-            let first = FakeDisk(digests: ["/work/proj/scripts/gate.sh": "d"])
-            let second = FakeDisk(digests: ["/work/proj/scripts/gate.sh": "d"])
+            let first = FakeDisk(digests: ["/work/dev/proj/scripts/gate.sh": "d"])
+            let second = FakeDisk(digests: ["/work/dev/proj/scripts/gate.sh": "d"])
             #expect(evaluate(call, rules: rules, disk: first) == evaluate(call, rules: rules, disk: second))
             let before = first.callCounts
             _ = evaluate(call, rules: rules, disk: first)
@@ -200,7 +201,7 @@ struct AutopilotPolicyUnitTests {
 
     @Test("the file system is only asked when the verdict needs it")
     func fileSystemUse() {
-        let disk = FakeDisk(digests: ["/work/proj/scripts/gate.sh": "d"])
+        let disk = FakeDisk(digests: ["/work/dev/proj/scripts/gate.sh": "d"])
         let script = ApprovedCommand(text: "scripts/gate.sh", scriptDigests: ["scripts/gate.sh": "d"])
         let rules = AutopilotGroupRules(ruleSet: .safeDevelopment, commands: [script])
         _ = evaluate(ToolCall(kind: .network), rules: rules, disk: disk)
@@ -222,7 +223,8 @@ struct AutopilotPolicyUnitTests {
         let call = ToolCall(kind: .network)
         for name in ["", "Read", "AutopilotApproved", "allow.read-in-project"] {
             let verdict = AutopilotPolicy.evaluate(
-                call, toolName: name, sessionDirectory: "/work/proj", rules: rules, fileSystem: FakeDisk().fileSystem)
+                call, toolName: name, sessionDirectory: "/work/dev/proj", rules: rules,
+                fileSystem: FakeDisk().fileSystem)
             #expect(verdict == .ask(.networkTool))
         }
     }
@@ -285,10 +287,67 @@ struct AutopilotPolicyUnitTests {
             "allow.read-in-project", "allow.edit-in-project", "allow.listed-command", "ask.rule-set", "ask.unmatched",
             "ask.unstructured", "ask.compound-command", "ask.outside-project", "ask.protected-path",
             "ask.script-changed", "ask.network-tool", "ask.mcp-tool", "ask.unknown-tool", "ask.no-target",
-            "ask.keystroke-path", "ask.working-directory", "free.model-decides",
+            "ask.keystroke-path", "ask.working-directory", "ask.sandbox-escape", "free.model-decides",
         ]
         #expect(Set(PolicyRule.allCases.map(\.rawValue)) == expected)
         #expect(
             Set(AutopilotRuleSet.allCases.map(\.rawValue)) == ["askOnly", "read", "safeDevelopment", "unrestricted"])
+    }
+
+    @Test("the sandbox flag and the group's rules survive coding and old data")
+    func sandboxAndModelCoding() throws {
+        let command = try JSONDecoder().decode(ApprovedCommand.self, from: Data(#"{"text":"x"}"#.utf8))
+        #expect(!command.allowsSandboxEscape)
+        let on = ApprovedCommand(text: "x", allowsSandboxEscape: true)
+        #expect(try JSONDecoder().decode(ApprovedCommand.self, from: JSONEncoder().encode(on)) == on)
+        #expect(on != ApprovedCommand(text: "x"))
+        let id = GroupID(raw: UUID())
+        let old = Data(#"{"id":"\#(id.raw.uuidString)","name":"g","isCollapsed":false,"sortIndex":2}"#.utf8)
+        let group = try JSONDecoder().decode(TabGroup.self, from: old)
+        #expect(group.autopilotRules == .default)
+        let rules = AutopilotGroupRules(ruleSet: .read)
+        let made = TabGroup(id: id, name: "g", autopilotRules: rules)
+        #expect(try JSONDecoder().decode(TabGroup.self, from: JSONEncoder().encode(made)).autopilotRules == rules)
+        let account = AccountProfile(
+            id: AccountID(raw: UUID()), displayName: "a", badgeLetter: "A", colorToken: "c", provider: .anthropic,
+            agent: .claudeCode, autopilotKeystrokeApproval: true)
+        let coded = try JSONEncoder().encode(account)
+        #expect(try JSONDecoder().decode(AccountProfile.self, from: coded).autopilotKeystrokeApproval)
+        var json = try #require(try JSONSerialization.jsonObject(with: coded) as? [String: Any])
+        json.removeValue(forKey: "autopilotKeystrokeApproval")
+        let stripped = try JSONSerialization.data(withJSONObject: json)
+        #expect(!(try JSONDecoder().decode(AccountProfile.self, from: stripped).autopilotKeystrokeApproval))
+    }
+
+    @Test(
+        "the strings of a line that may name a file",
+        arguments: [
+            ("scripts/gate.sh|tee build.log", "scripts/gate.sh"), ("scripts/gate.sh;echo done", "scripts/gate.sh"),
+            ("scripts/gate.sh>build.log", "scripts/gate.sh"), ("(scripts/gate.sh)", "scripts/gate.sh"),
+            ("bash -c \"scripts/gate.sh --strict\"", "scripts/gate.sh"), ("\"sh\"\tscripts/gate.sh", "scripts/gate.sh"),
+            ("sh scripts/\"gate\".sh", "scripts/gate.sh"), ("sh \"scripts/my gate.sh\"", "scripts/my gate.sh"),
+            ("sh scripts/my\\ gate.sh", "scripts/my gate.sh"), ("psql app <db/seed.sql", "db/seed.sql"),
+            ("make -fbuild/rules.mk test", "build/rules.mk"), ("tool --config=a/b.json", "a/b.json"),
+            ("echo `x/y.sh`", "x/y.sh"), ("echo $(x/y.sh)", "x/y.sh"), ("a&&b/c.sh", "b/c.sh"),
+            ("sh -c \"sh 'x/y.sh'\"", "x/y.sh"),
+        ])
+    func fileCandidates(command: String, expected: String) {
+        let found = AutopilotPolicy.fileCandidates(inCommand: command)
+        #expect(found.contains(expected), "\(command) gave \(found)")
+        #expect(!found.contains { $0.hasPrefix("-") })
+        #expect(AutopilotPolicy.fileCandidates(inCommand: command) == found, "deterministic")
+    }
+
+    @Test(
+        "what can be a project",
+        arguments: [
+            ("/Users/u/dev/proj", true), ("/Users/u/proj", true), ("/Volumes/Disk/dev/proj", true),
+            ("/Users/u/dev/.hidden", true), ("/Users/other/.ssh/p", true), ("/Users/u", false), ("/Users", false),
+            ("/", false), ("/Volumes", false), ("/Volumes/Disk", false), ("/private/tmp", false),
+            ("/Applications", false), ("/Users/u/.ssh", false), ("/Users/u/.config/x/y", false),
+            ("/Users/u/Library/LaunchAgents", false), ("/Users/u/library/x", false), ("/Users/u/.hidden", false),
+        ])
+    func projects(directory: String, expected: Bool) {
+        #expect(PolicyProject.isProject(directory, home: "/Users/u") == expected)
     }
 }

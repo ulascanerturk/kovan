@@ -237,7 +237,9 @@ struct StoreFixture {
     init(
         modelSwitch: @escaping @Sendable (AgentKind, ModelRef) -> ModelSwitchStrategy = { _, _ in .unsupported },
         gitBranch: @escaping @Sendable (URL) -> String? = { _ in nil },
-        sendDecision: @escaping @Sendable (SessionID, ApprovalDecision) -> Bool = { _, _ in false },
+        sendDecision: @escaping @Sendable (SessionID, ApprovalDecision, String) -> DecisionDelivery = { _, _, _ in
+            .noWaitingHook
+        },
         approvalKeystrokes: @escaping @Sendable (AgentKind, ApprovalDecision) -> [UInt8]? = { _, _ in nil }
     ) {
         let engines = engines

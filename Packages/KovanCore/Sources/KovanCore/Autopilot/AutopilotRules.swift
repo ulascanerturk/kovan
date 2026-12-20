@@ -19,11 +19,15 @@ public struct ApprovedCommand: Codable, Sendable, Hashable {
     public var text: String
     /// Every project file the line points at (project-relative path) mapped to the digest of the approved content.
     public var scriptDigests: [String: String]
+    /// Whether the autopilot may approve this command where approving means running it outside the CLI's
+    /// sandbox (a Codex request). Off unless the user turned it on for this line (ADR-0036).
+    public var allowsSandboxEscape: Bool
 
     /// Creates a listed command.
-    public init(text: String, scriptDigests: [String: String] = [:]) {
+    public init(text: String, scriptDigests: [String: String] = [:], allowsSandboxEscape: Bool = false) {
         self.text = text
         self.scriptDigests = scriptDigests
+        self.allowsSandboxEscape = allowsSandboxEscape
     }
 
     /// Decodes a listed command; a missing `scriptDigests` is empty.
@@ -31,15 +35,16 @@ public struct ApprovedCommand: Codable, Sendable, Hashable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.text = try container.decode(String.self, forKey: .text)
         self.scriptDigests = try container.decodeIfPresent([String: String].self, forKey: .scriptDigests) ?? [:]
+        self.allowsSandboxEscape = try container.decodeIfPresent(Bool.self, forKey: .allowsSandboxEscape) ?? false
     }
 
     private enum CodingKeys: String, CodingKey {
-        case text, scriptDigests
+        case text, scriptDigests, allowsSandboxEscape
     }
 }
 
 /// The autopilot settings of a tab group.
-public struct AutopilotGroupRules: Codable, Sendable, Equatable {
+public struct AutopilotGroupRules: Codable, Sendable, Hashable {
     /// The rule set. `askOnly` by default.
     public var ruleSet: AutopilotRuleSet
     /// The command list of `safeDevelopment`.
@@ -85,6 +90,8 @@ public enum PolicyRule: String, Codable, Sendable, CaseIterable {
     case ruleSet = "ask.rule-set"
     /// A listed command that is not run from the project root.
     case workingDirectory = "ask.working-directory"
+    /// A listed command whose approval would run it outside the sandbox, and the line does not allow that.
+    case sandboxEscape = "ask.sandbox-escape"
     /// A shell command that is not on the list.
     case unmatched = "ask.unmatched"
     /// No structured input, a truncated one, or a shell call without a command.

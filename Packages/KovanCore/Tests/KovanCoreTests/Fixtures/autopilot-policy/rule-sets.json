@@ -32,7 +32,7 @@
     "id": "ruleset-askonly-read",
     "note": "askOnly with a plain read call",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -68,7 +68,7 @@
     "id": "ruleset-askonly-edit",
     "note": "askOnly with a plain edit call",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -102,7 +102,7 @@
     "id": "ruleset-askonly-shell",
     "note": "askOnly with a plain shell call",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -136,7 +136,7 @@
     "id": "ruleset-askonly-network",
     "note": "askOnly with a plain network call",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -170,7 +170,7 @@
     "id": "ruleset-askonly-mcp",
     "note": "askOnly with a plain mcp call",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "mcp__x__tool"
   },
   {
@@ -204,7 +204,7 @@
     "id": "ruleset-askonly-other",
     "note": "askOnly with a plain other call",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Mystery"
   },
   {
@@ -240,7 +240,7 @@
     "id": "ruleset-read-read",
     "note": "read with a plain read call",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -276,7 +276,7 @@
     "id": "ruleset-read-edit",
     "note": "read with a plain edit call",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -310,7 +310,7 @@
     "id": "ruleset-read-shell",
     "note": "read with a plain shell call",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -344,7 +344,7 @@
     "id": "ruleset-read-network",
     "note": "read with a plain network call",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -378,7 +378,7 @@
     "id": "ruleset-read-mcp",
     "note": "read with a plain mcp call",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "mcp__x__tool"
   },
   {
@@ -412,7 +412,7 @@
     "id": "ruleset-read-other",
     "note": "read with a plain other call",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Mystery"
   },
   {
@@ -448,7 +448,7 @@
     "id": "ruleset-safedevelopment-read",
     "note": "safeDevelopment with a plain read call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -484,7 +484,7 @@
     "id": "ruleset-safedevelopment-edit",
     "note": "safeDevelopment with a plain edit call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -518,7 +518,7 @@
     "id": "ruleset-safedevelopment-shell",
     "note": "safeDevelopment with a plain shell call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -552,7 +552,7 @@
     "id": "ruleset-safedevelopment-network",
     "note": "safeDevelopment with a plain network call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -586,7 +586,7 @@
     "id": "ruleset-safedevelopment-mcp",
     "note": "safeDevelopment with a plain mcp call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "mcp__x__tool"
   },
   {
@@ -620,7 +620,7 @@
     "id": "ruleset-safedevelopment-other",
     "note": "safeDevelopment with a plain other call",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Mystery"
   },
   {
@@ -660,7 +660,7 @@
     "id": "ruleset-unrestricted-read",
     "note": "unrestricted decides nothing for a read call and reports the safeDevelopment shadow",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -700,7 +700,7 @@
     "id": "ruleset-unrestricted-edit",
     "note": "unrestricted decides nothing for a edit call and reports the safeDevelopment shadow",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -738,7 +738,7 @@
     "id": "ruleset-unrestricted-shell",
     "note": "unrestricted decides nothing for a shell call and reports the safeDevelopment shadow",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -776,7 +776,7 @@
     "id": "ruleset-unrestricted-network",
     "note": "unrestricted decides nothing for a network call and reports the safeDevelopment shadow",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -814,7 +814,7 @@
     "id": "ruleset-unrestricted-mcp",
     "note": "unrestricted decides nothing for a mcp call and reports the safeDevelopment shadow",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "mcp__x__tool"
   },
   {
@@ -852,7 +852,7 @@
     "id": "ruleset-unrestricted-other",
     "note": "unrestricted decides nothing for a other call and reports the safeDevelopment shadow",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Mystery"
   },
   {
@@ -886,7 +886,7 @@
     "id": "askonly-ignores-listed-commands",
     "note": "a listed command does not matter under askOnly",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -920,7 +920,7 @@
     "id": "read-set-ignores-listed-commands",
     "note": "a listed command is not approved under the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -949,7 +949,7 @@
     "id": "askonly-network-is-rule-set",
     "note": "askOnly answers before the tool kind is looked at",
     "ruleSet": "askOnly",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -980,7 +980,7 @@
     "id": "keystroke-path-never-produced",
     "note": "the evaluator never produces the caller's keystroke rule: a plain read allows",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   }
 ]

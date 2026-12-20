@@ -217,4 +217,45 @@ struct ApprovalToolCallTests {
                 .claudeCode, ["tool_name": "WebFetch", "tool_input": ["url": "x", "prompt": "p"], "cwd": "/p"]))
         #expect(call.kind == .network && !call.hasUnrecognizedInput)
     }
+
+    @Test("a payload without a string cwd is not taken to run in the project", arguments: ["Bash", "Edit", "Read"])
+    func missingDirectory(tool: String) throws {
+        let input: [String: Any] = tool == "Bash" ? ["command": "swift test"] : ["file_path": "a"]
+        let none = try #require(try toolCall(.claudeCode, ["tool_name": tool, "tool_input": input]))
+        #expect(none.hasUnrecognizedInput)
+        let wrong = try #require(try toolCall(.claudeCode, ["tool_name": tool, "tool_input": input, "cwd": 5]))
+        #expect(wrong.hasUnrecognizedInput)
+        let present = try #require(try toolCall(.claudeCode, ["tool_name": tool, "tool_input": input, "cwd": "/p"]))
+        #expect(!present.hasUnrecognizedInput)
+    }
+
+    @Test("a network call does not need a directory")
+    func networkWithoutDirectory() throws {
+        let call = try #require(try toolCall(.claudeCode, ["tool_name": "WebFetch", "tool_input": ["url": "x"]]))
+        #expect(call.kind == .network && !call.hasUnrecognizedInput)
+    }
+
+    @Test(
+        "a patch or an input field on an edit is unrecognised until a real payload is recorded",
+        arguments: [
+            #"{"path":"README.md","input":"*** Update File: /Users/nobody/.zshrc"}"#,
+            #"{"path":"README.md","patch":"*** Update File: x"}"#,
+        ])
+    func patchFields(inputJSON: String) throws {
+        #expect(try toolCall(tool: "Edit", inputJSON: inputJSON).hasUnrecognizedInput)
+    }
+
+    @Test("every recorded approval payload carries a string cwd")
+    func recordedPayloadsHaveDirectory() throws {
+        let root = try #require(Bundle.module.url(forResource: "Fixtures", withExtension: nil))
+            .appendingPathComponent("hooks")
+        let enumerator = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var checked = 0
+        for case let url as URL in enumerator where url.lastPathComponent.hasPrefix("PermissionRequest") {
+            let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+            #expect(object?["cwd"] is String, "\(url.lastPathComponent)")
+            checked += 1
+        }
+        #expect(checked >= 8)
+    }
 }

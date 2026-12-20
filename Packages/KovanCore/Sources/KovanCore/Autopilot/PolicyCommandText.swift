@@ -101,4 +101,94 @@ enum PolicyCommandText {
     static func hasControlCharacter(_ text: String, exceptTab: Bool = false) -> Bool {
         text.unicodeScalars.contains { $0.properties.generalCategory == .control && !(exceptTab && $0 == "\t") }
     }
+
+    // MARK: Files named in a line
+
+    private static let operatorScalars: Set<Unicode.Scalar> = Set("|&;<>()".unicodeScalars)
+    private static let delimiterScalars: Set<Unicode.Scalar> = Set("|&;<>()\"'\\=$`".unicodeScalars)
+
+    /// Words of a command the way a shell reads them, with quotes and escapes removed: a word ends at unquoted
+    /// whitespace, an operator, `$` or a backtick; `scripts/"gate".sh` is one word, `scripts/my\ gate.sh` and
+    /// `"scripts/my gate.sh"` are one word with a space.
+    private static func shellWords(_ text: String) -> [String] {
+        var words: [String] = []
+        var current = String.UnicodeScalarView()
+        var open: Unicode.Scalar?
+        var escaped = false
+        func flush() {
+            if !current.isEmpty { words.append(String(current)) }
+            current = String.UnicodeScalarView()
+        }
+        for scalar in text.unicodeScalars {
+            if escaped {
+                current.append(scalar)
+                escaped = false
+            } else if scalar == "\\", open != "'" {
+                escaped = true
+            } else if let quote = open {
+                if scalar == quote { open = nil } else { current.append(scalar) }
+            } else if scalar == "'" || scalar == "\"" {
+                open = scalar
+            } else if scalar.properties.isWhitespace || operatorScalars.contains(scalar) || scalar == "$"
+                || scalar == "`"
+            {
+                flush()
+            } else {
+                current.append(scalar)
+            }
+        }
+        flush()
+        return words
+    }
+
+    /// Pieces of a text split at every whitespace and delimiter, quotes ignored.
+    private static func rawPieces(_ text: String) -> [String] {
+        var pieces: [String] = []
+        var current = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            if scalar.properties.isWhitespace || delimiterScalars.contains(scalar) {
+                if !current.isEmpty { pieces.append(String(current)) }
+                current = String.UnicodeScalarView()
+            } else {
+                current.append(scalar)
+            }
+        }
+        if !current.isEmpty { pieces.append(String(current)) }
+        return pieces
+    }
+
+    /// Every string in a command line that might name a file, built generously (over-matching only asks more):
+    /// shell words with quotes removed, the pieces between all delimiters, the text after each `=`, the text after
+    /// a short option (`-fbuild/rules.mk` gives `build/rules.mk`), and the same for the inside of a word that holds
+    /// a whole command (`bash -c "scripts/gate.sh --strict"`). Words that start with `-` are left out.
+    static func fileCandidates(in text: String) -> [String] {
+        var result: [String] = []
+        var seen = Set<[Unicode.Scalar]>()
+        func add(_ candidate: String) {
+            guard !candidate.isEmpty, seen.insert(Array(candidate.unicodeScalars)).inserted else { return }
+            result.append(candidate)
+        }
+        func addVariants(_ word: String) {
+            add(word)
+            let scalars = Array(word.unicodeScalars)
+            for index in scalars.indices where scalars[index] == "=" && index + 1 < scalars.count {
+                add(String(String.UnicodeScalarView(scalars[(index + 1)...])))
+            }
+            if scalars.count > 2, scalars[0] == "-", scalars[1] != "-" {
+                add(String(String.UnicodeScalarView(scalars[2...])))
+            }
+        }
+        func visit(_ text: String, depth: Int) {
+            for word in shellWords(text) {
+                addVariants(word)
+                let hasSyntax = word.unicodeScalars.contains {
+                    $0.properties.isWhitespace || delimiterScalars.contains($0)
+                }
+                if hasSyntax, depth < 3 { visit(word, depth: depth + 1) }
+            }
+            for piece in rawPieces(text) { addVariants(piece) }
+        }
+        visit(text, depth: 0)
+        return result.filter { $0.unicodeScalars.first != "-" }
+    }
 }

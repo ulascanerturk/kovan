@@ -193,6 +193,24 @@ struct ProfileFormModelTests {
         #expect(form.apiKey.isEmpty)
     }
 
+    @Test("keystroke approval for the autopilot is off for a new profile, and is saved when ticked in an edit")
+    func autopilotKeystroke() throws {
+        let form = form()
+        #expect(!form.autopilotKeystrokeApproval)
+        form.setName("Work")
+        form.submit()
+        form.approveAndInstall()
+        let created = try #require(fixture.model.accounts.accounts.first)
+        #expect(!created.autopilotKeystrokeApproval)
+
+        let edit = ProfileFormModel(app: fixture.model, services: services, editing: created)
+        edit.autopilotKeystrokeApproval = true
+        edit.submit()
+        let stored = try #require(fixture.model.accounts.account(created.id))
+        #expect(stored.autopilotKeystrokeApproval)
+        #expect(ProfileFormModel(app: fixture.model, services: services, editing: stored).autopilotKeystrokeApproval)
+    }
+
     @Test("the tools switch is on for a new profile, is saved with it and can be turned off in an edit")
     func kovanTools() throws {
         let form = form()

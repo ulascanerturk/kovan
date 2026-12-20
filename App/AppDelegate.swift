@@ -392,8 +392,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 agents?.processStarted(session, pid: pid)
             },
             sessionEnded: { session in agents?.sessionEnded(session) },
-            sendDecision: { session, decision in agents?.sendDecision(session, decision) ?? false },
-            releaseDecision: { session in agents?.releaseDecision(session) },
+            sendDecision: { session, decision, request in
+                agents?.sendDecision(session, decision, request: request) ?? .noWaitingHook
+            },
+            releaseDecision: { session, request in agents?.releaseDecision(session, request: request) },
             approvalKeystrokes: { adapters.adapter(for: $0)?.approvalKeystrokes(for: $1) },
             appearance: TerminalTheme.dark,
             isAppActive: { NSApp.isActive },
@@ -471,6 +473,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Files opened from the explorer in editor tabs (ADR-0021).
         model.textFiles = LocalTextFileStore()
+        // What the autopilot's rules may know about the disk (ADR-0036), and the question before a group
+        // becomes unrestricted. Without the file system every approval of the autopilot stays with the user.
+        model.policyFileSystem = LocalPolicyFileSystem.make()
+        model.confirmUnrestrictedRules = { [weak self] group in
+            await UnrestrictedRulesAlert.ask(group: group, in: self?.mainWindowController?.window)
+        }
     }
 
     /// Opens the database and builds the repositories. A failure leaves the app running in memory.

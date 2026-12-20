@@ -432,7 +432,7 @@ private struct AutopilotToggle: View {
             Button(Strings.text("assistant.autopilot.confirm.turnOn")) { model.setAutopilot(true) }
             Button(Strings.text("assistant.autopilot.confirm.cancel"), role: .cancel) {}
         } message: {
-            Text(kv: "assistant.autopilot.confirm.message")
+            Text(verbatim: model.autopilotConfirmationMessage())
         }
     }
 }

@@ -81,6 +81,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case connectRemoteHost(RemoteHostID)
     /// Start the active session again in its tab; with `resume` the agent continues its conversation.
     case restartSession(resume: Bool)
+    /// Set the autopilot rule set of the active group (ADR-0036).
+    case setAutopilotRules(AutopilotRuleSet)
     /// Go to the next session that waits for the user.
     case nextWaiting
     case closeTab

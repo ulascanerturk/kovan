@@ -26,10 +26,13 @@ public enum SessionStateMachine {
             // Only events that can carry a status open the priority window: the status line's data
             // arrives every few seconds and would otherwise keep the heuristics silent for good.
             if !event.isInformational { next.lastHookEventAt = context.now }
-            guard let move = move(for: event, from: state.status) else { return (next, []) }
+            guard !isUnrelatedToolResult(event, state),
+                let move = move(for: event, from: state.status)
+            else { return (next, []) }
             return enter(move, next, context)
         case .inferred(let event):
             guard !isRecent(state.lastHookEventAt, context), !isRecent(state.lastTerminalSignalAt, context),
+                !isUnrelatedToolResult(event, state),
                 let move = move(for: event, from: state.status)
             else { return (state, []) }
             return enter(move, state, context)
@@ -47,6 +50,17 @@ public enum SessionStateMachine {
         case .processExited:
             return enter(.exited, state, context)
         }
+    }
+
+    /// True for a `toolDidRun` that cannot be the call a pending approval waits for. While a request is pending the
+    /// CLI still shows its prompt; a tool that finished meanwhile (a parallel subagent's) must not release it.
+    /// The finished tool's event carries only its name, so the test is the name: a different tool is unrelated.
+    /// (A second call of the same tool, finishing while another waits, cannot be told apart from the awaited one.)
+    static func isUnrelatedToolResult(_ event: AgentEvent, _ state: SessionState) -> Bool {
+        guard state.status == .awaitingApproval, let pending = state.pendingApproval,
+            case .toolDidRun(let name, _) = event
+        else { return false }
+        return name != pending.toolName
     }
 
     /// Whether `date` lies within the priority window before `context.now` (a future date counts as recent).

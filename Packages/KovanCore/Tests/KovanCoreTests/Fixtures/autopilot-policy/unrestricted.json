@@ -31,7 +31,7 @@
     "id": "unrestricted-read-inside",
     "note": "shadow allows a read inside",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -66,7 +66,7 @@
     "id": "unrestricted-read-outside",
     "note": "shadow asks an outside read",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -101,7 +101,7 @@
     "id": "unrestricted-read-env",
     "note": "shadow asks a .env read",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -134,7 +134,7 @@
     "id": "unrestricted-read-no-target",
     "note": "shadow asks a read without a path",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Read"
   },
   {
@@ -169,7 +169,7 @@
     "id": "unrestricted-edit-inside",
     "note": "shadow allows an edit inside",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -204,7 +204,7 @@
     "id": "unrestricted-edit-protected",
     "note": "shadow asks a protected edit",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -241,7 +241,7 @@
     "id": "unrestricted-edit-extra-protected",
     "note": "shadow uses the extra protected paths",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Edit"
   },
   {
@@ -279,7 +279,7 @@
     "id": "unrestricted-shell-listed",
     "note": "shadow allows a listed command",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -317,7 +317,7 @@
     "id": "unrestricted-shell-listed-stderr",
     "note": "shadow ignores a trailing 2>&1",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -355,7 +355,7 @@
     "id": "unrestricted-shell-unlisted",
     "note": "shadow asks an unlisted command",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -393,7 +393,7 @@
     "id": "unrestricted-shell-compound",
     "note": "shadow asks a compound command",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -426,7 +426,7 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {
-        "/work/proj/scripts/gate.sh": "zzz"
+        "/work/dev/proj/scripts/gate.sh": "zzz"
       },
       "directories": [],
       "missing": [],
@@ -435,7 +435,7 @@
     "id": "unrestricted-shell-script-changed",
     "note": "shadow asks a changed script",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -468,7 +468,7 @@
     "id": "unrestricted-network",
     "note": "shadow asks a network tool",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "WebFetch"
   },
   {
@@ -501,7 +501,7 @@
     "id": "unrestricted-mcp",
     "note": "shadow asks an MCP tool",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "mcp__x__tool"
   },
   {
@@ -534,7 +534,7 @@
     "id": "unrestricted-other",
     "note": "shadow asks an unknown tool",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Mystery"
   },
   {
@@ -559,7 +559,7 @@
     "id": "unrestricted-nil-call",
     "note": "shadow asks without structured input",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Unknown"
   },
   {
@@ -597,7 +597,7 @@
     "id": "unrestricted-truncated",
     "note": "shadow asks a truncated call",
     "ruleSet": "unrestricted",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   }
 ]

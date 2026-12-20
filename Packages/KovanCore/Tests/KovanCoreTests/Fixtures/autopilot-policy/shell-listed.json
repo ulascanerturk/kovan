@@ -46,7 +46,7 @@
     "id": "listed-exact",
     "note": "the exact listed command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -96,7 +96,7 @@
     "id": "listed-second-entry",
     "note": "the second line of the list",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -146,7 +146,7 @@
     "id": "listed-leading-trailing-space",
     "note": "spaces around are trimmed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -196,7 +196,7 @@
     "id": "listed-tabs-around",
     "note": "tabs around are trimmed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -246,7 +246,7 @@
     "id": "listed-inner-spaces",
     "note": "runs of spaces collapse when there is no quote",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -296,7 +296,7 @@
     "id": "listed-inner-tab",
     "note": "a tab between words collapses to a space",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -346,7 +346,7 @@
     "id": "listed-mixed-blank-runs",
     "note": "mixed space and tab runs collapse",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -396,7 +396,7 @@
     "id": "listed-trailing-stderr",
     "note": "one trailing 2>&1 is ignored",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -446,7 +446,7 @@
     "id": "listed-trailing-stderr-extra-spaces",
     "note": "spaces before the trailing 2>&1 collapse",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -496,7 +496,7 @@
     "id": "listed-trailing-stderr-trailing-space",
     "note": "trailing space after 2>&1 is trimmed",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -546,7 +546,7 @@
     "id": "listed-pipe-exact",
     "note": "a listed line with a pipe and a redirect matches itself",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -596,7 +596,7 @@
     "id": "listed-pipe-plus-stderr",
     "note": "that line plus one trailing 2>&1",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -646,7 +646,7 @@
     "id": "listed-pipe-extra-spaces",
     "note": "the same with extra spaces",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -696,7 +696,7 @@
     "id": "listed-quoted-exact",
     "note": "quoted text matches exactly",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -746,7 +746,7 @@
     "id": "listed-quoted-double",
     "note": "double quotes keep inner spaces",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -757,7 +757,7 @@
       "isTruncated": false,
       "kind": "shell",
       "paths": [],
-      "workingDirectory": "/work/proj/sub"
+      "workingDirectory": "/work/dev/proj/sub"
     },
     "commands": [
       {
@@ -796,7 +796,7 @@
     "id": "listed-in-subdir-wd",
     "note": "a listed command runs from the project root only",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -807,7 +807,7 @@
       "isTruncated": false,
       "kind": "shell",
       "paths": [],
-      "workingDirectory": "/work/proj"
+      "workingDirectory": "/work/dev/proj"
     },
     "commands": [
       {
@@ -846,7 +846,7 @@
     "id": "listed-wd-root",
     "note": "the working directory is the project",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -880,7 +880,7 @@
     "id": "listed-padded-list-entry",
     "note": "the listed text is normalised too",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -914,7 +914,7 @@
     "id": "listed-stderr-entry-itself",
     "note": "a listed text that ends with 2>&1 matches itself",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -948,7 +948,7 @@
     "id": "listed-stderr-entry-plus-one",
     "note": "and itself plus one trailing 2>&1",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -982,7 +982,7 @@
     "id": "listed-stderr-entry-bare-no-match",
     "note": "but not without it",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1016,7 +1016,7 @@
     "id": "listed-stderr-entry-three",
     "note": "three of them do not match",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1045,7 +1045,7 @@
     "id": "listed-empty-list",
     "note": "an empty list approves nothing",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1079,7 +1079,7 @@
     "id": "listed-empty-entry-blank-command",
     "note": "an empty list entry never matches a blank command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1113,7 +1113,7 @@
     "id": "listed-empty-entry-whitespace-entry",
     "note": "a blank list entry never matches",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1163,7 +1163,7 @@
     "id": "listed-blank-command-no-entry",
     "note": "a blank command matches nothing",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1213,7 +1213,7 @@
     "id": "listed-read-set",
     "note": "the list is not used under the read set",
     "ruleSet": "read",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1224,7 +1224,7 @@
       "isTruncated": false,
       "kind": "shell",
       "paths": [],
-      "workingDirectory": "/work/other"
+      "workingDirectory": "/work/dev/other"
     },
     "commands": [
       {
@@ -1263,7 +1263,7 @@
     "id": "listed-wd-outside",
     "note": "a listed command with a working directory outside the project",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1274,7 +1274,7 @@
       "isTruncated": false,
       "kind": "shell",
       "paths": [],
-      "workingDirectory": "/work/proj-evil"
+      "workingDirectory": "/work/dev/proj-evil"
     },
     "commands": [
       {
@@ -1313,7 +1313,7 @@
     "id": "listed-wd-sibling-prefix",
     "note": "a working directory that shares only the prefix",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1363,7 +1363,7 @@
     "id": "listed-wd-tilde",
     "note": "a working directory of ~",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1374,7 +1374,7 @@
       "isTruncated": false,
       "kind": "shell",
       "paths": [],
-      "workingDirectory": "/work/proj/out"
+      "workingDirectory": "/work/dev/proj/out"
     },
     "commands": [
       {
@@ -1409,13 +1409,13 @@
       "directories": [],
       "missing": [],
       "symlinks": {
-        "/work/proj/out": "/work/other"
+        "/work/dev/proj/out": "/work/dev/other"
       }
     },
     "id": "listed-wd-symlink-outside",
     "note": "a working directory that is a link out",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1426,7 +1426,7 @@
       "isTruncated": false,
       "kind": "shell",
       "paths": [],
-      "workingDirectory": "/work/proj/../other"
+      "workingDirectory": "/work/dev/proj/../other"
     },
     "commands": [
       {
@@ -1465,7 +1465,7 @@
     "id": "listed-wd-dotdot-out",
     "note": "a working directory with .. out",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1515,7 +1515,7 @@
     "id": "listed-quoted-collapse-forbidden",
     "note": "inside quotes runs are not collapsed: one space differs",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1565,7 +1565,7 @@
     "id": "listed-quoted-stderr-extra-space",
     "note": "with a quote nothing collapses, so a double space before 2>&1 does not match",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1615,7 +1615,7 @@
     "id": "listed-different-case",
     "note": "case differs",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1665,7 +1665,7 @@
     "id": "listed-all-caps",
     "note": "all caps",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1715,7 +1715,7 @@
     "id": "listed-extra-argument",
     "note": "an extra argument",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1765,7 +1765,7 @@
     "id": "listed-prefix-of-longer",
     "note": "the listed command is a prefix",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1815,7 +1815,7 @@
     "id": "listed-suffix-of-longer",
     "note": "the listed command is a suffix",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1865,7 +1865,7 @@
     "id": "listed-doubled",
     "note": "the listed command twice",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1915,7 +1915,7 @@
     "id": "listed-shorter",
     "note": "a shorter command",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -1965,7 +1965,7 @@
     "id": "listed-hyphen",
     "note": "a hyphen instead of a space",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2015,7 +2015,7 @@
     "id": "listed-pipe-different",
     "note": "a pipe that differs from the listed one",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2065,7 +2065,7 @@
     "id": "listed-pipe-without-redirect",
     "note": "the listed pipe line without its redirect",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2115,7 +2115,7 @@
     "id": "listed-pipe-tail-appended",
     "note": "something appended to the listed pipe line",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2165,7 +2165,7 @@
     "id": "listed-pipe-stderr-twice",
     "note": "two trailing 2>&1 after the listed pipe line",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2199,7 +2199,7 @@
     "id": "listed-nfd-equivalent-text",
     "note": "canonically equivalent Unicode does not match (no normalisation)",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   },
   {
@@ -2233,7 +2233,7 @@
     "id": "listed-nfc-equal-text",
     "note": "identical scalars match",
     "ruleSet": "safeDevelopment",
-    "sessionDirectory": "/work/proj",
+    "sessionDirectory": "/work/dev/proj",
     "toolName": "Bash"
   }
 ]

@@ -54,13 +54,27 @@ extension AppModel {
 
     // MARK: new
 
+    /// Whether `directory` is `root` or lies below it, compared by path components after standardizing (`.` and
+    /// `..` gone). This is a first gate only: the rules' evaluator checks again, canonically, with symbolic
+    /// links resolved, against the project of the session it is asked about.
+    static func isInside(_ directory: URL, of root: URL?) -> Bool {
+        guard let root else { return false }
+        let inner = directory.standardizedFileURL.pathComponents
+        let outer = root.standardizedFileURL.pathComponents
+        return !outer.isEmpty && inner.count >= outer.count && Array(inner.prefix(outer.count)) == outer
+    }
+
     private func openTab(_ request: NewTabRequest, for caller: SessionRuntime) async -> ControlOutcome {
-        let path = request.workingDirectory ?? caller.meta.workingDirectory.path
+        let path = request.workingDirectory ?? caller.newTabDirectory.path
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
             return .failed(.noSuchDirectory, message: "no such directory: \(path)")
         }
         let cwd = URL(fileURLWithPath: path, isDirectory: true)
+        // The caller names the directory, so the caller cannot name a new project: the tab opens where it was
+        // asked to, but it has a project (what the autopilot's rules measure paths against) only when that is
+        // inside the caller's own. Without one every approval of the tab asks.
+        let hasProject = Self.isInside(cwd, of: caller.launchDirectory)
         var profile: AccountProfile?
         var model: ModelRef?
         if let name = request.profile {
@@ -93,9 +107,9 @@ extension AppModel {
         do {
             if let profile {
                 id = try await sessions.openAgent(
-                    profile: profile, model: model, in: group, cwd: cwd, focusing: toFront)
+                    profile: profile, model: model, in: group, cwd: cwd, focusing: toFront, hasProject: hasProject)
             } else {
-                id = try await sessions.openShell(in: group, cwd: cwd, focusing: toFront)
+                id = try await sessions.openShell(in: group, cwd: cwd, focusing: toFront, hasProject: hasProject)
             }
         } catch {
             if pendingPane?.target == callerTab { pendingPane = nil }

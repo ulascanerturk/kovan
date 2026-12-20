@@ -39,18 +39,22 @@ public struct GRDBWorkspaceRepository: WorkspaceRepository {
 
     /// Inserts or updates a group in a workspace.
     public func saveGroup(_ group: TabGroup, in workspace: WorkspaceID) async throws {
+        // NULL stands for "ask only": the default is never written out.
+        let rules = group.autopilotRules == .default ? nil : try RowCoding.json(group.autopilotRules)
         try await writer.write { db in
             try db.execute(
                 sql: """
-                    INSERT INTO tab_group (id, workspace_id, name, root_dir, color_token, is_collapsed, sort_index)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO tab_group (id, workspace_id, name, root_dir, color_token, is_collapsed, sort_index,
+                      autopilot_rules_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET workspace_id = excluded.workspace_id, name = excluded.name,
                       root_dir = excluded.root_dir, color_token = excluded.color_token,
-                      is_collapsed = excluded.is_collapsed, sort_index = excluded.sort_index
+                      is_collapsed = excluded.is_collapsed, sort_index = excluded.sort_index,
+                      autopilot_rules_json = excluded.autopilot_rules_json
                     """,
                 arguments: [
                     group.id.raw.uuidString, workspace.raw.uuidString, group.name, group.rootDirectory?.path,
-                    group.colorToken, group.isCollapsed, group.sortIndex,
+                    group.colorToken, group.isCollapsed, group.sortIndex, rules,
                 ])
         }
     }
@@ -148,7 +152,17 @@ public struct GRDBWorkspaceRepository: WorkspaceRepository {
             rootDirectory: RowCoding.url(root),
             colorToken: row["color_token"],
             isCollapsed: row["is_collapsed"],
-            sortIndex: row["sort_index"]
+            sortIndex: row["sort_index"],
+            autopilotRules: autopilotRules(row["autopilot_rules_json"])
         )
+    }
+
+    /// The rules stored with a group. A missing or unreadable value is "ask only": a value this version
+    /// cannot read must never become more permissive than the default.
+    private static func autopilotRules(_ json: String?) -> AutopilotGroupRules {
+        guard let json,
+            let rules = try? RowCoding.decode(AutopilotGroupRules.self, from: json, column: "autopilot_rules_json")
+        else { return .default }
+        return rules
     }
 }

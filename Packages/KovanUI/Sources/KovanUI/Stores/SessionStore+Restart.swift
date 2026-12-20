@@ -33,12 +33,7 @@ extension SessionStore {
         defer { runtime.isStarting = false }
         // A shell tab that still carries a hand-started agent's marks starts as the shell it is.
         if runtime.meta.accountID == nil, runtime.meta.agent != .none { detachHandStartedAgent(runtime) }
-        var directory = runtime.meta.workingDirectory
-        var isDirectory: ObjCBool = false
-        if !FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory) || !isDirectory.boolValue
-        {
-            directory = FileManager.default.homeDirectoryForCurrentUser
-        }
+        let (directory, isAgentTab) = restartDirectory(of: runtime)
 
         // The user's own restart starts the reconnect attempts over; an attempt of theirs keeps counting.
         cancelReconnect(runtime)
@@ -83,7 +78,9 @@ extension SessionStore {
         runtime.awaitsRestore = false
         runtime.failureMessage = nil
         runtime.state = SessionState(status: .starting, hasUnreadCompletion: false)
+        runtime.forgetHowStatusIsKnown()
         runtime.meta.status = .starting
+        recordProject(of: runtime, startedIn: directory, isAgentTab: isAgentTab)
         runtime.meta.lastActivityAt = dependencies.now()
         persist(runtime)
         do {
@@ -93,5 +90,44 @@ extension SessionStore {
             if sessions[id] === runtime { reduce(runtime, .processExited(exitCode: nil)) }
             throw error
         }
+    }
+}
+
+extension SessionStore {
+    /// Where a restart starts the process, and whether the tab is an agent tab with an account.
+    ///
+    /// A shell starts in the directory the terminal last reported, the home directory when that is gone. An
+    /// agent tab starts again in its project, not where the terminal wandered to (OSC 7); a project that is gone
+    /// leaves the session without one — every approval then asks — and the agent starts where a shell would.
+    private func restartDirectory(of runtime: SessionRuntime) -> (URL, isAgentTab: Bool) {
+        var directory = runtime.meta.workingDirectory
+        if !Self.isDirectory(directory) { directory = FileManager.default.homeDirectoryForCurrentUser }
+        let isAgentTab = runtime.meta.agent != .none && runtime.meta.accountID != nil
+        runtime.projectIsUnavailable = false
+        if isAgentTab, runtime.meta.remoteHostID == nil, let project = runtime.meta.launchDirectory {
+            if Self.isDirectory(project) {
+                directory = project
+            } else {
+                runtime.projectIsUnavailable = true
+            }
+        }
+        return (directory, isAgentTab)
+    }
+
+    /// Notes where the session starts. The directory a session is started in is its project, unless it has one
+    /// already (an agent tab) or is a remote machine's tab: a shell's project is wherever it was actually started.
+    private func recordProject(of runtime: SessionRuntime, startedIn directory: URL, isAgentTab: Bool) {
+        runtime.meta.workingDirectory = directory
+        if runtime.meta.remoteHostID == nil, !runtime.meta.hasNoProject,
+            !isAgentTab || runtime.meta.launchDirectory == nil
+        {
+            runtime.meta.launchDirectory = directory
+        }
+    }
+
+    /// Whether a URL names an existing directory.
+    static func isDirectory(_ url: URL) -> Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && isDirectory.boolValue
     }
 }

@@ -48,6 +48,13 @@ public struct SessionMeta: Identifiable, Codable, Sendable, Hashable {
     public var agentSessionID: String?
     /// The remote machine profile the tab was opened with; its process is then `ssh` (ADR-0035).
     public var remoteHostID: RemoteHostID?
+    /// The directory the session's process was started in; nil for a session stored before this was kept.
+    /// It does not follow `cd` or terminal output (the autopilot's project root is this directory, ADR-0036).
+    public var launchDirectory: URL?
+    /// Whether the session deliberately has no project (a tab the control API opened outside its caller's): its
+    /// ``launchDirectory`` stays nil and no start may fill it. False with a nil ``launchDirectory`` means the
+    /// directory is not known yet (a session stored before it was kept), and the first start sets it.
+    public var hasNoProject: Bool
     /// What the session is for.
     public var purpose: Purpose
     /// Whether the purpose is automatic or manual.
@@ -80,6 +87,8 @@ public struct SessionMeta: Identifiable, Codable, Sendable, Hashable {
         modelDisplayName: String? = nil,
         agentSessionID: String? = nil,
         remoteHostID: RemoteHostID? = nil,
+        launchDirectory: URL? = nil,
+        hasNoProject: Bool = false,
         purpose: Purpose = .shell,
         purposeSource: PurposeSource = .automatic,
         status: SessionStatus = .starting,
@@ -102,6 +111,8 @@ public struct SessionMeta: Identifiable, Codable, Sendable, Hashable {
         self.modelDisplayName = modelDisplayName
         self.agentSessionID = agentSessionID
         self.remoteHostID = remoteHostID
+        self.launchDirectory = hasNoProject ? nil : launchDirectory
+        self.hasNoProject = hasNoProject
         self.purpose = purpose
         self.purposeSource = purposeSource
         self.status = status

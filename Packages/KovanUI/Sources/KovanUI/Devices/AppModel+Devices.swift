@@ -113,7 +113,7 @@ extension AppModel {
     private func typeInNewShell(_ line: String, focusing: Bool) async -> SessionID? {
         let group = activeGroup?.id ?? newGroup(named: Strings.text("sidebar.group.default"))
         let directory =
-            sessions.activeSession?.meta.workingDirectory ?? FileManager.default.homeDirectoryForCurrentUser
+            sessions.activeSession?.newTabDirectory ?? FileManager.default.homeDirectoryForCurrentUser
         do {
             let shell = try await sessions.openShell(in: group, cwd: directory, focusing: focusing)
             sessions.sessions[shell]?.process?.write(Array((line + "\n").utf8))

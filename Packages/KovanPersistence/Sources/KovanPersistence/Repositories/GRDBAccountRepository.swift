@@ -30,21 +30,22 @@ public struct GRDBAccountRepository: AccountRepository {
                 sql: """
                     INSERT INTO account_profile (id, display_name, badge_letter, color_token, provider, agent,
                       plan_label, config_dir, env_json, secret_refs_json, default_model, sort_index,
-                      local_server_json, kovan_tools, device_tools_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      local_server_json, kovan_tools, device_tools_json, autopilot_keystrokes)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET display_name = excluded.display_name,
                       badge_letter = excluded.badge_letter, color_token = excluded.color_token,
                       provider = excluded.provider, agent = excluded.agent, plan_label = excluded.plan_label,
                       config_dir = excluded.config_dir, env_json = excluded.env_json,
                       secret_refs_json = excluded.secret_refs_json, default_model = excluded.default_model,
                       sort_index = excluded.sort_index, local_server_json = excluded.local_server_json,
-                      kovan_tools = excluded.kovan_tools, device_tools_json = excluded.device_tools_json
+                      kovan_tools = excluded.kovan_tools, device_tools_json = excluded.device_tools_json,
+                      autopilot_keystrokes = excluded.autopilot_keystrokes
                     """,
                 arguments: [
                     account.id.raw.uuidString, account.displayName, account.badgeLetter, account.colorToken,
                     account.provider.rawValue, account.agent.rawValue, account.planLabel,
                     account.configDirectory?.path, environment, refs, account.defaultModelID, account.sortIndex,
-                    localServer, account.offersKovanTools, deviceTools,
+                    localServer, account.offersKovanTools, deviceTools, account.autopilotKeystrokeApproval,
                 ])
         }
     }
@@ -104,7 +105,8 @@ public struct GRDBAccountRepository: AccountRepository {
             // A name this version does not know (a tool added later) is left out.
             deviceTools: Set(
                 ((try? RowCoding.decode([String].self, from: row["device_tools_json"], column: "device_tools_json"))
-                    ?? []).compactMap(DeviceTool.init(rawValue:)))
+                    ?? []).compactMap(DeviceTool.init(rawValue:))),
+            autopilotKeystrokeApproval: row["autopilot_keystrokes"]
         )
     }
 }

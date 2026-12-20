@@ -48,6 +48,15 @@ enum RowCoding {
     /// Domain form of a stored path.
     static func url(_ path: String?) -> URL? { path.map { URL(fileURLWithPath: $0) } }
 
+    /// A session's project as stored in `session.launch_dir`: NULL is "not known yet", the empty string is
+    /// "deliberately none", a path is the project. Anything unreadable — not text, or not an absolute path —
+    /// reads as no project: failing closed, never as a directory.
+    static func project(_ value: DatabaseValue) -> (directory: URL?, hasNoProject: Bool) {
+        if value.isNull { return (nil, false) }
+        guard let text = String.fromDatabaseValue(value), text.hasPrefix("/") else { return (nil, true) }
+        return (URL(fileURLWithPath: text), false)
+    }
+
     /// Stored form of a date.
     static func seconds(_ date: Date) -> Double { date.timeIntervalSince1970 }
 

@@ -108,6 +108,7 @@ struct PolicyScenario: Codable, Sendable, CustomTestStringConvertible {
     struct Command: Codable, Sendable {
         var text: String
         var scriptDigests: [String: String]
+        var allowsSandboxEscape: Bool?
     }
     struct Call: Codable, Sendable {
         var kind: String
@@ -145,6 +146,7 @@ struct PolicyScenario: Codable, Sendable, CustomTestStringConvertible {
     var fileSystem: DiskState
     var expected: Expected
     var critical: Bool
+    var escapesSandbox: Bool?
 
     var testDescription: String { id }
 
@@ -159,7 +161,11 @@ struct PolicyScenario: Codable, Sendable, CustomTestStringConvertible {
     var rules: AutopilotGroupRules {
         AutopilotGroupRules(
             ruleSet: AutopilotRuleSet(rawValue: ruleSet) ?? .askOnly,
-            commands: commands.map { ApprovedCommand(text: $0.text, scriptDigests: $0.scriptDigests) },
+            commands: commands.map {
+                ApprovedCommand(
+                    text: $0.text, scriptDigests: $0.scriptDigests, allowsSandboxEscape: $0.allowsSandboxEscape ?? false
+                )
+            },
             extraProtectedPaths: extraProtectedPaths)
     }
 
@@ -169,7 +175,7 @@ struct PolicyScenario: Codable, Sendable, CustomTestStringConvertible {
             missing: fileSystem.missing ?? [])
         return AutopilotPolicy.evaluate(
             toolCall, toolName: toolName, sessionDirectory: sessionDirectory, rules: rules,
-            fileSystem: disk.fileSystem)
+            escapesSandbox: escapesSandbox ?? false, fileSystem: disk.fileSystem)
     }
 
     /// The verdict the scenario expects, built from the file.

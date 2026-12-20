@@ -32,8 +32,10 @@ public final class SessionStore {
     @ObservationIgnored var onSessionAdded: (@MainActor (SessionID) -> Void)?
     /// Called for every agent event a session takes, before it is applied (the diagnostic bundle's log).
     @ObservationIgnored var onAgentEvent: (@MainActor (AgentEvent, AgentKind, SessionID) -> Void)?
-    /// Called when a prompt was typed into a session's agent.
-    @ObservationIgnored var onPromptDelivered: (@MainActor (SessionID) -> Void)?
+    /// Called when a prompt was typed into a session's agent, with who it came from.
+    @ObservationIgnored var onPromptDelivered: (@MainActor (SessionID, PromptOrigin) -> Void)?
+    /// Called when a prompt of the autopilot that waited for a turn to end was given up instead of typed.
+    @ObservationIgnored var onAutopilotPromptRefused: (@MainActor (SessionID, PromptRefusal) -> Void)?
     /// Called when a prompt that waited was given up: the process ended or the agent left the tab.
     @ObservationIgnored var onPromptDropped: (@MainActor (SessionID) -> Void)?
     /// Called after an input moved a session to another status or to another approval request, with the
@@ -92,8 +94,12 @@ public final class SessionStore {
     // MARK: Intents
 
     /// Opens a plain shell tab in a group and, unless told not to, focuses it.
+    /// - Parameter hasProject: false for a tab that must not get `cwd` as its project (opened through the control
+    ///   API outside its caller's); its approvals then always ask.
     @discardableResult
-    public func openShell(in group: GroupID, cwd: URL, focusing: Bool = true) async throws -> SessionID {
+    public func openShell(
+        in group: GroupID, cwd: URL, focusing: Bool = true, hasProject: Bool = true
+    ) async throws -> SessionID {
         let id = SessionID(raw: UUID())
         let spec = dependencies.shellSpec(id, cwd)
         let now = dependencies.now()
@@ -103,6 +109,8 @@ public final class SessionStore {
             title: URL(fileURLWithPath: spec.executable).lastPathComponent,
             workingDirectory: cwd,
             agent: .none,
+            launchDirectory: hasProject ? cwd : nil,
+            hasNoProject: !hasProject,
             purpose: .shell,
             status: .starting,
             sortIndex: (sessions(in: group).map(\.meta.sortIndex).max() ?? -1) + 1,
@@ -127,11 +135,12 @@ public final class SessionStore {
 
     /// Opens an agent tab for an account profile and, unless told not to, focuses it.
     /// - Parameter worktree: a worktree to create first; the session then works in its directory, whatever
-    ///   `cwd` says.
+    ///   `cwd` says; that directory is its project.
+    /// - Parameter hasProject: see ``openShell(in:cwd:focusing:hasProject:)``.
     @discardableResult
     public func openAgent(
         profile: AccountProfile, model: ModelRef?, in group: GroupID, cwd: URL, focusing: Bool = true,
-        worktree: WorktreePlan? = nil
+        worktree: WorktreePlan? = nil, hasProject: Bool = true
     ) async throws -> SessionID {
         let cwd = worktree?.directory ?? cwd
         let now = dependencies.now()
@@ -144,6 +153,8 @@ public final class SessionStore {
             accountID: profile.id,
             modelID: model?.id,
             modelDisplayName: model?.displayName,
+            launchDirectory: hasProject ? cwd : nil,
+            hasNoProject: !hasProject,
             purpose: PurposeClassifier.initialPurpose(for: profile.agent),
             status: .starting,
             sortIndex: (sessions(in: group).map(\.meta.sortIndex).max() ?? -1) + 1,
@@ -295,13 +306,11 @@ public final class SessionStore {
     // MARK: Process and signals
 
     func start(_ runtime: SessionRuntime, _ spec: SpawnSpec) async throws {
-        let id = runtime.id
-        let engine = runtime.engine
+        let (id, engine) = (runtime.id, runtime.engine)
         let sawOutput = OSAllocatedUnfairLock(initialState: false)
         let activity = ActivityRelay()
         let meter = ActivityMeter()
-        let now = dependencies.now
-        let generation = UUID()
+        let (now, generation) = (dependencies.now, UUID())
         let process = try await dependencies.host.start(
             spec,
             onOutput: { [weak self] bytes in
@@ -395,6 +404,7 @@ public final class SessionStore {
         let uptime = runtime.processStartedAt.map { dependencies.now().timeIntervalSince($0) } ?? 0
         reduce(runtime, .processExited(exitCode: code))
         runtime.process = nil
+        runtime.forgetHowStatusIsKnown()
         runtime.processGeneration = nil
         runtime.processStartedAt = nil
         runtime.pendingModelSwitch = nil
@@ -501,11 +511,12 @@ public final class SessionStore {
         runtime.state = next
         runtime.meta.status = next.status
         runtime.meta.hasUnreadCompletion = next.hasUnreadCompletion
+        noteStatusSource(of: runtime, input: input, from: previous.status)
         // A decision can only be given while the request it belongs to is still waiting. When the
         // session moves on by itself, the hook that still waits for the card is let go.
         if next.status != .awaitingApproval, runtime.decisionDeadline != nil {
             runtime.decisionDeadline = nil
-            dependencies.releaseDecision(runtime.id)
+            if let request = previous.pendingApproval?.id { dependencies.releaseDecision(runtime.id, request) }
         }
         persist(runtime)
         applyPendingInput(runtime)

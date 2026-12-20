@@ -167,3 +167,49 @@ struct TransitionTableTests {
         #expect(effects.isEmpty)
     }
 }
+
+@Suite("Session state machine: a finished tool and a pending approval")
+struct PendingApprovalToolResultTests {
+    private func reduce(_ input: SessionInput, from status: SessionStatus = .awaitingApproval) -> SessionState {
+        SessionStateMachine.reduce(Fixtures.state(status), input, Fixtures.visible).0
+    }
+
+    @Test("a result of the awaited tool settles the approval", arguments: [true, false])
+    func matchingTool(ok: Bool) {
+        let next = reduce(.agent(.toolDidRun(name: Fixtures.request.toolName, ok: ok)))
+        #expect(next.status == .running)
+        #expect(next.pendingApproval == nil)
+    }
+
+    @Test("a result of another tool leaves the approval pending", arguments: ["Edit", "Read", "bash", ""])
+    func unrelatedTool(name: String) {
+        let next = reduce(.agent(.toolDidRun(name: name, ok: true)))
+        #expect(next.status == .awaitingApproval)
+        #expect(next.pendingApproval == Fixtures.request)
+    }
+
+    @Test("the same holds for an inferred result")
+    func inferred() {
+        #expect(reduce(.inferred(.toolDidRun(name: "Edit", ok: true))).status == .awaitingApproval)
+        #expect(reduce(.inferred(.toolDidRun(name: "Bash", ok: true))).status == .running)
+    }
+
+    @Test("an unrelated result still counts as a hook event")
+    func hookEventTime() {
+        let next = reduce(.agent(.toolDidRun(name: "Edit", ok: true)))
+        #expect(next.lastHookEventAt == Fixtures.visible.now)
+    }
+
+    @Test("without a pending request the old rule stands: a result leaves awaitingApproval")
+    func noPending() {
+        var state = Fixtures.state(.awaitingApproval)
+        state.pendingApproval = nil
+        let next = SessionStateMachine.reduce(state, .agent(.toolDidRun(name: "Edit", ok: true)), Fixtures.visible).0
+        #expect(next.status == .running)
+    }
+
+    @Test("the user's decision still settles it")
+    func decision() {
+        #expect(reduce(.approvalResolved(.allowOnce)).status == .running)
+    }
+}
