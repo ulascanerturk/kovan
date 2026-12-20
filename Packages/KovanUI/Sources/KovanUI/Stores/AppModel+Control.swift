@@ -55,13 +55,28 @@ extension AppModel {
     // MARK: new
 
     /// Whether `directory` is `root` or lies below it, compared by path components after standardizing (`.` and
-    /// `..` gone). This is a first gate only: the rules' evaluator checks again, canonically, with symbolic
-    /// links resolved, against the project of the session it is asked about.
+    /// `..` gone). This is a lexical first gate only: a link inside the project may lead out of it, so a new tab's
+    /// project also has to pass ``isInsideCanonically(_:of:fileSystem:)``.
     static func isInside(_ directory: URL, of root: URL?) -> Bool {
         guard let root else { return false }
         let inner = directory.standardizedFileURL.pathComponents
         let outer = root.standardizedFileURL.pathComponents
         return !outer.isEmpty && inner.count >= outer.count && Array(inner.prefix(outer.count)) == outer
+    }
+
+    /// The lexical check, and then the same with symbolic links resolved on both sides (`canonicalPath` of the
+    /// rules' file system, asked off the main actor because it blocks on disk). False without a file system or when
+    /// either path cannot be resolved to an absolute path.
+    static func isInsideCanonically(_ directory: URL, of root: URL?, fileSystem: PolicyFileSystem?) async -> Bool {
+        guard isInside(directory, of: root), let root, let fileSystem else { return false }
+        let (inner, outer) = await Task.detached(priority: .userInitiated) {
+            (fileSystem.canonicalPath(directory.path), fileSystem.canonicalPath(root.path))
+        }.value
+        guard inner.hasPrefix("/"), outer.hasPrefix("/") else { return false }
+        let innerParts = URL(fileURLWithPath: inner).pathComponents
+        let outerParts = URL(fileURLWithPath: outer).pathComponents
+        return !outerParts.isEmpty && innerParts.count >= outerParts.count
+            && Array(innerParts.prefix(outerParts.count)) == outerParts
     }
 
     private func openTab(_ request: NewTabRequest, for caller: SessionRuntime) async -> ControlOutcome {
@@ -74,7 +89,8 @@ extension AppModel {
         // The caller names the directory, so the caller cannot name a new project: the tab opens where it was
         // asked to, but it has a project (what the autopilot's rules measure paths against) only when that is
         // inside the caller's own. Without one every approval of the tab asks.
-        let hasProject = Self.isInside(cwd, of: caller.launchDirectory)
+        let hasProject = await Self.isInsideCanonically(
+            cwd, of: caller.launchDirectory, fileSystem: policyFileSystem)
         var profile: AccountProfile?
         var model: ModelRef?
         if let name = request.profile {

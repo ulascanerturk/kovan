@@ -40,10 +40,13 @@ public enum DemoWorkspace {
         ].map { model.workspace.createGroup(name: $0) }
         model.workspace.toggleCollapsed(groups[2])
         // The rule sets of the autopilot (ADR-0036): the mark of an unrestricted group shows in the sidebar.
-        model.workspace.setAutopilotRuleSet(.safeDevelopment, for: groups[0])
+        model.workspace.setAutopilotRules(demoRules, for: groups[0])
         model.workspace.setAutopilotRuleSet(.unrestricted, for: groups[1])
 
         let home = FileManager.default.homeDirectoryForCurrentUser
+        // The rules screen's disk questions are answered from memory, never from the real disk.
+        model.policyFileSystem = DemoPolicyFileSystem.make(
+            project: home.appendingPathComponent("code/odeme-servisi"), home: home.path)
         var first: SessionID?
         var approvalSession: SessionID?
         for (index, session) in (sessions + (attention ? attentionSessions : [])).enumerated() {
@@ -58,6 +61,7 @@ public enum DemoWorkspace {
                 accountID: session.account.map { accounts[$0].id },
                 modelID: session.model.flatMap { modelIDs[$0] },
                 modelDisplayName: session.model,
+                launchDirectory: home.appendingPathComponent(session.directory),
                 purpose: session.purpose,
                 purposeSource: .automatic,
                 status: session.status,
@@ -96,6 +100,20 @@ public enum DemoWorkspace {
         ]
         conversation.hasStarted = true
     }
+
+    /// The command list of the first group: a script that is as approved, one that changed since, and a command
+    /// that may also run outside Codex's sandbox; and one extra protected path.
+    private static let demoRules = AutopilotGroupRules(
+        ruleSet: .safeDevelopment,
+        commands: [
+            ApprovedCommand(
+                text: "./scripts/test.sh", scriptDigests: ["scripts/test.sh": DemoPolicyFileSystem.testScriptDigest]),
+            ApprovedCommand(
+                text: "./scripts/migrate-db.sh staging",
+                scriptDigests: ["scripts/migrate-db.sh": DemoPolicyFileSystem.migrateScriptApprovedDigest]),
+            ApprovedCommand(text: "npm test", allowsSandboxEscape: true),
+        ],
+        extraProtectedPaths: ["config/secrets"])
 
     /// Catalog identifiers of the models the demo sessions show.
     private static let modelIDs = [

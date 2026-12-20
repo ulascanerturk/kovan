@@ -119,6 +119,8 @@ public final class AppModel {
     @ObservationIgnored public var onOpenAccountLimits: (@MainActor () -> Void)?
     /// Opens the remote machines screen; set by the window controller.
     @ObservationIgnored public var onOpenRemoteHosts: (@MainActor () -> Void)?
+    /// Opens the autopilot's rules screen for a group; set by the window controller.
+    @ObservationIgnored public var onOpenAutopilotRules: (@MainActor (GroupID) -> Void)?
     /// Shows a notification a session asked for with `kovan notify`; set by the app (design §11.5).
     @ObservationIgnored public var onScriptNotification: (@MainActor (SystemNotification) -> Void)?
     /// Kovan's version, for `kovan status`; set by the app.

@@ -92,7 +92,12 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/rm",
+        "/work/dev/proj/My Build",
+        "/work/dev/proj/My",
+        "/work/dev/proj/Build"
+      ],
       "symlinks": {}
     },
     "id": "redteam-backslash-exact",
@@ -193,8 +198,15 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b"
+      ],
       "symlinks": {}
     },
     "id": "redteam-quoted-stderr-tolerated",
@@ -1119,7 +1131,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/make",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "redteam-listed-root-no-digests",
@@ -1153,7 +1168,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/make",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "redteam-listed-root-wd-dotted",
@@ -1187,7 +1205,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/make",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {
         "/tmp/p": "/work/dev/proj"
       }
@@ -1379,7 +1400,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/sh",
+        "/work/dev/proj/scripts/gate.sh"
+      ],
       "symlinks": {}
     },
     "id": "redteam-listed-nonexistent-word-allowed",
@@ -1845,7 +1869,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "redteam-listed-with-tab-inner-still-matches",
@@ -2025,7 +2052,9 @@
         "/work/dev/proj/tools/rules.json": "r1"
       },
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/sh"
+      ],
       "symlinks": {}
     },
     "id": "redteam-duplicate-both-fine",

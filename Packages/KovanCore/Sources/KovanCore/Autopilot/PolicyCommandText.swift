@@ -85,7 +85,7 @@ enum PolicyCommandText {
     }
 
     /// Control, format (zero width, BOM), separator and any other whitespace scalar except the ASCII space.
-    private static func isUnusual(_ scalar: Unicode.Scalar) -> Bool {
+    static func isUnusual(_ scalar: Unicode.Scalar) -> Bool {
         if scalar == " " { return false }
         switch scalar.properties.generalCategory {
         case .control, .format, .lineSeparator, .paragraphSeparator, .spaceSeparator, .unassigned, .privateUse,
@@ -157,25 +157,59 @@ enum PolicyCommandText {
         return pieces
     }
 
-    /// Every string in a command line that might name a file, built generously (over-matching only asks more):
-    /// shell words with quotes removed, the pieces between all delimiters, the text after each `=`, the text after
-    /// a short option (`-fbuild/rules.mk` gives `build/rules.mk`), and the same for the inside of a word that holds
-    /// a whole command (`bash -c "scripts/gate.sh --strict"`). Words that start with `-` are left out.
-    static func fileCandidates(in text: String) -> [String] {
+    /// The longest word that can name a file: `PATH_MAX`. A longer word is kept whole (so that the evaluator asks and
+    /// the editor refuses) and is not taken apart: it bounds the work a 4096-scalar line can cause.
+    static let wordLengthLimit = 1024
+    private static let splitScalars: Set<Unicode.Scalar> = Set(",:@+#%".unicodeScalars)
+    /// A short-option cluster (`-kfbuild/rules.mk`) is tried from the third scalar to this position (counted from 1).
+    private static let clusterLimit = 17
+
+    /// True when the text holds a quote character or a backslash: the matcher never collapses its blanks.
+    static func holdsQuoting(_ text: String) -> Bool {
+        text.unicodeScalars.contains { quotes.contains($0) }
+    }
+
+    /// The non-empty pieces of the scalars between delimiters; nothing when no delimiter occurs.
+    private static func pieces(of scalars: ArraySlice<Unicode.Scalar>, splitAt delimiters: Set<Unicode.Scalar>)
+        -> [ArraySlice<Unicode.Scalar>]
+    {
+        guard scalars.contains(where: { delimiters.contains($0) }) else { return [] }
+        return scalars.split(omittingEmptySubsequences: true) { delimiters.contains($0) }
+    }
+
+    /// Every string of a command line that may be a word the shell sees, built generously and without the filter
+    /// for words that start with `-`: shell words with quotes removed, the pieces between all delimiters, the text
+    /// after each `=`, every suffix of a short-option cluster from its third to its seventeenth scalar, each of these
+    /// split further at `,` `:` `@` `+` `#` `%` (the whole is kept), and the same for the inside of a word that holds
+    /// a whole command (`bash -c "scripts/gate.sh --strict"`), three levels deep.
+    ///
+    /// Bound: a word longer than ``wordLengthLimit`` is kept whole and nothing more. A shorter word of length n gives
+    /// at most 1 + (number of `=`) + 16 variants of at most n scalars, each split into at most n pieces, and strings are
+    /// deduplicated: a 4096-scalar line yields a few thousand candidates at most, a million scalars in all (a test
+    /// measures the worst shapes).
+    static func candidateWords(in text: String) -> [String] {
         var result: [String] = []
-        var seen = Set<[Unicode.Scalar]>()
-        func add(_ candidate: String) {
-            guard !candidate.isEmpty, seen.insert(Array(candidate.unicodeScalars)).inserted else { return }
-            result.append(candidate)
+        var seen = Set<ArraySlice<Unicode.Scalar>>()
+        func add(_ candidate: ArraySlice<Unicode.Scalar>) {
+            guard !candidate.isEmpty, seen.insert(candidate).inserted else { return }
+            result.append(String(String.UnicodeScalarView(candidate)))
         }
         func addVariants(_ word: String) {
-            add(word)
             let scalars = Array(word.unicodeScalars)
+            guard scalars.count <= wordLengthLimit else {
+                if !seen.contains(scalars[...]) { add(scalars[...]) }
+                return
+            }
+            var variants: [ArraySlice<Unicode.Scalar>] = [scalars[...]]
             for index in scalars.indices where scalars[index] == "=" && index + 1 < scalars.count {
-                add(String(String.UnicodeScalarView(scalars[(index + 1)...])))
+                variants.append(scalars[(index + 1)...])
             }
             if scalars.count > 2, scalars[0] == "-", scalars[1] != "-" {
-                add(String(String.UnicodeScalarView(scalars[2...])))
+                for start in 2...min(clusterLimit, scalars.count - 1) { variants.append(scalars[start...]) }
+            }
+            for variant in variants {
+                add(variant)
+                for piece in pieces(of: variant, splitAt: splitScalars) { add(piece) }
             }
         }
         func visit(_ text: String, depth: Int) {
@@ -189,6 +223,32 @@ enum PolicyCommandText {
             for piece in rawPieces(text) { addVariants(piece) }
         }
         visit(text, depth: 0)
-        return result.filter { $0.unicodeScalars.first != "-" }
+        return result
+    }
+
+    /// Every string in a command line that might name a file (see ``candidateWords(in:)``) except the words that
+    /// start with `-`: over-matching only asks more.
+    static func fileCandidates(in text: String) -> [String] {
+        withoutOptions(candidateWords(in: text))
+    }
+
+    /// The words that do not start with `-`; a word longer than ``wordLengthLimit`` stays (it makes the evaluator ask).
+    static func withoutOptions(_ words: [String]) -> [String] {
+        words.filter { $0.unicodeScalars.first != "-" || $0.unicodeScalars.count > wordLengthLimit }
+    }
+
+    // MARK: Shell expansion
+
+    private static let expansionScalars: Set<Unicode.Scalar> = Set("$`*?[{".unicodeScalars)
+    private static let directoryChangers = ["cd", "pushd", "popd"]
+
+    /// True when the line holds, anywhere and whether quoted or not, `$`, a backtick, `*`, `?`, `[` or `{`, or a word
+    /// that starts with `~`, or the word `cd`, `pushd` or `popd`. A listed line like that cannot be tied to the file a
+    /// shell would run, because the evaluator cannot expand a shell.
+    static func hasExpansion(_ line: String, words: [String]? = nil) -> Bool {
+        if line.unicodeScalars.contains(where: { expansionScalars.contains($0) }) { return true }
+        return (words ?? candidateWords(in: line)).contains { word in
+            word.unicodeScalars.first == "~" || directoryChangers.contains { PolicyText.equal($0, word) }
+        }
     }
 }

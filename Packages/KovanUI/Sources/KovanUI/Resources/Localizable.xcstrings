@@ -3563,13 +3563,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "the listed script changed or cannot be checked"
+            "value" : "the listed script changed or cannot be checked; review it and approve it again under “Autopilot rule ▸ Edit Rules…”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "listedeki betik değişmiş ya da denetlenemiyor"
+            "value" : "listedeki betik değişmiş ya da denetlenemiyor; “Otopilot kuralı ▸ Kuralları düzenle…” ile içeriği gözden geçirip yeniden onaylayabilirsiniz"
+          }
+        }
+      }
+    },
+    "autopilot.rule.ask.shell-expansion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the listed line contains a shell expansion or changes directory, so the files it runs cannot be checked"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "listedeki satır kabuk genişletmesi içeriyor ya da dizin değiştiriyor; çalışacak dosyalar denetlenemiyor"
           }
         }
       }
@@ -3825,6 +3842,992 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kurallar karar vermez; yalnızca asistanın modeli karar verir."
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command list"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut listesi"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.adding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denetleniyor…"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.changedWhileLooking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file changed while you were looking. Review the new state and approve again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siz bakarken dosya değişti. Yeni durumu gözden geçirip yeniden onaylayın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list is empty. A command you add is an exact line the autopilot may approve by itself under “Safe development”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listede komut yok. Eklediğiniz komutlar, “Güvenli geliştirme” kümesinde otopilotun kendiliğinden onaylayabileceği tam satırlardır."
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.field" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New command"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni komut"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the files…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar denetleniyor…"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.noFiles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The line points at no project file."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satır bir proje dosyası göstermiyor."
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.noProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no project directory; the files cannot be checked."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje dizini yok; dosyalar denetlenemiyor."
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.reapprove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve the new content"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni içeriği onayla"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.reapprove.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve the new content for %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için yeni içeriği onayla"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.refresh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenile"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.refresh.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the file states from disk again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya durumlarını diskten yeniden oku"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.remove.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from the list"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ komutunu listeden sil"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.sandbox" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also approve outside Codex’s sandbox"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex’te sandbox dışında da onayla"
+          }
+        }
+      }
+    },
+    "autopilot.rules.commands.sandbox.warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex asks only when a command leaves its sandbox. With this on, the autopilot also approves running this command outside it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex yalnızca bir komut sandbox’tan çıkarken sorar. Bu açıkken otopilot, bu komutun sandbox dışında çalışmasını da onaylar."
+          }
+        }
+      }
+    },
+    "autopilot.rules.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commands: %1$lld · Extra protected paths: %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld komut · %2$lld ek korunan yol"
+          }
+        }
+      }
+    },
+    "autopilot.rules.file.changed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "changed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "değişti"
+          }
+        }
+      }
+    },
+    "autopilot.rules.file.missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kayıp"
+          }
+        }
+      }
+    },
+    "autopilot.rules.file.unchanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "same"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aynı"
+          }
+        }
+      }
+    },
+    "autopilot.rules.file.unrecorded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not recorded"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kayıtsız"
+          }
+        }
+      }
+    },
+    "autopilot.rules.file.unusable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cannot be recorded"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kaydedilemez"
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.controlCharacter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A command must be one line; it cannot contain a line break or a control character."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut tek satır olmalı; satır sonu ya da denetim karakteri içeremez."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.duplicate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This command is already on the list."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu komut listede zaten var."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a command."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir komut yazın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.invisibleCharacter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command contains a character you cannot see (a zero-width character or a non-ASCII space). If you pasted it, type the command by hand."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komutta görünmeyen bir karakter var (sıfır genişlikli karakter ya da ASCII dışı boşluk). Yapıştırdıysanız komutu elle yazın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.repeatedBlank" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A line with quotes or a backslash cannot contain two blanks in a row or a tab; it must match what the agent writes exactly."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tırnak ya da ters bölü içeren bir satırda art arda iki boşluk ya da sekme olamaz; ajanın yazımıyla birebir eşleşmesi gerekir."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.shellExpansion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A line cannot contain $, a backtick, *, ?, [, {, a word starting with ~, or cd / pushd / popd: the autopilot cannot tell which file would run. Put such a command into a script and list the script."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satırda $, ters tırnak, *, ?, [, {, ~ ile başlayan sözcük ya da cd / pushd / popd olamaz: otopilot hangi dosyanın çalışacağını bilemez. Böyle komutu bir betiğe koyup betiği listeleyin."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.command.tooLong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A command can be at most 4096 characters."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut en çok 4096 karakter olabilir."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.absolute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules apply to many projects; write the path relative to the project root (without a leading /)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurallar birden çok projeye uygulanır; yolu proje köküne göre yazın (başında / olmadan)."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.duplicate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This path is already on the list."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yol listede zaten var."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a path."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yol yazın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.homeRelative" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A path cannot start with ~; write it relative to the project root."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yol ~ ile başlayamaz; proje köküne göre yazın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.invisibleCharacter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path contains an invisible or control character."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolda görünmeyen ya da denetim karakteri var."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.outsideProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path leaves the project through ..."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yol .. ile projenin dışına çıkıyor."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.pattern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patterns are not supported (*, ?, [, ], {, }); an entry is a directory or file path."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desen kullanılamaz (*, ?, [, ], {, }); giriş bir dizin ya da dosya yoludur."
+          }
+        }
+      }
+    },
+    "autopilot.rules.issue.path.surroundingWhitespace" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A path cannot start or end with a space."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolun başında ya da sonunda boşluk olamaz."
+          }
+        }
+      }
+    },
+    "autopilot.rules.menu.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Rules…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuralları düzenle…"
+          }
+        }
+      }
+    },
+    "autopilot.rules.project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project directory"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje dizini"
+          }
+        }
+      }
+    },
+    "autopilot.rules.project.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This group has no local agent session with a project, so no command can be added. Open an agent session in a folder of this group first."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu grupta projesi olan yerel bir ajan oturumu yok; bu yüzden komut eklenemez. Önce grupta bir klasörde ajan oturumu açın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.project.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File states are shown for this directory. A line holds in any project with the same content at that path."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya durumları bu dizine göre gösterilir. Satır, aynı yolda aynı içeriği taşıyan her projede geçerlidir."
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protected paths"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korunan yollar"
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.builtin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in list (read-only): every edit of these directories and file names is asked."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gömülü liste (salt okunur): bu dizinlerde ve dosya adlarında her düzenleme sorulur."
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.emptyEntry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(empty entry)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(boş giriş)"
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.everything" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protects the whole project: every edit is asked."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün projeyi korur: her düzenleme sorulur."
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.extra" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra paths of this group"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu grubun ek yolları"
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.field" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New protected path"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni korunan yol"
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No extra paths. Write a path relative to the project root; the path and everything under it is protected."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ek yol yok. Yol proje köküne göre yazılır; yolun kendisi ve altındaki her şey korunur."
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.remove.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from the protected paths"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yolunu korunan yollardan kaldır"
+          }
+        }
+      }
+    },
+    "autopilot.rules.protected.secrets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For secret file names — .env*, *.env, .npmrc, .netrc, *.pem, *.key and .git/config — a read is asked too."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli dosya adları — .env*, *.env, .npmrc, .netrc, *.pem, *.key ve .git/config — için okuma da sorulur."
+          }
+        }
+      }
+    },
+    "autopilot.rules.refusal.noProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command was not added: the group has no local agent session with a project."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut eklenemedi: grupta projesi olan yerel bir ajan oturumu yok."
+          }
+        }
+      }
+    },
+    "autopilot.rules.refusal.notAProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command was not added: the selected directory is not a usable project (it cannot be the home directory or the root)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut eklenemedi: seçili dizin kullanılabilir bir proje değil (ev dizini ya da kök olamaz)."
+          }
+        }
+      }
+    },
+    "autopilot.rules.refusal.preflight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command was not added: the autopilot would not approve this line — %@ (%@)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut eklenemedi: otopilot bu satırı onaylamazdı — %@ (%@)."
+          }
+        }
+      }
+    },
+    "autopilot.rules.refusal.unusableFiles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command was not added: these words cannot be recorded: %@. A word points at a project file that is too large or unreadable, leads out of the project, cannot be resolved as a path (a blank at its start or end, an unusual file), or resolves to another spelling. Write the file relative to the project root."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut eklenemedi: şu sözcükler kaydedilemiyor: %@. Sözcük, çok büyük ya da okunamayan bir proje dosyasını gösteriyor, projeden çıkıyor, yol olarak çözülemiyor (başında ya da sonunda boşluk, olağandışı bir dosya) ya da başka bir yazımla çözülüyor. Dosyayı proje köküne göre yazın."
+          }
+        }
+      }
+    },
+    "autopilot.rules.risk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An approved command can run code the agent is able to edit: tests, builds and scripts are arbitrary code execution. A digest covers only the file named in the line, with the content it has now. Extra arguments never match."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylanan bir komut, ajanın düzenleyebildiği kodu çalıştırabilir: testler, derlemeler ve betikler keyfi kod çalıştırmadır. Özet yalnızca satırda adı geçen dosyayı, şu anki içeriğiyle kapsar. Satıra eklenen fazladan argümanlar hiçbir zaman eşleşmez."
+          }
+        }
+      }
+    },
+    "autopilot.rules.ruleSet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule set"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kural kümesi"
+          }
+        }
+      }
+    },
+    "autopilot.rules.ruleSet.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only “Safe development” uses the command list; under the other sets it does not affect approval."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut listesini yalnızca “Güvenli geliştirme” kullanır; öteki kümelerde onayı etkilemez."
+          }
+        }
+      }
+    },
+    "autopilot.rules.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot rules"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot kuralları"
           }
         }
       }
@@ -9369,6 +10372,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ — geçerli"
+          }
+        }
+      }
+    },
+    "palette.command.autopilotRules.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit autopilot rules"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot kurallarını düzenle"
           }
         }
       }

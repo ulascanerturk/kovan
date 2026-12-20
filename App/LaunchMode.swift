@@ -28,6 +28,9 @@ struct LaunchMode {
     /// `KOVAN_OPEN_REMOTE_HOSTS=<1|create>`: open the remote machines screen at launch — its list, or
     /// its form (for captures). Nil leaves it closed.
     var remoteHostsCreating: Bool?
+    /// `KOVAN_OPEN_AUTOPILOT_RULES=1`: open the autopilot's rules screen for the group in front at launch (for
+    /// captures).
+    var opensAutopilotRules: Bool
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
@@ -56,6 +59,7 @@ struct LaunchMode {
             remoteHostsCreating: environment["KOVAN_OPEN_REMOTE_HOSTS"].flatMap {
                 $0 == "create" ? true : ($0 == "1" ? false : nil)
             },
+            opensAutopilotRules: environment["KOVAN_OPEN_AUTOPILOT_RULES"] == "1",
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
             splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
                 .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },

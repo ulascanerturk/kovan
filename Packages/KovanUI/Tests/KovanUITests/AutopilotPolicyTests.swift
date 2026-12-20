@@ -448,7 +448,7 @@ struct AutopilotRuleSetTests {
             "assistant.autopilot.result.approvedFree", "accounts.form.autopilotKeystroke",
             "accounts.form.autopilotKeystroke.hint",
         ]
-        #expect(PolicyRule.allCases.count == 18)
+        #expect(PolicyRule.allCases.count == 19)
         for key in keys {
             for language in ["tr", "en"] {
                 #expect(Strings.text(key, language: language) != key, "\(key) in \(language)")
@@ -462,8 +462,13 @@ struct AutopilotRuleSetTests {
         let window = AutopilotFixture()
         _ = try await window.agent("api")
         let items = CommandItemSource(app: window.model).autopilotRuleItems()
-        #expect(items.map(\.id) == AutopilotRuleSet.allCases.map { "command:autopilotRule.\($0.rawValue)" })
-        #expect(items.map(\.action) == AutopilotRuleSet.allCases.map { .command(.setAutopilotRules($0)) })
+        #expect(
+            items.map(\.id)
+                == AutopilotRuleSet.allCases.map { "command:autopilotRule.\($0.rawValue)" }
+                + ["command:autopilotRules.edit"])
+        #expect(
+            items.map(\.action)
+                == AutopilotRuleSet.allCases.map { .command(.setAutopilotRules($0)) } + [.command(.editAutopilotRules)])
         let group = try #require(window.model.activeGroup)
         #expect(items[0].subtitle == Strings.format("palette.command.autopilotRule.current", group.name))
         #expect(items[1].subtitle == group.name)

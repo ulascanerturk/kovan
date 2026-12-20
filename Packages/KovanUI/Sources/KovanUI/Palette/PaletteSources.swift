@@ -183,6 +183,11 @@ extension CommandItemSource {
     func autopilotRuleItems() -> [PaletteItem] {
         guard let group = app.activeGroup else { return [] }
         let current = group.autopilotRules.ruleSet
+        var edit = PaletteItem(
+            id: "command:autopilotRules.edit", section: .commands,
+            title: Strings.text("palette.command.autopilotRules.edit"), subtitle: group.name,
+            keywords: ["autopilot", "otopilot", "kural", "rules"], action: .command(.editAutopilotRules))
+        edit.icon = .shieldAlert
         return AutopilotRuleSet.allCases.map { ruleSet in
             var item = PaletteItem(
                 id: "command:autopilotRule.\(ruleSet.rawValue)", section: .commands,
@@ -192,7 +197,7 @@ extension CommandItemSource {
                 keywords: ["autopilot", "otopilot"], action: .command(.setAutopilotRules(ruleSet)))
             item.icon = .shieldAlert
             return item
-        }
+        } + [edit]
     }
 
     /// The remote machines screen, and one command per profile: a tab that connects to it (design

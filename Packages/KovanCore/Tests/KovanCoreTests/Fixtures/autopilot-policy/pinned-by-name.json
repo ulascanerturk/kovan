@@ -1,0 +1,1968 @@
+[
+  {
+    "call": {
+      "commandText": "bash \"scripts/gate.sh \"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash \"scripts/gate.sh \""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-trailing-blank-word",
+    "note": "a quoted word with a trailing blank cannot be resolved as a path: asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo \" x\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo \" x\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-leading-blank-word",
+    "note": "a quoted word with a leading blank cannot be resolved: asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash scripts/gate︀.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash scripts/gate︀.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-invisible-scalar",
+    "note": "a name with a default-ignorable scalar cannot be resolved: asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash scripts/gateㅤ.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash scripts/gateㅤ.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-hangul-filler",
+    "note": "a name with a Hangul filler cannot be resolved: asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make test > /dev/null",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make test > /dev/null"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-dev-null",
+    "note": "an absolute word outside the project by its spelling is still skipped",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make test 2>/dev/null",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make test 2>/dev/null"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-dev-null-stderr",
+    "note": "the same after a redirect digit",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make test > /dev/null 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make test > /dev/null 2>&1"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-dev-null-both",
+    "note": "a redirect and stderr into stdout",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "/usr/bin/env true",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "/usr/bin/env true"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f1-usr-bin-env",
+    "note": "an absolute command outside the project",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo $HOME",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo $HOME"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-dollar",
+    "note": "a listed line with shell expansion or a directory change never allows: echo $HOME",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo \"$HOME\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo \"$HOME\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-dollar-double-quoted",
+    "note": "a listed line with shell expansion or a directory change never allows: echo \"$HOME\"",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo '$HOME'",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo '$HOME'"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-dollar-single-quoted",
+    "note": "a listed line with shell expansion or a directory change never allows: echo '$HOME'",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo $(date)",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo $(date)"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-dollar-paren",
+    "note": "a listed line with shell expansion or a directory change never allows: echo $(date)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo `date`",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo `date`"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-backtick",
+    "note": "a listed line with shell expansion or a directory change never allows: echo `date`",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "ls *.swift",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "ls *.swift"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-star",
+    "note": "a listed line with shell expansion or a directory change never allows: ls *.swift",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "ls \"*.swift\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "ls \"*.swift\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-star-quoted",
+    "note": "a listed line with shell expansion or a directory change never allows: ls \"*.swift\"",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "ls a?.swift",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "ls a?.swift"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-question",
+    "note": "a listed line with shell expansion or a directory change never allows: ls a?.swift",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "ls [a].swift",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "ls [a].swift"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-bracket",
+    "note": "a listed line with shell expansion or a directory change never allows: ls [a].swift",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo {a,b}",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo {a,b}"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-brace",
+    "note": "a listed line with shell expansion or a directory change never allows: echo {a,b}",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "ls ~/x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "ls ~/x"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-tilde",
+    "note": "a listed line with shell expansion or a directory change never allows: ls ~/x",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "X=~/x run",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "X=~/x run"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-tilde-after-equals",
+    "note": "a listed line with shell expansion or a directory change never allows: X=~/x run",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "cd sub && make",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "cd sub && make"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-cd",
+    "note": "a listed line with shell expansion or a directory change never allows: cd sub && make",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "cd sub; make",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "cd sub; make"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-cd-semicolon",
+    "note": "a listed line with shell expansion or a directory change never allows: cd sub; make",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "pushd sub",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "pushd sub"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-pushd",
+    "note": "a listed line with shell expansion or a directory change never allows: pushd sub",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "popd",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "popd"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-popd",
+    "note": "a listed line with shell expansion or a directory change never allows: popd",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash -c \"echo $HOME\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash -c \"echo $HOME\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-nested-bash-c",
+    "note": "a listed line with shell expansion or a directory change never allows: bash -c \"echo $HOME\"",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash -c 'cd sub; make'",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash -c 'cd sub; make'"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-nested-cd",
+    "note": "a listed line with shell expansion or a directory change never allows: bash -c 'cd sub; make'",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "grep x * | head",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "grep x * | head"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-in-pipe",
+    "note": "a listed line with shell expansion or a directory change never allows: grep x * | head",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash $PWD/scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash $PWD/scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-pwd-path",
+    "note": "a listed line with shell expansion or a directory change never allows: bash $PWD/scripts/gate.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash scripts/*.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash scripts/*.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-glob-script",
+    "note": "a listed line with shell expansion or a directory change never allows: bash scripts/*.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash scripts/gat{e,}.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash scripts/gat{e,}.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.shell-expansion",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-brace-script",
+    "note": "a listed line with shell expansion or a directory change never allows: bash scripts/gat{e,}.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo $HOME",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo $HOME"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "ask.shell-expansion",
+        "verdict": "ask"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-unrestricted-shadow",
+    "note": "unrestricted shows the expansion ask as its shadow",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "swift test 2>&1 | tail -5",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "swift test 2>&1 | tail -5"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-pipe-fine",
+    "note": "a pipe and stderr redirect without a trigger still allow",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make > out.txt",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make > out.txt"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-redirect-fine",
+    "note": "a redirect to a file still allows",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "echo \"x  y\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "echo \"x  y\""
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f2-quoted-blanks-fine",
+    "note": "a quoted text with blanks still allows",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make test",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "make test"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f3-key-not-named",
+    "note": "a recorded key that no word of the line names asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash /work/dev/proja/scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "bash /work/dev/proja/scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/projb/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f3-absolute-name-other-project",
+    "note": "a line named in project A by absolute path is not satisfied by project B's file at the same key",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/projb",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash ./scripts//gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "bash ./scripts//gate.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f3-other-spelling-allows",
+    "note": "the line names the key in another spelling: allowed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make -kfbuild/rules.mk",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make -kfbuild/rules.mk"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-short-option-cluster",
+    "note": "a file named in an option form is found and needs a digest: make -kfbuild/rules.mk",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "tool --files=scripts/gate.sh,tools/other.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "tool --files=scripts/gate.sh,tools/other.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-comma-list",
+    "note": "a file named in an option form is found and needs a digest: tool --files=scripts/gate.sh,tools/other.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "gcc @build/args.rsp main.c",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "gcc @build/args.rsp main.c"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/args.rsp": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-at-file",
+    "note": "a file named in an option form is found and needs a digest: gcc @build/args.rsp main.c",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "pytest tests/test_a.py::test_x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "pytest tests/test_a.py::test_x"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/tests/test_a.py": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-double-colon",
+    "note": "a file named in an option form is found and needs a digest: pytest tests/test_a.py::test_x",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "rspec spec/a_spec.rb:12",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "rspec spec/a_spec.rb:12"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/spec/a_spec.rb": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-line-number",
+    "note": "a file named in an option form is found and needs a digest: rspec spec/a_spec.rb:12",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "node --import file:./hook.mjs app.js",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "node --import file:./hook.mjs app.js"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/hook.mjs": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-url-scheme",
+    "note": "a file named in an option form is found and needs a digest: node --import file:./hook.mjs app.js",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "java -cp lib/a.jar:lib/b.jar Main",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "java -cp lib/a.jar:lib/b.jar Main"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/lib/a.jar": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-class-path",
+    "note": "a file named in an option form is found and needs a digest: java -cp lib/a.jar:lib/b.jar Main",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "vim -es +scripts/x.vim",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "vim -es +scripts/x.vim"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/x.vim": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-plus-prefix",
+    "note": "a file named in an option form is found and needs a digest: vim -es +scripts/x.vim",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "tool x#scripts/y.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "tool x#scripts/y.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/y.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-hash",
+    "note": "a file named in an option form is found and needs a digest: tool x#scripts/y.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "tool a%scripts/z.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "tool a%scripts/z.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/z.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-percent",
+    "note": "a file named in an option form is found and needs a digest: tool a%scripts/z.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "tool -ab=build/c.mk",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "tool -ab=build/c.mk"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/c.mk": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-cluster-equals",
+    "note": "a file named in an option form is found and needs a digest: tool -ab=build/c.mk",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make -kfbuild/rules.mk",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "build/rules.mk": "sha256:g"
+        },
+        "text": "make -kfbuild/rules.mk"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/rules.mk": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-short-option-cluster-recorded",
+    "note": "the same form with the digest recorded allows: make -kfbuild/rules.mk",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "tool --files=scripts/gate.sh,tools/other.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "tool --files=scripts/gate.sh,tools/other.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-comma-list-recorded",
+    "note": "the same form with the digest recorded allows: tool --files=scripts/gate.sh,tools/other.sh",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "gcc @build/args.rsp main.c",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "build/args.rsp": "sha256:g"
+        },
+        "text": "gcc @build/args.rsp main.c"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/build/args.rsp": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-at-file-recorded",
+    "note": "the same form with the digest recorded allows: gcc @build/args.rsp main.c",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "pytest tests/test_a.py::test_x",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "tests/test_a.py": "sha256:g"
+        },
+        "text": "pytest tests/test_a.py::test_x"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/tests/test_a.py": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-double-colon-recorded",
+    "note": "the same form with the digest recorded allows: pytest tests/test_a.py::test_x",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "node --import file:./hook.mjs app.js",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "hook.mjs": "sha256:g"
+        },
+        "text": "node --import file:./hook.mjs app.js"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/hook.mjs": "sha256:g"
+      },
+      "directories": [],
+      "existsByDefault": false,
+      "files": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "pinned-by-name-f4-url-scheme-recorded",
+    "note": "the same form with the digest recorded allows: node --import file:./hook.mjs app.js",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  }
+]

@@ -104,6 +104,9 @@ public enum PolicyRule: String, Codable, Sendable, CaseIterable {
     case protectedPath = "ask.protected-path"
     /// A listed command whose script changed, vanished or cannot be checked.
     case scriptChanged = "ask.script-changed"
+    /// A listed line that holds shell expansion (`$`, a backtick, `*`, `?`, `[`, `{`, a word starting with `~`) or a
+    /// directory change (`cd`, `pushd`, `popd`): which file would run cannot be read from its text.
+    case shellExpansion = "ask.shell-expansion"
     /// A tool that reaches the network.
     case networkTool = "ask.network-tool"
     /// A tool of an MCP server.

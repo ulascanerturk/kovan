@@ -233,6 +233,8 @@ struct LaunchDirectoryTests {
     func controlTabs() async throws {
         let fixture = StoreFixture()
         let model = fixture.model
+        // The new tab's project is checked with links resolved, which needs the rules' file system.
+        model.policyFileSystem = LocalPolicyFileSystem.make(homeDirectory: "/Users/nobody")
         let group = model.workspace.createGroup(name: "g")
         let caller = try await model.sessions.openShell(in: group, cwd: project)
         let inside = project.appendingPathComponent("sub")

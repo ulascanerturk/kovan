@@ -69,6 +69,11 @@ extension SidebarOutlineController {
             entry.state = current == ruleSet ? .on : .off
             submenu.addItem(entry)
         }
+        submenu.addItem(.separator())
+        submenu.addItem(
+            SidebarMenuItem(Strings.text("autopilot.rules.menu.edit")) { [weak self] in
+                self?.model.openAutopilotRules(for: id)
+            })
         item.submenu = submenu
         return item
     }

@@ -104,6 +104,15 @@ struct PolicyProject {
         return Self.components(of: form, below: root) ?? Self.components(of: form, below: lexicalRoot)
     }
 
+    /// True for an absolute, usable word whose lexical forms (with `..` resolved and with `..` kept) lie under neither
+    /// spelling of the project: `/dev/null`, `/usr/bin/env`. Such a word names nothing of the project even when the
+    /// file system cannot canonicalise it. Every other word that cannot be resolved is not known to be harmless.
+    func isLexicallyOutside(_ word: String) -> Bool {
+        guard Self.isAbsolutePath(word), PolicyText.isUsablePath(word) else { return false }
+        return projectComponents(of: Self.normalise(word)) == nil
+            && projectComponents(of: Self.normalise(word, keepingParent: true)) == nil
+    }
+
     // MARK: Resolution
 
     /// Makes `path` absolute against `base` (the session directory when nil) and resolves it. Nil when the path is

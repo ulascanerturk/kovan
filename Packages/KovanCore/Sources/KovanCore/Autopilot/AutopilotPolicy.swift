@@ -13,9 +13,20 @@ import Foundation
 /// - An agent's command matches a line when it equals it, or equals it plus one trailing ` 2>&1`. The listed
 ///   text is never stripped: a line that itself ends with `2>&1` matches that text and that text plus one more
 ///   ` 2>&1`, nothing else.
+/// - A listed line that holds shell expansion or a directory change never allows (`ask.shell-expansion`): the
+///   evaluator cannot expand a shell, so it cannot know which file such a line runs.
+/// - Every string of a matched line that names an existing project file needs a recorded digest. A file whose
+///   content cannot be digested (too large, unreadable) can never be recorded, so it always asks
+///   (`ask.script-changed`); a name that leads out of the project through a link asks `ask.outside-project`.
+///   A missing path and a directory need no digest. A string that is not a usable path, or cannot be resolved, and
+///   is not an absolute path outside the project by its spelling asks too (`ask.script-changed`). Every recorded key
+///   must be a file the line itself names in this session.
 public enum AutopilotPolicy {
     /// The rule version, stored with every decision; it grows whenever a rule changes.
-    public static let version = 1
+    /// Version 2: a listed line with shell expansion asks (`ask.shell-expansion`), a word that cannot be resolved asks,
+    /// a recorded key that the line does not name asks, and an existing project file of a listed line that has no digest and cannot be digested asks
+    /// (`ask.script-changed`), and a name of the line that is a link out of the project asks (`ask.outside-project`).
+    public static let version = 2
 
     /// Decides what the autopilot may do with a tool call.
     ///
@@ -116,6 +127,11 @@ public enum AutopilotPolicy {
         guard !matched.isEmpty else {
             return .ask(PolicyCommandText.looksCompound(command) ? .compoundCommand : .unmatched)
         }
+        // A line the evaluator cannot read the files of (expansion, `cd`) never allows, whatever else is true of it.
+        let words = matched.map { PolicyCommandText.candidateWords(in: $0.text) }
+        if zip(matched, words).contains(where: { PolicyCommandText.hasExpansion($0.text, words: $1) }) {
+            return .ask(.shellExpansion)
+        }
         let project = PolicyProject(sessionDirectory: input.sessionDirectory, fileSystem: input.fileSystem)
         guard let root = project.root,
             let directory = project.resolve(call.workingDirectory ?? input.sessionDirectory, base: nil),
@@ -127,29 +143,58 @@ public enum AutopilotPolicy {
         // Order: working directory, then the sandbox question, then the script checks; each only ever turns an
         // allow into an ask.
         if input.escapesSandbox, !matched.allSatisfy(\.allowsSandboxEscape) { return .ask(.sandboxEscape) }
-        for listed in matched {
-            if let failure = checkScripts(of: listed, project: project, root: root) { return failure }
+        for (listed, listedWords) in zip(matched, words) {
+            if let failure = checkScripts(
+                of: listed, words: PolicyCommandText.withoutOptions(listedWords), project: project, root: root)
+            {
+                return failure
+            }
         }
         return .allow(.listedCommand)
     }
 
-    /// Every file of the line must still have the approved content, and a file of the line that has no digest
-    /// although it exists is not approved (the settings may have forgotten to record it).
-    private static func checkScripts(of listed: ApprovedCommand, project: PolicyProject, root: String)
+    /// The lexical paths, inside the project, that the resolved words of a line name in this session.
+    static func namedPaths(of resolved: [ResolvedPolicyPath]) -> [String] {
+        resolved.filter(\.isInside).map(\.lexical)
+    }
+
+    /// The checks of a matched line's files, in this order, each only ever turning an allow into an ask:
+    /// 1. every recorded key resolves inside the project, is a path the line itself names in this session, and has
+    ///    the recorded content (else `ask.script-changed`);
+    /// 2. every string that might name a file: one that cannot be resolved and is not an absolute path outside the
+    ///    project by its spelling asks (`ask.script-changed`); one that leads out of the project through a link asks
+    ///    (`ask.outside-project`); an uncovered project file that has a digest, or exists but cannot be digested,
+    ///    asks (`ask.script-changed`). A missing path and a directory need nothing.
+    private static func checkScripts(
+        of listed: ApprovedCommand, words candidates: [String], project: PolicyProject, root: String
+    )
         -> PolicyShadow?
     {
+        let words = candidates.map { (word: $0, file: project.resolve($0, base: root)) }
+        let named = namedPaths(of: words.compactMap(\.file))
         var covered: [String] = []
         for (relative, approved) in listed.scriptDigests {
             guard !PolicyProject.isAbsolutePath(relative), let script = project.resolve(relative, base: root),
-                script.isInside, let current = project.fileSystem.digest(script.lexical),
-                PolicyText.equal(current, approved)
+                script.isInside, named.contains(where: { PolicyText.equal($0, script.lexical) }),
+                let current = project.fileSystem.digest(script.lexical), PolicyText.equal(current, approved)
             else { return .ask(.scriptChanged) }
             covered.append(script.lexical)
         }
-        for word in fileCandidates(inCommand: listed.text) {
-            guard let file = project.resolve(word, base: root), file.isInside else { continue }
+        for (word, resolved) in words {
+            guard let file = resolved, word.unicodeScalars.count <= PolicyCommandText.wordLengthLimit else {
+                if resolved == nil, project.isLexicallyOutside(word) { continue }
+                return .ask(.scriptChanged)
+            }
+            guard file.isInside else {
+                // A name that is lexically a project path but leads out of the project (a link): the content
+                // that would run is not the project's, and no digest can pin it.
+                if project.projectComponents(of: file.lexical) != nil { return .ask(.outsideProject) }
+                continue
+            }
             if covered.contains(where: { PolicyText.equal($0, file.lexical) }) { continue }
             if project.fileSystem.digest(file.lexical) != nil { return .ask(.scriptChanged) }
+            // An existing file without a digest (over the size limit, unreadable) cannot be pinned either.
+            if project.fileSystem.isDirectory(file.lexical) == false { return .ask(.scriptChanged) }
         }
         return nil
     }

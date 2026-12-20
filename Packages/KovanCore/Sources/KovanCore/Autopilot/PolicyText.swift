@@ -68,6 +68,13 @@ enum PolicyText {
         }
     }
 
+    /// The one predicate for "invisible" in the rules screen, for command lines and protected paths alike: a control
+    /// scalar, anything ``isUnusualInPath(_:)`` rejects (format, default-ignorable, separators) and U+2800, the
+    /// braille blank that is drawn as a space.
+    static func isInvisibleWhenListed(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.generalCategory == .control || isUnusualInPath(scalar) || scalar == "\u{2800}"
+    }
+
     /// A usable path is non-empty, does not start with `~`, does not start or end with a whitespace scalar and
     /// holds no control, format or default-ignorable scalar.
     static func isUsablePath(_ path: String) -> Bool {

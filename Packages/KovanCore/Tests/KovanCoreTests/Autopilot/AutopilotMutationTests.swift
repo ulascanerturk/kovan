@@ -43,7 +43,11 @@ struct AutopilotMutationTests {
         return result.filter { PolicyCommandText.normalised($0) != PolicyCommandText.normalised(base) }
     }
 
-    private func verdict(_ call: ToolCall, rules: AutopilotGroupRules, disk: FakeDisk = FakeDisk()) -> PolicyVerdict {
+    private func verdict(
+        _ call: ToolCall, rules: AutopilotGroupRules, disk: FakeDisk = FakeDisk(existsByDefault: false)
+    )
+        -> PolicyVerdict
+    {
         AutopilotPolicy.evaluate(
             call, toolName: "Bash", sessionDirectory: Self.session, rules: rules, fileSystem: disk.fileSystem)
     }
@@ -60,8 +64,12 @@ struct AutopilotMutationTests {
             #expect(verdict(ToolCall(kind: .shell, commandText: base), rules: rules) == .allow(.listedCommand))
         }
         let rules = AutopilotGroupRules(ruleSet: .safeDevelopment)
-        #expect(verdict(ToolCall(kind: .read, paths: ["src/a.swift"]), rules: rules) == .allow(.readInProject))
-        #expect(verdict(ToolCall(kind: .edit, paths: ["src/a.swift"]), rules: rules) == .allow(.editInProject))
+        #expect(
+            verdict(ToolCall(kind: .read, paths: ["src/a.swift"]), rules: rules, disk: FakeDisk())
+                == .allow(.readInProject))
+        #expect(
+            verdict(ToolCall(kind: .edit, paths: ["src/a.swift"]), rules: rules, disk: FakeDisk())
+                == .allow(.editInProject))
     }
 
     @Test("no mutation of a listed command is approved")

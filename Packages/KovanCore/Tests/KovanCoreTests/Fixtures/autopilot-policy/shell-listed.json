@@ -39,8 +39,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-exact",
@@ -89,8 +106,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-second-entry",
@@ -139,8 +173,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-leading-trailing-space",
@@ -189,8 +240,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-tabs-around",
@@ -239,8 +307,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-inner-spaces",
@@ -289,8 +374,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-inner-tab",
@@ -339,8 +441,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-mixed-blank-runs",
@@ -389,8 +508,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-trailing-stderr",
@@ -439,8 +575,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-trailing-stderr-extra-spaces",
@@ -489,8 +642,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-trailing-stderr-trailing-space",
@@ -539,8 +709,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-pipe-exact",
@@ -589,8 +776,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-pipe-plus-stderr",
@@ -639,8 +843,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-pipe-extra-spaces",
@@ -689,8 +910,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-quoted-exact",
@@ -739,8 +977,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-quoted-double",
@@ -839,8 +1094,25 @@
     "extraProtectedPaths": [],
     "fileSystem": {
       "digests": {},
-      "directories": [],
-      "missing": [],
+      "directories": [
+        "/work/dev/proj"
+      ],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/build",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1",
+        "/work/dev/proj/tail",
+        "/work/dev/proj/grep",
+        "/work/dev/proj/a  b",
+        "/work/dev/proj/a",
+        "/work/dev/proj/b",
+        "/work/dev/proj/echo",
+        "/work/dev/proj/x  y",
+        "/work/dev/proj/x",
+        "/work/dev/proj/y"
+      ],
       "symlinks": {}
     },
     "id": "listed-wd-root",
@@ -874,7 +1146,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "listed-padded-list-entry",
@@ -908,7 +1183,12 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1"
+      ],
       "symlinks": {}
     },
     "id": "listed-stderr-entry-itself",
@@ -942,7 +1222,12 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test",
+        "/work/dev/proj/2",
+        "/work/dev/proj/1"
+      ],
       "symlinks": {}
     },
     "id": "listed-stderr-entry-plus-one",
@@ -2227,7 +2512,9 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/café"
+      ],
       "symlinks": {}
     },
     "id": "listed-nfc-equal-text",

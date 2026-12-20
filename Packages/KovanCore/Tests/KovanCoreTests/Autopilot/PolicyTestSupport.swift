@@ -12,17 +12,22 @@ final class FakeDisk: @unchecked Sendable {
     private let digests: [String: String]
     private let directories: Set<String>
     private let missing: Set<String>
+    private let files: Set<String>
+    private let existsByDefault: Bool
     let home: String
     private let lock = NSLock()
     private var canonicalCalls = 0
     private var digestCalls = 0
 
     /// `directories` are canonical paths of directories, `missing` canonical paths that do not exist; every
-    /// other path is an existing file.
+    /// other path is an existing file, unless `existsByDefault` is false: then it does not exist, except the listed
+    /// `files` (existing files that have no digest).
     init(
         symlinks: [String: String] = [:], digests: [String: String] = [:], directories: [String] = [],
-        missing: [String] = [], home: String = "/Users/tester"
+        missing: [String] = [], files: [String] = [], existsByDefault: Bool = true, home: String = "/Users/tester"
     ) {
+        self.files = Set(files)
+        self.existsByDefault = existsByDefault
         self.symlinks = symlinks
         self.digests = digests
         self.directories = Set(directories)
@@ -53,7 +58,9 @@ final class FakeDisk: @unchecked Sendable {
 
     private func isDirectory(_ path: String) -> Bool? {
         if missing.contains(path) { return nil }
-        return directories.contains(path)
+        if directories.contains(path) { return true }
+        if files.contains(path) || digests[path] != nil { return false }
+        return existsByDefault ? false : nil
     }
 
     private func scalarSplit(_ path: String) -> [String] {
@@ -124,6 +131,8 @@ struct PolicyScenario: Codable, Sendable, CustomTestStringConvertible {
         var digests: [String: String]
         var directories: [String]?
         var missing: [String]?
+        var files: [String]?
+        var existsByDefault: Bool?
     }
     struct Outcome: Codable, Sendable, Equatable {
         var verdict: String
@@ -172,7 +181,8 @@ struct PolicyScenario: Codable, Sendable, CustomTestStringConvertible {
     func evaluate() -> PolicyVerdict {
         let disk = FakeDisk(
             symlinks: fileSystem.symlinks, digests: fileSystem.digests, directories: fileSystem.directories ?? [],
-            missing: fileSystem.missing ?? [])
+            missing: fileSystem.missing ?? [], files: fileSystem.files ?? [],
+            existsByDefault: fileSystem.existsByDefault ?? true)
         return AutopilotPolicy.evaluate(
             toolCall, toolName: toolName, sessionDirectory: sessionDirectory, rules: rules,
             escapesSandbox: escapesSandbox ?? false, fileSystem: disk.fileSystem)

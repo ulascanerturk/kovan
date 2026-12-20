@@ -83,6 +83,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case restartSession(resume: Bool)
     /// Set the autopilot rule set of the active group (ADR-0036).
     case setAutopilotRules(AutopilotRuleSet)
+    /// Open the autopilot's rules screen of the active group (F7-UI-03).
+    case editAutopilotRules
     /// Go to the next session that waits for the user.
     case nextWaiting
     case closeTab

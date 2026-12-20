@@ -238,7 +238,7 @@ struct AutopilotPolicyUnitTests {
         #expect(!verdict.permitsAutomaticApproval)
         #expect(PolicyShadow.ask(.noTarget).verdict == .ask(.noTarget))
         #expect(PolicyShadow.allow(.readInProject).isAllow)
-        #expect(AutopilotPolicy.version == 1)
+        #expect(AutopilotPolicy.version == 2)
     }
 
     // MARK: Coding
@@ -287,7 +287,8 @@ struct AutopilotPolicyUnitTests {
             "allow.read-in-project", "allow.edit-in-project", "allow.listed-command", "ask.rule-set", "ask.unmatched",
             "ask.unstructured", "ask.compound-command", "ask.outside-project", "ask.protected-path",
             "ask.script-changed", "ask.network-tool", "ask.mcp-tool", "ask.unknown-tool", "ask.no-target",
-            "ask.keystroke-path", "ask.working-directory", "ask.sandbox-escape", "free.model-decides",
+            "ask.keystroke-path", "ask.working-directory", "ask.sandbox-escape", "ask.shell-expansion",
+            "free.model-decides",
         ]
         #expect(Set(PolicyRule.allCases.map(\.rawValue)) == expected)
         #expect(

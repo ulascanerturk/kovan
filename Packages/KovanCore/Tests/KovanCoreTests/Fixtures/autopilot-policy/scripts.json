@@ -70,7 +70,9 @@
         "/work/dev/proj/tools/rules.json": "r1"
       },
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/sh"
+      ],
       "symlinks": {}
     },
     "id": "script-as-second-word-equal",
@@ -111,7 +113,9 @@
         "/work/dev/proj/tools/rules.json": "r1"
       },
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/python3"
+      ],
       "symlinks": {}
     },
     "id": "script-two-files-equal",
@@ -939,7 +943,10 @@
         "/work/dev/proj/scripts/gate.sh": "x"
       },
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "script-other-listed-unaffected",

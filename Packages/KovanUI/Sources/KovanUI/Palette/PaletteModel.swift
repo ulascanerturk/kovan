@@ -234,7 +234,8 @@ public final class PaletteModel {
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
             .removeWorktree, .createDiagnostics, .openAccountLimits, .setAutopilotRules:
             performPaneCommand(command)
-        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost:
+        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost,
+            .editAutopilotRules:
             performDeviceCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
         }
@@ -246,6 +247,8 @@ public final class PaletteModel {
         let app = app
         switch command {
         case .openRemoteHosts: app.openRemoteHosts()
+        case .editAutopilotRules:
+            if let group = app.activeGroup?.id { app.openAutopilotRules(for: group) }
         case .connectRemoteHost(let id):
             if let host = app.remoteHosts.host(id) { app.connect(to: host) }
         case .startDevice(let id): Task { await app.startDevice(id) }

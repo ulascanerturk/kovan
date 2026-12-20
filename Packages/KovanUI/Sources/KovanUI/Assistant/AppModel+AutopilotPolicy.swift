@@ -79,6 +79,11 @@ extension AppModel {
         }
     }
 
+    /// Opens the rules screen of a group (group menu, palette).
+    public func openAutopilotRules(for group: GroupID) {
+        onOpenAutopilotRules?(group)
+    }
+
     /// The rule set of a group.
     public func autopilotRuleSet(of group: GroupID) -> AutopilotRuleSet {
         workspace.group(group)?.autopilotRules.ruleSet ?? .askOnly

@@ -512,7 +512,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "ruleset-safedevelopment-shell",
@@ -732,7 +735,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "ruleset-unrestricted-shell",

@@ -1,0 +1,751 @@
+[
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-first-word",
+    "note": "an existing file without a digest (too large or unreadable) named as the first word asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "./scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "./scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-dot-slash",
+    "note": "the same with a leading ./",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/sh"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-argument",
+    "note": "an undigestable existing file as an argument asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "bash -c \"scripts/gate.sh --strict\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "bash -c \"scripts/gate.sh --strict\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/bash",
+        "/work/dev/proj/scripts/gate.sh --strict"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-bash-c",
+    "note": "an undigestable existing file inside bash -c asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "run --file=scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "run --file=scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/run"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-after-equals",
+    "note": "an undigestable existing file after = asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh \"scripts/my gate.sh\"",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "sh \"scripts/my gate.sh\""
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/sh"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-quoted-space",
+    "note": "an undigestable existing file with a space in its name, quoted, asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh 2>&1",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh 2>&1"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/2",
+        "/work/dev/proj/1"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-with-stderr",
+    "note": "the tolerated 2>&1 does not hide the file",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh scripts/a.sh scripts/b.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/a.sh": "sha256:a"
+        },
+        "text": "sh scripts/a.sh scripts/b.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/a.sh": "sha256:a"
+      },
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/sh"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-one-of-two",
+    "note": "one of two files is recorded, the other has no digest: asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "sh scripts/a.sh scripts/b.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/a.sh": "sha256:a",
+          "scripts/b.sh": "sha256:b"
+        },
+        "text": "sh scripts/a.sh scripts/b.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/a.sh": "sha256:a",
+        "/work/dev/proj/scripts/b.sh": "sha256:b"
+      },
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/sh"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-both-recorded",
+    "note": "both files are recorded and unchanged: allowed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-covered-with-digest",
+    "note": "a recorded file with its digest is still allowed",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [
+        "/work/dev/proj/scripts/gate.sh"
+      ],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-directory",
+    "note": "the same word naming a directory needs no digest",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/scripts/gate.sh"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-missing",
+    "note": "the same word naming nothing needs no digest",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/dev/proj/scripts/gate.sh": "/work/dev/other/gate.sh"
+      }
+    },
+    "id": "content-not-pinned-link-out",
+    "note": "a name of the line that is a link out of the project asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.script-changed",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/other/gate.sh": "sha256:g",
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/dev/proj/scripts/gate.sh": "/work/dev/other/gate.sh"
+      }
+    },
+    "id": "content-not-pinned-link-out-digested-target",
+    "note": "a recorded digest of a link that leads out of the project does not count: asks (the recorded-file loop)",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make tools",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make tools"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "ask.outside-project",
+      "verdict": "ask"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/make"
+      ],
+      "symlinks": {
+        "/work/dev/proj/tools": "/work/dev/other"
+      }
+    },
+    "id": "content-not-pinned-link-out-directory",
+    "note": "a link to a directory outside the project asks",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "/usr/bin/env true",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "/usr/bin/env true"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/true"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-lexically-outside",
+    "note": "a word that is lexically outside the project is skipped",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "make ..",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "make .."
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "allow.listed-command",
+      "verdict": "allow"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [
+        "/work/dev/proj/make"
+      ],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-parent-word",
+    "note": "a .. word is skipped",
+    "ruleSet": "safeDevelopment",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "ask.script-changed",
+        "verdict": "ask"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-unrestricted-shadow",
+    "note": "with unrestricted the shadow shows the ask",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {},
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": true,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "ask.outside-project",
+        "verdict": "ask"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {},
+      "directories": [],
+      "missing": [],
+      "symlinks": {
+        "/work/dev/proj/scripts/gate.sh": "/work/dev/other/gate.sh"
+      }
+    },
+    "id": "content-not-pinned-unrestricted-shadow-link",
+    "note": "with unrestricted the shadow shows the outside-project ask",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  },
+  {
+    "call": {
+      "commandText": "scripts/gate.sh",
+      "hasUnrecognizedInput": false,
+      "isMultiline": false,
+      "isTruncated": false,
+      "kind": "shell",
+      "paths": [],
+      "workingDirectory": null
+    },
+    "commands": [
+      {
+        "scriptDigests": {
+          "scripts/gate.sh": "sha256:g"
+        },
+        "text": "scripts/gate.sh"
+      }
+    ],
+    "critical": false,
+    "expected": {
+      "rule": "free.model-decides",
+      "shadow": {
+        "rule": "allow.listed-command",
+        "verdict": "allow"
+      },
+      "verdict": "unrestricted"
+    },
+    "extraProtectedPaths": [],
+    "fileSystem": {
+      "digests": {
+        "/work/dev/proj/scripts/gate.sh": "sha256:g"
+      },
+      "directories": [],
+      "missing": [],
+      "symlinks": {}
+    },
+    "id": "content-not-pinned-unrestricted-shadow-allow",
+    "note": "with unrestricted a pinned file shows an allow shadow",
+    "ruleSet": "unrestricted",
+    "sessionDirectory": "/work/dev/proj",
+    "toolName": "Bash"
+  }
+]

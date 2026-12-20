@@ -273,7 +273,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "unrestricted-shell-listed",
@@ -311,7 +314,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "unrestricted-shell-listed-stderr",

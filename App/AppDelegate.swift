@@ -73,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let creating = launchMode.remoteHostsCreating {
             controller.openRemoteHosts(creating: creating)
         }
+        if launchMode.opensAutopilotRules { openAutopilotRulesForCapture(of: model, in: controller) }
         // `KOVAN_OPEN_LIMITS=1`: open the window of all account limits at launch (for captures).
         if ProcessInfo.processInfo.environment["KOVAN_OPEN_LIMITS"] == "1" { controller.openAccountLimits() }
         if launchMode.opensTerminalSettings {
@@ -86,6 +87,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showFindForCapture(in: model)
         if let snapshotPath = launchMode.snapshotPath {
             WindowSnapshot.captureAndQuit(controller.window, to: snapshotPath, after: .seconds(3))
+        }
+    }
+
+    /// `KOVAN_OPEN_AUTOPILOT_RULES=1`: opens the rules screen of the group in front once the demo sessions or the
+    /// restored ones are there.
+    private func openAutopilotRulesForCapture(of model: AppModel, in controller: MainWindowController) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            if let group = model.activeGroup?.id { controller.openAutopilotRules(group: group) }
         }
     }
 

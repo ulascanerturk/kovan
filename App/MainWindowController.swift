@@ -14,6 +14,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private let launcherModel: AgentLauncherModel
     private let accountsModel: AccountsScreenModel
     private let remoteHostsModel: RemoteHostsScreenModel
+    private let autopilotRulesModel: AutopilotRulesScreenModel
     private let terminalSettingsModel: TerminalSettingsModel
     private let limitsModel: AccountLimitsModel
 
@@ -50,6 +51,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         launcherModel = AgentLauncherModel(app: model, services: profileServices)
         accountsModel = AccountsScreenModel(app: model, services: profileServices)
         remoteHostsModel = RemoteHostsScreenModel(app: model, configHosts: sshConfigHosts)
+        autopilotRulesModel = AutopilotRulesScreenModel(app: model)
         terminalSettingsModel = TerminalSettingsModel(app: model)
         limitsModel = AccountLimitsModel(app: model)
         super.init(window: window)
@@ -59,6 +61,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         model.onOpenLauncher = { [weak self] in self?.openLauncher() }
         model.onOpenAccounts = { [weak self] in self?.openAccounts() }
         model.onOpenRemoteHosts = { [weak self] in self?.openRemoteHosts() }
+        model.onOpenAutopilotRules = { [weak self] group in self?.openAutopilotRules(group: group) }
         model.onOpenAccountLimits = { [weak self] in self?.openAccountLimits() }
         model.onOpenTerminalSettings = { [weak self] id in self?.openTerminalSettings(for: id) }
         model.onToggleInspector = { [weak self] in self?.toggleInspector(nil) }
@@ -123,6 +126,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         launcherModel.chooseDirectory = { [weak self] start in await self?.chooseDirectory(startingAt: start) }
         accountsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         remoteHostsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
+        autopilotRulesModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         terminalSettingsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         limitsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
     }
@@ -133,6 +137,15 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         accountsModel.dismiss()
         remoteHostsModel.present(creating: creating)
         overlays.present(RemoteHostsView(model: remoteHostsModel), keys: remoteHostsModel)
+    }
+
+    /// Opens the autopilot's rules screen of a group (group menu, palette).
+    func openAutopilotRules(group: GroupID) {
+        paletteController?.dismiss()
+        accountsModel.dismiss()
+        autopilotRulesModel.present(group: group)
+        guard autopilotRulesModel.groupID != nil else { return }
+        overlays.present(AutopilotRulesView(model: autopilotRulesModel), keys: autopilotRulesModel)
     }
 
     /// Opens the window that lists every account's limits (sidebar button, palette).

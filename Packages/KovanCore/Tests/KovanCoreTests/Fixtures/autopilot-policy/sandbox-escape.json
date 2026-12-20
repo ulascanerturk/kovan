@@ -24,7 +24,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-flag-off-not-escaping",
@@ -59,7 +62,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-flag-on-not-escaping",
@@ -130,7 +136,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-flag-on-escaping",
@@ -166,7 +175,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-flag-on-escaping-stderr",
@@ -287,7 +299,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-duplicates-on-on",
@@ -863,7 +878,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-unrestricted-shadow-on",
@@ -901,7 +919,10 @@
     "fileSystem": {
       "digests": {},
       "directories": [],
-      "missing": [],
+      "missing": [
+        "/work/dev/proj/swift",
+        "/work/dev/proj/test"
+      ],
       "symlinks": {}
     },
     "id": "sandbox-unrestricted-shadow-not-escaping",
