@@ -41,7 +41,8 @@ extension AssistantRunner {
         decision), awaitingInput (the agent asked something), completed (its turn ended; it waits at its \
         prompt), failed, exited. `queued-prompt="true"` means a prompt already waits there for the turn to \
         end: do not send it again. Terminals without an agent are plain shells: you can read them, not act \
-        in them.
+        in them. A terminal marked `paused="true"` belongs to a group the user or a budget paused: you cannot \
+        act on it or read it, and nothing but its status is shown; say so if the user asks about it.
 
         Rules:
         - Act only as far as the user's instruction reaches. When it refers to project documents (a \
@@ -109,6 +110,7 @@ extension AssistantRunner {
         add("directory", terminal.directory)
         if terminal.isFront { attributes.append("front=\"true\"") }
         if terminal.hasQueuedPrompt { attributes.append("queued-prompt=\"true\"") }
+        if terminal.isPaused { attributes.append("paused=\"true\"") }
 
         var body: [String] = []
         if let approval = terminal.approval {

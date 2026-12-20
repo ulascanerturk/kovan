@@ -2,8 +2,8 @@ import KovanCore
 import SwiftUI
 
 /// The line icons of the design system, as SVG path data on a 24 × 24 grid: the 29 UI icons of
-/// `Assets › UI Icons` and the 9 purpose icons of `Assets › Purpose Icons`. The path data is copied
-/// from those SVGs; every `<circle>` is written as two arcs.
+/// `Assets › UI Icons`, the 9 purpose icons of `Assets › Purpose Icons` and the pause glyph drawn the same way.
+/// The path data is copied from those SVGs; every `<circle>` is written as two arcs.
 public enum KovanIcon: String, CaseIterable, Sendable {
     // Purpose icons
     case code, review, test, debug, docs, deploy, refactor, research, shell
@@ -11,6 +11,8 @@ public enum KovanIcon: String, CaseIterable, Sendable {
     case account, bell, check, chevronDown, chevronRight, clock, close, copy, external, filter
     case folder, folderPlus, gitBranch, hive, inspector, key, model, more, play, plus, restart
     case search, send, settings, shieldAlert, sidebar, splitHorizontal, splitVertical, stop
+    // Added for the autopilot's group pause (F7-UI-02), drawn like the rest
+    case pause
 
     /// The icon of a purpose.
     public init(_ purpose: Purpose) {
@@ -78,6 +80,7 @@ public enum KovanIcon: String, CaseIterable, Sendable {
         case .splitHorizontal: "M4 5h16v14H4zM4 12h16"
         case .splitVertical: "M4 5h16v14H4zM12 5v14"
         case .stop: "M7 7h10v10H7z"
+        case .pause: "M9 5v14M15 5v14"
         }
     }
 

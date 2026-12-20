@@ -232,12 +232,27 @@ public final class PaletteModel {
         case .togglePullRequests: app.togglePullRequests()
         case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
-            .removeWorktree, .createDiagnostics, .openAccountLimits, .setAutopilotRules:
+            .removeWorktree, .createDiagnostics, .openAccountLimits, .setAutopilotRules, .editAutopilotRules,
+            .stopAutopilot, .pauseAutopilot, .resumeAutopilot:
             performPaneCommand(command)
-        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost,
-            .editAutopilotRules:
+        case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost:
             performDeviceCommand(command)
         case .goToTab(let position): app.focusSession(at: position)
+        }
+    }
+
+    /// The autopilot's commands: the rule set of the group in front, its rules screen, stopping it, pausing a group.
+    private func performAutopilotCommand(_ command: PaletteCommand) {
+        let app = app
+        switch command {
+        case .setAutopilotRules(let ruleSet):
+            if let group = app.activeGroup?.id { Task { await app.setAutopilotRuleSet(ruleSet, for: group) } }
+        case .editAutopilotRules:
+            if let group = app.activeGroup?.id { app.openAutopilotRules(for: group) }
+        case .stopAutopilot: app.stopAutopilotNow()
+        case .pauseAutopilot(let group): app.pauseAutopilot(in: group)
+        case .resumeAutopilot(let group): app.resumeAutopilot(in: group)
+        default: break
         }
     }
 
@@ -247,8 +262,6 @@ public final class PaletteModel {
         let app = app
         switch command {
         case .openRemoteHosts: app.openRemoteHosts()
-        case .editAutopilotRules:
-            if let group = app.activeGroup?.id { app.openAutopilotRules(for: group) }
         case .connectRemoteHost(let id):
             if let host = app.remoteHosts.host(id) { app.connect(to: host) }
         case .startDevice(let id): Task { await app.startDevice(id) }
@@ -272,17 +285,12 @@ public final class PaletteModel {
         case .newAgentInWorktree: app.openLauncherInWorktree()
         case .createDiagnostics: app.openDiagnostics()
         case .openAccountLimits: app.onOpenAccountLimits?()
-        case .setAutopilotRules(let ruleSet):
-            if let group = app.activeGroup?.id {
-                let app = app
-                Task { await app.setAutopilotRuleSet(ruleSet, for: group) }
-            }
         case .removeWorktree:
             if let id = app.sessions.activeSessionID {
                 let app = app
                 Task { await app.removeWorktree(of: id) }
             }
-        default: break
+        default: performAutopilotCommand(command)
         }
     }
 

@@ -84,6 +84,19 @@ public enum DemoWorkspace {
         showAssistant(in: model, readingFrom: first)
     }
 
+    /// Turns the autopilot on in memory and gives the sidebar its marks (for captures): the second group paused by
+    /// the user, the first one waiting for the user (a held approval on its session that awaits approval).
+    public static func showAutopilotMarks(in model: AppModel) {
+        model.setAutopilot(true)
+        let groups = model.workspace.groups
+        guard groups.count > 1 else { return }
+        model.pauseAutopilot(in: groups[1].id)
+        for runtime in model.sessions.sessions(in: groups[0].id) {
+            guard let request = runtime.state.pendingApproval else { continue }
+            model.autopilot.held[runtime.id] = HeldApproval(request: request.id, rule: .ruleSet)
+        }
+    }
+
     /// The assistant of the mockup: connected to the first Claude account with Opus, one exchange shown.
     private static func showAssistant(in model: AppModel, readingFrom first: SessionID?) {
         guard let first, let account = accounts.first(where: { $0.agent == .claudeCode }) else { return }

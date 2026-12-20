@@ -46,6 +46,7 @@ extension SidebarOutlineController {
                     self?.model.newShellTab(in: id)
                 })
             menu.addItem(autopilotRuleMenuItem(for: id))
+            menu.addItem(autopilotPauseMenuItem(for: id))
             menu.addItem(.separator())
             menu.addItem(
                 SidebarMenuItem(Strings.text("sidebar.group.remove")) { [weak self] in
@@ -76,6 +77,16 @@ extension SidebarOutlineController {
             })
         item.submenu = submenu
         return item
+    }
+
+    /// "Otopilotu duraklat" or, while the group is paused, "Otopilotu sürdür".
+    private func autopilotPauseMenuItem(for id: GroupID) -> NSMenuItem {
+        let paused = model.isAutopilotPaused(id)
+        let title = Strings.text(paused ? "sidebar.group.autopilotResume" : "sidebar.group.autopilotPause")
+        return SidebarMenuItem(title) { [weak self] in
+            guard let model = self?.model else { return }
+            if paused { model.resumeAutopilot(in: id) } else { model.pauseAutopilot(in: id) }
+        }
     }
 
     /// "Amaç ▸": the purposes with the current one ticked, and the way back to automatic.

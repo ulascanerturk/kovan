@@ -2316,6 +2316,57 @@
         }
       }
     },
+    "assistant.autopilot.notice.accountChanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant was connected to another account; the autopilot is off."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistan başka bir hesaba bağlandı; otopilot kapandı."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.budgetTime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The autopilot budget of the group “%1$@” is used up (%2$d minutes); the group is paused."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” grubunun otopilot bütçesi doldu (%2$d dakika); grup duraklatıldı."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.budgetTurns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The autopilot budget of the group “%1$@” is used up (%2$d automatic turns); the group is paused."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” grubunun otopilot bütçesi doldu (%2$d otomatik tur); grup duraklatıldı."
+          }
+        }
+      }
+    },
     "assistant.autopilot.notice.failures" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2329,6 +2380,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asistan art arda yanıt veremedi; otopilot kapandı."
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.groupPaused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot paused in the group “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” grubunda otopilot duraklatıldı"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.groupResumed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot resumed in the group “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” grubunda otopilot sürdürüldü"
           }
         }
       }
@@ -2380,6 +2465,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otopilot açıldı — sıradaki mesajın talimatın olur"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.notice.promptsDropped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d prompts the autopilot had queued were dropped; they will not be typed."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotun kuyruğa aldığı %d istem atıldı; yazılmayacak."
           }
         }
       }
@@ -2567,6 +2669,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Karar verilmedi: %@ onay beklemiyor"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.paused.timeBudget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action not applied — %@: the group’s autopilot time budget is used up"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylem uygulanmadı — %@: grubun otopilot süre bütçesi doldu"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.paused.turnBudget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action not applied — %@: the group’s autopilot turn budget is used up"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylem uygulanmadı — %@: grubun otopilot tur bütçesi doldu"
+          }
+        }
+      }
+    },
+    "assistant.autopilot.result.paused.user" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action not applied — %@: the autopilot is paused in this group"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylem uygulanmadı — %@: otopilot bu grupta duraklatıldı"
           }
         }
       }
@@ -3353,6 +3506,74 @@
         }
       }
     },
+    "autopilot.group.paused.timeBudget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot budget used up: time"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot bütçesi doldu: süre"
+          }
+        }
+      }
+    },
+    "autopilot.group.paused.turnBudget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot budget used up: turns"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot bütçesi doldu: tur"
+          }
+        }
+      }
+    },
+    "autopilot.group.paused.user" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autopilot is paused in this group"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilot bu grupta duraklatıldı"
+          }
+        }
+      }
+    },
+    "autopilot.group.waiting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A request outside the rules waits for you: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kural dışı bir istek sizi bekliyor: %@"
+          }
+        }
+      }
+    },
     "autopilot.rule.allow.edit-in-project" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3842,6 +4063,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kurallar karar vermez; yalnızca asistanın modeli karar verir."
+          }
+        }
+      }
+    },
+    "autopilot.rules.budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçe"
+          }
+        }
+      }
+    },
+    "autopilot.rules.budget.issue.minutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes must be a whole number from 0 to 1440."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dakika, 0 ile 1440 arasında bir tam sayı olmalı."
+          }
+        }
+      }
+    },
+    "autopilot.rules.budget.issue.turns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic turns must be a whole number from 0 to 1000."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik tur, 0 ile 1000 arasında bir tam sayı olmalı."
+          }
+        }
+      }
+    },
+    "autopilot.rules.budget.minutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dakika"
+          }
+        }
+      }
+    },
+    "autopilot.rules.budget.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 means no limit. The budget counts from your last message; when it is used up only this group pauses, and it waits until you resume it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 sınır yok demektir. Bütçe son mesajınızdan itibaren sayılır; dolunca yalnızca bu grup duraklar ve siz sürdürene dek bekler."
+          }
+        }
+      }
+    },
+    "autopilot.rules.budget.turns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic turns"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik tur"
           }
         }
       }
@@ -9662,6 +9985,23 @@
         }
       }
     },
+    "menu.file.stopAutopilot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Autopilot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotu Durdur"
+          }
+        }
+      }
+    },
     "menu.help" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10342,6 +10682,40 @@
         }
       }
     },
+    "palette.command.autopilotPause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause the autopilot: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotu duraklat: %@"
+          }
+        }
+      }
+    },
+    "palette.command.autopilotResume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume the autopilot: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotu sürdür: %@"
+          }
+        }
+      }
+    },
     "palette.command.autopilotRule" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10389,6 +10763,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otopilot kurallarını düzenle"
+          }
+        }
+      }
+    },
+    "palette.command.autopilotStop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the autopilot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotu durdur"
           }
         }
       }
@@ -12803,6 +13194,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesaba göre süz"
+          }
+        }
+      }
+    },
+    "sidebar.group.autopilotPause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Autopilot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotu duraklat"
+          }
+        }
+      }
+    },
+    "sidebar.group.autopilotResume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Autopilot"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otopilotu sürdür"
           }
         }
       }

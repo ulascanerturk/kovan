@@ -135,7 +135,7 @@ struct IconSetTests {
         "search", "send", "settings", "shieldAlert", "sidebar", "splitHorizontal", "splitVertical", "stop",
     ]
 
-    @Test("the set holds the 29 UI icons and the 9 purpose icons")
+    @Test("the set holds the 29 UI icons of the design, the 9 purpose icons and the pause glyph added for F7-UI-02")
     func inventory() {
         let names = Set(KovanIcon.allCases.map(\.rawValue))
         #expect(Self.uiIcons.count == 29)
@@ -143,7 +143,8 @@ struct IconSetTests {
         for purpose in Purpose.allCases {
             #expect(names.contains(purpose.rawValue))
         }
-        #expect(names.count == 29 + 9)
+        #expect(names.contains("pause"))
+        #expect(names.count == 29 + 9 + 1)
     }
 
     @Test("every icon path parses to a non-empty path inside the 24 grid", arguments: KovanIcon.allCases)

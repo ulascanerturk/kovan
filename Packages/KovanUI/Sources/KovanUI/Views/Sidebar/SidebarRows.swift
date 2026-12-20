@@ -67,6 +67,7 @@ struct SidebarGroupRow: View {
             let shown = model.visibleSessions(in: group.id)
             let all = model.sessions.sessions(in: group.id)
             let attention = GroupAttention(all)
+            let status = model.autopilotGroupStatus(group.id)
             HStack(spacing: KovanSpace.s2) {
                 IconView(.chevronRight, size: 12, lineWidth: IconView.arrowLineWidth)
                     .foregroundStyle(KovanColor.inkMuted)
@@ -79,6 +80,9 @@ struct SidebarGroupRow: View {
                     // The one rule set that lets the model decide alone: marked, quietly, in the warning ink.
                     IconView(.shieldAlert, size: 11)
                         .foregroundStyle(KovanColor.honeyInk)
+                }
+                if let status {
+                    AutopilotGroupMark(status: status)
                 }
                 if let mark = attention.mark {
                     GroupAttentionMark(mark: mark, approvalCount: attention.approvalCount)
@@ -103,12 +107,20 @@ struct SidebarGroupRow: View {
             .kovanPointerCursor(ui.renaming != .group(group.id))
             .padding(.horizontal, 8)
             .padding(.top, isFirst ? 0 : SidebarMetrics.groupGap)
-            .help(Text(verbatim: group.autopilotRules.ruleSet == .askOnly ? "" : ruleSetHint(group)))
+            .help(Text(verbatim: help(group, status)))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(accessibilityLabel(group, count: shown.count))
+            .accessibilityLabel(accessibilityLabel(group, count: shown.count, status: status))
             .accessibilityAddTraits(.isButton)
             .accessibilityValue(Text(kv: group.isCollapsed ? "a11y.collapsed" : "a11y.expanded"))
         }
+    }
+
+    /// The tooltip: the rule set unless it is the default, and what the autopilot says about the group.
+    private func help(_ group: TabGroup, _ status: AutopilotGroupStatus?) -> String {
+        let parts = [
+            group.autopilotRules.ruleSet == .askOnly ? nil : ruleSetHint(group), status?.description,
+        ]
+        return parts.compactMap { $0 }.joined(separator: "\n")
     }
 
     /// "Otopilot kuralı: Serbest — model karar verir", for the tooltip.
@@ -126,8 +138,9 @@ struct SidebarGroupRow: View {
         }
     }
 
-    private func accessibilityLabel(_ group: TabGroup, count: Int) -> String {
-        let label = Strings.format("a11y.group", group.name, count)
+    private func accessibilityLabel(_ group: TabGroup, count: Int, status: AutopilotGroupStatus?) -> String {
+        var label = Strings.format("a11y.group", group.name, count)
+        if let status { label += ", " + status.description }
         // The default says nothing; a group the autopilot may act in names its rule set.
         let ruleSet = group.autopilotRules.ruleSet
         return ruleSet == .askOnly ? label : label + ", " + Strings.format("autopilot.rule.hint", ruleSet.title)
@@ -283,4 +296,43 @@ enum SidebarMetrics {
     static let childInset: CGFloat = 30
     /// Distance from the cell's left edge to the tree line (8 + 13).
     static let treeLineX: CGFloat = 21
+}
+
+/// The quiet mark of a group row while the autopilot is on: paused by the user, paused by its budget, or a request
+/// outside the rules that waits for the user.
+struct AutopilotGroupMark: View {
+    let status: AutopilotGroupStatus
+
+    var body: some View {
+        IconView(icon, size: 12)
+            .foregroundStyle(ink)
+            .accessibilityHidden(true)
+    }
+
+    private var icon: KovanIcon {
+        switch status {
+        case .paused(.user): .pause
+        case .paused(.turnBudget), .paused(.timeBudget): .clock
+        case .waitingForUser: .bell
+        }
+    }
+
+    private var ink: Color {
+        switch status {
+        // Paused by the user is a state, not a warning; still it must be seen at a glance.
+        case .paused(.user): KovanColor.ink
+        case .paused(.turnBudget), .paused(.timeBudget): KovanColor.honeyInk
+        case .waitingForUser: KovanColor.statusWaiting
+        }
+    }
+}
+
+extension AutopilotGroupStatus {
+    /// The sentence for the tooltip and VoiceOver, in the user's language.
+    var description: String {
+        switch self {
+        case .paused(let reason): Strings.text("autopilot.group.paused.\(reason.rawValue)")
+        case .waitingForUser(let rule): Strings.format("autopilot.group.waiting", rule.reason)
+        }
+    }
 }

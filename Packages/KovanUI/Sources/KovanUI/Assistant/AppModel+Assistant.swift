@@ -111,7 +111,7 @@ extension AppModel {
     public func selectAssistantAccount(_ id: AccountID?) {
         guard id != assistantAccountID else { return }
         // The authority was given with the account that was chosen then.
-        setAutopilot(false)
+        stopAutopilot(.accountChanged, noticeKey: "assistant.autopilot.notice.accountChanged")
         assistantAccountID = id
         loadAssistantModels()
         let profile = assistantProfile
@@ -326,7 +326,7 @@ extension AppModel {
 
     /// Clears the transcript; the next message opens a new conversation.
     public func resetAssistant() {
-        setAutopilot(false)
+        stopAutopilot(.newConversation, noticeKey: "assistant.autopilot.notice.off")
         assistant.reset()
     }
 }

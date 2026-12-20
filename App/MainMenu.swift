@@ -65,12 +65,16 @@ enum MainMenu {
         ]
     }
 
-    private static func fileItems() -> [NSMenuItem] {
+    static func fileItems() -> [NSMenuItem] {
         [
             item("menu.file.newAgent", #selector(AppCommands.newAgent(_:)), "t"),
             item("menu.file.newShell", #selector(AppCommands.newShellTab(_:)), "t", modifiers: [.command, .shift]),
             item("menu.file.newGroup", #selector(AppCommands.newGroup(_:)), "n", modifiers: [.command, .shift]),
             item("menu.file.remoteHosts", #selector(AppCommands.openRemoteHosts(_:))),
+            // Disabled while the autopilot is off, so that ⌃⌘. then goes on to the terminal.
+            item(
+                "menu.file.stopAutopilot", #selector(AppCommands.stopAutopilot(_:)), ".",
+                modifiers: [.command, .control]),
             .separator(),
             item("menu.file.save", #selector(AppCommands.saveFile(_:)), "s"),
             item("menu.file.closeTab", #selector(AppCommands.closeTab(_:)), "w"),
@@ -199,6 +203,7 @@ extension MainMenu {
     func newAgent(_ sender: Any?)
     func openAccounts(_ sender: Any?)
     func openRemoteHosts(_ sender: Any?)
+    func stopAutopilot(_ sender: Any?)
     func newShellTab(_ sender: Any?)
     func newGroup(_ sender: Any?)
     func closeTab(_ sender: Any?)

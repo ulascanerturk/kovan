@@ -215,6 +215,83 @@ struct RulesScreenRegressionTests: RulesScreenHarness {
     }
 }
 
+@Suite("Rules screen: the budget of the group", .timeLimit(.minutes(1)))
+@MainActor
+struct RulesScreenBudgetTests: RulesScreenHarness {
+    let window = AutopilotFixture()
+    let screen: AutopilotRulesScreenModel
+    let group: GroupID
+
+    init() {
+        screen = AutopilotRulesScreenModel(app: window.model)
+        group = window.group
+    }
+
+    @Test("the fields show the stored budget; a valid number is stored through the workspace at once")
+    func validValues() async throws {
+        _ = try await project()
+        await open()
+        #expect(screen.budgetTurnsDraft == "30" && screen.budgetMinutesDraft == "60", "the defaults")
+
+        screen.budgetTurnsDraft = "12"
+        screen.budgetMinutesDraft = " 0 "
+        #expect(rules.budget == AutopilotBudget(automaticTurns: 12, minutes: 0))
+        #expect(!screen.turnsBudgetIsInvalid && !screen.minutesBudgetIsInvalid)
+        screen.budgetTurnsDraft = "1000"
+        screen.budgetMinutesDraft = "1440"
+        #expect(rules.budget == AutopilotBudget(automaticTurns: 1000, minutes: 1440))
+
+        // Opening again shows what is stored, and writes nothing by doing so.
+        let before = rules
+        await open()
+        #expect(screen.budgetTurnsDraft == "1000" && screen.budgetMinutesDraft == "1440")
+        #expect(rules == before)
+    }
+
+    @Test("anything that is not a whole number in range is flagged and stores nothing")
+    func invalidValues() async throws {
+        _ = try await project()
+        await open()
+        let stored = rules.budget
+        for text in ["", "abc", "-1", "1.5", "1,5", "1001", "99999999999999999999", "１２", "+3", "1e2"] {
+            screen.budgetTurnsDraft = text
+            #expect(screen.turnsBudgetIsInvalid, "\"\(text)\" turns")
+            #expect(rules.budget == stored)
+        }
+        for text in ["", "x", "1441", "-5", "2.5"] {
+            screen.budgetMinutesDraft = text
+            #expect(screen.minutesBudgetIsInvalid, "\"\(text)\" minutes")
+            #expect(rules.budget == stored)
+        }
+        screen.budgetTurnsDraft = "5"
+        #expect(!screen.turnsBudgetIsInvalid)
+        #expect(rules.budget.automaticTurns == 5)
+        #expect(rules.budget.minutes == stored.minutes)
+        for key in [
+            "autopilot.rules.budget", "autopilot.rules.budget.turns", "autopilot.rules.budget.minutes",
+            "autopilot.rules.budget.note", "autopilot.rules.budget.issue.turns",
+            "autopilot.rules.budget.issue.minutes",
+        ] {
+            for language in ["tr", "en"] { #expect(Strings.text(key, language: language) != key) }
+        }
+    }
+
+    @Test("a budget edit keeps the rest of the rules")
+    func keepsRules() async throws {
+        _ = try await project()
+        app.workspace.setAutopilotRules(
+            AutopilotGroupRules(
+                ruleSet: .safeDevelopment, commands: [ApprovedCommand(text: "make test")],
+                extraProtectedPaths: ["x"]), for: group)
+        await open()
+        screen.budgetTurnsDraft = "7"
+        #expect(rules.ruleSet == .safeDevelopment)
+        #expect(rules.commands.map(\.text) == ["make test"])
+        #expect(rules.extraProtectedPaths == ["x"])
+        #expect(rules.budget.automaticTurns == 7)
+    }
+}
+
 @Suite("Rules screen regressions: the project of a tab opened through the control API", .timeLimit(.minutes(1)))
 @MainActor
 struct RulesScreenControlProjectTests {

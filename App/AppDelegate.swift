@@ -46,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if launchMode.isDemo {
             DemoWorkspace.populate(model, attention: ProcessInfo.processInfo.environment["KOVAN_DEMO_ATTENTION"] == "1")
+            showAutopilotMarksForCapture(in: model)
             // `KOVAN_DEMO_CONTEXT=1`: fixed sidebar context (changes, ports, a pull request) for captures.
             if ProcessInfo.processInfo.environment["KOVAN_DEMO_CONTEXT"] == "1" { model.showDemoSessionContext() }
             // `KOVAN_DEMO_DECIDABLE=1`: the waiting session's card offers its decision buttons (for captures).
@@ -87,6 +88,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showFindForCapture(in: model)
         if let snapshotPath = launchMode.snapshotPath {
             WindowSnapshot.captureAndQuit(controller.window, to: snapshotPath, after: .seconds(3))
+        }
+    }
+
+    /// `KOVAN_DEMO_AUTOPILOT=1`: the autopilot is on, one group paused and one waiting for the user (for captures).
+    private func showAutopilotMarksForCapture(in model: AppModel) {
+        if ProcessInfo.processInfo.environment["KOVAN_DEMO_AUTOPILOT"] == "1" {
+            DemoWorkspace.showAutopilotMarks(in: model)
         }
     }
 
@@ -162,6 +170,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// File → "Uzak Makineler…": the remote machine profiles (design §15.17).
+    /// Turns the assistant's autopilot off at once (File menu, ⌃⌘.).
+    @objc func stopAutopilot(_ sender: Any?) {
+        model?.stopAutopilotNow()
+    }
+
     @objc func openRemoteHosts(_ sender: Any?) {
         mainWindowController?.openRemoteHosts()
     }
@@ -512,6 +525,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(stopAutopilot(_:)) {
+            return model?.autopilot.isOn == true
+        }
         if menuItem.action == #selector(saveFile(_:)) {
             return model?.canSaveActiveEditor == true
         }

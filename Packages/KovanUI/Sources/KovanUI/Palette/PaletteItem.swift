@@ -85,6 +85,12 @@ public enum PaletteCommand: Hashable, Sendable {
     case setAutopilotRules(AutopilotRuleSet)
     /// Open the autopilot's rules screen of the active group (F7-UI-03).
     case editAutopilotRules
+    /// Turn the assistant's autopilot off at once (F7-UI-02).
+    case stopAutopilot
+    /// Pause the autopilot in a group.
+    case pauseAutopilot(GroupID)
+    /// Let the autopilot act in a paused group again.
+    case resumeAutopilot(GroupID)
     /// Go to the next session that waits for the user.
     case nextWaiting
     case closeTab

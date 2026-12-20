@@ -87,11 +87,21 @@ struct AutopilotPersistenceTests {
                     text: "sh scripts/gate.sh", scriptDigests: ["scripts/gate.sh": "sha256:abc"],
                     allowsSandboxEscape: true),
             ],
-            extraProtectedPaths: ["release", "deploy/key"])
+            extraProtectedPaths: ["release", "deploy/key"],
+            budget: AutopilotBudget(automaticTurns: 12, minutes: 0))
         var group = seeded.group
         group.autopilotRules = rules
         try await repository.saveGroup(group, in: seeded.workspace.id)
         #expect(try await repository.loadGroups(in: seeded.workspace.id).map(\.autopilotRules) == [rules])
+
+        // Rules written before the budget existed (no such key) load with the default budget.
+        try await seeded.database.writer.write { db in
+            try db.execute(sql: #"UPDATE tab_group SET autopilot_rules_json = '{"ruleSet":"read"}'"#)
+        }
+        #expect(
+            try await repository.loadGroups(in: seeded.workspace.id).map(\.autopilotRules)
+                == [AutopilotGroupRules(ruleSet: .read)])
+        #expect(try await repository.loadGroups(in: seeded.workspace.id).first?.autopilotRules.budget == .default)
 
         group.autopilotRules = .default
         try await repository.saveGroup(group, in: seeded.workspace.id)

@@ -31,6 +31,9 @@ struct LaunchMode {
     /// `KOVAN_OPEN_AUTOPILOT_RULES=1`: open the autopilot's rules screen for the group in front at launch (for
     /// captures).
     var opensAutopilotRules: Bool
+    // `KOVAN_DEMO_AUTOPILOT=1` (with `KOVAN_DEMO=1`, read in `AppDelegate`): the demo turns the autopilot on in
+    // memory, pauses its second group and shows its first as waiting for the user (for captures of the sidebar's
+    // marks; `KOVAN_DEMO_ATTENTION=1` also focuses the session that awaits approval).
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for

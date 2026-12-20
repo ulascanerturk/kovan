@@ -43,6 +43,62 @@ public struct ApprovedCommand: Codable, Sendable, Hashable {
     }
 }
 
+/// How long the autopilot may work by itself in one tab group after a message of the user (design §15.11):
+/// when a limit is reached that group pauses, the others go on. `0` means "no such limit". The window-wide limit
+/// of automatic turns is separate.
+public struct AutopilotBudget: Codable, Sendable, Hashable {
+    /// The most automatic turns a group can be given.
+    public static let turnRange = 0...1000
+    /// The most minutes a group can be given (a day).
+    public static let minuteRange = 0...1440
+
+    /// The most automatic turns that carry an event of the group; `0` for no limit. 30 by default.
+    public var automaticTurns: Int
+    /// The most minutes since the user's message; `0` for no limit. 60 by default.
+    public var minutes: Int
+
+    /// Creates a budget; values outside the ranges are brought into them.
+    public init(automaticTurns: Int = 30, minutes: Int = 60) {
+        self.automaticTurns = min(max(automaticTurns, Self.turnRange.lowerBound), Self.turnRange.upperBound)
+        self.minutes = min(max(minutes, Self.minuteRange.lowerBound), Self.minuteRange.upperBound)
+    }
+
+    /// The budget a group starts with: 30 automatic turns, 60 minutes.
+    public static let `default` = AutopilotBudget()
+
+    /// Which limit is reached.
+    public enum Limit: Sendable, Equatable {
+        /// The automatic turns are used up.
+        case turns
+        /// The time is over.
+        case time
+    }
+
+    /// The limit that is reached, or nil while there is budget left. The time is asked first: it is the one that
+    /// passes without the autopilot doing anything.
+    ///
+    /// - Parameters:
+    ///   - turns: The automatic turns already run for the group since the user's message.
+    ///   - elapsed: The seconds since that message.
+    public func exhausted(turns: Int, elapsed: TimeInterval) -> Limit? {
+        if minutes > 0, elapsed >= TimeInterval(minutes) * 60 { return .time }
+        if automaticTurns > 0, turns >= automaticTurns { return .turns }
+        return nil
+    }
+
+    /// Decodes a budget; a missing key takes its default and a value outside its range is brought into it.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            automaticTurns: try container.decodeIfPresent(Int.self, forKey: .automaticTurns) ?? 30,
+            minutes: try container.decodeIfPresent(Int.self, forKey: .minutes) ?? 60)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case automaticTurns, minutes
+    }
+}
+
 /// The autopilot settings of a tab group.
 public struct AutopilotGroupRules: Codable, Sendable, Hashable {
     /// The rule set. `askOnly` by default.
@@ -51,17 +107,21 @@ public struct AutopilotGroupRules: Codable, Sendable, Hashable {
     public var commands: [ApprovedCommand]
     /// Project-relative paths added to the built-in protected list; each protects the path and everything under it.
     public var extraProtectedPaths: [String]
+    /// How long the autopilot may work by itself in the group after a message of the user.
+    public var budget: AutopilotBudget
 
     /// Creates group rules.
     public init(
-        ruleSet: AutopilotRuleSet = .askOnly, commands: [ApprovedCommand] = [], extraProtectedPaths: [String] = []
+        ruleSet: AutopilotRuleSet = .askOnly, commands: [ApprovedCommand] = [], extraProtectedPaths: [String] = [],
+        budget: AutopilotBudget = .default
     ) {
         self.ruleSet = ruleSet
         self.commands = commands
         self.extraProtectedPaths = extraProtectedPaths
+        self.budget = budget
     }
 
-    /// The rules a new group starts with: `askOnly`, no commands, no extra paths.
+    /// The rules a new group starts with: `askOnly`, no commands, no extra paths, the default budget.
     public static let `default` = AutopilotGroupRules()
 
     /// Decodes group rules; a missing key takes its default (an unknown rule set decodes as an error).
@@ -70,10 +130,11 @@ public struct AutopilotGroupRules: Codable, Sendable, Hashable {
         self.ruleSet = try container.decodeIfPresent(AutopilotRuleSet.self, forKey: .ruleSet) ?? .askOnly
         self.commands = try container.decodeIfPresent([ApprovedCommand].self, forKey: .commands) ?? []
         self.extraProtectedPaths = try container.decodeIfPresent([String].self, forKey: .extraProtectedPaths) ?? []
+        self.budget = try container.decodeIfPresent(AutopilotBudget.self, forKey: .budget) ?? .default
     }
 
     private enum CodingKeys: String, CodingKey {
-        case ruleSet, commands, extraProtectedPaths
+        case ruleSet, commands, extraProtectedPaths, budget
     }
 }
 

@@ -19,6 +19,16 @@ public final class AutopilotRulesScreenModel: OverlayKeyHandling {
     public var commandDraft = "" { didSet { if commandRefusal != nil { commandRefusal = nil } } }
     /// The extra protected path being typed.
     public var pathDraft = "" { didSet { if pathIssue != nil { pathIssue = nil } } }
+    /// The budget's automatic turns as typed. A whole number in range is stored at once; anything else shows
+    /// ``turnsBudgetIsInvalid`` and changes nothing.
+    public var budgetTurnsDraft = "" { didSet { if !syncingBudget { applyBudget(.turns) } } }
+    /// The budget's minutes as typed.
+    public var budgetMinutesDraft = "" { didSet { if !syncingBudget { applyBudget(.minutes) } } }
+    /// Whether ``budgetTurnsDraft`` is not a whole number from 0 to 1000.
+    public private(set) var turnsBudgetIsInvalid = false
+    /// Whether ``budgetMinutesDraft`` is not a whole number from 0 to 1440.
+    public private(set) var minutesBudgetIsInvalid = false
+    @ObservationIgnored private var syncingBudget = false
     /// Why the last attempt to add a command line failed; cleared by the next attempt and by editing the draft.
     public private(set) var commandRefusal: CommandRefusal?
     /// Why the last attempt to add a protected path failed.
@@ -150,6 +160,7 @@ public final class AutopilotRulesScreenModel: OverlayKeyHandling {
         approving = []
         staleNotices = []
         chosenDirectory = nil
+        syncBudgetDrafts()
         chosenDirectory = selectedDirectory
         guard self.group != nil else {
             dismiss()
@@ -226,6 +237,50 @@ public final class AutopilotRulesScreenModel: OverlayKeyHandling {
         let done = await app.setAutopilotRuleSet(ruleSet, for: groupID)
         refreshIfStale()
         return done
+    }
+
+    // MARK: Budget
+
+    private enum BudgetField { case turns, minutes }
+
+    /// Shows the group's stored budget in the two fields.
+    private func syncBudgetDrafts() {
+        syncingBudget = true
+        defer { syncingBudget = false }
+        budgetTurnsDraft = String(rules.budget.automaticTurns)
+        budgetMinutesDraft = String(rules.budget.minutes)
+        turnsBudgetIsInvalid = false
+        minutesBudgetIsInvalid = false
+    }
+
+    /// A whole number in `range`, written with digits only; nil for anything else.
+    private static func wholeNumber(_ text: String, in range: ClosedRange<Int>) -> Int? {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, trimmed.count <= 6, trimmed.allSatisfy({ $0.isASCII && $0.isNumber }),
+            let value = Int(trimmed), range.contains(value)
+        else { return nil }
+        return value
+    }
+
+    /// Stores the typed value through the same targeted change as every other edit, or flags the field.
+    private func applyBudget(_ field: BudgetField) {
+        guard groupID != nil else { return }
+        switch field {
+        case .turns:
+            guard let value = Self.wholeNumber(budgetTurnsDraft, in: AutopilotBudget.turnRange) else {
+                turnsBudgetIsInvalid = true
+                return
+            }
+            turnsBudgetIsInvalid = false
+            change { $0.budget.automaticTurns = value }
+        case .minutes:
+            guard let value = Self.wholeNumber(budgetMinutesDraft, in: AutopilotBudget.minuteRange) else {
+                minutesBudgetIsInvalid = true
+                return
+            }
+            minutesBudgetIsInvalid = false
+            change { $0.budget.minutes = value }
+        }
     }
 
     // MARK: Command list

@@ -154,9 +154,9 @@ struct AutopilotFixture {
     }
 
     /// Opens an agent tab that waits at its prompt; its title is `name`.
-    func agent(_ name: String, buffer: [String] = []) async throws -> SessionID {
+    func agent(_ name: String, buffer: [String] = [], in other: GroupID? = nil) async throws -> SessionID {
         let id = try await sessions.openAgent(
-            profile: work, model: nil, in: group, cwd: home.appendingPathComponent(name))
+            profile: work, model: nil, in: other ?? group, cwd: home.appendingPathComponent(name))
         sessions.apply(.sessionStarted(agentSessionID: name, model: nil, source: .startup), from: .claudeCode, to: id)
         (sessions.sessions[id]?.engine as? FakeEngine)?.setBuffer(buffer)
         return id

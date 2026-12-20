@@ -10,7 +10,7 @@ public struct AutopilotRulesView: View {
     @FocusState private var focus: Field?
 
     fileprivate enum Field: Hashable {
-        case command, path
+        case command, path, turns, minutes
     }
 
     /// Creates the rules view.
@@ -50,6 +50,7 @@ public struct AutopilotRulesView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         ruleSetSection
+                        budgetSection
                         projectSection
                         commandsSection
                         protectedSection
@@ -117,6 +118,44 @@ public struct AutopilotRulesView: View {
     }
 
     private var tile: RoundedRectangle { RoundedRectangle(cornerRadius: KovanRadius.md) }
+
+    // MARK: Budget
+
+    private var budgetSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldLabel(key: "autopilot.rules.budget")
+            HStack(alignment: .top, spacing: 16) {
+                budgetField(
+                    "autopilot.rules.budget.turns", text: $model.budgetTurnsDraft, field: .turns,
+                    isInvalid: model.turnsBudgetIsInvalid, issue: "autopilot.rules.budget.issue.turns")
+                budgetField(
+                    "autopilot.rules.budget.minutes", text: $model.budgetMinutesDraft, field: .minutes,
+                    isInvalid: model.minutesBudgetIsInvalid, issue: "autopilot.rules.budget.issue.minutes")
+                Spacer(minLength: 0)
+            }
+            note("autopilot.rules.budget.note", color: KovanColor.inkMuted)
+        }
+    }
+
+    private func budgetField(
+        _ labelKey: String, text: Binding<String>, field: Field, isInvalid: Bool, issue: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(kv: labelKey)
+                .font(KovanFont.interface(12, .medium))
+                .foregroundStyle(KovanColor.inkSecondary)
+            TextField("0", text: text)
+                .focused($focus, equals: field)
+                .modifier(FieldStyle(isInvalid: isInvalid, isFocused: focus == field))
+                .font(KovanFont.mono(12.5))
+                .frame(width: 120)
+                .autocorrectionDisabled()
+                .accessibilityLabel(Text(kv: labelKey))
+            if isInvalid {
+                note(issue, color: KovanColor.statusFailed).frame(width: 260, alignment: .leading)
+            }
+        }
+    }
 
     // MARK: Project directory
 

@@ -146,7 +146,7 @@ struct CommandItemSource: PaletteItemSource {
             item.shortcut = spec.shortcut
             return item
         }
-        items += filterItems() + remoteHostItems() + autopilotRuleItems()
+        items += filterItems() + remoteHostItems() + autopilotRuleItems() + autopilotControlItems()
         items += deviceItems()
         for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
@@ -198,6 +198,31 @@ extension CommandItemSource {
             item.icon = .shieldAlert
             return item
         } + [edit]
+    }
+
+    /// Stopping the autopilot (while it is on) and pausing or resuming it in the group in front (while it is on, or
+    /// the group is paused) — F7-UI-02.
+    func autopilotControlItems() -> [PaletteItem] {
+        var items: [PaletteItem] = []
+        if app.autopilot.isOn {
+            var stop = PaletteItem(
+                id: "command:autopilot.stop", section: .commands, title: Strings.text("palette.command.autopilotStop"),
+                keywords: ["stop", "durdur", "autopilot", "otopilot"], action: .command(.stopAutopilot))
+            stop.icon = .stop
+            items.append(stop)
+        }
+        if let group = app.activeGroup, app.autopilot.isOn || app.isAutopilotPaused(group.id) {
+            let paused = app.isAutopilotPaused(group.id)
+            var item = PaletteItem(
+                id: "command:autopilot.\(paused ? "resume" : "pause")", section: .commands,
+                title: Strings.format(
+                    paused ? "palette.command.autopilotResume" : "palette.command.autopilotPause", group.name),
+                keywords: ["pause", "resume", "duraklat", "sürdür", "autopilot", "otopilot"],
+                action: .command(paused ? .resumeAutopilot(group.id) : .pauseAutopilot(group.id)))
+            item.icon = paused ? .play : .pause
+            items.append(item)
+        }
+        return items
     }
 
     /// The remote machines screen, and one command per profile: a tab that connects to it (design

@@ -24,6 +24,9 @@ public struct AutopilotTerminal: Sendable, Equatable {
     public var directory: String
     /// Whether it is the tab in front.
     public var isFront: Bool
+    /// Whether its group is paused (by the user or by its budget): the terminal is listed with its status only,
+    /// without text, approval, verdict or queued-prompt flag, and no action reaches it.
+    public var isPaused: Bool
     /// The tool approval the agent waits for.
     public var approval: ApprovalRequest?
     /// What the group's autopilot rules say about ``approval`` now (ADR-0036); nil without an approval or
@@ -41,7 +44,8 @@ public struct AutopilotTerminal: Sendable, Equatable {
     public init(
         ref: String, title: String, group: String? = nil, kind: AssistantContext.Kind = .agentTerminal,
         agent: AgentKind? = nil, account: String? = nil, model: String? = nil, status: SessionStatus,
-        directory: String, isFront: Bool = false, approval: ApprovalRequest? = nil, policy: PolicyVerdict? = nil,
+        directory: String, isFront: Bool = false, isPaused: Bool = false, approval: ApprovalRequest? = nil,
+        policy: PolicyVerdict? = nil,
         hasQueuedPrompt: Bool = false, text: String? = nil, isTruncated: Bool = false
     ) {
         self.ref = ref
@@ -54,6 +58,7 @@ public struct AutopilotTerminal: Sendable, Equatable {
         self.status = status
         self.directory = directory
         self.isFront = isFront
+        self.isPaused = isPaused
         self.approval = approval
         self.policy = policy
         self.hasQueuedPrompt = hasQueuedPrompt
@@ -260,6 +265,45 @@ public struct AutopilotReply: Sendable, Equatable {
     }
 }
 
+/// Why the autopilot went off (ADR-0027 "duraklatma, durdurma ve bütçe"); each reason has its own line in the
+/// transcript.
+public enum AutopilotStopReason: String, Sendable {
+    /// The user stopped it: the chip, "stop all" (menu, palette, shortcut).
+    case userStopped
+    /// The window-wide limit of automatic turns was reached.
+    case turnLimit
+    /// Automatic turns failed several times in a row.
+    case repeatedFailures
+    /// The assistant was connected to another account.
+    case accountChanged
+    /// The conversation was cleared.
+    case newConversation
+}
+
+/// Why the autopilot is paused in a tab group.
+public enum AutopilotPauseReason: String, Sendable {
+    /// The user paused the group.
+    case user
+    /// The group's budget of automatic turns is used up.
+    case turnBudget
+    /// The group's time budget is over.
+    case timeBudget
+}
+
+/// What the sidebar says about a group while the autopilot is on.
+public enum AutopilotGroupStatus: Equatable, Sendable {
+    /// The autopilot is paused in the group.
+    case paused(AutopilotPauseReason)
+    /// A request the rules left to the user still waits in the group.
+    case waitingForUser(PolicyRule)
+}
+
+/// An approval the rules left to the user: it counts only while its session still waits on that request.
+struct HeldApproval: Equatable, Sendable {
+    let request: String
+    let rule: PolicyRule
+}
+
 /// The assistant's autopilot (ADR-0027, design §15.11): while it is on, the assistant reads every
 /// terminal, answers the approvals agents wait for and types prompts into them, by the instruction the
 /// user gave. Off by default and never stored: each launch starts with it off.
@@ -279,6 +323,22 @@ public final class AssistantAutopilot {
     public internal(set) var instruction: String?
     /// How many turns Kovan started by itself since the user's last message.
     public internal(set) var automaticTurns = 0
+    /// Why it went off the last time; cleared when it is turned on.
+    public internal(set) var lastStop: AutopilotStopReason?
+    /// The groups it is paused in, and why. A user's pause outlives turning the autopilot off and on within the
+    /// launch; a budget pause does not.
+    public internal(set) var pauses: [GroupID: AutopilotPauseReason] = [:]
+    /// The approvals the rules left to the user, by session.
+    var held: [SessionID: HeldApproval] = [:]
+    /// The automatic turns that carried an event or a read of a group since the user's last message (or since the
+    /// group was resumed).
+    @ObservationIgnored var groupTurns: [GroupID: Int] = [:]
+    /// When the budget of a group started when that is not the user's last message: the moment it was resumed.
+    @ObservationIgnored var groupStarts: [GroupID: Date] = [:]
+    /// When the user's last message was sent.
+    @ObservationIgnored var messageStart: Date?
+    /// The clock the budgets are measured with.
+    @ObservationIgnored var now: () -> Date = Date.init
 
     /// How long events are gathered before a turn runs, so that several at once make one turn.
     @ObservationIgnored var gatherDelay: Duration = .seconds(2)
@@ -311,6 +371,12 @@ public final class AssistantAutopilot {
     /// The session a short name stands for.
     func session(for ref: String) -> SessionID? {
         numbers.first { "T\($0.value)" == ref }?.key
+    }
+
+    /// The seconds since the budget of a group started.
+    func elapsed(in group: GroupID) -> TimeInterval {
+        guard let start = groupStarts[group] ?? messageStart else { return 0 }
+        return max(0, now().timeIntervalSince(start))
     }
 
     /// Forgets everything that waited for a turn.
