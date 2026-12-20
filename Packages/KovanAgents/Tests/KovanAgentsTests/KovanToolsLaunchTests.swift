@@ -54,13 +54,14 @@ struct KovanToolsLaunchTests {
         let model = ModelRef(id: "gpt-5", displayName: "GPT-5", provider: .openai)
         #expect(
             try adapter.launchPlan(profile: profile(.codex), model: nil, resume: nil).command
-                == ["codex"] + Self.codexServer)
+                == ["codex", "--no-daemon"] + Self.codexServer)
         #expect(
             try adapter.launchPlan(profile: profile(.codex), model: model, resume: "019a").command
-                == ["codex", "resume", "019a"] + Self.codexServer + ["--model", "gpt-5"])
+                == ["codex", "resume", "019a", "--no-daemon"] + Self.codexServer + ["--model", "gpt-5"])
         #expect(
             try adapter.launchPlan(profile: profile(.codex, local: .lmStudio), model: nil, resume: nil).command
-                == ["codex", "--oss", "--local-provider", "lmstudio"] + Self.codexServer + ["--model", "qwen-test"])
+                == ["codex", "--no-daemon", "--oss", "--local-provider", "lmstudio"] + Self.codexServer
+                + ["--model", "qwen-test"])
     }
 
     @Test("a profile that turned the tools off is launched without them")
@@ -70,7 +71,7 @@ struct KovanToolsLaunchTests {
                 .command == ["claude"])
         #expect(
             try CodexAdapter().launchPlan(profile: profile(.codex, tools: false), model: nil, resume: nil).command
-                == ["codex"])
+                == ["codex", "--no-daemon"])
     }
 
     @Test("device tools the profile turned on are given the same way, beside Kovan's own or alone (ADR-0032)")
@@ -84,7 +85,7 @@ struct KovanToolsLaunchTests {
         let alone = profile(.codex, tools: false, devices: [.mobile])
         #expect(
             try CodexAdapter().launchPlan(profile: alone, model: nil, resume: nil).command == [
-                "codex", "-c", #"mcp_servers.mobile-mcp.command="npx""#,
+                "codex", "--no-daemon", "-c", #"mcp_servers.mobile-mcp.command="npx""#,
                 "-c", #"mcp_servers.mobile-mcp.args=["-y", "@mobilenext/mobile-mcp@latest"]"#,
                 "-c", #"mcp_servers.mobile-mcp.env={MOBILEMCP_DISABLE_TELEMETRY = "1"}"#,
             ])

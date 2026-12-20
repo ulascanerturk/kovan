@@ -40,17 +40,30 @@ public struct CodexAdapter: AgentAdapter {
         return process.arguments.contains { $0.contains("/@openai/codex/") || $0.hasSuffix("/@openai/codex") }
     }
 
-    /// `codex [--model <id>]`, or `codex resume <session> [--model <id>]`, with the profile's `CODEX_HOME`.
+    /// `codex --no-daemon [--model <id>]`, or `codex resume <session> --no-daemon [--model <id>]`, with the
+    /// profile's `CODEX_HOME`.
+    ///
+    /// `--no-daemon`: Codex otherwise hands the session's work to a background server shared by every
+    /// session of its `CODEX_HOME`. That server keeps the environment of the session that started it and
+    /// outlives it, so the hooks of later sessions ran with another tab's `KOVAN_SESSION_ID` and token and
+    /// the bridge refused them as an unknown session (seen with codex-cli 0.175.0 and a 0.179.0 server,
+    /// 2026-12-20). Without the server the work, and with it the hooks, stays in the tab's own process tree.
     public func launchPlan(profile: AccountProfile, model: ModelRef?, resume agentSessionID: String?) throws
         -> AgentLaunchPlan
     {
         var command = [Self.command]
         if let agentSessionID { command += ["resume", agentSessionID] }
+        command += Self.sessionArguments
         command += Self.localArguments(for: profile, model: model)
         command += Self.toolArguments(for: profile)
         command += Self.modelArguments(model, for: profile)
         return try plan(for: profile, command: command)
     }
+
+    /// What every terminal session of Codex is started with: no shared background server (see
+    /// ``launchPlan(profile:model:resume:)``). `codex exec` and `codex debug models` do not use that server
+    /// and do not know the flag.
+    static let sessionArguments = ["--no-daemon"]
 
     /// `-c mcp_servers.<name>.…`: the MCP servers of this session — the `kovan` commands as tools when the
     /// profile offers them (ADR-0030) and the device tools it turned on (ADR-0032). `config.toml` is neither

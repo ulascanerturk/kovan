@@ -78,8 +78,8 @@ struct LocalModelLaunchTests {
         let codexPlan = try codex.launchPlan(profile: localProfile(.codex, .lmStudio), model: model, resume: nil)
         #expect(
             codexPlan.command == [
-                "codex", "--oss", "--local-provider", "lmstudio", "-c", "model_context_window=32768", "--model",
-                "acme/coder-20b",
+                "codex", "--no-daemon", "--oss", "--local-provider", "lmstudio", "-c", "model_context_window=32768",
+                "--model", "acme/coder-20b",
             ])
 
         // A cloud profile is never told a window or a custom model.
@@ -128,10 +128,12 @@ struct LocalModelLaunchTests {
     func codexFlags(kind: LocalModelServer.Kind, provider: String) throws {
         let profile = localProfile(.codex, kind)
         let flags = ["--oss", "--local-provider", provider, "--model", "qwen-test"]
-        #expect(try codex.launchPlan(profile: profile, model: nil, resume: nil).command == ["codex"] + flags)
+        #expect(
+            try codex.launchPlan(profile: profile, model: nil, resume: nil).command
+                == ["codex", "--no-daemon"] + flags)
         #expect(
             try codex.launchPlan(profile: profile, model: nil, resume: "019a").command
-                == ["codex", "resume", "019a"] + flags)
+                == ["codex", "resume", "019a", "--no-daemon"] + flags)
 
         let first = try #require(
             try codex.assistantPlan(

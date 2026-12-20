@@ -52,10 +52,23 @@ struct CodexAdapterTests {
         let model = ModelRef(id: "gpt-5", displayName: "GPT-5", provider: .openai)
         let plan = try adapter.launchPlan(profile: profile(), model: model, resume: nil)
 
-        #expect(plan.command == ["codex", "--model", "gpt-5"])
+        #expect(plan.command == ["codex", "--no-daemon", "--model", "gpt-5"])
         #expect(plan.environment == ["CODEX_HOME": "/tmp/kovan-test/profiles/sirket/codex", "EDITOR": "vim"])
         #expect(plan.secretEnvironment.keys.sorted() == ["OPENAI_API_KEY"])
-        #expect(try adapter.launchPlan(profile: profile(), model: nil, resume: nil).command == ["codex"])
+        #expect(
+            try adapter.launchPlan(profile: profile(), model: nil, resume: nil).command == ["codex", "--no-daemon"])
+    }
+
+    @Test("a terminal session runs without Codex's shared background server; a headless run is not given the flag")
+    func noSharedServer() throws {
+        // The server keeps the environment of the session that started it: hooks of a later tab would
+        // run with that tab's Kovan identity and be refused as an unknown session.
+        #expect(try adapter.launchPlan(profile: profile(), model: nil, resume: nil).command.contains("--no-daemon"))
+        #expect(try adapter.launchPlan(profile: profile(), model: nil, resume: "019a").command.contains("--no-daemon"))
+        let turn = AssistantTurn(conversationID: "c", isFirst: true)
+        let headless = try #require(try adapter.assistantPlan(profile: profile(), model: nil, turn: turn))
+        #expect(!headless.command.contains("--no-daemon"))
+        #expect(try adapter.modelListPlan(profile: profile())?.command.contains("--no-daemon") != true)
     }
 
     @Test("resuming uses the resume subcommand")
@@ -63,10 +76,10 @@ struct CodexAdapterTests {
         let model = ModelRef(id: "gpt-5", displayName: "GPT-5", provider: .openai)
         #expect(
             try adapter.launchPlan(profile: profile(), model: model, resume: "019a").command
-                == ["codex", "resume", "019a", "--model", "gpt-5"])
+                == ["codex", "resume", "019a", "--no-daemon", "--model", "gpt-5"])
         #expect(
             try adapter.launchPlan(profile: profile(), model: nil, resume: "019a").command == [
-                "codex", "resume", "019a",
+                "codex", "resume", "019a", "--no-daemon",
             ])
     }
 

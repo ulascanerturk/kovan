@@ -180,6 +180,7 @@ cat >"$FIVE/bin/codex" <<'EOF'
 #!/bin/sh
 # Stand-in for the Codex CLI: reports through the hooks installed in its own CODEX_HOME.
 echo "$CODEX_HOME" >"$CODEX_HOME/home-seen"
+echo "$*" >"$CODEX_HOME/args-seen"
 printf '%s' '{"session_id":"e2e-5","hook_event_name":"SessionStart","source":"startup","cwd":"/tmp"}' |
   "$KOVAN_HOOK" codex SessionStart
 printf '%s' '{"turn_id":"t1","prompt":"login hatasını ayıkla, stack trace ekte"}' | "$KOVAN_HOOK" codex UserPromptSubmit
@@ -192,6 +193,7 @@ CODEX_DIR="$FIVE/data/profiles/team/codex"
 expect "hooks installed in the profile's hooks.json" "$(grep -c '"PermissionRequest"' "$CODEX_DIR/hooks.json" 2>/dev/null || true)" "1"
 expect "the hook command is a no-op outside Kovan" "$(grep -c 'KOVAN_HOOK:-true' "$CODEX_DIR/hooks.json" 2>/dev/null | awk '{ print ($1 > 0) ? "yes" : "no" }')" "yes"
 expect "the CLI ran with the profile directory as CODEX_HOME" "$(cat "$CODEX_DIR/home-seen" 2>/dev/null || true)" "$CODEX_DIR"
+expect "the CLI was started without Codex's shared background server" "$(grep -c -- '--no-daemon' "$CODEX_DIR/args-seen" 2>/dev/null || true)" "1"
 expect "account stored" "$(query "$FIVE" "select display_name || '|' || agent || '|' || provider from account_profile;")" "Team|codex|openai"
 expect "session agent and conversation" "$(query "$FIVE" "select agent || '|' || agent_session_id from session;")" "codex|e2e-5"
 expect "purpose decided from the prompt" "$(query "$FIVE" "select purpose from session;")" "debug"
