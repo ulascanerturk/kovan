@@ -35,3 +35,7 @@ home-user grace
 home-user al
 # KovanCLITests: the invented /Users/u of its first version (now /tmp)
 home-user u
+# Autopilot policy tests and scenarios of 0.5.0: the invented /Users/nobody, /Users/other and /Users/tester
+home-user nobody
+home-user other
+home-user tester
