@@ -134,8 +134,9 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
 The side assistant has an optional mode in which it works through your agents for you: you turn it on and give
 it an instruction, and from then on it wakes when an agent waits for an approval, asks a question or ends its
 turn. It is off by default, asks before it is turned on and is off again each time Kovan starts. It is
-experimental: what is described here is covered by automated tests and by payloads recorded from the real CLIs,
-and hands-on verification with the real CLIs is still going on.
+experimental: what is described here is covered by automated tests and by payloads recorded from the real CLIs.
+It has not had a full hands-on pass with the real CLIs, and its latest changes have not been reviewed
+independently yet.
 
 **What it reads, and where that goes.** While autopilot is on, the assistant gets the state of every terminal in
 the window, the last lines of their output and the command of an approval request that waits. All of that goes
@@ -198,7 +199,7 @@ Use autopilot for work you would let the agents do with the same permissions, an
 | Pause per group, Stop Autopilot, budgets | in this version |
 | Decision log | in this version, off by default |
 | Autopilot as a whole | experimental |
-| Leaving the experimental stage | planned — after hands-on verification with the real CLIs and an independent review |
+| Leaving the experimental stage | planned — after use in real work and an independent review |
 | The future of the *Unrestricted* rule set | under review |
 | Completing the recorded Codex payloads the tests rely on | planned |
 
