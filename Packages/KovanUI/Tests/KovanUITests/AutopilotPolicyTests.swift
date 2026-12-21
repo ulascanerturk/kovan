@@ -262,7 +262,7 @@ struct AutopilotPolicyTests {
         #expect(terminals[0].policy == .ask(.unstructured))
     }
 
-    @Test("the brief's verdicts are computed together: a slow disk costs one deadline, not one per terminal")
+    @Test("the brief's verdicts are computed together: no evaluation waits for the one before it")
     func concurrentVerdicts() async throws {
         let window = AutopilotFixture()
         var ids: [SessionID] = []
@@ -278,20 +278,19 @@ struct AutopilotPolicyTests {
             ids.append(id)
         }
         window.use(.read)
-        window.model.autopilotVerdictDeadline = .milliseconds(300)
-        window.disk.slowDown(by: 1)
+        // No clock is read here (a loaded CI runner made a time limit fail): the disk answers its first two
+        // questions only once both were asked, which evaluations run one after another never manage — the
+        // first would wait alone until the fake gives up. The deadline is far away so that it plays no part.
+        window.model.autopilotVerdictDeadline = .seconds(60)
+        window.disk.answerOnlyTogether(2)
         window.model.setAutopilot(true)
 
-        let started = ContinuousClock.now
         await window.ask("bak")
-        let elapsed = ContinuousClock.now - started
 
         let terminals = try #require(window.service.requests.first?.autopilot?.terminals)
         #expect(terminals.map(\.ref) == ["T1", "T2", "T3"], "the order is kept")
-        #expect(terminals.allSatisfy { $0.policy == .ask(.unstructured) })
-        #expect(elapsed < .milliseconds(800), "three deadlines in a row would take 900 ms or more: \(elapsed)")
-        window.disk.slowDown(by: 0)
-        try await Task.sleep(for: .milliseconds(1200))  // the late evaluations finish and are discarded
+        #expect(window.disk.askedTogether, "two evaluations were in flight at the same time")
+        #expect(terminals.allSatisfy { $0.policy != .ask(.unstructured) }, "no evaluation ran into the deadline")
     }
 
     // MARK: Codex, order

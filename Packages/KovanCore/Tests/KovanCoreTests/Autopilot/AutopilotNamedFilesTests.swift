@@ -185,7 +185,9 @@ struct AutopilotNamedFilesTests {
             let elapsed = ContinuousClock.now - start
             print("cost: \(line.prefix(12).debugDescription) \(candidates.count) candidates, \(elapsed)")
             #expect(candidates.count < 6_000, "\(line.prefix(20))")
-            #expect(elapsed < .seconds(3), "\(line.prefix(20))")
+            // The count above is the bound that matters. The clock only has to catch a blow-up, so its limit
+            // is far above what a slow, loaded CI runner needs (3.5 s for one line there, under 1 s here).
+            #expect(elapsed < .seconds(30), "\(line.prefix(20))")
         }
     }
 }

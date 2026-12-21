@@ -22,6 +22,12 @@ final class FakePolicyDisk: @unchecked Sendable {
     private var gone: Set<String> = []
     private var unresolvable: Set<String> = []
     private var delay: TimeInterval = 0
+    // Guarded by `together`.
+    private let together = NSCondition()
+    private var meetingSize = 0
+    private var waiting = 0
+    private var met = false
+    private var missed = false
     let home = "/Users/nobody"
 
     /// How many questions were asked, and how many of them on the main thread.
@@ -54,6 +60,49 @@ final class FakePolicyDisk: @unchecked Sendable {
 
     /// Lets the held question go.
     func release() { gate.signal() }
+
+    /// The next `count` questions asked off the main thread wait for each other: none is answered before all
+    /// of them were asked. A question that waits `timeout` seconds alone is answered anyway and
+    /// ``askedTogether`` stays false. This shows that evaluations are in flight at the same time without
+    /// measuring how long anything takes.
+    func answerOnlyTogether(_ count: Int, timeout: TimeInterval = 10) {
+        together.lock()
+        meetingSize = count
+        meetingTimeout = timeout
+        waiting = 0
+        met = false
+        missed = false
+        together.unlock()
+    }
+
+    /// Whether the questions of ``answerOnlyTogether(_:timeout:)`` were all waiting at the same time.
+    var askedTogether: Bool {
+        together.lock()
+        defer { together.unlock() }
+        return met && !missed
+    }
+
+    private var meetingTimeout: TimeInterval = 10
+
+    private func meet() {
+        guard !Thread.isMainThread else { return }
+        together.lock()
+        defer { together.unlock() }
+        guard meetingSize > 0, !met, !missed else { return }
+        waiting += 1
+        if waiting >= meetingSize {
+            met = true
+            together.broadcast()
+            return
+        }
+        let limit = Date().addingTimeInterval(meetingTimeout)
+        while !met {
+            if !together.wait(until: limit) {
+                missed = !met
+                return
+            }
+        }
+    }
 
     func setDigest(_ digest: String, for path: String) {
         lock.lock()
@@ -137,6 +186,7 @@ final class FakePolicyDisk: @unchecked Sendable {
             blocked = false
             lock.unlock()
         }
+        meet()
         lock.lock()
         let wait = delay
         lock.unlock()
