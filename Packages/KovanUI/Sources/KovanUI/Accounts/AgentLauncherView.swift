@@ -18,7 +18,7 @@ public struct AgentLauncherView: View {
     /// The view hierarchy.
     public var body: some View {
         OverlayPanel(
-            width: 560, labelKey: "launcher.a11y.label", onDismiss: { model.onDismiss?() },
+            width: 560, onDismiss: { model.onDismiss?() },
             content: {
                 OverlayHeader(icon: .plus, titleKey: "launcher.title") { EmptyView() }
                 if model.accounts.isEmpty {
@@ -101,6 +101,7 @@ public struct AgentLauncherView: View {
                     isSelected ? KovanColor.lineSelected : .clear)
             }
             .contentShape(RoundedRectangle(cornerRadius: KovanRadius.md))
+            .kovanFocusRing(radius: KovanRadius.md, isInside: true)
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
@@ -149,6 +150,7 @@ public struct AgentLauncherView: View {
                 .background(isSelected ? KovanColor.surfaceSelected : .clear, in: Capsule())
                 .overlay { Capsule().strokeBorder(isSelected ? KovanColor.lineSelected : KovanColor.lineStrong) }
                 .contentShape(Capsule())
+                .kovanFocusRing(radius: KovanSize.controlSm / 2, isInside: true)
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
@@ -207,6 +209,7 @@ public struct AgentLauncherView: View {
                 .background(KovanColor.surfaceRaised, in: RoundedRectangle(cornerRadius: KovanRadius.md))
                 .overlay { RoundedRectangle(cornerRadius: KovanRadius.md).strokeBorder(KovanColor.lineStrong) }
                 .contentShape(RoundedRectangle(cornerRadius: KovanRadius.md))
+                .kovanFocusRing()
             }
             .menuStyle(.button)
             .menuIndicator(.hidden)

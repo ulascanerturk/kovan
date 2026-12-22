@@ -102,21 +102,27 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         paletteController?.dismiss()
         accountsModel.dismiss()
         launcherModel.present()
-        overlays.present(AgentLauncherView(model: launcherModel), keys: launcherModel)
+        overlays.present(
+            AgentLauncherView(model: launcherModel), labelKey: "launcher.a11y.label",
+            keys: launcherModel)
     }
 
     /// Opens the account profiles screen, or its create form straight away.
     func openAccounts(creating: Bool = false) {
         paletteController?.dismiss()
         accountsModel.present(creating: creating)
-        overlays.present(AccountsView(model: accountsModel), keys: accountsModel)
+        overlays.present(
+            AccountsView(model: accountsModel), labelKey: "accounts.a11y.label",
+            keys: accountsModel)
     }
 
     /// Opens the account profiles screen in a given state (launch switch for captures).
     func openAccounts(stage: AccountsPreviewStage) {
         paletteController?.dismiss()
         accountsModel.present(stage: stage)
-        overlays.present(AccountsView(model: accountsModel), keys: accountsModel)
+        overlays.present(
+            AccountsView(model: accountsModel), labelKey: "accounts.a11y.label",
+            keys: accountsModel)
     }
 
     private func wireOverlays() {
@@ -142,7 +148,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         paletteController?.dismiss()
         accountsModel.dismiss()
         remoteHostsModel.present(creating: creating)
-        overlays.present(RemoteHostsView(model: remoteHostsModel), keys: remoteHostsModel)
+        overlays.present(
+            RemoteHostsView(model: remoteHostsModel), labelKey: "remoteHosts.title",
+            keys: remoteHostsModel)
     }
 
     /// Opens the autopilot's rules screen of a group (group menu, palette).
@@ -151,7 +159,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         accountsModel.dismiss()
         autopilotRulesModel.present(group: group)
         guard autopilotRulesModel.groupID != nil else { return }
-        overlays.present(AutopilotRulesView(model: autopilotRulesModel), keys: autopilotRulesModel)
+        overlays.present(
+            AutopilotRulesView(model: autopilotRulesModel), labelKey: "autopilot.rules.title",
+            keys: autopilotRulesModel)
     }
 
     /// Opens the autopilot's decision log screen (assistant panel, palette, File menu).
@@ -159,7 +169,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         paletteController?.dismiss()
         accountsModel.dismiss()
         autopilotDecisionsModel.present()
-        overlays.present(AutopilotDecisionsView(model: autopilotDecisionsModel), keys: autopilotDecisionsModel)
+        overlays.present(
+            AutopilotDecisionsView(model: autopilotDecisionsModel), labelKey: "autopilot.decisions.title",
+            keys: autopilotDecisionsModel)
     }
 
     /// Asks where to save an export of the decision log, in a sheet of the main window.
@@ -177,7 +189,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         paletteController?.dismiss()
         accountsModel.dismiss()
         limitsModel.present()
-        overlays.present(AccountLimitsView(model: limitsModel), keys: limitsModel)
+        overlays.present(
+            AccountLimitsView(model: limitsModel), labelKey: "limits.window.title",
+            keys: limitsModel)
     }
 
     /// Opens the settings of a terminal (the gear of the pane header).
@@ -186,7 +200,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         accountsModel.dismiss()
         terminalSettingsModel.present(id)
         guard terminalSettingsModel.sessionID != nil else { return }
-        overlays.present(TerminalSettingsView(model: terminalSettingsModel), keys: terminalSettingsModel)
+        overlays.present(
+            TerminalSettingsView(model: terminalSettingsModel), labelKey: "terminalSettings.title",
+            keys: terminalSettingsModel)
     }
 
     /// Asks for a directory in a sheet of the main window.
@@ -380,23 +396,26 @@ final class MainViewController: NSViewController {
         applyLayout()
     }
 
+    /// The panels open and close without sliding under "Reduce motion" (design §15.18).
+    private var reducesMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
     func toggleSidebar() {
         guard let sidebarItem else { return }
         let shows = sidebarItem.isCollapsed
-        sidebarItem.animator().isCollapsed = !shows
+        (reducesMotion ? sidebarItem : sidebarItem.animator()).isCollapsed = !shows
         model.isSidebarVisible = shows
     }
 
     func toggleInspector() {
         guard let inspectorItem else { return }
         let shows = inspectorItem.isCollapsed
-        inspectorItem.animator().isCollapsed = !shows
+        (reducesMotion ? inspectorItem : inspectorItem.animator()).isCollapsed = !shows
         model.isInspectorVisible = shows
     }
 }
 
 /// The window's ground. The layer colour is set in `updateLayer`, which runs again when the theme changes.
-private final class GroundView: NSView {
+private final class GroundView: OverlayHostView {
     override var wantsUpdateLayer: Bool { true }
 
     override func updateLayer() {

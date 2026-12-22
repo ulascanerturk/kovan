@@ -44,6 +44,7 @@ struct ExistingAccountSection: View {
                     RoundedRectangle(cornerRadius: KovanRadius.md)
                         .strokeBorder(isSelected ? KovanColor.lineSelected : KovanColor.lineStrong)
                 }
+                .kovanFocusRing()
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
@@ -99,6 +100,7 @@ struct ExistingAccountSection: View {
                     .strokeBorder(isSelected ? KovanColor.lineSelected : .clear)
             }
             .contentShape(RoundedRectangle(cornerRadius: KovanRadius.md))
+            .kovanFocusRing(radius: KovanRadius.md, isInside: true)
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()

@@ -124,14 +124,15 @@ struct ButtonKbd: View {
 /// The 2 pt keyboard focus ring, 2 pt outside the control.
 private struct FocusRing: ViewModifier {
     let radius: CGFloat
+    let isInside: Bool
     @Environment(\.isFocused) private var isFocused
 
     func body(content: Content) -> some View {
         content.overlay {
             if isFocused {
-                RoundedRectangle(cornerRadius: radius + 3)
+                RoundedRectangle(cornerRadius: isInside ? radius : radius + 3)
                     .strokeBorder(KovanColor.focusRing, lineWidth: 2)
-                    .padding(-5)
+                    .padding(isInside ? 0 : -5)
                     .allowsHitTesting(false)
             }
         }
@@ -140,9 +141,10 @@ private struct FocusRing: ViewModifier {
 
 extension View {
     /// Draws the design system's focus ring (2 pt `focus-ring`, 2 pt offset) while this control has
-    /// keyboard focus.
-    func kovanFocusRing(radius: CGFloat = KovanRadius.md) -> some View {
-        modifier(FocusRing(radius: radius))
+    /// keyboard focus. `isInside` draws it within the control's edge, for a control whose surroundings clip
+    /// what lies outside it (tabs, full-width rows).
+    func kovanFocusRing(radius: CGFloat = KovanRadius.md, isInside: Bool = false) -> some View {
+        modifier(FocusRing(radius: radius, isInside: isInside))
     }
 
     /// The focus ring for a control whose focus the caller tracks itself (a `@FocusState`).
@@ -365,6 +367,7 @@ extension View {
             .foregroundStyle(KovanColor.ink)
             .background(KovanColor.surfaceRaised, in: RoundedRectangle(cornerRadius: KovanRadius.md))
             .overlay { RoundedRectangle(cornerRadius: KovanRadius.md).strokeBorder(KovanColor.lineStrong) }
+            .kovanFocusRing()
     }
 
     /// The look of a text input: raised surface, `line-control` border, 8 pt radius.

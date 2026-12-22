@@ -16,7 +16,7 @@ public struct TerminalSettingsView: View {
     /// The view hierarchy.
     public var body: some View {
         OverlayPanel(
-            width: 520, labelKey: "terminalSettings.title", onDismiss: { model.dismiss() },
+            width: 520, onDismiss: { model.dismiss() },
             content: {
                 OverlayHeader(icon: .settings, titleKey: "terminalSettings.title") { EmptyView() }
                 VStack(alignment: .leading, spacing: 16) {
@@ -76,6 +76,7 @@ public struct TerminalSettingsView: View {
                     Text(kv: model.purpose == nil ? "inspector.purpose.automatic" : "inspector.purpose.backToAutomatic")
                         .font(KovanFont.interface(11))
                         .underline(model.purpose != nil)
+                        .kovanFocusRing()
                 }
                 .buttonStyle(.plain)
                 .kovanPointerCursor()

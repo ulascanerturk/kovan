@@ -8,6 +8,8 @@ import SwiftUI
 /// inset from the edges and given focus, nothing more.
 struct TerminalHostView: NSViewRepresentable {
     let session: SessionRuntime
+    /// The session's name, for VoiceOver.
+    let title: String
     /// Whether this terminal takes the keyboard when it is shown: in a split only the focused pane does.
     var takesFocus = true
     /// Called when a click lands on the terminal (a split's pane gets the focus with it).
@@ -20,6 +22,8 @@ struct TerminalHostView: NSViewRepresentable {
     func updateNSView(_ container: TerminalContainerView, context: Context) {
         container.onClick = onClick
         container.show(session.surface, takesFocus: takesFocus)
+        // The engine says what is on screen, the UI which terminal it is (design §15.18).
+        session.surface.view.setAccessibilityLabel(Strings.format("a11y.terminal", title))
     }
 }
 

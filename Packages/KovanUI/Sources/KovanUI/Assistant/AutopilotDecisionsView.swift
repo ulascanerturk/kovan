@@ -25,7 +25,7 @@ public struct AutopilotDecisionsView: View {
 
     private func panel(windowHeight: CGFloat) -> some View {
         OverlayPanel(
-            width: 680, labelKey: "autopilot.decisions.title", onDismiss: { model.dismiss() },
+            width: 680, onDismiss: { model.dismiss() },
             content: {
                 OverlayHeader(icon: .shieldAlert, titleKey: "autopilot.decisions.title") { EmptyView() }
                 ScrollView {

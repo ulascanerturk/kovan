@@ -179,6 +179,10 @@ public final class PaletteModel {
         guard !ids.isEmpty else { return }
         let current = selectedID.flatMap { ids.firstIndex(of: $0) } ?? (offset > 0 ? -1 : 0)
         selectedID = ids[((current + offset) % ids.count + ids.count) % ids.count]
+        // The keyboard stays in the search field, so VoiceOver would not hear where the highlight went.
+        if let item = rows.first(where: { $0.id == selectedID })?.item {
+            app.announcer.announce(item.accessibilityLabel, isUrgent: true)
+        }
     }
 
     /// Highlights a row, for the pointer.

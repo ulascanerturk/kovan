@@ -41,6 +41,7 @@ struct AssistantPanelView: View {
                         model.resetAssistant()
                     } label: {
                         Text(kv: "assistant.newChat").font(KovanFont.interface(11)).underline()
+                            .kovanFocusRing(radius: KovanRadius.sm)
                     }
                     .buttonStyle(.plain)
                     .kovanPointerCursor()
@@ -237,6 +238,7 @@ struct AssistantPanelView: View {
                 model.cancelAssistant()
             } label: {
                 Text(kv: "assistant.cancel").font(KovanFont.interface(11)).underline()
+                    .kovanFocusRing(radius: KovanRadius.sm)
             }
             .buttonStyle(.plain)
             .kovanPointerCursor()
@@ -369,6 +371,7 @@ private struct ContextToggle: View {
                     .strokeBorder(isOn ? KovanColor.lineStrong : KovanColor.lineSubtle)
             }
             .contentShape(RoundedRectangle(cornerRadius: KovanRadius.sm))
+            .kovanFocusRing(radius: KovanRadius.sm)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -420,6 +423,7 @@ private struct AutopilotToggle: View {
                     .strokeBorder(isOn ? KovanColor.statusWaiting.opacity(0.6) : KovanColor.lineSubtle)
             }
             .contentShape(RoundedRectangle(cornerRadius: KovanRadius.sm))
+            .kovanFocusRing(radius: KovanRadius.sm)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -456,6 +460,7 @@ private struct DecisionLogLink: View {
                 .font(KovanFont.interface(11))
                 .underline()
                 .foregroundStyle(KovanColor.inkMuted)
+                .kovanFocusRing(radius: KovanRadius.sm)
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
@@ -536,5 +541,6 @@ extension View {
             .foregroundStyle(KovanColor.ink)
             .background(KovanColor.surfaceRaised, in: RoundedRectangle(cornerRadius: KovanRadius.sm))
             .overlay { RoundedRectangle(cornerRadius: KovanRadius.sm).strokeBorder(KovanColor.lineStrong) }
+            .kovanFocusRing(radius: KovanRadius.sm)
     }
 }

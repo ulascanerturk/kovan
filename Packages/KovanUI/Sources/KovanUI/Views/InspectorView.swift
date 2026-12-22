@@ -87,6 +87,7 @@ private struct InspectorTabButton: View {
                 (isSelected ? KovanColor.honeyInk : .clear).frame(height: 2)
             }
             .contentShape(Rectangle())
+            .kovanFocusRing(radius: KovanRadius.sm, isInside: true)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }

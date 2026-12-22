@@ -50,9 +50,11 @@ struct TerminalPaneView: View {
             PaneHeaderView(session: session, density: density)
                 // In a split a click on the header focuses its pane too (its controls keep working).
                 .simultaneousGesture(TapGesture().onEnded { onClick?() })
-            TerminalHostView(session: session, takesFocus: takesFocus, onClick: onClick)
-                .id(session.id)
-                .background(KovanColor.surfaceGround)
+            TerminalHostView(
+                session: session, title: session.meta.title, takesFocus: takesFocus, onClick: onClick
+            )
+            .id(session.id)
+            .background(KovanColor.surfaceGround)
             SessionNoticeView(session: session)
         }
     }

@@ -119,6 +119,7 @@ private struct PreviewModePicker: View {
                             in: RoundedRectangle(cornerRadius: KovanRadius.sm)
                         )
                         .contentShape(Rectangle())
+                        .kovanFocusRing(radius: KovanRadius.sm, isInside: true)
                 }
                 .buttonStyle(.plain)
                 .kovanPointerCursor()

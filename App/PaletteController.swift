@@ -13,8 +13,7 @@ import SwiftUI
 final class PaletteController {
     private let model: PaletteModel
     private weak var window: NSWindow?
-    private var overlay: NSHostingView<PaletteView>?
-    private weak var previousResponder: NSResponder?
+    private var overlay: OverlayContainerView?
 
     init(model: PaletteModel, window: NSWindow) {
         self.model = model
@@ -33,32 +32,19 @@ final class PaletteController {
             return
         }
         guard let host = window?.contentView else { return }
-        previousResponder = window?.firstResponder
         model.present(scope: scope, query: query)
 
         let view = NSHostingView(rootView: PaletteView(model: model))
         view.safeAreaRegions = []
-        view.translatesAutoresizingMaskIntoConstraints = false
-        host.addSubview(view)
-        NSLayoutConstraint.activate([
-            view.topAnchor.constraint(equalTo: host.topAnchor),
-            view.bottomAnchor.constraint(equalTo: host.bottomAnchor),
-            view.leadingAnchor.constraint(equalTo: host.leadingAnchor),
-            view.trailingAnchor.constraint(equalTo: host.trailingAnchor),
-        ])
-        overlay = view
+        let container = OverlayContainerView(content: view, label: KovanStrings.text("palette.a11y.label"))
+        container.install(in: host)
+        overlay = container
     }
 
-    /// Removes the palette and gives the keyboard focus back to what had it.
+    /// Removes the palette and gives the keyboard focus back to what had it. The terminal that had it may be
+    /// gone by now (a closed tab); then the action that follows picks the new focus.
     func dismiss() {
-        guard let overlay else { return }
-        self.overlay = nil
-        overlay.removeFromSuperview()
-        // The terminal that had the focus may be gone by now (a closed tab); then the action that
-        // follows picks the new focus.
-        if let responder = previousResponder as? NSView, responder.window === window {
-            window?.makeFirstResponder(responder)
-        }
-        previousResponder = nil
+        overlay?.dismiss()
+        overlay = nil
     }
 }

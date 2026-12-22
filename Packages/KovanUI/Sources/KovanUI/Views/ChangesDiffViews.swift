@@ -47,10 +47,12 @@ struct ChangedFileHeader: View {
             .background(KovanColor.surfaceChrome)
             .overlay(alignment: .bottom) { KovanColor.lineSubtle.frame(height: 1) }
             .contentShape(Rectangle())
+            .kovanFocusRing(radius: KovanRadius.sm, isInside: true)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isExpanded ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityValue(Text(kv: isExpanded ? "a11y.expanded" : "a11y.collapsed"))
     }
 
     /// The one-letter mark of a status, as `git status` shows it.

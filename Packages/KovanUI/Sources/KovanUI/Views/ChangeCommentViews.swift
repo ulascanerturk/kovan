@@ -15,6 +15,7 @@ struct CommentGutter: View {
                         .foregroundStyle(KovanColor.honeyInk)
                         .frame(width: 16, height: 16)
                         .background(KovanColor.honeySoft, in: RoundedRectangle(cornerRadius: 4))
+                        .kovanFocusRing(radius: 4, isInside: true)
                 }
                 .buttonStyle(.plain)
                 .kovanPointerCursor()

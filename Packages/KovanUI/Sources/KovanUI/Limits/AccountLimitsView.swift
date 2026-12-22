@@ -17,7 +17,7 @@ public struct AccountLimitsView: View {
     public var body: some View {
         let entries = model.entries
         OverlayPanel(
-            width: 560, labelKey: "limits.window.title", onDismiss: { model.dismiss() },
+            width: 560, onDismiss: { model.dismiss() },
             content: {
                 OverlayHeader(icon: .clock, titleKey: "limits.window.title") { EmptyView() }
                 if entries.isEmpty {

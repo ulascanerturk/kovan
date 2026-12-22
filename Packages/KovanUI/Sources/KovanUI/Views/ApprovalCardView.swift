@@ -20,6 +20,7 @@ struct ApprovalCardView: View {
                 Text(verbatim: Strings.format("approval.card.title", request.toolName))
                     .kovanText(.heading)
                     .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
             }
             .foregroundStyle(KovanColor.honeyInk)
 
@@ -50,14 +51,10 @@ struct ApprovalCardView: View {
         .frame(maxWidth: 640, alignment: .leading)
         .background(KovanColor.honeyWash, in: RoundedRectangle(cornerRadius: KovanRadius.lg))
         .overlay { RoundedRectangle(cornerRadius: KovanRadius.lg).strokeBorder(KovanColor.honeyLine) }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: accessibilityLabel))
-    }
-
-    private var accessibilityLabel: String {
-        let content = content
-        return ([Strings.format("approval.card.title", request.toolName), content.text] + content.captions.map(\.text))
-            .joined(separator: ", ")
+        // A container, never one element: the command and both decisions are read and reached one by one, and
+        // activating the card itself decides nothing (design §15.18).
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(kv: "attention.approval"))
     }
 }
 

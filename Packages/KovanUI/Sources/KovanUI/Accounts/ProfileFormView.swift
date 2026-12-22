@@ -119,10 +119,11 @@ struct ProfileFormView: View {
                                 )
                                 .padding(-3)
                             }
+                            .kovanFocusRing(radius: 11)
                     }
                     .buttonStyle(.plain)
                     .kovanPointerCursor()
-                    .accessibilityLabel(Text(verbatim: token.replacingOccurrences(of: "account.", with: "")))
+                    .accessibilityLabel(Text(kv: "a11y.color." + token.replacingOccurrences(of: "account.", with: "")))
                     .accessibilityAddTraits(token == form.colorToken ? [.isButton, .isSelected] : .isButton)
                 }
             }
@@ -169,6 +170,7 @@ struct ProfileFormView: View {
                     .strokeBorder(isSelected ? KovanColor.lineSelected : KovanColor.lineStrong)
             }
             .opacity(supported ? 1 : 0.6)
+            .kovanFocusRing()
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()

@@ -50,6 +50,7 @@ struct PaletteRowView: View {
         .accessibilityLabel(item.accessibilityLabel)
         .accessibilityValue(item.shortcut ?? "")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onRun() }
     }
 
     @ViewBuilder

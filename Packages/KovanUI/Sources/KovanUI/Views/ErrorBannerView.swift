@@ -28,7 +28,7 @@ struct ErrorBannerView: View {
             .kovanOverlayShadow()
             .frame(maxWidth: 560)
             .padding(.top, 12)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .contain)
         }
     }
 }

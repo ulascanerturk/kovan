@@ -2,10 +2,10 @@ import KovanCore
 import SwiftUI
 
 /// The shared frame of the overlay screens: the dimmed backdrop and a centred panel in the palette's
-/// visual language. Clicking the backdrop calls `onDismiss`.
+/// visual language. Clicking the backdrop calls `onDismiss`. The ``OverlayContainerView`` around it names it for
+/// VoiceOver.
 struct OverlayPanel<Content: View>: View {
     let width: CGFloat
-    let labelKey: String
     let onDismiss: () -> Void
     @ViewBuilder let content: Content
 
@@ -24,9 +24,6 @@ struct OverlayPanel<Content: View>: View {
                 }
                 .kovanOverlayShadow()
                 .padding(.top, KovanMetrics.paletteTopInset)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text(kv: labelKey))
-                .accessibilityAddTraits(.isModal)
         }
         .ignoresSafeArea()
     }

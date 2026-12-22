@@ -194,6 +194,64 @@ private final class KovanTerminalView: TerminalView {
     }
 }
 
+/// The terminal for assistive programs (design §15.18). SwiftTerm posts "value changed" and "selected text
+/// changed" on macOS but tells neither what the view is nor what it shows, so VoiceOver found nothing here.
+/// The text is read when it is asked for and never kept; the UI gives the view its label.
+extension KovanTerminalView {
+    private var accessibilityText: TerminalAccessibilityText {
+        let rows = terminalDimensions.rows
+        return TerminalAccessibilityText(lines: rows > 0 ? visibleRowsText(0..<rows) : [], keeping: caretRow + 1)
+    }
+
+    /// The height of one row; the view's own height when it has no rows yet.
+    private var rowHeight: CGFloat { bounds.height / CGFloat(max(terminalDimensions.rows, 1)) }
+
+    /// The visible row of the cursor, counted from the top.
+    private var caretRow: Int {
+        let fromTop = isFlipped ? caretFrame.midY : bounds.height - caretFrame.midY
+        return min(max(Int(fromTop / max(rowHeight, 1)), 0), max(terminalDimensions.rows - 1, 0))
+    }
+
+    override func isAccessibilityElement() -> Bool { true }
+
+    override func accessibilityRole() -> NSAccessibility.Role? { .textArea }
+
+    override func accessibilityValue() -> Any? { accessibilityText.text }
+
+    override func accessibilityNumberOfCharacters() -> Int { accessibilityText.count }
+
+    override func accessibilityVisibleCharacterRange() -> NSRange {
+        NSRange(location: 0, length: accessibilityText.count)
+    }
+
+    override func accessibilitySelectedText() -> String? { getSelection() ?? "" }
+
+    override func accessibilityInsertionPointLineNumber() -> Int { caretRow }
+
+    override func accessibilityLine(for index: Int) -> Int { accessibilityText.row(at: index) }
+
+    override func accessibilityRange(forLine line: Int) -> NSRange { accessibilityText.range(ofRow: line) }
+
+    override func accessibilityString(for range: NSRange) -> String? { accessibilityText.string(in: range) }
+
+    override func accessibilityAttributedString(for range: NSRange) -> NSAttributedString? {
+        accessibilityText.string(in: range).map { NSAttributedString(string: $0) }
+    }
+
+    /// The rows a range touches, over their whole width, in screen coordinates.
+    override func accessibilityFrame(for range: NSRange) -> NSRect {
+        guard let window else { return .zero }
+        let text = accessibilityText
+        let first = text.row(at: range.location)
+        let last = max(text.row(at: range.location + max(range.length - 1, 0)), first)
+        let top = CGFloat(first) * rowHeight
+        let height = CGFloat(last - first + 1) * rowHeight
+        let rect = NSRect(
+            x: 0, y: isFlipped ? top : bounds.height - top - height, width: bounds.width, height: height)
+        return window.convertToScreen(convert(rect, to: nil))
+    }
+}
+
 /// The SwiftTerm view and its delegate.
 @MainActor
 private final class SwiftTermSurface: NSObject, TerminalSurface, TerminalViewDelegate {

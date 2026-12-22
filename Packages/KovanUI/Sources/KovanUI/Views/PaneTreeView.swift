@@ -63,7 +63,10 @@ private struct PaneSplitView: View {
                     model.setPaneRatio(start + translation / length, at: path)
                 } onEnd: {
                     dragStart = nil
+                } onStep: { step in
+                    model.setPaneRatio(ratio + step, at: path)
                 }
+                .accessibilityValue(Text(verbatim: ratio.formatted(.percent.precision(.fractionLength(0)))))
                 PaneNodeView(node: second, path: path + [.second], focused: focused)
                     .frame(width: sideBySide ? secondLength : nil, height: sideBySide ? nil : secondLength)
                     .clipped()
@@ -132,11 +135,16 @@ private struct SplitDivider: View {
     let axis: SplitAxis
     let onDrag: (Double) -> Void
     let onEnd: () -> Void
+    /// Moves the line by a share of the split: the arrow keys and VoiceOver's increment and decrement.
+    let onStep: (Double) -> Void
     @State private var hovering = false
+    @FocusState private var isFocused: Bool
+
+    private static let step = 0.05
 
     var body: some View {
         let sideBySide = axis == .sideBySide
-        (hovering ? KovanColor.lineStrong : KovanColor.line)
+        (isFocused ? KovanColor.focusRing : (hovering ? KovanColor.lineStrong : KovanColor.line))
             .frame(width: sideBySide ? 1 : nil, height: sideBySide ? nil : 1)
             .overlay {
                 Color.clear
@@ -156,6 +164,22 @@ private struct SplitDivider: View {
                     )
             }
             .zIndex(1)
-            .accessibilityHidden(true)
+            // Only the keyboard focuses it (with "Keyboard navigation" on): a drag leaves the keys in the terminal.
+            .focusable(interactions: .activate)
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .onKeyPress(keys: sideBySide ? [.leftArrow, .rightArrow] : [.upArrow, .downArrow]) { press in
+                onStep(press.key == .leftArrow || press.key == .upArrow ? -Self.step : Self.step)
+                return .handled
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text(kv: "a11y.paneDivider"))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: onStep(Self.step)
+                case .decrement: onStep(-Self.step)
+                @unknown default: break
+                }
+            }
     }
 }

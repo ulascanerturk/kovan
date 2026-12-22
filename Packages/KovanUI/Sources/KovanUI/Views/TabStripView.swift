@@ -144,14 +144,13 @@ private struct TabButton: View {
                 AccountBadge(model.accounts.account(session.meta.accountID))
                 if let mark = AttentionMark(session) {
                     StatusGlyph(shape: mark.shape, size: 12)
-                        .accessibilityLabel(Text(kv: mark.labelKey))
-                        .accessibilityHidden(false)
                 }
             }
             .padding(.horizontal, KovanSpace.s3)
             .frame(height: 33)
             .frame(maxWidth: 220)
             .tabLook(isActive: isActive, isBeside: isBeside, hovering: hovering, shape: shape)
+            .kovanFocusRing(isInside: true)
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()
@@ -175,7 +174,13 @@ private struct TabButton: View {
             return provider
         }
         .onDrop(of: [TabDragState.type], delegate: TabDropDelegate(model: model, session: session, drag: drag))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            SessionAccessibility.label(of: session, account: model.accounts.account(session.meta.accountID))
+        )
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { model.sessions.focus(session.id) }
+        .accessibilityAction(named: Text(kv: "session.close")) { model.requestClose(session.id) }
     }
 
     /// The edge the dragged tab lands next to: after this tab when it comes from the left, before otherwise.
@@ -201,12 +206,16 @@ private struct EditorTabButton: View {
         let isBeside = !isActive && model.isOnScreen(.editor(document.id))
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         HStack(spacing: KovanSpace.s2) {
-            IconView(.code, size: 14)
-                .foregroundStyle(KovanColor.purpose(.code))
-            Text(verbatim: document.title)
-                .font(KovanFont.interface(12.5))
-                .italic(document.phase != .ready)
-                .lineLimit(1)
+            TabTitleButton {
+                model.editors.activate(document.id, focus: true)
+            } label: {
+                IconView(.code, size: 14)
+                    .foregroundStyle(KovanColor.purpose(.code))
+                Text(verbatim: document.title)
+                    .font(KovanFont.interface(12.5))
+                    .italic(document.phase != .ready)
+                    .lineLimit(1)
+            }
             closeButton(isActive: isActive)
         }
         .padding(.leading, KovanSpace.s3)
@@ -244,6 +253,7 @@ private struct EditorTabButton: View {
             }
             .frame(width: 18, height: 18)
             .background(hoveringClose ? KovanColor.surfaceSelected : .clear, in: RoundedRectangle(cornerRadius: 4))
+            .kovanFocusRing(radius: 4, isInside: true)
         }
         .buttonStyle(.plain)
         .onHover { hoveringClose = $0 }
@@ -296,8 +306,12 @@ private struct SessionViewTabButton: View {
         let isBeside = !isActive && model.isOnScreen(tab)
         let shape = UnevenRoundedRectangle(topLeadingRadius: KovanRadius.md, topTrailingRadius: KovanRadius.md)
         HStack(spacing: KovanSpace.s2) {
-            IconView(kind.icon, size: 14)
-            Text(verbatim: title).font(KovanFont.interface(12.5)).lineLimit(1)
+            TabTitleButton {
+                model.focus(tab)
+            } label: {
+                IconView(kind.icon, size: 14)
+                Text(verbatim: title).font(KovanFont.interface(12.5)).lineLimit(1)
+            }
             Button {
                 close()
             } label: {
@@ -305,7 +319,9 @@ private struct SessionViewTabButton: View {
                     .opacity(hovering || isActive || hoveringClose ? 1 : 0)
                     .frame(width: 18, height: 18)
                     .background(
-                        hoveringClose ? KovanColor.surfaceSelected : .clear, in: RoundedRectangle(cornerRadius: 4))
+                        hoveringClose ? KovanColor.surfaceSelected : .clear, in: RoundedRectangle(cornerRadius: 4)
+                    )
+                    .kovanFocusRing(radius: 4, isInside: true)
             }
             .buttonStyle(.plain)
             .onHover { hoveringClose = $0 }
@@ -346,6 +362,23 @@ private struct SessionViewTabButton: View {
         case .browser: model.browser.close(session.id)
         case .device: model.devices.screens.close(session.id)
         }
+    }
+}
+
+/// The icon and title of a tab that has a close button beside them: a button of its own, so that the keyboard
+/// reaches the tab as well as its close button.
+private struct TabTitleButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: KovanSpace.s2) { label }
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .kovanFocusRing(radius: KovanRadius.sm, isInside: true)
+        }
+        .buttonStyle(.plain)
     }
 }
 

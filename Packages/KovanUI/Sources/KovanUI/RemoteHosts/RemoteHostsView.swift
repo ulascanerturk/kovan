@@ -18,7 +18,7 @@ public struct RemoteHostsView: View {
     /// The view hierarchy.
     public var body: some View {
         OverlayPanel(
-            width: 720, labelKey: "remoteHosts.title", onDismiss: { model.dismiss() },
+            width: 720, onDismiss: { model.dismiss() },
             content: {
                 if let removal = model.removal {
                     removalConfirmation(removal)

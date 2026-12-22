@@ -35,7 +35,7 @@ public struct AutopilotRulesView: View {
 
     private func panel(windowHeight: CGFloat) -> some View {
         OverlayPanel(
-            width: 760, labelKey: "autopilot.rules.title", onDismiss: { model.dismiss() },
+            width: 760, onDismiss: { model.dismiss() },
             content: {
                 OverlayHeader(icon: .shieldAlert, titleKey: "autopilot.rules.title") {
                     if let group = model.group {
@@ -111,6 +111,7 @@ public struct AutopilotRulesView: View {
             .background(isCurrent ? KovanColor.surfaceSelected : KovanColor.surfaceTile, in: tile)
             .overlay { tile.strokeBorder(isCurrent ? KovanColor.lineSelected : .clear) }
             .contentShape(tile)
+            .kovanFocusRing()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: "\(ruleSet.title). \(ruleSet.summary)"))
@@ -196,6 +197,7 @@ public struct AutopilotRulesView: View {
             .background(KovanColor.surfaceRaised, in: tile)
             .overlay { tile.strokeBorder(KovanColor.lineControl) }
             .contentShape(tile)
+            .kovanFocusRing()
         }
         .menuStyle(.button)
         .menuIndicator(.hidden)

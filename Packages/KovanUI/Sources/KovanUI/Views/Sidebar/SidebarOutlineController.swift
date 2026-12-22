@@ -89,6 +89,7 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
         scrollView.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 8, right: 0)
 
         ui.onFinishRename = { [weak self] item, text in self?.finishRename(item, text) }
+        ui.onAction = { [weak self] item, action in self?.perform(action, on: item) }
     }
 
     /// Reads the stores and keeps the outline up to date from now on.
@@ -182,7 +183,8 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
             guard let node = groupNodes[id] else { continue }
             let wantsExpanded = !state.collapsed.contains(id)
             guard outline.isItemExpanded(node) != wantsExpanded else { continue }
-            let target = animated ? outline.animator() : outline
+            let moves = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            let target = moves ? outline.animator() : outline
             if wantsExpanded { target.expandItem(node) } else { target.collapseItem(node) }
         }
     }
@@ -336,8 +338,11 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
     }
 
     private func activateSelection() {
-        guard let selectedItem else { return }
-        switch selectedItem {
+        if let selectedItem { activate(selectedItem) }
+    }
+
+    private func activate(_ item: SidebarItem) {
+        switch item {
         case .group(let id):
             model.workspace.toggleCollapsed(id)
         case .session(let id):
@@ -347,10 +352,27 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
     }
 
     private func deleteSelection() {
-        guard let selectedItem else { return }
-        switch selectedItem {
+        if let selectedItem { close(selectedItem) }
+    }
+
+    private func close(_ item: SidebarItem) {
+        switch item {
         case .session(let id): confirmClose(id)
         case .group(let id): confirmRemoveGroup(id)
+        }
+    }
+
+    /// Runs what VoiceOver asked of a row (design §15.18).
+    private func perform(_ action: SidebarRowAction, on item: SidebarItem) {
+        switch action {
+        case .activate: activate(item)
+        case .rename: beginRename(item)
+        case .close: close(item)
+        case .showMenu:
+            let row = node(for: item).map { outline.row(forItem: $0) } ?? -1
+            guard row >= 0, let menu = menu(forRow: row) else { return }
+            let frame = outline.rect(ofRow: row)
+            menu.popUp(positioning: nil, at: NSPoint(x: frame.minX + 24, y: frame.maxY), in: outline)
         }
     }
 

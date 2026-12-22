@@ -51,6 +51,7 @@ struct LocalServerSection: View {
                     RoundedRectangle(cornerRadius: KovanRadius.md)
                         .strokeBorder(isSelected ? KovanColor.lineSelected : KovanColor.lineStrong)
                 }
+                .kovanFocusRing()
         }
         .buttonStyle(.plain)
         .kovanPointerCursor()

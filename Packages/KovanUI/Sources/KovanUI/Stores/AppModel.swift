@@ -197,7 +197,7 @@ public final class AppModel {
         sessions.onPromptDelivered = { [weak self] id, origin in self?.promptDelivered(to: id, origin: origin) }
         sessions.onPromptDropped = { [weak self] id in self?.changes.setCommentsQueued(false, in: id) }
         sessions.onAutopilotPromptRefused = { [weak self] id, reason in self?.autopilotPromptRefused(id, reason) }
-        sessions.onStateChanged = { [weak self] id, old, new in self?.autopilotStateChanged(id, from: old, to: new) }
+        sessions.onStateChanged = { [weak self] id, old, new in self?.sessionStateChanged(id, from: old, to: new) }
         editors.onClosed = { [weak self] _ in self?.panesChanged() }
         sessions.onMembershipChanged = { [weak self] in self?.panesChanged() }
         // The tab in front closed: the pane beside it takes the focus before a tab from outside does.
@@ -420,6 +420,9 @@ public final class AppModel {
             Task { await sessions.close(id) }
         }
     }
+
+    /// Speaks through VoiceOver (design §15.18).
+    @ObservationIgnored public var announcer: any AccessibilityAnnouncing = SystemAccessibilityAnnouncer()
 
     /// The most recent error to show to the user, if any.
     public var lastError: String?

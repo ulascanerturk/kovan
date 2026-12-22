@@ -12,6 +12,34 @@ final class SidebarUIState {
     var selectedGroup: GroupID?
     /// Called when an in-place edit ends: the new title, or nil when it was cancelled.
     @ObservationIgnored var onFinishRename: ((SidebarItem, String?) -> Void)?
+    /// Called for an action VoiceOver runs on a row (design §15.18); the mouse and the keys go to the outline.
+    @ObservationIgnored var onAction: ((SidebarItem, SidebarRowAction) -> Void)?
+}
+
+/// What VoiceOver can do with a sidebar row.
+enum SidebarRowAction {
+    /// Bring the session to the front, or open and close the group.
+    case activate
+    case rename
+    /// Close the session or remove the group, asking first where the menu asks.
+    case close
+    case showMenu
+}
+
+extension View {
+    /// Makes a sidebar row one element that says `label` and offers the row's actions. While its title is
+    /// edited the row shows its content instead, so that the field can be reached.
+    @MainActor
+    fileprivate func sidebarRowAccessibility(
+        _ item: SidebarItem, ui: SidebarUIState, label: String, closeKey: String
+    ) -> some View {
+        accessibilityElement(children: ui.renaming == item ? .contain : .ignore)
+            .accessibilityLabel(label)
+            .accessibilityAction { ui.onAction?(item, .activate) }
+            .accessibilityAction(.showMenu) { ui.onAction?(item, .showMenu) }
+            .accessibilityAction(named: Text(kv: "sidebar.rename")) { ui.onAction?(item, .rename) }
+            .accessibilityAction(named: Text(kv: closeKey)) { ui.onAction?(item, .close) }
+    }
 }
 
 /// The one-line title field that replaces a title while it is renamed.
@@ -30,6 +58,7 @@ private struct InlineRenameField: View {
             .font(font)
             .foregroundStyle(KovanColor.ink)
             .focused($focused)
+            .accessibilityLabel(Text(kv: "sidebar.rename"))
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(KovanColor.surfaceRaised, in: RoundedRectangle(cornerRadius: KovanRadius.xs))
@@ -61,6 +90,7 @@ struct SidebarGroupRow: View {
     let groupID: GroupID
     let isFirst: Bool
     @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let group = model.workspace.group(groupID) {
@@ -72,7 +102,7 @@ struct SidebarGroupRow: View {
                 IconView(.chevronRight, size: 12, lineWidth: IconView.arrowLineWidth)
                     .foregroundStyle(KovanColor.inkMuted)
                     .rotationEffect(.degrees(group.isCollapsed ? 0 : 90))
-                    .animation(.easeOut(duration: 0.15), value: group.isCollapsed)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: group.isCollapsed)
                 IconView(.folder).foregroundStyle(KovanColor.inkSecondary)
                 title(group)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,8 +138,11 @@ struct SidebarGroupRow: View {
             .padding(.horizontal, 8)
             .padding(.top, isFirst ? 0 : SidebarMetrics.groupGap)
             .help(Text(verbatim: help(group, status)))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(accessibilityLabel(group, count: shown.count, status: status))
+            .sidebarRowAccessibility(
+                .group(group.id), ui: ui,
+                label: accessibilityLabel(group, count: shown.count, status: status, attention: attention),
+                closeKey: "sidebar.group.remove"
+            )
             .accessibilityAddTraits(.isButton)
             .accessibilityValue(Text(kv: group.isCollapsed ? "a11y.collapsed" : "a11y.expanded"))
         }
@@ -138,8 +171,11 @@ struct SidebarGroupRow: View {
         }
     }
 
-    private func accessibilityLabel(_ group: TabGroup, count: Int, status: AutopilotGroupStatus?) -> String {
+    private func accessibilityLabel(
+        _ group: TabGroup, count: Int, status: AutopilotGroupStatus?, attention: GroupAttention
+    ) -> String {
         var label = Strings.format("a11y.group", group.name, count)
+        if let mark = attention.mark { label += ", " + Strings.text(mark.labelKey) }
         if let status { label += ", " + status.description }
         // The default says nothing; a group the autopilot may act in names its rule set.
         let ruleSet = group.autopilotRules.ruleSet
@@ -179,8 +215,10 @@ struct SidebarSessionRow: View {
                 .overlay(alignment: .leading) {
                     KovanColor.line.frame(width: 1).padding(.leading, SidebarMetrics.treeLineX)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(accessibilityLabel(session, account, mark))
+                .sidebarRowAccessibility(
+                    .session(session.id), ui: ui,
+                    label: SessionAccessibility.label(of: session, account: account), closeKey: "session.close"
+                )
                 .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
         }
     }
@@ -233,19 +271,6 @@ struct SidebarSessionRow: View {
                 .foregroundStyle(KovanColor.ink)
                 .lineLimit(1)
         }
-    }
-
-    private func accessibilityLabel(_ session: SessionRuntime, _ account: AccountProfile?, _ mark: AttentionMark?)
-        -> String
-    {
-        var parts = [session.meta.title]
-        if let account { parts.append(Strings.format("a11y.account", account.displayName)) }
-        if let model = session.meta.modelDisplayName { parts.append(model) }
-        parts.append(Strings.text(session.status.labelKey))
-        // The other marks repeat what the status label already says.
-        if let mark, mark == .unreadCompletion { parts.append(Strings.text(mark.labelKey)) }
-        parts += SessionContextPresentation.accessibility(session.context)
-        return parts.joined(separator: ", ")
     }
 }
 

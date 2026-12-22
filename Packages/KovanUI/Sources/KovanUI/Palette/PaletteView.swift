@@ -43,9 +43,6 @@ public struct PaletteView: View {
             RoundedRectangle(cornerRadius: KovanMetrics.paletteRadius).strokeBorder(KovanColor.lineStrong)
         }
         .kovanOverlayShadow()
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(kv: "palette.a11y.label"))
-        .accessibilityAddTraits(.isModal)
     }
 
     // MARK: Search

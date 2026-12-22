@@ -139,6 +139,7 @@ private struct ChangesModePicker: View {
                             in: RoundedRectangle(cornerRadius: KovanRadius.sm)
                         )
                         .contentShape(Rectangle())
+                        .kovanFocusRing(radius: KovanRadius.sm, isInside: true)
                 }
                 .buttonStyle(.plain)
                 .kovanPointerCursor()
@@ -249,6 +250,7 @@ private struct ChangesFileList: View {
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
+                        .kovanFocusRing(radius: KovanRadius.sm, isInside: true)
                 }
                 .buttonStyle(.plain)
                 .disabled(file.hunks.isEmpty)
