@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let locations = DataLocation.current
     private var agents: AgentServices?
     private var notifications: NotificationComposition?
+    private var theme: ThemeController?
     /// Software updates; idle in development, demo and unconfigured builds (ADR-0020).
     private var updates: UpdateController?
     /// Measures how long sessions take to start; the diagnostic bundle reads its last values.
@@ -327,6 +328,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// View → the experimental simulator pane (ADR-0034).
     @objc func toggleSimulatorPane(_ sender: Any?) { model?.toggleSimulatorPane() }
 
+    /// View → Theme: the tag is the theme's position in `AppTheme.allCases`.
+    @objc func selectTheme(_ sender: Any?) {
+        guard let tag = (sender as? NSMenuItem)?.tag, AppTheme.allCases.indices.contains(tag) else { return }
+        model?.setTheme(AppTheme.allCases[tag])
+    }
+
     @objc func previousPane(_ sender: Any?) { model?.focusAdjacentPane(-1) }
 
     @objc func nextPane(_ sender: Any?) { model?.focusAdjacentPane(1) }
@@ -439,6 +446,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         composeFileServices(of: model)
         // Rows of the decision log older than 30 days go at launch and once a day, whether the log is kept or not.
         if !launchMode.isDemo { model.startDecisionRetention() }
+        // Before the window is made, so that it opens in the right theme.
+        theme = ThemeController(model: model, forced: launchMode.theme)
         return model
     }
 
@@ -524,6 +533,11 @@ extension AppDelegate: NSMenuItemValidation {
         }
         if menuItem.action == #selector(togglePullRequests(_:)) {
             menuItem.state = model?.showsPullRequests == true ? .on : .off
+            return model != nil
+        }
+        if menuItem.action == #selector(selectTheme(_:)) {
+            menuItem.state =
+                model.map { AppTheme.allCases.firstIndex(of: $0.theme) == menuItem.tag } == true ? .on : .off
             return model != nil
         }
         if menuItem.action == #selector(toggleSimulatorPane(_:)) {

@@ -182,15 +182,19 @@
   );
 
   window.kovan = {
-    /** Applies the colours of Kovan's design tokens and the editor font size. */
-    configure(theme, fontSize) {
-      monaco.editor.defineTheme("kovan-dark", {
-        base: "vs-dark",
+    /** Applies the colours of Kovan's design tokens (a theme change calls it again) and the editor font size. */
+    configure(theme, tokens, isDark, fontSize) {
+      const root = window.document.documentElement;
+      for (const [name, value] of Object.entries(tokens)) root.style.setProperty("--" + name, value);
+      root.style.colorScheme = isDark ? "dark" : "light";
+      const name = isDark ? "kovan-dark" : "kovan-light";
+      monaco.editor.defineTheme(name, {
+        base: isDark ? "vs-dark" : "vs",
         inherit: true,
         rules: [],
         colors: theme,
       });
-      monaco.editor.setTheme("kovan-dark");
+      monaco.editor.setTheme(name);
       if (editor && fontSize) editor.updateOptions({ fontSize, lineHeight: Math.round(fontSize * 1.55) });
     },
 

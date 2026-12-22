@@ -32,13 +32,15 @@ public struct WindowPreferences: Equatable, Sendable {
     public var showsSimulatorPane: Bool
     /// Whether the autopilot's decisions are written to the decision log (ADR-0036 item 11); off unless turned on.
     public var keepsAutopilotDecisions: Bool
+    /// The theme the user picked (design §15.7); dark unless changed.
+    public var theme: AppTheme
 
     /// Creates the preferences.
     public init(
         inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true,
         assistantAccountID: AccountID? = nil, assistantModelID: String? = nil, assistantIncludesContext: Bool = true,
         showsPullRequests: Bool = false, accountFilterID: AccountID? = nil, showsSimulatorPane: Bool = false,
-        keepsAutopilotDecisions: Bool = false
+        keepsAutopilotDecisions: Bool = false, theme: AppTheme = .dark
     ) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
@@ -50,6 +52,7 @@ public struct WindowPreferences: Equatable, Sendable {
         self.accountFilterID = accountFilterID
         self.showsSimulatorPane = showsSimulatorPane
         self.keepsAutopilotDecisions = keepsAutopilotDecisions
+        self.theme = theme
     }
 }
 
@@ -92,7 +95,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             showsPullRequests: stored.pullRequests ?? false,
             accountFilterID: stored.accountFilter.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)),
             showsSimulatorPane: stored.simulatorPane ?? false,
-            keepsAutopilotDecisions: stored.autopilotDecisions ?? false)
+            keepsAutopilotDecisions: stored.autopilotDecisions ?? false,
+            theme: stored.theme.flatMap(AppTheme.init(rawValue:)) ?? .dark)
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
@@ -104,7 +108,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantModel: preferences.assistantModelID,
             assistantContext: preferences.assistantIncludesContext, pullRequests: preferences.showsPullRequests,
             accountFilter: preferences.accountFilterID?.raw.uuidString,
-            simulatorPane: preferences.showsSimulatorPane, autopilotDecisions: preferences.keepsAutopilotDecisions)
+            simulatorPane: preferences.showsSimulatorPane, autopilotDecisions: preferences.keepsAutopilotDecisions,
+            theme: preferences.theme.rawValue)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -130,6 +135,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var simulatorPane: Bool?
         /// Absent in files of versions before the decision log: nothing is recorded.
         var autopilotDecisions: Bool?
+        /// Absent in files of versions before the light theme; an unknown value falls back to dark.
+        var theme: String?
     }
 }
 

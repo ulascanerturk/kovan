@@ -58,7 +58,7 @@ public final class SessionStore {
     /// When a remote machine's tab connects again by itself.
     @ObservationIgnored var reconnectPolicy = ReconnectPolicy.standard
 
-    @ObservationIgnored let dependencies: SessionDependencies
+    @ObservationIgnored private(set) var dependencies: SessionDependencies
     @ObservationIgnored var repository: (any SessionRepository)?
     @ObservationIgnored var writer: PersistenceWriter?
 
@@ -526,5 +526,14 @@ public final class SessionStore {
         if previous.status != next.status || previous.pendingApproval?.id != next.pendingApproval?.id {
             onStateChanged?(runtime.id, previous, next)
         }
+    }
+}
+
+extension SessionStore {
+    /// Gives every open terminal, and those opened later, new colours (a theme change).
+    public func setTerminalAppearance(_ appearance: TerminalAppearance) {
+        guard dependencies.appearance != appearance else { return }
+        dependencies.appearance = appearance
+        for runtime in sessions.values { runtime.surface.apply(appearance) }
     }
 }

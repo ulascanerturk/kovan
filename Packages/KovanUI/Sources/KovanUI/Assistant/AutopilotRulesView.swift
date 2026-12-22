@@ -89,7 +89,7 @@ public struct AutopilotRulesView: View {
         } label: {
             HStack(spacing: 10) {
                 IconView(.check, size: 14)
-                    .foregroundStyle(KovanColor.honey)
+                    .foregroundStyle(KovanColor.honeyInk)
                     .opacity(isCurrent ? 1 : 0)
                     .frame(width: 16)
                     .accessibilityHidden(true)

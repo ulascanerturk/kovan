@@ -31,11 +31,18 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
-        webView.underPageBackgroundColor = NSColor(KovanColor.surfaceGround)
+        webView.onAppearanceChange = { [weak self] in self?.applyGround() }
+        applyGround()
         // The page is the user's own: Safari's Develop menu may inspect it.
         webView.isInspectable = true
         webView.onReload = { [weak self] in self?.reload() }
         observe()
+    }
+
+    /// The colour around the page, in the theme of the appearance the web view has now.
+    private func applyGround() {
+        let palette = KovanPalette.of(isDark: webView.effectiveAppearance.isDark)
+        webView.underPageBackgroundColor = NSColor(hex: palette.surfaceGround)
     }
 
     // MARK: BrowserDisplaying
@@ -353,8 +360,15 @@ enum BrowserKeyPolicy {
 final class BrowserWebView: WKWebView {
     /// Take the keyboard as soon as the view is in a window.
     var focusWhenShown = false
+    /// Called when the view has got another appearance (a theme change).
+    var onAppearanceChange: (@MainActor () -> Void)?
     /// Called for ⌘R.
     var onReload: (@MainActor () -> Void)?
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        onAppearanceChange?()
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()

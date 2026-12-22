@@ -92,7 +92,7 @@ final class ComposerScrollView: NSScrollView {
         let font = NSFont(name: KovanFont.terminalFontName, size: Self.fontSize)
         textView.font = font ?? .monospacedSystemFont(ofSize: Self.fontSize, weight: .regular)
         textView.textColor = NSColor(KovanColor.ink)
-        textView.insertionPointColor = NSColor(KovanColor.honey)
+        textView.insertionPointColor = NSColor(KovanColor.honeyInk)
         textView.drawsBackground = false
         textView.isRichText = false
         textView.importsGraphics = false

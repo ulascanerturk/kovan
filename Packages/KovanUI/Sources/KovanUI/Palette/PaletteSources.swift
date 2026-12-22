@@ -97,6 +97,17 @@ struct CommandItemSource: PaletteItemSource {
         return commands
     }
 
+    /// The themes that are not in use (design §15.7).
+    private func themeItems() -> [PaletteItem] {
+        AppTheme.allCases.filter { $0 != app.theme }.map { theme in
+            let key = "palette.command.theme.\(theme.rawValue)"
+            var item = PaletteItem(
+                id: "command:\(key)", section: .commands, title: Strings.text(key), action: .command(.setTheme(theme)))
+            item.icon = .settings
+            return item
+        }
+    }
+
     func items() -> [PaletteItem] {
         var commands = [
             CommandSpec(.newAgent, "palette.command.newAgent", .plus, "⌘T"),
@@ -147,7 +158,7 @@ struct CommandItemSource: PaletteItemSource {
             return item
         }
         items += filterItems() + remoteHostItems() + autopilotRuleItems() + autopilotControlItems()
-        items += deviceItems()
+        items += deviceItems() + themeItems()
         for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
             var item = PaletteItem(

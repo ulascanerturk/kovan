@@ -8,6 +8,33 @@ import Testing
 @Suite("Editor page", .serialized)
 @MainActor
 struct EditorPageTests {
+    @Test("the page is drawn in the theme of its window and follows a change")
+    func themeChange() async throws {
+        let host = EditorWebHost()
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled], backing: .buffered,
+            defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .aqua)
+        window.contentView = host.view
+        let id = EditorID()
+        host.open(id, path: "/tmp/kovan/README.md", text: "# Kovan\n")
+        host.show(id)
+
+        // The body, the editor (Monaco's own style sheet) and the preview's text.
+        let drawn = """
+            const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+            return [color("body", "backgroundColor"), color(".monaco-editor", "backgroundColor"),
+                color("#preview", "color")].join(" ");
+            """
+        let light = "rgb(250, 248, 243) rgb(250, 248, 243) rgb(26, 24, 20)"
+        let dark = "rgb(14, 15, 18) rgb(14, 15, 18) rgb(236, 234, 228)"
+        #expect(await becomesTrue("return (() => { \(drawn) })() === '\(light)'", in: host))
+        window.appearance = NSAppearance(named: .darkAqua)
+        #expect(await becomesTrue("return (() => { \(drawn) })() === '\(dark)'", in: host))
+        window.close()
+    }
+
     @Test("the page loads Monaco, opens a file, reports its language and saves its text")
     func roundTrip() async throws {
         let host = EditorWebHost()

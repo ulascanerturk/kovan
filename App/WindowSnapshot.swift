@@ -31,7 +31,12 @@ enum WindowSnapshot {
         // punches a transparent hole when it is rendered into a shared context. Flatten over the
         // window colour, which is what shows through on screen.
         let bounds = CGRect(origin: .zero, size: view.bounds.size)
-        flattenContext.cgContext.setFillColor((window?.backgroundColor ?? .black).cgColor)
+        // A dynamic colour resolves in the current drawing appearance, not in the window's.
+        var ground = NSColor.black.cgColor
+        view.effectiveAppearance.performAsCurrentDrawingAppearance {
+            ground = (window?.backgroundColor ?? .black).cgColor
+        }
+        flattenContext.cgContext.setFillColor(ground)
         flattenContext.cgContext.fill(bounds)
         if let image = rendered.cgImage {
             flattenContext.cgContext.draw(image, in: bounds)

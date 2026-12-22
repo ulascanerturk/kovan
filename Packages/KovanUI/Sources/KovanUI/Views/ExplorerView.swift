@@ -39,7 +39,7 @@ private struct ExplorerHeader: View {
         let tree = session.explorer
         let location = tree.location ?? session.explorerLocation
         HStack(alignment: .center, spacing: KovanSpace.s2) {
-            IconView(.folder, size: 16).foregroundStyle(KovanColor.honey)
+            IconView(.folder, size: 16).foregroundStyle(KovanColor.honeyInk)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(verbatim: title(tree.rootPath))

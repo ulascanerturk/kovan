@@ -27,7 +27,7 @@ struct ChangedFileHeader: View {
                 if isOwn {
                     Text(kv: "changes.own.badge")
                         .font(KovanFont.interface(10.5, .medium))
-                        .foregroundStyle(KovanColor.honey)
+                        .foregroundStyle(KovanColor.honeyInk)
                         .padding(.horizontal, 6)
                         .frame(height: 16)
                         .background(KovanColor.honeySoft, in: Capsule())

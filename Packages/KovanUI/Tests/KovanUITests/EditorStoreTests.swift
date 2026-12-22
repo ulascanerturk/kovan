@@ -570,7 +570,22 @@ struct EditorSchemeHandlerTests {
     func theme() {
         #expect(EditorTheme.css(0x0E0F12) == "#0E0F12")
         #expect(EditorTheme.css(0xF2B544, alpha: 0x40) == "#F2B54440")
-        #expect(EditorTheme.colors["editor.background"] == "#0E0F12")
+        #expect(EditorTheme.colors(isDark: true)["editor.background"] == "#0E0F12")
+        #expect(EditorTheme.colors(isDark: false)["editor.background"] == "#FAF8F3")
+    }
+
+    @Test("the page's style sheets carry no colour of their own and use only tokens the app sends")
+    func pageTokens() throws {
+        let root = try #require(editorRoot)
+        let sent = Set(EditorTheme.pageTokens(isDark: true).keys)
+        #expect(Set(EditorTheme.pageTokens(isDark: false).keys) == sent)
+        for name in ["editor.css", "preview.css"] {
+            let css = try String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
+            #expect(css.firstMatch(of: /#[0-9a-fA-F]{6}/) == nil, "\(name)")
+            for match in css.matches(of: /var\(--([a-z-]+)\)/) {
+                #expect(sent.contains(String(match.1)), "\(match.1)")
+            }
+        }
     }
 
     private var editorRoot: URL? { EditorSchemeHandler.bundledRoot }

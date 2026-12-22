@@ -136,6 +136,7 @@ enum MainMenu {
             item("menu.view.pullRequests", #selector(AppCommands.togglePullRequests(_:))),
             item("menu.view.simulatorPane", #selector(AppCommands.toggleSimulatorPane(_:))),
             .separator(),
+            themeMenu(),
             // The window controller renames both to "Hide …" or "Show …" as the panel is shown or not.
             item("menu.view.hideSidebar", #selector(MainWindowController.toggleSidebar(_:)), "0"),
             item(
@@ -144,6 +145,17 @@ enum MainMenu {
             item(
                 "menu.view.fullScreen", #selector(NSWindow.toggleFullScreen(_:)), "f", modifiers: [.command, .control]),
         ]
+    }
+
+    /// View → Theme, one item per theme; the tag is the theme's position in `AppTheme.allCases`.
+    private static func themeMenu() -> NSMenuItem {
+        let title = KovanStrings.text("menu.view.theme")
+        let items = AppTheme.allCases.enumerated().map { index, theme in
+            item("menu.view.theme.\(theme.rawValue)", #selector(AppCommands.selectTheme(_:)), tag: index)
+        }
+        let menu = submenu(title, items)
+        menu.title = title
+        return menu
     }
 
     private static func windowItems() -> [NSMenuItem] {
@@ -220,6 +232,7 @@ extension MainMenu {
     func toggleBrowser(_ sender: Any?)
     func togglePullRequests(_ sender: Any?)
     func toggleSimulatorPane(_ sender: Any?)
+    func selectTheme(_ sender: Any?)
     func previousPane(_ sender: Any?)
     func nextPane(_ sender: Any?)
     func selectTab(_ sender: Any?)

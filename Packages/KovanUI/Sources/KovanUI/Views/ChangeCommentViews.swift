@@ -55,7 +55,7 @@ struct CommentBubble: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            IconView(.send, size: 12).foregroundStyle(KovanColor.honey).padding(.top, 2)
+            IconView(.send, size: 12).foregroundStyle(KovanColor.honeyInk).padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
                 if let note {
                     Text(verbatim: note).font(KovanFont.interface(11)).foregroundStyle(KovanColor.inkMuted)
@@ -163,7 +163,7 @@ struct CommentsBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            IconView(.send, size: 14).foregroundStyle(KovanColor.honey)
+            IconView(.send, size: 14).foregroundStyle(KovanColor.honeyInk)
             if pane.commentsAreQueued {
                 Text(kv: "changes.comments.queued")
                     .font(KovanFont.interface(12.5))

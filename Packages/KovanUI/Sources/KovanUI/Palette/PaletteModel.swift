@@ -233,7 +233,7 @@ public final class PaletteModel {
         case .filterAccount(let id): app.setAccountFilter(id)
         case .split, .closePane, .togglePaneZoom, .nextPane, .toggleChanges, .toggleBrowser, .newAgentInWorktree,
             .removeWorktree, .createDiagnostics, .openAccountLimits, .setAutopilotRules, .editAutopilotRules,
-            .stopAutopilot, .pauseAutopilot, .resumeAutopilot, .openAutopilotDecisions:
+            .stopAutopilot, .pauseAutopilot, .resumeAutopilot, .openAutopilotDecisions, .setTheme:
             performPaneCommand(command)
         case .startDevice, .showDevice, .shutDownDevice, .toggleSimulatorPane, .openRemoteHosts, .connectRemoteHost:
             performDeviceCommand(command)
@@ -283,6 +283,7 @@ public final class PaletteModel {
         case .nextPane: app.focusAdjacentPane(1)
         case .toggleChanges: app.toggleChanges()
         case .toggleBrowser: app.toggleBrowser()
+        case .setTheme(let theme): app.setTheme(theme)
         case .newAgentInWorktree: app.openLauncherInWorktree()
         case .createDiagnostics: app.openDiagnostics()
         case .openAccountLimits: app.onOpenAccountLimits?()

@@ -87,7 +87,7 @@ private struct PaneView: View {
         }
         .overlay(alignment: .top) {
             // The focused pane: a honey line along its top edge.
-            (isFocused && marksFocus ? KovanColor.honey : .clear).frame(height: 2).allowsHitTesting(false)
+            (isFocused && marksFocus ? KovanColor.honeyInk : .clear).frame(height: 2).allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(isFocused && marksFocus ? [.isSelected] : [])

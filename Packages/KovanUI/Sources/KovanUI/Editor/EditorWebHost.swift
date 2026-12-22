@@ -10,6 +10,8 @@ import WebKit
 final class EditorWebHost: NSObject, EditorDisplaying {
     private let webView: EditorWebView
     private var isReady = false
+    /// The theme the page was last given; nil before the first.
+    private var drawsDark: Bool?
     /// The folder of each open Markdown file: the preview may show images from these.
     private var imageRoots: [EditorID: String] = [:]
     private var pending: [(script: String, arguments: [String: Any])] = []
@@ -30,14 +32,32 @@ final class EditorWebHost: NSObject, EditorDisplaying {
         configuration.userContentController.add(WeakMessageHandler(self), name: "kovan")
         schemeHandler.imageRoots = { [weak self] in Set(self?.imageRoots.values.map { $0 } ?? []) }
         webView.navigationDelegate = self
-        webView.underPageBackgroundColor = NSColor(KovanColor.surfaceGround)
         // Transparent until the page paints, so no white flash shows before the editor's own background.
         webView.setValue(false, forKey: "drawsBackground")
         webView.allowsMagnification = false
         #if DEBUG
             webView.isInspectable = true
         #endif
+        webView.onAppearanceChange = { [weak self] in self?.applyTheme() }
+        applyTheme()
         webView.load(URLRequest(url: EditorSchemeHandler.pageURL))
+    }
+
+    /// Draws the page in the theme of the appearance the web view has now.
+    private func applyTheme() {
+        let isDark = webView.effectiveAppearance.isDark
+        guard isDark != drawsDark else { return }
+        drawsDark = isDark
+        webView.underPageBackgroundColor = NSColor(hex: KovanPalette.of(isDark: isDark).surfaceGround)
+        if isReady { configurePage(isDark: isDark) }
+    }
+
+    private func configurePage(isDark: Bool) {
+        var arguments = EditorTheme.arguments(isDark: isDark)
+        arguments["fontSize"] = 13
+        webView.callAsyncJavaScript(
+            "kovan.configure(theme, tokens, isDark, fontSize)", arguments: arguments, in: nil, in: .page,
+            completionHandler: nil)
     }
 
     func open(_ id: EditorID, path: String, text: String) {
@@ -122,9 +142,7 @@ final class EditorWebHost: NSObject, EditorDisplaying {
     /// The page reported that its editor exists: apply the theme, then run what waited.
     private func pageReady() {
         isReady = true
-        webView.callAsyncJavaScript(
-            "kovan.configure(theme, fontSize)", arguments: ["theme": EditorTheme.colors, "fontSize": 13], in: nil,
-            in: .page, completionHandler: nil)
+        configurePage(isDark: drawsDark ?? true)
         let waiting = pending
         pending = []
         for (script, arguments) in waiting { call(script, arguments) }
@@ -212,9 +230,17 @@ extension EditorID {
 final class EditorWebView: WKWebView {
     /// Take the keyboard as soon as the view is in a window.
     var focusWhenShown = false
+    /// Called when the view may have got another appearance: a theme change, or the way into a window.
+    var onAppearanceChange: (@MainActor () -> Void)?
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        onAppearanceChange?()
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        onAppearanceChange?()
         guard focusWhenShown, window != nil else { return }
         focusWhenShown = false
         DispatchQueue.main.async { [weak self] in

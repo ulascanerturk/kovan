@@ -36,7 +36,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         window.title = "Kovan"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
-        window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(KovanColor.surfaceGround)
         window.minSize = NSSize(width: 960, height: 600)
         window.contentViewController = mainViewController
@@ -266,9 +265,8 @@ final class MainViewController: NSViewController {
     }
 
     override func loadView() {
-        let root = NSView()
+        let root = GroundView()
         root.wantsLayer = true
-        root.layer?.backgroundColor = NSColor(KovanColor.surfaceGround).cgColor
 
         let titlebar = NSHostingView(rootView: TitlebarView().environment(model))
         // The bar draws under the window's title bar; it must not be pushed below it.
@@ -394,6 +392,15 @@ final class MainViewController: NSViewController {
         let shows = inspectorItem.isCollapsed
         inspectorItem.animator().isCollapsed = !shows
         model.isInspectorVisible = shows
+    }
+}
+
+/// The window's ground. The layer colour is set in `updateLayer`, which runs again when the theme changes.
+private final class GroundView: NSView {
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        layer?.backgroundColor = NSColor(KovanColor.surfaceGround).cgColor
     }
 }
 

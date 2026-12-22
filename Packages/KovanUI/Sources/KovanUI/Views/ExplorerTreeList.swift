@@ -112,7 +112,7 @@ struct ExplorerRowView: View {
             .frame(width: 10)
             .foregroundStyle(KovanColor.inkMuted)
             IconView(entry.isDirectory ? .folder : .docs, size: 14)
-                .foregroundStyle(entry.isDirectory ? KovanColor.honey : KovanColor.inkMuted)
+                .foregroundStyle(entry.isDirectory ? KovanColor.honeyInk : KovanColor.inkMuted)
             Text(verbatim: entry.name.explorerDisplayText)
                 .font(KovanFont.interface(12.5))
                 .italic(entry.kind == .symlink)

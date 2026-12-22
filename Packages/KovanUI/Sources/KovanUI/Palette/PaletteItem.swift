@@ -68,6 +68,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case shutDownDevice(LaunchableDevice.ID)
     /// Show simulators started from Kovan in a device pane, or in their own window (ADR-0034).
     case toggleSimulatorPane
+    /// Change the theme of the app (design §15.7).
+    case setTheme(AppTheme)
     /// Open the window that shows a diagnostic bundle (design §23.1).
     case createDiagnostics
     /// Open the window that lists every account's limits (design §14.4).

@@ -37,6 +37,8 @@ struct LaunchMode {
     /// `KOVAN_OPEN_DECISIONS=1`: open the autopilot's decision log screen at launch (for captures; the demo
     /// brings a log of its own).
     var opensAutopilotDecisions: Bool
+    /// `KOVAN_THEME=<dark|light|system>`: the theme of this launch, not stored (for captures).
+    var theme: AppTheme?
     /// `KOVAN_PALETTE_SCOPE=<all|terminals|models|accounts|commands>`: the scope the palette opens in.
     var paletteScope: PaletteScope
     /// `KOVAN_SPLIT=<sideBySide|stacked>[,…]`: split the focused pane after launch, once per entry (for
@@ -67,6 +69,7 @@ struct LaunchMode {
             },
             opensAutopilotRules: environment["KOVAN_OPEN_AUTOPILOT_RULES"] == "1",
             opensAutopilotDecisions: environment["KOVAN_OPEN_DECISIONS"] == "1",
+            theme: environment["KOVAN_THEME"].flatMap(AppTheme.init(rawValue:)),
             paletteScope: environment["KOVAN_PALETTE_SCOPE"].flatMap(PaletteScope.init(rawValue:)) ?? .all,
             splits: (environment["KOVAN_SPLIT"] ?? "").split(separator: ",")
                 .compactMap { SplitAxis(rawValue: $0.trimmingCharacters(in: .whitespaces)) },

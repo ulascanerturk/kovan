@@ -133,6 +133,8 @@ public struct TerminalAppearance: Equatable, Sendable {
     public var selection: TerminalColor
     /// The 16 ANSI colours: 8 normal followed by 8 bright. Ignored unless it has exactly 16 entries.
     public var ansiPalette: [TerminalColor]
+    /// Whether the colours are a dark theme; programs that ask the terminal for its colour scheme get this answer.
+    public var isDark: Bool
 
     /// Creates an appearance.
     public init(
@@ -142,7 +144,8 @@ public struct TerminalAppearance: Equatable, Sendable {
         background: TerminalColor,
         cursor: TerminalColor,
         selection: TerminalColor,
-        ansiPalette: [TerminalColor] = []
+        ansiPalette: [TerminalColor] = [],
+        isDark: Bool = true
     ) {
         self.fontName = fontName
         self.fontSize = fontSize
@@ -151,6 +154,7 @@ public struct TerminalAppearance: Equatable, Sendable {
         self.cursor = cursor
         self.selection = selection
         self.ansiPalette = ansiPalette
+        self.isDark = isDark
     }
 }
 

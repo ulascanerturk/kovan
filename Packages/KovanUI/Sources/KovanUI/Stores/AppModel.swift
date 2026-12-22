@@ -89,6 +89,10 @@ public final class AppModel {
     /// Whether the autopilot's decisions are written to the decision log (ADR-0036 item 11). Off unless the user
     /// turns it on; kept in `window.json`.
     public internal(set) var keepsAutopilotDecisions = false { didSet { layout.scheduleSave() } }
+    /// The theme the user picked; kept in `window.json` (design §15.7).
+    public internal(set) var theme = AppTheme.dark { didSet { layout.scheduleSave() } }
+    /// Gives the app the appearance of a newly picked theme; set by the app.
+    @ObservationIgnored public var onThemeChange: (@MainActor (AppTheme) -> Void)?
     /// Where the decision log is kept; set by the app. Nil records nothing.
     @ObservationIgnored public var decisionLog: (any AutopilotDecisionLog)?
     /// The daily purge of old decision rows.
@@ -294,7 +298,7 @@ public final class AppModel {
                 assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
                 assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests,
                 accountFilterID: workspace.accountFilter, showsSimulatorPane: showsSimulatorPane,
-                keepsAutopilotDecisions: keepsAutopilotDecisions))
+                keepsAutopilotDecisions: keepsAutopilotDecisions, theme: theme))
     }
 
     // MARK: Reading

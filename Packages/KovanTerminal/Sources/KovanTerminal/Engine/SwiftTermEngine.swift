@@ -208,6 +208,7 @@ private final class SwiftTermSurface: NSObject, TerminalSurface, TerminalViewDel
     /// (Hiding the view instead is not an option: SwiftTerm does not resume drawing after an unhide
     /// that happens before the view joins a window.)
     var isRenderingPaused = false
+    private var applied: TerminalAppearance?
 
     init(channels: EngineChannels, scrollbackLines: Int, forCapture: Bool) {
         self.channels = channels
@@ -235,10 +236,14 @@ private final class SwiftTermSurface: NSObject, TerminalSurface, TerminalViewDel
     }
 
     func apply(_ appearance: TerminalAppearance) {
-        let size = CGFloat(appearance.fontSize)
-        terminalView.font =
-            NSFont(name: appearance.fontName, size: size)
-            ?? NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+        // A theme change keeps the font; setting it again would measure the grid of a running session anew.
+        if applied?.fontName != appearance.fontName || applied?.fontSize != appearance.fontSize {
+            let size = CGFloat(appearance.fontSize)
+            terminalView.font =
+                NSFont(name: appearance.fontName, size: size)
+                ?? NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+        }
+        applied = appearance
         terminalView.nativeForegroundColor = NSColor(appearance.foreground)
         terminalView.nativeBackgroundColor = NSColor(appearance.background)
         terminalView.caretColor = NSColor(appearance.cursor)
@@ -246,6 +251,8 @@ private final class SwiftTermSurface: NSObject, TerminalSurface, TerminalViewDel
         if appearance.ansiPalette.count == 16 {
             terminalView.installColors(appearance.ansiPalette.map(SwiftTerm.Color.init))
         }
+        // After the colours: a program that subscribed to the notification asks for them right away.
+        terminalView.updateColorScheme(appearance.isDark ? .dark : .light)
     }
 
     func requestImmediateFrame() {

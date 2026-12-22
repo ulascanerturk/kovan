@@ -5,7 +5,7 @@ extension UsageLevel {
     func color(normal: Color) -> Color {
         switch self {
         case .normal: normal
-        case .warning: KovanColor.honey
+        case .warning: KovanColor.honeyInk
         case .critical: KovanColor.statusFailed
         }
     }

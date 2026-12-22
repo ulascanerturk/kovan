@@ -58,7 +58,7 @@ struct BrowserPaneView: View {
                 ZStack(alignment: .leading) {
                     KovanColor.lineSubtle
                     if page.isLoading {
-                        KovanColor.honey.frame(width: geometry.size.width * max(0.05, min(page.progress, 1)))
+                        KovanColor.honeyInk.frame(width: geometry.size.width * max(0.05, min(page.progress, 1)))
                     }
                 }
             }
@@ -89,7 +89,7 @@ struct BrowserPaneView: View {
     /// Shown while a process of the session reads or drives the page with `kovan browser` (ADR-0029).
     private var drivenMark: some View {
         HStack(spacing: 6) {
-            Circle().fill(KovanColor.honey).frame(width: 7, height: 7)
+            Circle().fill(KovanColor.honeyInk).frame(width: 7, height: 7)
             Text(kv: "browser.driven").font(KovanFont.interface(12)).lineLimit(1).fixedSize()
         }
         .foregroundStyle(KovanColor.inkSecondary)

@@ -92,7 +92,7 @@ final class SearchTextField: NSTextField {
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
         if accepted, let editor = currentEditor() as? NSTextView {
-            editor.insertionPointColor = NSColor(KovanColor.honey)
+            editor.insertionPointColor = NSColor(KovanColor.honeyInk)
             // Keep what is typed; the default would select it all, and the next key would replace it.
             editor.selectedRange = NSRange(location: editor.string.utf16.count, length: 0)
         }

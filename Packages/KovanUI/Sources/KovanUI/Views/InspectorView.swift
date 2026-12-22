@@ -84,7 +84,7 @@ private struct InspectorTabButton: View {
             .padding(.horizontal, KovanSpace.s2)
             .frame(maxHeight: .infinity)
             .overlay(alignment: .bottom) {
-                (isSelected ? KovanColor.honey : .clear).frame(height: 2)
+                (isSelected ? KovanColor.honeyInk : .clear).frame(height: 2)
             }
             .contentShape(Rectangle())
         }

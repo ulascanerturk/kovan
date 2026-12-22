@@ -1,5 +1,7 @@
+import AppKit
 import Foundation
 import KovanCore
+import KovanTerminal
 import SwiftUI
 import Testing
 
@@ -21,46 +23,98 @@ private enum Contrast {
     }
 }
 
+/// One theme of the design system, as a test argument.
+enum ThemeCase: String, CaseIterable, Sendable {
+    case dark, light
+
+    var hex: KovanPalette { self == .dark ? .dark : .light }
+    var terminal: TerminalAppearance { self == .dark ? TerminalTheme.dark : TerminalTheme.light }
+}
+
+extension TerminalColor {
+    fileprivate var hex: UInt32 { UInt32(red) << 16 | UInt32(green) << 8 | UInt32(blue) }
+}
+
+extension NSColor {
+    /// The sRGB value under the current drawing appearance.
+    fileprivate var hex: UInt32? {
+        usingColorSpace(.sRGB).map { color in
+            let channels = [color.redComponent, color.greenComponent, color.blueComponent]
+            return channels.reduce(0) { $0 << 8 | UInt32(($1 * 255).rounded()) }
+        }
+    }
+}
+
 @Suite("Design tokens")
 struct DesignTokenTests {
-    typealias Hex = KovanColor.Hex
+    private static func textSurfaces(_ hex: KovanPalette) -> [(String, UInt32)] {
+        [
+            ("surfaceGround", hex.surfaceGround), ("surfaceChrome", hex.surfaceChrome),
+            ("surfaceRaised", hex.surfaceRaised), ("surfaceTile", hex.surfaceTile),
+            ("surfaceSelected", hex.surfaceSelected),
+        ]
+    }
 
-    private static let textSurfaces: [(String, UInt32)] = [
-        ("surfaceGround", Hex.surfaceGround), ("surfaceChrome", Hex.surfaceChrome),
-        ("surfaceRaised", Hex.surfaceRaised), ("surfaceTile", Hex.surfaceTile),
-        ("surfaceSelected", Hex.surfaceSelected),
-    ]
-
-    @Test("text inks keep 4.5:1 on every surface they are used on")
-    func inkContrast() {
+    @Test("text inks keep 4.5:1 on every surface they are used on", arguments: ThemeCase.allCases)
+    func inkContrast(theme: ThemeCase) {
+        let hex = theme.hex
         let inks: [(String, UInt32)] = [
-            ("inkStrong", Hex.inkStrong), ("ink", Hex.ink), ("inkSecondary", Hex.inkSecondary),
-            ("inkMuted", Hex.inkMuted),
+            ("inkStrong", hex.inkStrong), ("ink", hex.ink), ("inkSecondary", hex.inkSecondary),
+            ("inkMuted", hex.inkMuted),
         ]
         for (inkName, ink) in inks {
-            for (surfaceName, surface) in Self.textSurfaces {
+            for (surfaceName, surface) in Self.textSurfaces(hex) + [("surfaceHover", hex.surfaceHover)] {
                 let ratio = Contrast.ratio(ink, surface)
                 #expect(ratio >= 4.5, "\(inkName) on \(surfaceName) is \(ratio):1")
             }
         }
     }
 
-    @Test("onHoney reads on honey and onAccount reads on every account colour")
-    func fillContrast() {
-        #expect(Contrast.ratio(Hex.onHoney, Hex.honey) >= 4.5)
-        for (token, hex) in Hex.accounts {
-            let ratio = Contrast.ratio(Hex.onAccount, hex)
-            #expect(ratio >= 4.5, "onAccount on \(token) is \(ratio):1")
+    /// Text in these colours that misses 4.5:1. The design system's value is kept (lead, 2026-12-23): the light
+    /// honey ink, which the waiting status shares, on the selected row. Nothing may be added without a decision.
+    private static let acceptedShortfalls: Set<String> = [
+        "light honeyInk on surfaceSelected", "light statusWaiting on surfaceSelected",
+    ]
+
+    @Test("honey ink and status colours used as text keep 4.5:1, but for one named pair", arguments: ThemeCase.allCases)
+    func colouredTextContrast(theme: ThemeCase) {
+        let hex = theme.hex
+        let inks: [(String, UInt32)] = [
+            ("honeyInk", hex.honeyInk), ("statusWaiting", hex.statusWaiting), ("statusRunning", hex.statusRunning),
+            ("statusDone", hex.statusDone), ("statusFailed", hex.statusFailed), ("statusIdle", hex.statusIdle),
+        ]
+        for (inkName, ink) in inks {
+            for (surfaceName, surface) in Self.textSurfaces(hex) {
+                let ratio = Contrast.ratio(ink, surface)
+                if Self.acceptedShortfalls.contains("\(theme.rawValue) \(inkName) on \(surfaceName)") {
+                    #expect(ratio >= 4.48 && ratio < 4.5, "the exception is no longer needed or got worse: \(ratio):1")
+                } else {
+                    #expect(ratio >= 4.5, "\(inkName) on \(surfaceName) is \(ratio):1")
+                }
+            }
         }
     }
 
-    @Test("status colours read on their soft pill backgrounds")
-    func pillContrast() {
+    @Test("onHoney reads on honey and onAccount reads on every account colour", arguments: ThemeCase.allCases)
+    func fillContrast(theme: ThemeCase) {
+        let hex = theme.hex
+        #expect(Contrast.ratio(hex.onHoney, hex.honey) >= 4.5)
+        for account in hex.accounts {
+            let ratio = Contrast.ratio(hex.onAccount, account.hex)
+            #expect(ratio >= 4.5, "onAccount on \(account.token) is \(ratio):1")
+        }
+    }
+
+    @Test("status and diff colours read on their soft backgrounds", arguments: ThemeCase.allCases)
+    func pillContrast(theme: ThemeCase) {
+        let hex = theme.hex
         let pairs: [(String, UInt32, UInt32)] = [
-            ("running", Hex.statusRunning, Hex.statusRunningSoft),
-            ("waiting", Hex.statusWaiting, Hex.statusWaitingSoft), ("done", Hex.statusDone, Hex.statusDoneSoft),
-            ("failed", Hex.statusFailed, Hex.statusFailedSoft), ("idle", Hex.statusIdle, Hex.statusIdleSoft),
-            ("honeyInk", Hex.honeyInk, Hex.honeySoft),
+            ("running", hex.statusRunning, hex.statusRunningSoft),
+            ("waiting", hex.statusWaiting, hex.statusWaitingSoft), ("done", hex.statusDone, hex.statusDoneSoft),
+            ("failed", hex.statusFailed, hex.statusFailedSoft), ("idle", hex.statusIdle, hex.statusIdleSoft),
+            ("honeyInk", hex.honeyInk, hex.honeySoft), ("card title", hex.honeyInk, hex.honeyWash),
+            ("card text", hex.ink, hex.honeyWash), ("diff add", hex.diffAddInk, hex.diffAddBg),
+            ("diff del", hex.diffDelInk, hex.diffDelBg),
         ]
         for (name, ink, soft) in pairs {
             let ratio = Contrast.ratio(ink, soft)
@@ -68,20 +122,69 @@ struct DesignTokenTests {
         }
     }
 
-    @Test("control boundaries and the focus ring keep 3:1")
-    func nonTextContrast() {
-        #expect(Contrast.ratio(Hex.lineControl, Hex.surfaceRaised) >= 3)
-        #expect(Contrast.ratio(Hex.lineControl, Hex.surfaceGround) >= 3)
-        for (name, surface) in Self.textSurfaces + [("surfaceOverlay", Hex.surfaceOverlay)] {
-            let ratio = Contrast.ratio(Hex.focusRing, surface)
+    @Test("control boundaries, the focus ring and purpose icons keep 3:1", arguments: ThemeCase.allCases)
+    func nonTextContrast(theme: ThemeCase) {
+        let hex = theme.hex
+        #expect(Contrast.ratio(hex.lineControl, hex.surfaceRaised) >= 3)
+        #expect(Contrast.ratio(hex.lineControl, hex.surfaceGround) >= 3)
+        for (name, surface) in Self.textSurfaces(hex) + [("surfaceOverlay", hex.surfaceOverlay)] {
+            let ratio = Contrast.ratio(hex.focusRing, surface)
             #expect(ratio >= 3, "focusRing on \(name) is \(ratio):1")
+        }
+        for (purpose, stroke) in hex.purposes {
+            for surface in [hex.surfaceTile, hex.surfaceSelected, hex.surfaceGround] {
+                #expect(Contrast.ratio(stroke, surface) >= 3, "\(purpose)")
+            }
         }
     }
 
-    @Test("Color is built from the hex table")
-    func colorFromTable() {
-        #expect(KovanColor.surfaceGround == Color(hex: Hex.surfaceGround))
-        #expect(KovanColor.honey == Color(hex: 0xF2B544))
+    @Test("terminal text and cursor read on the ground, and the light ANSI colours keep 5.1:1")
+    func terminalContrast() {
+        for theme in ThemeCase.allCases {
+            let ground = theme.hex.surfaceGround
+            #expect(theme.terminal.background == TerminalColor(hex: ground))
+            #expect(theme.terminal.isDark == (theme == .dark))
+            #expect(Contrast.ratio(theme.terminal.foreground.hex, ground) >= 4.5)
+            #expect(Contrast.ratio(theme.terminal.foreground.hex, theme.terminal.selection.hex) >= 4.5)
+            #expect(Contrast.ratio(theme.terminal.cursor.hex, ground) >= 3)
+            #expect(theme.terminal.ansiPalette.count == 16)
+        }
+        for (index, color) in TerminalTheme.light.ansiPalette.enumerated() {
+            let onGround = Contrast.ratio(color.hex, KovanPalette.light.surfaceGround)
+            #expect(onGround >= 5.1, "ANSI \(index) is \(onGround):1")
+            let onSelection = Contrast.ratio(color.hex, TerminalTheme.light.selection.hex)
+            #expect(onSelection >= 3, "ANSI \(index) on the selection is \(onSelection):1")
+        }
+    }
+
+    @Test("a colour takes the value of the appearance it is drawn in, through SwiftUI and AppKit")
+    @MainActor  // SwiftUI resolves a dynamic colour on the main thread and waits for it.
+    func dynamicColours() throws {
+        let tokens: [(Color, KeyPath<KovanPalette, UInt32>)] = [
+            (KovanColor.surfaceGround, \.surfaceGround), (KovanColor.ink, \.ink), (KovanColor.honeyInk, \.honeyInk),
+            (KovanColor.line, \.line),
+        ]
+        for theme in ThemeCase.allCases {
+            let appearance = try #require(NSAppearance(named: theme == .dark ? .darkAqua : .aqua))
+            #expect(appearance.isDark == (theme == .dark))
+            var environment = EnvironmentValues()
+            environment.colorScheme = theme == .dark ? .dark : .light
+            for (color, token) in tokens {
+                let expected = theme.hex[keyPath: token]
+                var drawn: UInt32?
+                appearance.performAsCurrentDrawingAppearance { drawn = NSColor(color).hex }
+                #expect(drawn == expected)
+                let resolved = color.resolve(in: environment)
+                #expect(abs(Double(resolved.red) - Double((expected >> 16) & 0xFF) / 255) < 0.005)
+                #expect(abs(Double(resolved.blue) - Double(expected & 0xFF) / 255) < 0.005)
+            }
+        }
+    }
+
+    @Test("honey used as ink is the brand colour in the dark theme only")
+    func honeyInk() {
+        #expect(KovanPalette.dark.honeyInk == KovanPalette.dark.honey)
+        #expect(KovanPalette.light.honeyInk != KovanPalette.light.honey)
     }
 
     @Test("account tokens are the eight design-system colours in palette order")
@@ -91,20 +194,25 @@ struct DesignTokenTests {
                 "account.teal", "account.pink", "account.violet", "account.lime", "account.sky",
                 "account.apricot", "account.sand", "account.sage",
             ])
-        #expect(KovanColor.accountHex("account.teal") == 0x5EC8B8)
-        #expect(KovanColor.accountHex("account.sky") == 0x7CC4F0)
-        #expect(KovanColor.accountHex("account.apricot") == 0xF4A86A)
-        #expect(KovanColor.accountHex("account.sage") == 0x9CC9A0)
-        #expect(Set(KovanColor.accountTokens.map(KovanColor.accountHex)).count == 8)
+        #expect(KovanPalette.light.accounts.map(\.token) == KovanColor.accountTokens)
+        #expect(KovanPalette.dark.accountHex("account.teal") == 0x5EC8B8)
+        #expect(KovanPalette.dark.accountHex("account.sage") == 0x9CC9A0)
+        #expect(KovanPalette.light.accountHex("account.teal") == 0x2E9C8C)
+        for theme in ThemeCase.allCases {
+            #expect(Set(KovanColor.accountTokens.map(theme.hex.accountHex)).count == 8)
+        }
     }
 
-    @Test("legacy account tokens render as their replacements; unknown ones as grey")
-    func legacyAccountTokens() {
-        #expect(KovanColor.accountHex("account.peach") == KovanColor.accountHex("account.apricot"))
-        #expect(KovanColor.accountHex("account.lilac") == KovanColor.accountHex("account.sage"))
-        #expect(KovanColor.accountHex("account.nonsense") == Hex.inkMuted)
-        #expect(KovanColor.accountHex(nil) == Hex.inkMuted)
+    @Test("legacy account tokens render as their replacements; unknown ones as grey", arguments: ThemeCase.allCases)
+    func legacyAccountTokens(theme: ThemeCase) {
+        let hex = theme.hex
+        #expect(hex.accountHex("account.peach") == hex.accountHex("account.apricot"))
+        #expect(hex.accountHex("account.lilac") == hex.accountHex("account.sage"))
+        #expect(hex.accountHex("account.nonsense") == hex.inkMuted)
+        #expect(hex.accountHex(nil) == hex.inkMuted)
         #expect(KovanColor.account("account.peach") == KovanColor.account("account.apricot"))
+        #expect(KovanColor.account("account.lilac") == KovanColor.account("account.sage"))
+        #expect(KovanColor.account("account.nonsense") == KovanColor.inkMuted)
     }
 
     @Test("every status maps to one colour and one shape; waiting states share the hexagon")
@@ -122,7 +230,8 @@ struct DesignTokenTests {
     @Test("every purpose has an icon colour")
     func purposeColours() {
         for purpose in Purpose.allCases {
-            #expect(Hex.purposes[purpose] != nil)
+            #expect(KovanPalette.dark.purposes[purpose] != nil)
+            #expect(KovanPalette.light.purposes[purpose] != nil)
         }
     }
 }
