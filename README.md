@@ -45,10 +45,10 @@ many agent sessions run at once:
   keyboard is.
 - **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
   account.
-- **Assistant autopilot (experimental).** Off by default. When you turn it on and give the side assistant an
-  instruction, it reads the terminals, answers the approvals your agents wait for — only those the rule set of
-  the tab group allows — and types prompts into them; every action is listed in its conversation. See
-  [Assistant autopilot](#assistant-autopilot-experimental).
+- **Assistant autopilot (experimental).** Supervised automation, off by default. Give the side assistant an
+  instruction and it works through your agents within the limits you set: it approves only what the tab group's
+  rule set allows, leaves the rest to you and lists every action in its conversation. Pause it for one group or
+  stop it at once. See [Assistant autopilot](#assistant-autopilot-experimental).
 
 Kovan never hosts or calls a model itself. It runs the agents' own command-line tools and reads their state from
 the tools' official hooks.
@@ -131,12 +131,14 @@ the entries whose command contains `KOVAN_HOOK`, or put the `.kovan-backup` copy
 
 ## Assistant autopilot (experimental)
 
-The side assistant has an optional mode in which it works through your agents for you: you turn it on and give
-it an instruction, and from then on it wakes when an agent waits for an approval, asks a question or ends its
-turn. It is off by default, asks before it is turned on and is off again each time Kovan starts. It is
-experimental: what is described here is covered by automated tests and by payloads recorded from the real CLIs.
-It has not had a full hands-on pass with the real CLIs, and its latest changes have not been reviewed
-independently yet.
+Autopilot is supervised automation: the side assistant works through your agents for you, and you set what it may
+approve, how long it may work by itself and when it stops. You turn it on and give it an instruction; from then
+on it wakes when an agent waits for an approval, asks a question or ends its turn. It is off by default, asks
+before it is turned on and is off again each time Kovan starts.
+
+It is experimental: what is described here is covered by automated tests and by payloads recorded from the real
+CLIs. It has not had a full hands-on pass with the real CLIs, and its latest changes have not been reviewed
+independently yet. The label stays until both that review and use in real work are behind it.
 
 **What it reads, and where that goes.** While autopilot is on, the assistant gets the state of every terminal in
 the window, the last lines of their output and the command of an approval request that waits. All of that goes
@@ -199,8 +201,8 @@ Use autopilot for work you would let the agents do with the same permissions, an
 | Pause per group, Stop Autopilot, budgets | in this version |
 | Decision log | in this version, off by default |
 | Autopilot as a whole | experimental |
-| Leaving the experimental stage | planned — after use in real work and an independent review |
-| The future of the *Unrestricted* rule set | under review |
+| Leaving the experimental stage | planned — after an independent review of the latest changes and use in real work |
+| The *Unrestricted* rule set | stays for now, never a default; to be reviewed again with experience from real use |
 | Completing the recorded Codex payloads the tests rely on | planned |
 
 ## Privacy
