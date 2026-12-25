@@ -20,6 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var updates: UpdateController?
     /// Measures how long sessions take to start; the diagnostic bundle reads its last values.
     private let spawnTiming = SpawnTiming()
+    /// Measures this launch from the inside; nil unless a measuring script asked (ADR-0037).
+    private lazy var probe = PerformanceProbe(
+        environment: ProcessInfo.processInfo.environment, isBundled: locations.isBundled)
     /// The diagnostic bundle's services and window (design §23.1).
     private var diagnostics: DiagnosticsComposition?
 
@@ -134,6 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else if model.sessions.sessions.isEmpty {
             model.newShellTab()
         }
+        if let probe, let window = mainWindowController?.window { await probe.run(in: model, window: window) }
         // The remote machines marked "connect at launch" (ADR-0035); never in a capture run.
         if launchMode.snapshotPath == nil { model.connectLaunchHosts() }
     }
@@ -376,10 +380,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let shellSupport = locations.directory
         let forCapture = launchMode.snapshotPath != nil
         let adapters = AdapterRegistry.standard
-        let timing = spawnTiming
+        let (timing, probe) = (spawnTiming, probe)
         return SessionDependencies(
             host: host,
-            makeEngine: { TerminalEngines.makeDefault(forCapture: forCapture) },
+            makeEngine: { probe?.makeEngine() ?? TerminalEngines.makeDefault(forCapture: forCapture) },
             shellSpec: { session, directory in
                 timing.begin(session)
                 let environment =

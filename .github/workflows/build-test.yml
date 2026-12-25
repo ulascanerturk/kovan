@@ -112,6 +112,43 @@ jobs:
       - name: scripts/release.sh --dry-run
         run: scripts/release.sh --dry-run
 
+  performance:
+    name: Performance against the previous version
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The version before is built and measured on the same runner (ADR-0037).
+          fetch-depth: 0
+      - name: Select Xcode
+        run: |
+          test -d "$XCODE_APP" || { echo "::error::$XCODE_APP is not on this runner"; ls -d /Applications/Xcode*; exit 1; }
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Judging rules
+        run: python3 scripts/test-perf.py
+      # A shared virtual machine says nothing about the targets, only which of two builds is slower on it.
+      # What cannot be measured there is listed in the summary, not counted as passed.
+      - name: Measure both versions
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -o pipefail
+          scripts/perf-gate.sh --base "$BASE" --relative-only --json perf.json | tee perf.txt
+      - name: Summary
+        if: always()
+        run: |
+          test -f perf.txt || exit 0
+          { echo '```'; cat perf.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+      - name: Keep the samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance
+          path: perf.json
+          if-no-files-found: ignore
+
   dco:
     name: DCO sign-off
     if: github.event_name == 'pull_request'

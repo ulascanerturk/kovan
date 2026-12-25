@@ -4,6 +4,8 @@
 #
 #   scripts/gate.sh          format, lint, every package's tests, app tests, app build, isolation, vault
 #   scripts/gate.sh --e2e    the same, then the end-to-end agent check (opens a window for a few seconds)
+#   scripts/gate.sh --perf   the same, then the performance gate against `main` (ADR-0037; several minutes,
+#                            its windows come to the front). Both options may be given.
 #
 # A test run that ends without a "Test run with … passed" line counts as failed even with exit status 0:
 # a test process that dies quietly must not look green.
@@ -136,6 +138,9 @@ ruby -c packaging/homebrew/kovan.rb >/dev/null || fail "syntax: packaging/homebr
 step "Public export tools"
 bash scripts/test-public-export.sh >/dev/null || fail "scripts/test-public-export.sh"
 
+step "Performance judging"
+out="$(python3 scripts/test-perf.py 2>&1)" || { echo "$out" | tail -20; fail "scripts/test-perf.py"; }
+
 step "Vault links"
 # The public copy of the repository carries no vault (ADR-0026); there is nothing to check.
 if [ -d kovan-vault ]; then
@@ -149,10 +154,16 @@ else
   echo "    skipped: no kovan-vault/ (public copy)"
 fi
 
-if [ "${1:-}" = "--e2e" ]; then
+if [[ " $* " == *" --e2e "* ]]; then
   step "End-to-end agent check"
   out="$(bash scripts/e2e-agent.sh 2>&1)" || { echo "$out" | grep -E "FAIL" | head -20; fail "scripts/e2e-agent.sh"; }
   echo "    $(echo "$out" | tail -1)"
+fi
+
+if [[ " $* " == *" --perf "* ]]; then
+  step "Performance gate"
+  # Its own lines tell which measure failed, so they are shown as they come.
+  scripts/perf-gate.sh || fail "scripts/perf-gate.sh"
 fi
 
 echo "GATE PASSED"

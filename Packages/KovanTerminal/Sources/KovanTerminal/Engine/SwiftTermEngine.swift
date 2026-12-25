@@ -438,3 +438,12 @@ extension TerminalFindAction {
         }
     }
 }
+
+extension TerminalEngines {
+    /// Sets the receiver of finished frames, for measurements only (ADR-0037): called for every frame of any
+    /// terminal in this process once the GPU has completed it, on a Metal thread, or after a software draw.
+    /// It runs on the render path, so it has to be short. Nil, the normal state, stops the calls.
+    public static func observeFrames(_ handler: (@Sendable () -> Void)?) {
+        TerminalView.onFramePresented = handler
+    }
+}
