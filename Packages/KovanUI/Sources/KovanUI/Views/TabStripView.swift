@@ -6,35 +6,40 @@ import UniformTypeIdentifiers
 struct TabStripView: View {
     @Environment(AppModel.self) private var model
     @State private var drag = TabDragState()
+    /// Whether the strip keeps the tab in front in view: from the moment it comes to the front until the
+    /// user scrolls the strip.
+    @State private var followsFront = true
 
     var body: some View {
         let group = model.activeGroup
         HStack(alignment: .bottom, spacing: 2) {
             if let group {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 2) {
-                        ForEach(model.sessions.sessions(in: group.id)) { session in
-                            TabButton(session: session, drag: drag)
+                ScrollViewReader { proxy in
+                    FittingWidthLayout {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            tabs(of: group.id)
+                                .background(HorizontalWheelScrolling { followsFront = false })
+                                // A new tab grows once its shell reports a title, after it was scrolled to.
+                                .onGeometryChange(for: CGFloat.self) {
+                                    $0.size.width
+                                } action: { _ in
+                                    followFront(proxy)
+                                }
                         }
-                        ForEach(model.editors.documents(in: group.id)) { document in
-                            EditorTabButton(document: document)
-                        }
-                        ForEach(model.sessions.sessions(in: group.id).filter { model.changes.panes[$0.id] != nil }) {
-                            SessionViewTabButton(session: $0, kind: .changes)
-                        }
-                        ForEach(model.sessions.sessions(in: group.id).filter { model.browser.pages[$0.id] != nil }) {
-                            SessionViewTabButton(session: $0, kind: .browser)
-                        }
-                        ForEach(
-                            model.sessions.sessions(in: group.id).filter { model.devices.screens.screens[$0.id] != nil }
-                        ) {
-                            SessionViewTabButton(session: $0, kind: .device)
-                        }
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                    // A tab chosen elsewhere (sidebar, ⌘1…9, palette) or just opened may lie outside the strip.
+                    .onChange(of: model.frontTab, initial: true) {
+                        followsFront = true
+                        followFront(proxy)
+                    }
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.width
+                    } action: { _ in
+                        followFront(proxy)
                     }
                 }
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .scrollBounceBehavior(.basedOnSize)
-                .fixedSize(horizontal: true, vertical: false)
 
                 Button {
                     model.newShellTab(in: group.id)
@@ -75,6 +80,34 @@ struct TabStripView: View {
         .frame(height: KovanMetrics.tabStripHeight)
         .background(KovanColor.surfaceChrome)
         .overlay(alignment: .bottom) { KovanColor.line.frame(height: 1) }
+    }
+
+    /// Scrolls the tab in front into view, unless the user has scrolled the strip since it came there.
+    private func followFront(_ proxy: ScrollViewProxy) {
+        guard followsFront, let front = model.frontTab else { return }
+        proxy.scrollTo(front)
+    }
+
+    /// The tabs of a group: its terminals, its files, then the views that belong to its terminals.
+    private func tabs(of group: GroupID) -> some View {
+        let sessions = model.sessions.sessions(in: group)
+        return HStack(alignment: .bottom, spacing: 2) {
+            ForEach(sessions) { session in
+                TabButton(session: session, drag: drag).id(TabRef.session(session.id))
+            }
+            ForEach(model.editors.documents(in: group)) { document in
+                EditorTabButton(document: document).id(TabRef.editor(document.id))
+            }
+            ForEach(sessions.filter { model.changes.panes[$0.id] != nil }) {
+                SessionViewTabButton(session: $0, kind: .changes).id(TabRef.changes($0.id))
+            }
+            ForEach(sessions.filter { model.browser.pages[$0.id] != nil }) {
+                SessionViewTabButton(session: $0, kind: .browser).id(TabRef.browser($0.id))
+            }
+            ForEach(sessions.filter { model.devices.screens.screens[$0.id] != nil }) {
+                SessionViewTabButton(session: $0, kind: .device).id(TabRef.device($0.id))
+            }
+        }
     }
 }
 
