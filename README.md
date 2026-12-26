@@ -43,6 +43,7 @@ many agent sessions run at once:
   stores no password.
 - **Find.** ⌘F searches the tab in front — a terminal's output or a file open in the editor — wherever the
   keyboard is.
+- **Themes.** Dark, light, or following macOS, for the window, the terminals and the editor (View → Theme).
 - **Local models (experimental).** An account profile can use Ollama or LM Studio on this Mac instead of a cloud
   account.
 - **Assistant autopilot (experimental).** Supervised automation, off by default. Give the side assistant an
