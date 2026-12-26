@@ -83,6 +83,9 @@ public actor PTYHost {
 
     /// `forkpty` + `execve`. Everything the child touches is prepared before the fork, because only
     /// async-signal-safe calls are allowed between the two.
+    ///
+    /// The child waits before `execve` until this process holds the child side open (``openSecondary(of:)``): a
+    /// command that was done before that ended with its output lost.
     private static func forkOnPTY(
         _ spec: SpawnSpec
     ) throws -> (processID: pid_t, primaryFD: Int32, secondaryFD: Int32) {
@@ -113,6 +116,16 @@ public actor PTYHost {
         var emptyMask = sigset_t()
         sigemptyset(&emptyMask)
 
+        var gate: [Int32] = [-1, -1]
+        guard pipe(&gate) == 0 else { throw PTYError.spawnFailed(errno: errno) }
+        let (gateRead, gateWrite) = (gate[0], gate[1])
+        defer {
+            close(gateRead)
+            close(gateWrite)
+        }
+        _ = fcntl(gateRead, F_SETFD, FD_CLOEXEC)
+        _ = fcntl(gateWrite, F_SETFD, FD_CLOEXEC)
+
         var descriptor: Int32 = -1
         let processID = forkpty(&descriptor, nil, nil, &window)
         if processID < 0 {
@@ -128,6 +141,9 @@ public actor PTYHost {
                 number += 1
             }
             _ = sigprocmask(SIG_SETMASK, &emptyMask, nil)
+            // A byte, not the end of the pipe: a child forked meanwhile may hold the writing end as well.
+            var go: UInt8 = 0
+            while read(gateRead, &go, 1) == -1 && errno == EINTR {}
             _ = chdir(directory)
             _ = execve(executable, arguments, environment)
             _exit(127)
@@ -136,7 +152,10 @@ public actor PTYHost {
         // The descriptor must not leak into children started later.
         _ = fcntl(descriptor, F_SETFD, FD_CLOEXEC)
         _ = fcntl(descriptor, F_SETFL, fcntl(descriptor, F_GETFL) | O_NONBLOCK)
-        return (processID, descriptor, openSecondary(of: descriptor))
+        let secondary = openSecondary(of: descriptor)
+        var go: UInt8 = 1
+        while write(gateWrite, &go, 1) == -1 && errno == EINTR {}
+        return (processID, descriptor, secondary)
     }
 
     /// Opens the child side of the PTY in this process as well.

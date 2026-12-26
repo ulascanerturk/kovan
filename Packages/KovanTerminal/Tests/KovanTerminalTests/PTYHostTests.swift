@@ -89,6 +89,19 @@ struct PTYHostTests {
         #expect(lines == Set(environment.map { "\($0.key)=\($0.value)" }))
     }
 
+    /// Regression: the child side was opened only after the fork; a child that was done before that left no
+    /// descriptor of it open, and macOS threw its output away.
+    @Test("the output of children that end at once is never lost")
+    func shortLived() async throws {
+        let host = PTYHost()
+        for number in 0..<20 {
+            let recorder = PTYRecorder()
+            _ = try await PTYFixture.spawn(host, PTYFixture.spec("/bin/echo", ["kovan \(number)"]), recorder)
+            #expect(await recorder.waitForExit(timeout: .seconds(30)) == .exited(code: 0))
+            #expect(recorder.text.contains("kovan \(number)"))
+        }
+    }
+
     @Test("the child starts in the given working directory with the given argv[0]")
     func directoryAndArgv0() async throws {
         let host = PTYHost()
