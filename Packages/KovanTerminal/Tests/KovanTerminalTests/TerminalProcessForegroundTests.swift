@@ -15,7 +15,7 @@ struct TerminalProcessForegroundTests {
         return PTYFixture.spec("/bin/sh", ["-i"], environment: environment)
     }
 
-    private func waitFor(_ timeout: Duration = .seconds(5), _ condition: @Sendable () -> Bool) async -> Bool {
+    private func waitFor(_ timeout: Duration = .seconds(30), _ condition: @Sendable () -> Bool) async -> Bool {
         let deadline = ContinuousClock.now + timeout
         while !condition() {
             if ContinuousClock.now >= deadline { return false }
@@ -34,7 +34,7 @@ struct TerminalProcessForegroundTests {
         #expect(process.foregroundProcess() == nil)
         #expect(!process.hasRunningChildren)
 
-        process.write(Array("sleep 5\n".utf8))
+        process.write(Array("sleep 60\n".utf8))
         #expect(await waitFor { process.foregroundProcess()?.name == "sleep" })
         #expect(process.hasRunningChildren)
         let foreground = try #require(process.foregroundProcess())

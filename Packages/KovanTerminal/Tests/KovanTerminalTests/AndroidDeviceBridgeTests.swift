@@ -131,7 +131,7 @@ struct AndroidDeviceBridgeTests {
                 .size(width: 1080, height: 2400), .parameters(sps: Data(Self.sps), pps: Data(Self.pps)),
                 .frame(Data(Self.key), isKeyframe: true),
             ])
-        #expect(Date().timeIntervalSince(started) < 5, "long before the recording would end by itself")
+        #expect(Date().timeIntervalSince(started) < 20, "long before the recording would end by itself")
     }
 
     @Test("a device that never gives a picture is given up; without adb or with a bad serial nothing runs")

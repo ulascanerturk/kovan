@@ -10,9 +10,9 @@ private final class SentBytes: Sendable {
 
     func append(_ new: [UInt8]) { bytes.withLock { $0 += new } }
 
-    /// Waits up to two seconds for the text.
+    /// Waits up to thirty seconds for the text.
     func contains(_ text: String) async -> Bool {
-        for _ in 0..<100 {
+        for _ in 0..<1500 {
             if String(bytes: bytes.withLock { $0 }, encoding: .utf8)?.contains(text) == true { return true }
             try? await Task.sleep(for: .milliseconds(20))
         }

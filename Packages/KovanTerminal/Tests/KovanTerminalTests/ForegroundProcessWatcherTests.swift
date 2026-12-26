@@ -42,7 +42,7 @@ struct ForegroundProcessWatcherTests {
 
         /// Waits until `condition` holds; `pump` runs between checks (to report PTY activity).
         func wait(
-            timeout: Duration = .seconds(5),
+            timeout: Duration = .seconds(30),
             until condition: @Sendable (Collector) -> Bool,
             pump: (() async -> Void)? = nil
         ) async -> Bool {
@@ -212,7 +212,7 @@ struct ForegroundProcessWatcherTests {
         await host.terminate(handle, grace: .milliseconds(300))
     }
 
-    private func poll(timeout: Duration = .seconds(5), _ condition: @Sendable () async -> Bool) async -> Bool {
+    private func poll(timeout: Duration = .seconds(30), _ condition: @Sendable () async -> Bool) async -> Bool {
         let deadline = ContinuousClock.now + timeout
         while !(await condition()) {
             if ContinuousClock.now >= deadline { return false }

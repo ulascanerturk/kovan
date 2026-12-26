@@ -11,7 +11,7 @@ private func signals(
     from engine: any TerminalEngine,
     feeding sequence: String,
     count: Int,
-    timeout: Duration = .seconds(5)
+    timeout: Duration = .seconds(30)
 ) async -> [TerminalSignal] {
     let collector = Task {
         var received: [TerminalSignal] = []

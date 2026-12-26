@@ -7,7 +7,7 @@ import Testing
 @Suite("Bounded process", .timeLimit(.minutes(1)))
 struct BoundedProcessTests {
     private func run(
-        _ path: String, _ arguments: [String] = [], input: String = "", timeout: Duration = .seconds(5),
+        _ path: String, _ arguments: [String] = [], input: String = "", timeout: Duration = .seconds(30),
         limit: Int = 1000, environment: [String: String]? = nil, directory: URL? = nil
     ) async throws -> BoundedProcess.Outcome {
         try await BoundedProcess.run(
@@ -30,7 +30,8 @@ struct BoundedProcessTests {
         let outcome = try await run("/bin/sleep", ["30"], timeout: .milliseconds(200))
         #expect(outcome.timedOut)
         #expect(outcome.status == SIGTERM)
-        let stubborn = try await run("/bin/sh", ["-c", "trap '' TERM; sleep 30"], timeout: .milliseconds(200))
+        // A second, so that a slow machine has run `trap` by then.
+        let stubborn = try await run("/bin/sh", ["-c", "trap '' TERM; sleep 30"], timeout: .seconds(1))
         #expect(stubborn.timedOut)
         #expect(stubborn.status == SIGKILL)
         // Its `sleep` lives on and holds the pipes; the run does not wait for it. Far above a loaded CI runner.

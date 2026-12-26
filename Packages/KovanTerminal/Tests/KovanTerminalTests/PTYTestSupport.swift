@@ -29,8 +29,9 @@ final class PTYRecorder: Sendable {
         state.withLock { $0.exit = exit }
     }
 
-    /// Waits until `condition` holds or the timeout passes; returns whether it held.
-    func wait(timeout: Duration = .seconds(5), until condition: @Sendable (PTYRecorder) -> Bool) async -> Bool {
+    /// Waits until `condition` holds or the timeout passes; returns whether it held. It returns as soon as the
+    /// condition holds, so the limit is far above what a loaded CI runner needs.
+    func wait(timeout: Duration = .seconds(30), until condition: @Sendable (PTYRecorder) -> Bool) async -> Bool {
         let deadline = ContinuousClock.now + timeout
         while !condition(self) {
             if ContinuousClock.now >= deadline { return false }
@@ -39,7 +40,7 @@ final class PTYRecorder: Sendable {
         return true
     }
 
-    func waitForExit(timeout: Duration = .seconds(5)) async -> PTYExit? {
+    func waitForExit(timeout: Duration = .seconds(30)) async -> PTYExit? {
         _ = await wait(timeout: timeout) { $0.exit != nil }
         return exit
     }

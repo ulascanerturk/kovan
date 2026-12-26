@@ -8,7 +8,7 @@ import Testing
 @Suite("ProcessInspector", .serialized)
 struct ProcessInspectorTests {
     /// Polls until `produce` returns a value or the deadline passes.
-    private func poll<T>(timeout: Duration = .seconds(5), _ produce: @Sendable () -> T?) async -> T? {
+    private func poll<T>(timeout: Duration = .seconds(30), _ produce: @Sendable () -> T?) async -> T? {
         let deadline = ContinuousClock.now + timeout
         while true {
             if let value = produce() { return value }
