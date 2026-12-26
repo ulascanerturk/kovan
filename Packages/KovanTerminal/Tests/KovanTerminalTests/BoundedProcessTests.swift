@@ -25,13 +25,16 @@ struct BoundedProcessTests {
 
     @Test("a process that takes too long is stopped, even one that ignores SIGTERM")
     func timeout() async throws {
+        // The signal shows that the process was stopped and did not end by itself.
         let start = Date()
-        let outcome = try await run("/bin/sleep", ["5"], timeout: .milliseconds(200))
+        let outcome = try await run("/bin/sleep", ["30"], timeout: .milliseconds(200))
         #expect(outcome.timedOut)
-        let stubborn = try await run("/bin/sh", ["-c", "trap '' TERM; sleep 5"], timeout: .milliseconds(200))
+        #expect(outcome.status == SIGTERM)
+        let stubborn = try await run("/bin/sh", ["-c", "trap '' TERM; sleep 30"], timeout: .milliseconds(200))
         #expect(stubborn.timedOut)
         #expect(stubborn.status == SIGKILL)
-        #expect(Date().timeIntervalSince(start) < 3)
+        // Its `sleep` lives on and holds the pipes; the run does not wait for it. Far above a loaded CI runner.
+        #expect(Date().timeIntervalSince(start) < 25)
     }
 
     @Test("input is delivered and output read to the end")
