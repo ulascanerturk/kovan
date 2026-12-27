@@ -54,8 +54,8 @@ struct TranscriptTests {
             return
         }
         #expect(usage.usedTokens == 50_010)
-        #expect(usage.windowTokens == 200_000)
-        #expect(abs((usage.usedPercent ?? 0) - 25.005) < 0.001)
+        #expect(usage.windowTokens == 1_000_000)
+        #expect(abs((usage.usedPercent ?? 0) - 5.001) < 0.001)
         #expect(usage.costUSD == nil)
     }
 

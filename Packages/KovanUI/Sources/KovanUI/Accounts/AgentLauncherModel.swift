@@ -73,22 +73,25 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         selectedGroupID.flatMap { app.workspace.group($0) } ?? groups.first
     }
 
-    /// The CLI's default and the catalog models of the chosen account's provider.
+    /// The CLI's default and the models the chosen account offers: its CLI's or local server's list, or what
+    /// stands in for it until that answered (ADR-0038, ADR-0022).
+    ///
+    /// The profile's default model and the one already chosen stay in the list when it has neither, so a list
+    /// that arrives late never turns a choice into the CLI's default.
     public var modelChoices: [ModelChoice] {
         var choices = [ModelChoice(id: Self.defaultChoiceID, title: Strings.text("launcher.model.default"), model: nil)]
         if let account = selectedAccount {
-            if account.isLocal {
-                // The local server's models; until it listed them, the profile's own (ADR-0022).
-                choices += app.models(for: account).map {
-                    let model = ModelRef(
-                        id: $0.id, displayName: $0.display, provider: account.provider,
-                        contextWindow: $0.loadedContextWindow)
-                    return ModelChoice(id: $0.id, title: $0.display, model: model)
-                }
-            } else {
-                choices += services.models(for: account).map {
-                    ModelChoice(id: $0.id, title: $0.displayName, model: $0)
-                }
+            choices += app.models(for: account).map {
+                let model = ModelRef(
+                    id: $0.id, displayName: $0.display, provider: account.provider,
+                    contextWindow: $0.loadedContextWindow)
+                return ModelChoice(id: $0.id, title: $0.display, model: model)
+            }
+            for id in [account.defaultModelID, selectedModelChoiceID].compactMap({ $0 })
+            where !id.isEmpty && !choices.contains(where: { $0.id == id }) {
+                let name = app.modelCatalog.model(id: id)?.model.display ?? id
+                let model = ModelRef(id: id, displayName: name, provider: account.provider)
+                choices.append(ModelChoice(id: id, title: name, model: model))
             }
         }
         return choices
@@ -130,8 +133,8 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         worktree.load(directory: directory)
         // "Open in a worktree" comes for the name.
         if worktree.isOn { field = .worktree }
-        // Opening the launcher asks a local profile's server for its models again.
-        if let account = selectedAccount, account.isLocal { app.loadModels(for: account, again: true) }
+        // Opening the launcher asks a local profile's server for its models again; a CLI when it is time.
+        if let account = selectedAccount { app.loadModels(for: account, again: account.isLocal) }
     }
 
     /// Chooses an account; the model falls back to the account's default.
@@ -139,7 +142,7 @@ public final class AgentLauncherModel: OverlayKeyHandling {
         guard let account = app.accounts.account(id), isSupported(account), id != selectedAccountID else { return }
         selectedAccountID = id
         resetModel()
-        if account.isLocal { app.loadModels(for: account) }
+        app.loadModels(for: account)
     }
 
     /// Chooses a model entry.
@@ -233,9 +236,8 @@ public final class AgentLauncherModel: OverlayKeyHandling {
     // MARK: Private
 
     private func resetModel() {
-        let preferred = selectedAccount?.defaultModelID
-        selectedModelChoiceID =
-            modelChoices.contains { $0.id == preferred } ? (preferred ?? Self.defaultChoiceID) : Self.defaultChoiceID
+        let preferred = selectedAccount?.defaultModelID ?? ""
+        selectedModelChoiceID = preferred.isEmpty ? Self.defaultChoiceID : preferred
     }
 
     private func cycleField(forward: Bool) {

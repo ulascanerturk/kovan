@@ -8,12 +8,14 @@ import SwiftUI
 struct AccountLimitsList: View {
     let account: AccountProfile
     let usage: AccountUsage?
+    /// Whether the account's CLI is being asked for its limits now.
+    let isAsking: Bool
 
     var body: some View {
         let gauges = UsagePresentation.gauges(for: usage, agent: account.agent)
         VStack(alignment: .leading, spacing: 10) {
             if gauges.isEmpty {
-                Text(kv: "inspector.limits.empty")
+                Text(kv: isAsking ? "inspector.limits.asking" : "inspector.limits.empty")
                     .font(KovanFont.interface(11.5))
                     .lineSpacing(2)
                     .foregroundStyle(KovanColor.inkMuted)

@@ -64,9 +64,6 @@ public protocol ProfileServicing: Sendable {
     /// the user's own and is never deleted.
     func ownsDirectory(of profile: AccountProfile) -> Bool
 
-    /// The catalog models of the profile's provider, for selection.
-    func models(for profile: AccountProfile) -> [ModelRef]
-
     /// Runs the CLI's `--version` with the profile's environment through the login shell.
     func checkVersion(of profile: AccountProfile) async -> CLIVersionResult
 

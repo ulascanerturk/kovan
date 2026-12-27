@@ -6,14 +6,13 @@ import KovanTerminal
 import KovanUI
 
 /// The account screens' window onto the infrastructure: adapters, profile directories, the secret
-/// store and the model catalog (`ProfileServicing`, ADR-0009).
+/// store (`ProfileServicing`, ADR-0009).
 ///
 /// It shares the secret store with the agent launcher, so a key written here is the one an agent
 /// session reads at spawn. An unbundled development build uses an in-memory store and keeps profiles
 /// under its data directory (`DataLocation`), never the Keychain or `~/.kovan`.
 struct ProfileServices: ProfileServicing {
     private let adapters: AdapterRegistry
-    private let catalog: ModelCatalog
     private let directories: ProfileDirectories
     private let secrets: any SecretStore
     private let inherited: [String: String]
@@ -23,25 +22,24 @@ struct ProfileServices: ProfileServicing {
     @MainActor
     init(agents: AgentServices) {
         self.init(
-            adapters: agents.adapters, catalog: agents.catalog, directories: agents.profiles, secrets: agents.secrets,
+            adapters: agents.adapters, directories: agents.profiles, secrets: agents.secrets,
             accountsHome: agents.accountsHome)
     }
 
     /// Services for a run without agent composition (the demo workspace): nothing here reaches the Keychain.
     init(locations: DataLocation) {
         self.init(
-            adapters: .standard, catalog: (try? ModelCatalog.bundled()) ?? ModelCatalog(),
+            adapters: .standard,
             directories: ProfileDirectories(baseDirectory: locations.profilesDirectory),
             secrets: InMemorySecretStore(), accountsHome: locations.accountsHome)
     }
 
     private init(
-        adapters: AdapterRegistry, catalog: ModelCatalog, directories: ProfileDirectories, secrets: any SecretStore,
+        adapters: AdapterRegistry, directories: ProfileDirectories, secrets: any SecretStore,
         accountsHome: URL?
     ) {
         self.accountsHome = accountsHome
         self.adapters = adapters
-        self.catalog = catalog
         self.directories = directories
         self.secrets = secrets
         inherited = ProcessInfo.processInfo.environment
@@ -150,16 +148,6 @@ struct ProfileServices: ProfileServicing {
 
     func localModels(on server: LocalModelServer) async -> Result<[CatalogModel], LocalModelListError> {
         await LocalModelClient().models(on: server)
-    }
-
-    func models(for profile: AccountProfile) -> [ModelRef] {
-        // A local profile's models are its server's; the launcher reads them from the app model.
-        if profile.isLocal {
-            return profile.defaultModelID.map { [ModelRef(id: $0, displayName: $0, provider: profile.provider)] } ?? []
-        }
-        return catalog.models(for: profile.provider).map {
-            ModelRef(id: $0.id, displayName: $0.display, provider: profile.provider)
-        }
     }
 
     func checkVersion(of profile: AccountProfile) async -> CLIVersionResult {

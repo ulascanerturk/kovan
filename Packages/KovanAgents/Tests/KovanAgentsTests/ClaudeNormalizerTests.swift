@@ -120,7 +120,7 @@ struct ClaudeNormalizerTests {
         #expect(usage.windows.map(\.usedPercent) == [30, 22.4, 51, 3, 100, 7])
         #expect(usage.windows[0].resetsAt == Date(timeIntervalSince1970: 1_800_003_600))
         #expect(usage.windows[3].resetsAt == nil)
-        #expect(usage.isComplete, "the status line names every limit: a window it leaves out is gone")
+        #expect(!usage.isComplete, "the status line has no weekly limit of a single model: what is known of it stays")
         #expect(usage.windows.allSatisfy { $0.reportedAt == nil }, "stamped when the report is taken in")
         #expect(ClaudeEventNormalizer.accountUsage(nil) == nil)
         #expect(ClaudeEventNormalizer.accountUsage(["note": "x"]) == nil)
@@ -135,11 +135,12 @@ struct ClaudeNormalizerTests {
                     .modelChanged(ModelRef(id: "claude-opus-5-5", displayName: "Opus", provider: .anthropic)),
                     .contextUpdated(usage),
                     .accountUsageUpdated(
-                        AccountUsage(windows: [
-                            UsageWindow(
-                                kind: .fiveHour, usedPercent: 23.5, resetsAt: Date(timeIntervalSince1970: 1_738_425_600)
-                            )
-                        ])),
+                        AccountUsage(
+                            windows: [
+                                UsageWindow(
+                                    kind: .fiveHour, usedPercent: 23.5,
+                                    resetsAt: Date(timeIntervalSince1970: 1_738_425_600))
+                            ], isComplete: false)),
                 ])
         #expect(
             adapter.normalize(try Fixture.claude("StatusLine.early"))

@@ -48,6 +48,8 @@ public final class SessionStore {
     public internal(set) var shownBeside: Set<SessionID> = []
     /// Called when an agent reports its account's usage limits.
     @ObservationIgnored var onAccountUsage: (@MainActor (AccountID, AccountUsage) -> Void)?
+    /// Called when an agent's turn ended, well or not, with the account it ran under.
+    @ObservationIgnored var onTurnEnded: (@MainActor (AccountID) -> Void)?
     /// Resolves the display name of a model from the catalog; set by the app.
     @ObservationIgnored public var modelNames: (@MainActor (ModelRef) -> String?)?
 
@@ -472,21 +474,14 @@ public final class SessionStore {
             runtime.meta.context = usage
         case .accountUsageUpdated(let usage):
             if let account = runtime.meta.accountID { onAccountUsage?(account, usage) }
+        case .turnCompleted, .turnFailed:
+            if let account = runtime.meta.accountID { onTurnEnded?(account) }
         case .promptSubmitted, .toolWillRun:
             if runtime.classifier.ingest(event) != nil {
                 runtime.meta.purpose = runtime.classifier.current
             }
         default:
             break
-        }
-    }
-
-    /// An account profile was removed: its open tabs keep running, without an account. The record
-    /// must not point at a profile that no longer exists, or it could not be written again.
-    func accountRemoved(_ account: AccountID) {
-        for runtime in sessions.values where runtime.meta.accountID == account {
-            runtime.meta.accountID = nil
-            persist(runtime)
         }
     }
 
@@ -530,6 +525,15 @@ public final class SessionStore {
 }
 
 extension SessionStore {
+    /// An account profile was removed: its open tabs keep running, without an account. The record
+    /// must not point at a profile that no longer exists, or it could not be written again.
+    func accountRemoved(_ account: AccountID) {
+        for runtime in sessions.values where runtime.meta.accountID == account {
+            runtime.meta.accountID = nil
+            persist(runtime)
+        }
+    }
+
     /// Gives every open terminal, and those opened later, new colours (a theme change).
     public func setTerminalAppearance(_ appearance: TerminalAppearance) {
         guard dependencies.appearance != appearance else { return }

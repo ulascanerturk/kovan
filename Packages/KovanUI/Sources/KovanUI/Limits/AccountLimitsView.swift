@@ -88,7 +88,7 @@ private struct AccountLimitsCard: View {
                         .foregroundStyle(KovanColor.inkMuted)
                 }
             }
-            AccountLimitsList(account: account, usage: entry.usage)
+            AccountLimitsList(account: account, usage: entry.usage, isAsking: entry.isAsking)
         }
         .padding(.horizontal, KovanSpace.s4)
         .padding(.vertical, 14)

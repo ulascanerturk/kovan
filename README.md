@@ -37,7 +37,8 @@ many agent sessions run at once:
   approved them.
 - **Device panes.** An Android emulator started from ⌘K runs without a window and shows in a pane you can click
   and type on. The same for an iOS simulator is experimental and off by default.
-- **Account limits.** The session and weekly limits your CLIs report, per account, as bars.
+- **Account limits.** The session and weekly limits your CLIs report, per account, as bars — for accounts without an
+  open session too, and with the weekly limit of a single model where the CLI reports one.
 - **Remote machines.** Save the machines you reach over SSH as profiles and connect from ⌘K; a profile can
   connect when Kovan starts and reconnect after the connection drops. The tab runs your own `ssh`, and Kovan
   stores no password.
@@ -228,6 +229,12 @@ Use autopilot for work you would let the agents do with the same permissions, an
   "connect at launch", and — if you ticked "reconnect" — up to five times after `ssh` reports a connection
   error, which you can stop in the tab. Kovan reads `~/.ssh/config` only for the `Host` names it offers as
   profiles and never writes to it.
+- Kovan asks your agent CLIs two questions in the background, without calling a model: which models an account can
+  use (when a model menu is shown) and how much of its limits is used (shortly after launch, when the limits window
+  opens and after an agent's turn, at most every few minutes). The CLI answers with its own sign-in and may contact
+  its provider for that; Kovan reads the model names, percentages and reset times, never a token. Accounts with an
+  API key are not asked for limits. Claude Code marks its usage request as experimental, so a new version can stop
+  the limit of a single model from showing.
 - Kovan makes five kinds of network connection of its own, each only when you ask for it:
   - **Update checks** (Sparkle) — Kovan asks before checking automatically; you can turn them off in the Kovan
     menu.

@@ -195,7 +195,8 @@ private struct LimitsSection: View {
                         .foregroundStyle(KovanColor.inkMuted)
                 }
             }
-            AccountLimitsList(account: account, usage: usage)
+            AccountLimitsList(
+                account: account, usage: usage, isAsking: model.usageAsking.contains(account.id))
         }
     }
 }

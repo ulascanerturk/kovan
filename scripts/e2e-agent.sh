@@ -251,8 +251,22 @@ mkdir -p "$SEVEN/home" "$SEVEN/bin" "$SEVEN/data"
 cat >"$SEVEN/bin/claude" <<'EOF'
 #!/bin/sh
 # Stand-in for the Claude Code CLI. In print mode it answers one message from standard input with a
-# JSON result and records how it was called; otherwise it is the terminal's own session.
+# JSON result and records how it was called; asked for its models it lists one; otherwise it is the
+# terminal's own session.
 case " $* " in
+  *" --input-format stream-json "*)
+    # The question which models the account can use (ADR-0038): answered while the input is still open.
+    read -r request
+    {
+      echo "args=$*"
+      echo "stdin=$request"
+      echo "link=${KOVAN_SESSION_ID-unset}"
+    } >>"$CLAUDE_CONFIG_DIR/model-query"
+    printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"kovan-models","response":{"models":[{"value":"opus","resolvedModel":"claude-opus-5-6","displayName":"Opus"}]}}}'
+    cat >/dev/null
+    echo "ended" >>"$CLAUDE_CONFIG_DIR/model-query"
+    exit 0
+    ;;
   *" --print "*)
     turn=$(($(ls "$CLAUDE_CONFIG_DIR" | grep -c '^assistant-turn-') + 1))
     {
@@ -284,6 +298,11 @@ expect "the run is not linked to the terminal's hooks" "$(grep '^link=' "$TURNS/
 expect "the second message continues the conversation the CLI named" \
   "$(grep -c -- '--resume side-1' "$TURNS/assistant-turn-2" 2>/dev/null || true)" "1"
 expect "the second message" "$(grep '^stdin=' "$TURNS/assistant-turn-2" 2>/dev/null)" "stdin=ikinci soru"
+expect "the CLI is asked for its models once" "$(grep -c '"subtype":"initialize"' "$TURNS/model-query" 2>/dev/null || true)" "1"
+expect "that run has no hooks and records no session" \
+  "$(grep -c -- '--no-session-persistence --strict-mcp-config --settings {"disableAllHooks":true}' "$TURNS/model-query" 2>/dev/null || true)" "1"
+expect "it is not linked to the terminal, and ends when it answered" \
+  "$(grep -E '^(link=|ended)' "$TURNS/model-query" 2>/dev/null | tr '\n' ' ')" "link=unset ended "
 expect "the terminal's own session is untouched" "$(query "$SEVEN" "select agent || '|' || agent_session_id from session;")" "claude-code|e2e-7"
 
 echo "==> Scenario 7b: with context on, the assistant reads the terminal in front"

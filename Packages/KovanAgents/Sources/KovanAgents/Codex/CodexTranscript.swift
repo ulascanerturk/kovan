@@ -33,7 +33,7 @@ enum CodexTranscript {
                     }
                     if let size = Transcript.integer(info["model_context_window"]), size > 0 { window = size }
                 }
-                let written = (object["timestamp"] as? String).flatMap(Self.time)
+                let written = (object["timestamp"] as? String).flatMap(AgentQuery.time)
                 for limit in limits(payload["rate_limits"] as? [String: Any], writtenAt: written) {
                     reported[limit.id] = limit
                 }
@@ -103,13 +103,5 @@ enum CodexTranscript {
 
     private static func duration(minutes: Int) -> String {
         minutes % 1440 == 0 ? "\(minutes / 1440)d" : (minutes % 60 == 0 ? "\(minutes / 60)h" : "\(minutes)m")
-    }
-
-    private static func time(_ text: String) -> Date? {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: text)
     }
 }

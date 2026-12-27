@@ -1,4 +1,5 @@
 import Foundation
+import KovanAgents
 import KovanCore
 import Testing
 
@@ -14,6 +15,12 @@ struct AgentLauncherModelTests {
     private func launcher(
         _ fixture: StoreFixture, profiles: [AccountProfile]? = nil
     ) -> AgentLauncherModel {
+        fixture.model.modelCatalog = ModelCatalog([
+            .anthropic: [
+                CatalogModel(id: "claude-opus-5-5", display: "Claude Opus 5.5", short: "Opus 5.5"),
+                CatalogModel(id: "claude-sonnet-5-5", display: "Claude Sonnet 5.5", short: "Sonnet 5.5"),
+            ]
+        ])
         for profile in profiles ?? [work, personal] { fixture.model.accounts.save(profile) }
         fixture.model.workspace.createGroup(name: "alpha")
         let beta = fixture.model.workspace.createGroup(name: "beta")
@@ -171,5 +178,24 @@ struct AgentLauncherModelTests {
         model.chooseDirectory = { _ in nil }
         await model.pickDirectory()
         #expect(model.directory == chosen)
+    }
+
+    @Test("the choices are what the account's CLI listed; a choice the list lacks is kept")
+    func listedModels() async {
+        let fixture = StoreFixture()
+        let service = FakeAssistantService()
+        service.list(
+            [CatalogModel(id: "claude-opus-5-6", display: "Claude Opus 5.6", short: "Opus 5.6")], for: .claudeCode)
+        fixture.model.assistantService = service
+        let model = launcher(fixture)
+        model.present()
+        #expect(await eventually { model.modelChoices.map(\.id) == ["default", "claude-opus-5-6"] })
+
+        // Chosen from the catalog before the CLI answered: still what the agent starts with.
+        model.selectAccount(personal.id)
+        #expect(model.selectedModel?.id == "claude-sonnet-5-5")
+        #expect(
+            await eventually { model.modelChoices.map(\.id) == ["default", "claude-opus-5-6", "claude-sonnet-5-5"] })
+        #expect(model.selectedModel?.displayName == "Claude Sonnet 5.5")
     }
 }

@@ -68,7 +68,7 @@ struct CodexAdapterTests {
         let turn = AssistantTurn(conversationID: "c", isFirst: true)
         let headless = try #require(try adapter.assistantPlan(profile: profile(), model: nil, turn: turn))
         #expect(!headless.command.contains("--no-daemon"))
-        #expect(try adapter.modelListPlan(profile: profile())?.command.contains("--no-daemon") != true)
+        #expect(try adapter.modelListQuery(profile: profile())?.plan.command.contains("--no-daemon") != true)
     }
 
     @Test("resuming uses the resume subcommand")
@@ -522,7 +522,7 @@ struct CodexAssistantTests {
 
     @Test("the CLI lists its models: visible ones in its order, hidden ones left out")
     func models() throws {
-        let plan = try #require(try adapter.modelListPlan(profile: profile))
+        let plan = try #require(try adapter.modelListQuery(profile: profile)).plan
         #expect(plan.command == ["codex", "debug", "models"])
         #expect(plan.environment["CODEX_HOME"] == "/tmp/kovan-tests/codex-team")
         let listing = Data(

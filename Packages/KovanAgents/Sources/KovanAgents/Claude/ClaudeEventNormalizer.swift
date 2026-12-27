@@ -182,8 +182,10 @@ enum ClaudeEventNormalizer {
     ///
     /// Every window under it is taken, not only the documented `five_hour`, `seven_day` and
     /// `spend_limit`: a window narrowed to a model (`seven_day_<model>`) keeps the model as its scope, and
-    /// one with a name Kovan does not know is shown under that name. What the CLI does not report is not
-    /// shown (design §14.4).
+    /// one with a name Kovan does not know is shown under that name.
+    ///
+    /// The report is partial: the status line has no weekly limit of a single model, which `get_usage` tells
+    /// (ADR-0038) and this report must not wipe out. A window that has reset goes by its own time.
     static func accountUsage(_ limits: [String: Any]?) -> AccountUsage? {
         let windows = (limits ?? [:]).compactMap { key, value -> UsageWindow? in
             guard let entry = value as? [String: Any],
@@ -193,7 +195,7 @@ enum ClaudeEventNormalizer {
             let (kind, scope) = window(named: key)
             return UsageWindow(kind: kind, usedPercent: used, resetsAt: reset, scope: scope)
         }
-        return windows.isEmpty ? nil : AccountUsage(windows: AccountUsage(windows: windows).ordered)
+        return windows.isEmpty ? nil : AccountUsage(windows: AccountUsage(windows: windows).ordered, isComplete: false)
     }
 
     /// The kind and scope a key of `rate_limits` stands for.

@@ -63,25 +63,42 @@ struct AssistantRunner: AssistantServicing {
     }
 }
 
-extension AssistantRunner {
-    /// The models the account's CLI lists (Codex: `codex debug models`); nil when it has none or the run
-    /// failed. The listing may contact the provider: it is the CLI's own run, as in a terminal tab.
+extension AssistantRunner: AccountUsageAsking {
+    /// The models the account's CLI lists; nil when it has none or the run failed. The listing may contact
+    /// the provider: it is the CLI's own run, as in a terminal tab (ADR-0038).
     /// A local profile's models come from its model server on this Mac instead — Kovan's own request,
     /// to a loopback address only (ADR-0022).
     func models(for profile: AccountProfile) async -> [CatalogModel]? {
         if let server = profile.localServer {
             return try? await LocalModelClient().models(on: server).get()
         }
-        guard let spec = try? agents.modelListSpec(for: profile) else { return nil }
-        let run = HeadlessRun(spec: spec, input: Data(), timeout: 30)
+        guard let query = try? agents.modelListQuery(for: profile), let output = await answer(to: query) else {
+            return nil
+        }
+        let models = agents.models(for: profile.agent, fromListing: output)
+        return models.isEmpty ? nil : models
+    }
+
+    /// The limits the account's CLI reports; nil when it cannot say. The CLI asks its provider, with its own
+    /// sign-in: Kovan opens no connection and reads no token (ADR-0038).
+    func usage(of profile: AccountProfile) async -> AccountUsage? {
+        guard let query = try? agents.usageQuery(for: profile), let output = await answer(to: query) else {
+            return nil
+        }
+        return agents.usage(for: profile.agent, fromQuery: output)
+    }
+
+    /// Runs a query and returns what the CLI printed; nil when it failed or did not answer in time.
+    private func answer(to query: AgentQuery) async -> Data? {
+        guard let spec = try? agents.spec(for: query) else { return nil }
+        let run = HeadlessRun(spec: spec, input: query.input, timeout: 30, isAnswer: query.isAnswer)
         let result = await withTaskCancellationHandler {
             await run.result()
         } onCancel: {
             run.cancel()
         }
         guard case .finished(0, let output, _) = result else { return nil }
-        let models = agents.models(for: profile.agent, fromListing: output)
-        return models.isEmpty ? nil : models
+        return output
     }
 
     /// What the CLI reads on standard input: the message alone, or — when the tab in front goes with it —
@@ -144,13 +161,24 @@ final class HeadlessRun: Sendable {
     private let input: Data
     private let timeout: TimeInterval
     private let onLine: (@Sendable (Data) -> Void)?
+    private let isAnswer: (@Sendable (Data) -> Bool)?
+    /// How long the command may take to end once it answered and its input was closed.
+    private static let endGrace: TimeInterval = 5
     private let process = OSAllocatedUnfairLock<Process?>(initialState: nil)
 
-    /// - Parameter onLine: called with each line of standard output as it arrives (without the newline).
-    init(spec: SpawnSpec, input: Data, timeout: TimeInterval, onLine: (@Sendable (Data) -> Void)? = nil) {
+    /// - Parameters:
+    ///   - onLine: called with each line of standard output as it arrives (without the newline).
+    ///   - isAnswer: whether a line of standard output is the answer waited for. Standard input stays open until
+    ///     then and the run counts as successful from there on, however the command ends. Nil closes the
+    ///     input at once and goes by the exit status.
+    init(
+        spec: SpawnSpec, input: Data, timeout: TimeInterval, onLine: (@Sendable (Data) -> Void)? = nil,
+        isAnswer: (@Sendable (Data) -> Bool)? = nil
+    ) {
         self.spec = spec
         self.input = input
         self.timeout = timeout
+        self.isAnswer = isAnswer
         self.onLine = onLine
     }
 
@@ -182,23 +210,10 @@ final class HeadlessRun: Sendable {
         let errors = OSAllocatedUnfairLock(initialState: Data())
         let drained = DispatchGroup()
         drained.enter()
-        let onLine = onLine
+        let answered = OSAllocatedUnfairLock(initialState: false)
+        let takeLine = lineHandler(answered: answered, input: stdin.fileHandleForWriting)
         DispatchQueue.global(qos: .userInitiated).async {
-            // Read as it comes, so each line can be reported while the CLI still works.
-            let handle = stdout.fileHandleForReading
-            var pending = Data()
-            while true {
-                let chunk = handle.availableData
-                if chunk.isEmpty { break }
-                output.withLock { $0.append(chunk) }
-                guard let onLine else { continue }
-                pending.append(chunk)
-                while let newline = pending.firstIndex(of: 10) {
-                    let line = pending[pending.startIndex..<newline]
-                    if !line.isEmpty { onLine(Data(line)) }
-                    pending.removeSubrange(pending.startIndex...newline)
-                }
-            }
+            Self.read(stdout.fileHandleForReading, into: output, takeLine: takeLine)
             drained.leave()
         }
         drained.enter()
@@ -216,7 +231,7 @@ final class HeadlessRun: Sendable {
         }
         self.process.withLock { $0 = process }
         stdin.fileHandleForWriting.write(input)
-        try? stdin.fileHandleForWriting.close()
+        if isAnswer == nil { try? stdin.fileHandleForWriting.close() }
         let timedOut = finished.wait(timeout: .now() + timeout) == .timedOut
         if timedOut {
             process.terminate()
@@ -224,8 +239,43 @@ final class HeadlessRun: Sendable {
         }
         _ = drained.wait(timeout: .now() + 2)
         self.process.withLock { $0 = nil }
-        if timedOut { return .timedOut }
+        let hasAnswer = answered.withLock { $0 }
+        if timedOut, !hasAnswer { return .timedOut }
         return .finished(
-            status: process.terminationStatus, output: output.withLock { $0 }, errors: errors.withLock { $0 })
+            status: hasAnswer ? 0 : process.terminationStatus, output: output.withLock { $0 },
+            errors: errors.withLock { $0 })
+    }
+
+    /// Reads standard output as it comes, so each line can be reported while the CLI still works.
+    private static func read(
+        _ handle: FileHandle, into output: OSAllocatedUnfairLock<Data>, takeLine: (@Sendable (Data) -> Void)?
+    ) {
+        var pending = Data()
+        while true {
+            let chunk = handle.availableData
+            if chunk.isEmpty { return }
+            output.withLock { $0.append(chunk) }
+            guard let takeLine else { continue }
+            pending.append(chunk)
+            while let newline = pending.firstIndex(of: 10) {
+                let line = pending[pending.startIndex..<newline]
+                if !line.isEmpty { takeLine(Data(line)) }
+                pending.removeSubrange(pending.startIndex...newline)
+            }
+        }
+    }
+
+    /// What is done with each line of standard output, or nil when nobody wants them. The answer closes the
+    /// command's input, which ends it; one that stays is terminated after a moment.
+    private func lineHandler(answered: OSAllocatedUnfairLock<Bool>, input: FileHandle) -> (@Sendable (Data) -> Void)? {
+        guard let isAnswer else { return onLine }
+        let onLine = onLine
+        return { [self] line in
+            onLine?(line)
+            guard !answered.withLock({ $0 }), isAnswer(line) else { return }
+            answered.withLock { $0 = true }
+            try? input.close()
+            DispatchQueue.global().asyncAfter(deadline: .now() + Self.endGrace) { self.cancel() }
+        }
     }
 }

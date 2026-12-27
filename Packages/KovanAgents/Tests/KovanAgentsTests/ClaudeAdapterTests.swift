@@ -83,12 +83,15 @@ struct ModelCatalogTests {
     @Test("the bundled catalog loads and resolves models")
     func bundled() throws {
         let catalog = try ModelCatalog.bundled()
-        #expect(catalog.models(for: .anthropic).map(\.short) == ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"])
+        #expect(
+            catalog.models(for: .anthropic).map(\.short) == [
+                "Opus 5.6", "Fable 5.2", "Sonnet 5.6", "Haiku 5.5", "Opus 5.5", "Sonnet 5.5",
+            ])
         #expect(
             catalog.reference(id: "gpt-6.2-sol")
                 == ModelRef(id: "gpt-6.2-sol", displayName: "GPT-6.2-Sol", provider: .openai))
         #expect(catalog.model(id: "gpt-6.2-sol")?.model.contextWindow == 500_000)
-        #expect(catalog.model(id: "claude-opus-5-5")?.model.contextWindow == 200_000)
+        #expect(catalog.model(id: "claude-opus-5-5")?.model.contextWindow == 1_000_000)
         #expect(catalog.reference(id: "unknown-model") == nil)
         #expect(catalog.models(for: .local).isEmpty)
     }
@@ -111,7 +114,7 @@ struct ModelCatalogTests {
         ])
         let merged = try ModelCatalog.bundled().merging(overrides)
         #expect(merged.model(id: "claude-opus-5-5")?.model.contextWindow == 1_000_000)
-        #expect(merged.models(for: .anthropic).count == 3)
+        #expect(merged.models(for: .anthropic).count == 6)
         #expect(merged.models(for: .local).map(\.id) == ["qwen"])
     }
 

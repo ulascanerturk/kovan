@@ -63,24 +63,26 @@ extension AppModel {
         } ?? []
     }
 
-    /// Asks the chosen account's CLI for its models; the menu shows the catalog until the answer is
-    /// there, and keeps it when the CLI has no listing.
+    /// Asks the chosen account's CLI for its models; the menu shows the catalog until the answer is there.
     public func loadAssistantModels() {
         guard let profile = assistantProfile, supportsAssistant(profile) else { return }
         loadModels(for: profile)
     }
 
     /// Asks for an account's models: its CLI, or — for a local profile — the model server on this Mac.
-    /// A local server is asked once per launch by itself (a server that is down is not polled); `again`
-    /// asks once more, for a picker the user opened.
+    ///
+    /// Every picker calls this as it shows its choices. A CLI's list is taken as current for an hour, and one
+    /// that listed nothing is left alone for a few minutes (ADR-0038). A local server is asked once per launch
+    /// by itself (a server that is down is not polled); `again` asks once more, for a picker the user opened.
     public func loadModels(for profile: AccountProfile, again: Bool = false) {
         guard let service = assistantService, !assistantModelsLoading.contains(profile.id) else { return }
-        if profile.isLocal {
-            guard again || !localModelListsAsked.contains(profile.id) else { return }
-            localModelListsAsked.insert(profile.id)
-        } else {
-            guard assistantModelLists[profile.id] == nil else { return }
+        let now = sessions.dependencies.now()
+        if !again, let asked = modelListsAskedAt[profile.id] {
+            let isListed = assistantModelLists[profile.id] != nil
+            let interval = isListed ? AccountQueryInterval.models : AccountQueryInterval.failedModels
+            guard !profile.isLocal, now.timeIntervalSince(asked) >= interval else { return }
         }
+        modelListsAskedAt[profile.id] = now
         assistantModelsLoading.insert(profile.id)
         Task {
             let listed = await service.models(for: profile)
@@ -92,7 +94,7 @@ extension AppModel {
     /// Forgets what an account listed; called when its profile changed (another server, another CLI).
     func forgetModels(of id: AccountID) {
         assistantModelLists[id] = nil
-        localModelListsAsked.remove(id)
+        modelListsAskedAt[id] = nil
     }
 
     /// The model chosen for the assistant, or nil for the CLI's default.

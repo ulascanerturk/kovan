@@ -148,9 +148,23 @@ public struct CodexAdapter: AgentAdapter {
 
     /// `codex debug models`: the CLI's own model catalog for this account (codex-cli 0.175.0). A local
     /// profile has none: its models are the local server's (ADR-0022).
-    public func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan? {
+    public func modelListQuery(profile: AccountProfile) throws -> AgentQuery? {
         guard !profile.isLocal else { return nil }
-        return try plan(for: profile, command: [Self.command, "debug", "models"])
+        return AgentQuery(plan: try plan(for: profile, command: [Self.command, "debug", "models"]))
+    }
+
+    /// `codex app-server`, asked for the account's limits (ADR-0038). A local profile and one with an API
+    /// key have no plan limits.
+    public func usageQuery(profile: AccountProfile) throws -> AgentQuery? {
+        guard !profile.isLocal, profile.secretRefs.isEmpty else { return nil }
+        return AgentQuery(
+            plan: try plan(for: profile, command: [Self.command] + CodexLimitsQuery.command),
+            input: CodexLimitsQuery.input, isAnswer: { CodexLimitsQuery.isAnswer($0) })
+    }
+
+    /// The account's windows in the app server's answer.
+    public func usage(fromQuery output: Data) -> AccountUsage? {
+        CodexLimitsQuery.usage(in: output)
     }
 
     /// `--oss --local-provider <ollama|lmstudio>` for a local profile (codex-cli 0.175.0): the provider

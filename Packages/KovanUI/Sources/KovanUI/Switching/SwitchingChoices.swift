@@ -2,7 +2,7 @@ import Foundation
 import KovanAgents
 import KovanCore
 
-/// One way to change the model of the active tab: a catalog model under an account.
+/// One way to change the model of the active tab: a model an account offers.
 ///
 /// The palette rows and the pane header menus are both built from these, so the two always offer the
 /// same choices with the same hints.
@@ -55,7 +55,7 @@ struct SwitchingChoices {
     /// The tab a choice applies to.
     var target: SessionRuntime? { app.sessions.activeSession }
 
-    /// The models the active tab can switch to, current account first, in catalog order.
+    /// The models the active tab can switch to, current account first, in the CLI's order.
     ///
     /// One choice per account that runs the same CLI; a plain shell tab or no tab has none.
     func modelChoices() -> [ModelChoice] {
@@ -70,9 +70,10 @@ struct SwitchingChoices {
         var choices: [ModelChoice] = []
         for profile in profiles {
             guard let provider = profile?.provider ?? Self.provider(of: session.meta.agent) else { continue }
-            // A local profile's models are its server's, not the catalog's (ADR-0022).
+            // What the account's CLI or local server lists; the catalog stands in until it answered
+            // (ADR-0038), and for an agent without a profile.
             var entries = app.modelCatalog.models(for: provider)
-            if let profile, profile.isLocal {
+            if let profile {
                 app.loadModels(for: profile)
                 entries = app.models(for: profile)
             }

@@ -155,12 +155,12 @@ extension AppModel {
         }
     }
 
-    /// The model a name means for a profile: a catalog identifier, a short or display name, else the first
-    /// catalog model (newest first) whose identifier or short name contains it. A local server's models
-    /// are not in the catalog: the name is taken as given.
+    /// The model a name means for a profile: an identifier, a short or display name, else the first model
+    /// the account offers (newest first) whose identifier or short name contains it. For a local server
+    /// the name is taken as given.
     func resolveModel(_ name: String, for profile: AccountProfile) -> ModelRef? {
         if profile.localServer != nil { return ModelRef(id: name, displayName: name, provider: profile.provider) }
-        let models = modelCatalog.models(for: profile.provider)
+        let models = models(for: profile)
         let key = ControlText.fold(name)
         let found =
             models.first { $0.id == name }

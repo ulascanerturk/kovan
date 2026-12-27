@@ -138,14 +138,6 @@ final class FakeProfileServices: ProfileServicing {
         try record(.removeDirectory(profile.id), failing: "removeDirectory")
     }
 
-    func models(for profile: AccountProfile) -> [ModelRef] {
-        guard profile.provider == .anthropic else { return [] }
-        return [
-            ModelRef(id: "claude-opus-5-5", displayName: "Claude Opus 5.5", provider: .anthropic),
-            ModelRef(id: "claude-sonnet-5-5", displayName: "Claude Sonnet 5.5", provider: .anthropic),
-        ]
-    }
-
     func localModels(on server: LocalModelServer) async -> Result<[CatalogModel], LocalModelListError> {
         localModelRequests.withLock { $0.append(server) }
         return localModelResult.withLock { $0 }

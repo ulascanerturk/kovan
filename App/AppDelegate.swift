@@ -139,7 +139,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if let probe, let window = mainWindowController?.window { await probe.run(in: model, window: window) }
         // The remote machines marked "connect at launch" (ADR-0035); never in a capture run.
-        if launchMode.snapshotPath == nil { model.connectLaunchHosts() }
+        guard launchMode.snapshotPath == nil else { return }
+        model.connectLaunchHosts()
+        // Every account's limits, a session of it open or not (ADR-0038); after the window has settled, so
+        // that the CLIs do not compete with the launch.
+        try? await Task.sleep(for: .seconds(3))
+        model.refreshUsage()
     }
 
     // MARK: Menu commands
@@ -446,7 +451,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.modelCatalog = agents?.catalog ?? (try? ModelCatalog.bundled()) ?? ModelCatalog()
         model.appVersion = version
         // The side assistant runs the account's CLI; without agent support (the demo) it stays unavailable.
-        model.assistantService = agents.map { AssistantRunner(agents: $0) }
+        let runner = agents.map { AssistantRunner(agents: $0) }
+        model.assistantService = runner
+        // A development scenario runs stand-in CLIs that know nothing of limits (ADR-0038).
+        if locations.isBundled || DevelopmentScenario.current() == nil { model.usageService = runner }
         composeFileServices(of: model)
         // Rows of the decision log older than 30 days go at launch and once a day, whether the log is kept or not.
         if !launchMode.isDemo { model.startDecisionRetention() }

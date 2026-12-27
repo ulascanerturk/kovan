@@ -16,7 +16,7 @@ struct AccountLimitsTests {
         return store
     }
 
-    @Test("a Claude Code report replaces what was known; a window it no longer names is gone")
+    @Test("a complete report replaces what was known; a window it no longer names is gone")
     func completeReports() {
         let work = makeTestProfile("Work")
         let store = store(work)

@@ -115,8 +115,17 @@ public final class AppModel {
     public internal(set) var assistantModelLists: [AccountID: [CatalogModel]] = [:]
     /// Accounts whose model listing is under way.
     @ObservationIgnored var assistantModelsLoading: Set<AccountID> = []
-    /// Local profiles whose model server was asked in this launch; it is not asked again by itself.
-    @ObservationIgnored var localModelListsAsked: Set<AccountID> = []
+    /// When each account was asked for its models in this launch (ADR-0038).
+    @ObservationIgnored var modelListsAskedAt: [AccountID: Date] = [:]
+    /// Asks an account's CLI for its limits; set by the app. Nil asks nothing (ADR-0038).
+    @ObservationIgnored public var usageService: (any AccountUsageAsking)?
+    /// The accounts whose CLI is being asked for limits, or is about to be.
+    public internal(set) var usageAsking: Set<AccountID> = []
+    /// When each account's CLI was asked for limits in this launch.
+    @ObservationIgnored var usageAskedAt: [AccountID: Date] = [:]
+    /// The accounts still to be asked, in order, and the task that asks them.
+    @ObservationIgnored var usageQueue: [AccountID] = []
+    @ObservationIgnored var usageLoop: Task<Void, Never>?
     /// Opens the settings of a terminal (the gear of the pane header); set by the window controller.
     @ObservationIgnored public var onOpenTerminalSettings: (@MainActor (SessionID) -> Void)?
     /// Asks the user before a session with work in progress is closed; set by the app. Without it
@@ -219,6 +228,7 @@ public final class AppModel {
         sessions.onAccountUsage = { [weak accounts, weak sessions] id, usage in
             accounts?.setUsage(usage, for: id, at: sessions?.dependencies.now() ?? Date())
         }
+        sessions.onTurnEnded = { [weak self] id in self?.turnEnded(for: id) }
     }
 
     /// Loads the workspace, groups, accounts and sessions of the last launch.

@@ -65,12 +65,19 @@ public protocol AgentAdapter: Sendable {
     /// kind of step and its target (a file, a pattern, a command) are read.
     func assistantProgress(fromLine line: Data) -> AssistantProgress?
 
-    /// The plan of a run that prints the models the CLI offers to this account, or nil when the CLI has
-    /// no such listing.
-    func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan?
+    /// The query that makes the CLI print the models it offers to this account, or nil when the CLI has
+    /// no such listing (ADR-0038).
+    func modelListQuery(profile: AccountProfile) throws -> AgentQuery?
 
     /// The models in what that run printed, in the CLI's order; empty when nothing usable was printed.
     func models(fromListing output: Data) -> [CatalogModel]
+
+    /// The query that makes the CLI print how much of the account's limits is used, or nil when the CLI has
+    /// no such request or the account no plan limits (ADR-0038).
+    func usageQuery(profile: AccountProfile) throws -> AgentQuery?
+
+    /// The limits in what that run printed; nil when nothing usable was printed.
+    func usage(fromQuery output: Data) -> AccountUsage?
 
     /// The CLI's own session transcript (JSON Lines) a hook payload points at, or nil (sdd 14.4).
     func transcriptPath(in raw: RawHookEvent) -> URL?
@@ -100,10 +107,16 @@ extension AgentAdapter {
     public func assistantProgress(fromLine line: Data) -> AssistantProgress? { nil }
 
     /// By default the CLI lists no models; the bundled catalog is used.
-    public func modelListPlan(profile: AccountProfile) throws -> AgentLaunchPlan? { nil }
+    public func modelListQuery(profile: AccountProfile) throws -> AgentQuery? { nil }
 
     /// By default nothing is read.
     public func models(fromListing output: Data) -> [CatalogModel] { [] }
+
+    /// By default the CLI cannot be asked for limits.
+    public func usageQuery(profile: AccountProfile) throws -> AgentQuery? { nil }
+
+    /// By default nothing is read.
+    public func usage(fromQuery output: Data) -> AccountUsage? { nil }
 
     /// By default the CLI has no transcript Kovan reads.
     public func transcriptPath(in raw: RawHookEvent) -> URL? { nil }

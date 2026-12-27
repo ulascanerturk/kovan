@@ -2,13 +2,14 @@ import Foundation
 
 /// How much of an account's limits is used, as the agent CLI reports it.
 ///
-/// Kovan shows only what a CLI provides in structured form; it never scrapes a provider's web pages and
-/// never asks a provider itself.
+/// Kovan shows only what a CLI provides in structured form — by itself while a session runs, or asked for it
+/// (ADR-0038); it never scrapes a provider's web pages and never asks a provider itself.
 public struct AccountUsage: Codable, Sendable, Hashable {
     /// The limits the CLI reported.
     public var windows: [UsageWindow]
-    /// Whether the report names every limit of the account (Claude Code's status line does). A partial
-    /// report (a Codex rollout line carries one set of limits at a time) is merged into what is known.
+    /// Whether the report names every limit of the account, as the answer to a query does (ADR-0038). A
+    /// partial report is merged into what is known: a Codex rollout line carries one set of limits at a
+    /// time, and Claude Code's status line leaves out the weekly limits of single models.
     public var isComplete: Bool
 
     /// Creates a usage report.

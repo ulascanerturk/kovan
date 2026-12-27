@@ -9339,19 +9339,36 @@
         }
       }
     },
+    "inspector.limits.asking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking the account's CLI for its limits…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitler hesabın CLI'ına soruluyor…"
+          }
+        }
+      }
+    },
     "inspector.limits.empty" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This account's CLI has not reported its limits yet. They appear once an agent session of the account gets a reply."
+            "value" : "This account's CLI reported no limits. If the account is not signed in yet, open an agent session with it and sign in."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu hesabın CLI'ı henüz limit bildirmedi. Hesabın bir ajan oturumu yanıt aldığında görünür."
+            "value" : "Bu hesabın CLI'ı limit bildirmedi. Hesapta henüz oturum açılmadıysa hesapla bir ajan oturumu başlatıp giriş yap."
           }
         }
       }
@@ -9362,13 +9379,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As reported by each account's CLI. Use elsewhere shows up with the next reply of a session here."
+            "value" : "As reported by each account's CLI. Kovan asks it when this window opens and after an agent's turn ends."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her hesabın CLI'ının bildirdiği değerler. Başka yerdeki kullanım, buradaki bir oturumun sonraki yanıtında yansır."
+            "value" : "Her hesabın CLI'ının bildirdiği değerler. Kovan bunları bu pencere açılınca ve bir ajanın turu bitince sorar."
           }
         }
       }

@@ -148,10 +148,10 @@ struct LocalModelLaunchTests {
 
     @Test("a local Codex profile has no CLI model listing: its models are the server's")
     func codexModelList() throws {
-        #expect(try codex.modelListPlan(profile: localProfile(.codex, .ollama)) == nil)
+        #expect(try codex.modelListQuery(profile: localProfile(.codex, .ollama)) == nil)
         var cloud = localProfile(.codex, .ollama)
         cloud.localServer = nil
-        #expect(try codex.modelListPlan(profile: cloud)?.command == ["codex", "debug", "models"])
+        #expect(try codex.modelListQuery(profile: cloud)?.plan.command == ["codex", "debug", "models"])
     }
 
     @Test("pinned variables are set again after the shell's startup files, next to the removals")

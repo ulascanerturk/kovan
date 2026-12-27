@@ -248,14 +248,30 @@ final class AgentServices {
         adapters.adapter(for: agent)?.assistantProgress(fromLine: line)
     }
 
-    /// The process specification of the run that lists the models an account's CLI offers, or nil.
-    nonisolated func modelListSpec(for profile: AccountProfile) throws -> SpawnSpec? {
-        guard let adapter = adapters.adapter(for: profile.agent), let plan = try adapter.modelListPlan(profile: profile)
-        else { return nil }
+    // MARK: Questions to an account's CLI (ADR-0038)
+
+    /// The query that lists the models an account's CLI offers, or nil.
+    nonisolated func modelListQuery(for profile: AccountProfile) throws -> AgentQuery? {
+        try adapters.adapter(for: profile.agent)?.modelListQuery(profile: profile)
+    }
+
+    /// The query that asks an account's CLI for its limits, or nil.
+    nonisolated func usageQuery(for profile: AccountProfile) throws -> AgentQuery? {
+        try adapters.adapter(for: profile.agent)?.usageQuery(profile: profile)
+    }
+
+    /// The process specification of a query. It has no link to the hook bridge and runs in the temporary
+    /// directory: the answer is about the account, and no project's configuration belongs to it.
+    nonisolated func spec(for query: AgentQuery) throws -> SpawnSpec {
         let environment = SessionEnvironment.make(inherited: inherited, link: nil, appVersion: appVersion)
         return try launcher.spawnSpec(
-            for: plan, shellPath: LoginShell.path(), baseEnvironment: environment,
-            workingDirectory: FileManager.default.homeDirectoryForCurrentUser)
+            for: query.plan, shellPath: LoginShell.path(), baseEnvironment: environment,
+            workingDirectory: FileManager.default.temporaryDirectory)
+    }
+
+    /// The limits in what a usage query printed.
+    nonisolated func usage(for agent: AgentKind, fromQuery output: Data) -> AccountUsage? {
+        adapters.adapter(for: agent)?.usage(fromQuery: output)
     }
 
     /// The models in what that run printed.

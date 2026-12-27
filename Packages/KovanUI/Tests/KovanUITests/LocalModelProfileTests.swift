@@ -263,9 +263,11 @@ struct LocalModelProfileTests {
         #expect(local.map(\.model.id) == ["qwen-test", "acme/coder-20b"])
         #expect(local.allSatisfy { $0.model.provider == .local })
         #expect(local.first?.isCurrent == true)
-        // The cloud account of the same CLI still offers its catalog.
-        #expect(choices.modelChoices().filter { $0.profile?.id == cloud.id }.map(\.model.id) == ["claude-opus-5-5"])
-        #expect(service.modelRequests == 1, "building the choices again does not ask again")
+        // The cloud account of the same CLI is asked on its own (ADR-0038); this fake lists the same for both.
+        #expect(await eventually { service.modelRequests == 2 && fixture.model.assistantModelsLoading.isEmpty })
+        let offered = choices.modelChoices().filter { $0.profile?.id == cloud.id }
+        #expect(offered.count == 2 && offered.allSatisfy { $0.model.provider == .anthropic })
+        #expect(service.modelRequests == 2, "building the choices again does not ask again")
 
         let accounts = choices.accountChoices()
         #expect(accounts.first { $0.profile.id == profile.id }?.usageText == Strings.text("usage.local"))

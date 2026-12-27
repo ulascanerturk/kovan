@@ -138,6 +138,34 @@ public struct ClaudeCodeAdapter: AgentAdapter {
         }
     }
 
+    /// Claude Code's own list of the models the account can use (ADR-0038). A local profile has none: its
+    /// models are the local server's (ADR-0022).
+    public func modelListQuery(profile: AccountProfile) throws -> AgentQuery? {
+        guard !profile.isLocal else { return nil }
+        return AgentQuery(
+            plan: try plan(for: profile, command: [Self.command] + ClaudeControlQuery.command),
+            input: ClaudeControlQuery.modelsInput, isAnswer: { ClaudeControlQuery.isModelsAnswer($0) })
+    }
+
+    /// The models of that list, each once, under its version.
+    public func models(fromListing output: Data) -> [CatalogModel] {
+        ClaudeControlQuery.models(in: output, catalog: Self.catalog)
+    }
+
+    /// The data behind the CLI's `/usage` screen (ADR-0038): the status line leaves out the weekly limits of
+    /// single models. A local profile and one with an API key have no plan limits.
+    public func usageQuery(profile: AccountProfile) throws -> AgentQuery? {
+        guard !profile.isLocal, profile.secretRefs.isEmpty else { return nil }
+        return AgentQuery(
+            plan: try plan(for: profile, command: [Self.command] + ClaudeControlQuery.command),
+            input: ClaudeControlQuery.usageInput, isAnswer: { ClaudeControlQuery.isUsageAnswer($0) })
+    }
+
+    /// The account's windows in the answer.
+    public func usage(fromQuery output: Data) -> AccountUsage? {
+        ClaudeControlQuery.usage(in: output)
+    }
+
     /// The command with the profile's account around it: its configuration directory, its own
     /// variables and secrets, and none of the variables that would switch the account.
     private func plan(for profile: AccountProfile, command: [String], model: ModelRef? = nil) throws -> AgentLaunchPlan
