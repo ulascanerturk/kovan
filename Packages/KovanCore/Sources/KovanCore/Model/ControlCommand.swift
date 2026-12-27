@@ -10,8 +10,8 @@ public enum ControlCommand: Sendable, Equatable {
     case purpose(Purpose?)
     /// Confirms the link and describes the caller's session.
     case status
-    /// Opens, reads or drives the browser tab of the caller's session (ADR-0029).
-    case browser(BrowserAction)
+    /// Opens, reads or drives the browser of the caller's session (ADR-0029, ADR-0039).
+    case browser(BrowserAction, BrowserOptions = BrowserOptions())
 
     /// The wire name of the command.
     public var name: String {
@@ -25,22 +25,53 @@ public enum ControlCommand: Sendable, Equatable {
     }
 }
 
-/// What `kovan browser` asks for (design §11.5, ADR-0029). Every action works on the browser tab of the
-/// caller's session; none names another session or runs a script of the caller's.
+/// What goes with a browser action (ADR-0039).
+public struct BrowserOptions: Sendable, Equatable {
+    /// Answer with the page as it is once the action has settled, so no `snapshot` has to follow.
+    public var snapshot: Bool
+    /// Accept a `confirm` or `prompt` the page asks during the action; without it they are dismissed.
+    public var acceptsDialogs: Bool
+
+    /// Creates options.
+    public init(snapshot: Bool = false, acceptsDialogs: Bool = false) {
+        self.snapshot = snapshot
+        self.acceptsDialogs = acceptsDialogs
+    }
+}
+
+/// What `kovan browser` asks for (design §11.5, ADR-0029, ADR-0039). Every action works in the browser of
+/// the caller's session, on the page the caller works on; none names another session or runs a script of
+/// the caller's.
 public enum BrowserAction: Sendable, Equatable {
-    /// Shows the tab beside the caller's terminal and loads a page of this Mac: a port or an address as
+    /// Shows the browser beside the caller's terminal and loads a page of this Mac: a port or an address as
     /// the address field takes it; nil keeps the page that is open, or loads the session's first port.
-    case open(address: String?)
-    /// Reads the page as a tree of roles, names and states; interactive elements get a reference.
-    case snapshot
+    /// `newTab` leaves the caller's page as it is and works on in a new one.
+    case open(address: String?, newTab: Bool = false)
+    /// Reads the page — or what is inside one element — as a tree of roles, names and states; interactive
+    /// elements and landmarks get a reference.
+    case snapshot(ref: String? = nil)
     /// Clicks the element a snapshot named.
     case click(ref: String)
     /// Fills a text field, a select or an editable region; `submit` sends the element's form afterwards.
     case fill(ref: String, text: String, submit: Bool)
+    /// Presses a key on an element, or on the one that has the focus.
+    case press(key: BrowserKey, ref: String?)
     /// Waits until the condition holds, for at most `timeout` seconds.
     case wait(BrowserWaitCondition, timeout: Double)
-    /// Closes the tab.
-    case close
+    /// Loads the page again.
+    case reload
+    /// Goes to the page before.
+    case back
+    /// Lists the open tabs.
+    case tabs
+    /// Makes a tab the one the caller works on and shows it.
+    case selectTab(String)
+    /// Reads what the page wrote to its console, and its uncaught errors.
+    case console
+    /// Takes a picture of the visible part of the page.
+    case screenshot
+    /// Closes a tab: the named one, or the one the caller works on.
+    case close(tab: String? = nil)
 
     /// How long `wait` waits when no timeout is given, in seconds.
     public static let defaultWait = 5.0
@@ -56,15 +87,74 @@ public enum BrowserAction: Sendable, Equatable {
         case .snapshot: "snapshot"
         case .click: "click"
         case .fill: "fill"
+        case .press: "press"
         case .wait: "wait"
+        case .reload: "reload"
+        case .back: "back"
+        case .tabs: "tabs"
+        case .selectTab: "tab"
+        case .console: "console"
+        case .screenshot: "screenshot"
         case .close: "close"
         }
     }
 
+    /// The actions a snapshot can go with (``BrowserOptions/snapshot``), by wire name.
+    public static let withSnapshot: Set<String> = ["open", "click", "fill", "press", "wait", "reload", "back", "tab"]
+    /// The actions that can accept the page's questions (``BrowserOptions/acceptsDialogs``), by wire name.
+    public static let withDialogs: Set<String> = ["click", "fill", "press"]
+
     /// Whether a text is a reference as a snapshot writes them: `e` and up to six digits.
     public static func isReference(_ text: String) -> Bool {
-        guard text.first == "e", (2...7).contains(text.count) else { return false }
+        isNumbered(text, prefix: "e")
+    }
+
+    /// Whether a text names a tab as `tabs` lists them: `t` and up to six digits.
+    public static func isTab(_ text: String) -> Bool {
+        isNumbered(text, prefix: "t")
+    }
+
+    private static func isNumbered(_ text: String, prefix: Character) -> Bool {
+        guard text.first == prefix, (2...7).contains(text.count) else { return false }
         return text.dropFirst().allSatisfy { $0.isASCII && $0.isNumber }
+    }
+}
+
+/// A key `kovan browser press` presses: a single character or a named key, with modifiers in front —
+/// `Enter`, `ArrowDown`, `Control+k`.
+public struct BrowserKey: Sendable, Equatable {
+    /// The key as the page's `KeyboardEvent.key` gives it.
+    public let key: String
+    /// The modifiers held: `Control`, `Shift`, `Alt`, `Meta`.
+    public let modifiers: Set<String>
+
+    /// The named keys that can be pressed.
+    public static let names = [
+        "Enter", "Tab", "Escape", "Space", "Backspace", "Delete", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+        "Home", "End", "PageUp", "PageDown",
+    ]
+    private static let modifierNames: Set<String> = ["Control", "Shift", "Alt", "Meta"]
+
+    /// Reads a key as it is typed on the command line; nil when it names none.
+    public init?(_ text: String) {
+        var rest = Substring(text)
+        var held: Set<String> = []
+        // The plus itself is a key: only a plus with something after it separates.
+        while let plus = rest.firstIndex(of: "+"), rest.index(after: plus) != rest.endIndex, plus != rest.startIndex {
+            let name = String(rest[..<plus])
+            guard Self.modifierNames.contains(name) else { return nil }
+            held.insert(name)
+            rest = rest[rest.index(after: plus)...]
+        }
+        guard let first = rest.unicodeScalars.first else { return nil }
+        if rest.count == 1 {
+            guard !first.properties.isWhitespace, first.properties.generalCategory != .control else { return nil }
+            key = String(rest)
+        } else {
+            guard Self.names.contains(String(rest)) else { return nil }
+            key = rest == "Space" ? " " : String(rest)
+        }
+        modifiers = held
     }
 }
 
@@ -158,6 +248,8 @@ public enum ControlError: String, Sendable, Equatable, CaseIterable {
     case noBrowser
     /// The reference names no element of the page as it is now; a new snapshot gives new ones.
     case noSuchElement
+    /// The caller's browser has no tab of that name.
+    case noSuchTab
     /// The app did not answer in time.
     case timeout
 }

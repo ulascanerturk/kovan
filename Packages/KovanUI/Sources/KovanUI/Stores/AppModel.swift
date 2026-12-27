@@ -410,7 +410,7 @@ public final class AppModel {
             return
         }
         if let session = browser.activeID {
-            browser.close(session)
+            browser.closeShownPage(of: session)
             return
         }
         if let session = devices.screens.activeID {

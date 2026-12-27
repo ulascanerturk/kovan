@@ -112,7 +112,7 @@ struct PaneHeaderView: View {
                 let showsBrowser = model.isBrowserVisible(session.id)
                 Button {
                     if model.frontTab != .session(session.id), !showsBrowser { model.sessions.focus(session.id) }
-                    if showsBrowser { model.browser.close(session.id) } else { model.toggleBrowser() }
+                    if showsBrowser { model.hideBrowser(of: session.id) } else { model.toggleBrowser() }
                 } label: {
                     IconView(.review)
                 }

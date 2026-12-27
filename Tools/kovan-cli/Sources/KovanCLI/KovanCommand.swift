@@ -60,24 +60,48 @@ public enum KovanCommand {
             }
             return Status.ok
         case .request(let command, let fields, let json):
-            guard let sessionText = environment[Wire.Environment.sessionID], let uuid = UUID(uuidString: sessionText),
-                let token = environment[Wire.Environment.token], !token.isEmpty,
-                let socket = environment[Wire.Environment.socket], !socket.isEmpty
-            else {
-                errors("kovan: not inside a Kovan session (KOVAN_SESSION_ID, KOVAN_TOKEN and KOVAN_SOCKET are missing)")
-                return Status.noSession
-            }
-            let request = ControlRequest(
-                session: SessionID(raw: uuid), token: token, command: command, arguments: fields)
-            let outcome: ControlOutcome
+            guard let link = SessionEnvironmentLink(environment) else { return reportNoSession(errors) }
             do {
-                outcome = try send(request, socket)
+                let outcome = try send(link.request(command, fields), link.socket)
+                return report(outcome, of: command, json: json, output: output, errors: errors)
             } catch {
-                errors("kovan: \(describe(error))")
-                return error == .blockedBySandbox ? Status.blocked : Status.noSession
+                return report(error, errors: errors)
             }
-            return report(outcome, of: command, json: json, output: output, errors: errors)
+        case .screenshot(let path, let json):
+            guard let link = SessionEnvironmentLink(environment) else { return reportNoSession(errors) }
+            do {
+                let outcome = try send(link.request("browser", ["action": .text("screenshot")]), link.socket)
+                return report(save(outcome, to: path), of: "browser", json: json, output: output, errors: errors)
+            } catch {
+                return report(error, errors: errors)
+            }
         }
+    }
+
+    private static func reportNoSession(_ errors: (String) -> Void) -> Int32 {
+        errors("kovan: not inside a Kovan session (KOVAN_SESSION_ID, KOVAN_TOKEN and KOVAN_SOCKET are missing)")
+        return Status.noSession
+    }
+
+    private static func report(_ error: ClientError, errors: (String) -> Void) -> Int32 {
+        errors("kovan: \(describe(error))")
+        return error == .blockedBySandbox ? Status.blocked : Status.noSession
+    }
+
+    /// Writes the picture of a screenshot's answer to a file; the answer then names the file instead of
+    /// carrying the picture.
+    private static func save(_ outcome: ControlOutcome, to path: String) -> ControlOutcome {
+        guard case .done(var values) = outcome else { return outcome }
+        guard let image = values.removeValue(forKey: "image")?.text.flatMap({ Data(base64Encoded: $0) }) else {
+            return .failed(.unavailable, message: "Kovan's answer has no picture")
+        }
+        do {
+            try image.write(to: URL(fileURLWithPath: path), options: .atomic)
+        } catch {
+            return .failed(.unavailable, message: "\(path) could not be written: \(error.localizedDescription)")
+        }
+        values["file"] = .text(path)
+        return .done(values)
     }
 
     private static func report(
@@ -123,21 +147,53 @@ public enum KovanCommand {
 
     /// What a browser action answered, for a person or an agent: the page tree itself for a snapshot.
     static func browserSummary(_ values: [String: ControlValue]) -> String? {
+        guard let done = browserHeadline(values) else { return nil }
+        var lines = [done]
+        // What came of the action besides (ADR-0039).
+        if let dialog = values["dialog"]?.text { lines.append("the page asked: \(dialog)") }
+        if let tab = values["opened"]?.text { lines.append("a new tab opened and is the current one: \(tab)") }
+        let action = values["action"]?.text
+        if !["open", "reload", "back", "tab", "snapshot"].contains(action), let url = values["url"]?.text {
+            lines.append("page: \(url)")
+        }
+        if let errors = values["errors"]?.text { lines.append("new errors in the page's console: \(errors)") }
+        if let note = values["note"]?.text { lines.append(note) }
+        if action != "snapshot", let tree = tree(values) { lines.append(tree) }
+        return lines.joined(separator: "\n")
+    }
+
+    /// The first line about a browser action: what was done.
+    private static func browserHeadline(_ values: [String: ControlValue]) -> String? {
         let page = [values["title"]?.text, values["url"]?.text].compactMap { $0 }.filter { !$0.isEmpty }
+            .joined(separator: " — ")
+        let loading = values["loaded"]?.flag == false ? " (still loading; kovan browser wait)" : ""
         switch values["action"]?.text {
-        case "open":
-            let state = values["loaded"]?.flag == false ? " (still loading; kovan browser wait)" : ""
-            return "opened \(page.joined(separator: " — "))\(state)"
-        case "snapshot":
-            var lines = ["# \(page.joined(separator: " — "))", values["snapshot"]?.text ?? ""]
-            if values["truncated"]?.flag == true { lines.append("# cut: the page has more than fits") }
-            return lines.joined(separator: "\n")
+        case "open": return "opened \(page)\(loading)"
+        case "reload": return "reloaded \(page)\(loading)"
+        case "back": return "back at \(page)\(loading)"
+        case "tab": return "working on \(values["tab"]?.text ?? "") \(page)"
+        case "snapshot": return "# \(page)\n" + (tree(values) ?? "")
         case "click": return "clicked \(values["ref"]?.text ?? "")"
         case "fill": return "filled \(values["ref"]?.text ?? "")"
+        case "press": return "pressed \(values["key"]?.text ?? "")"
         case "wait": return "ok"
+        case "tabs": return values["tabs"]?.text ?? ""
+        case "console":
+            let lines = values["console"]?.text ?? ""
+            return lines.isEmpty ? "the console is empty" : lines
+        case "screenshot":
+            let size = "\(values["width"]?.text ?? "?")×\(values["height"]?.text ?? "?")"
+            return "a picture of the page, \(size)" + (values["file"]?.text.map { ": \($0)" } ?? "")
         case "close": return values["closed"]?.flag == true ? "closed" : "no browser was open"
         default: return nil
         }
+    }
+
+    /// The page tree in an answer, with a word when it was cut; nil when the answer has none.
+    private static func tree(_ values: [String: ControlValue]) -> String? {
+        guard let tree = values["snapshot"]?.text else { return nil }
+        guard values["truncated"]?.flag == true else { return tree }
+        return tree + "\n# cut: the page has more than fits; read one part with a snapshot of its reference"
     }
 
     static func describe(_ error: ClientError) -> String {
@@ -150,6 +206,28 @@ public enum KovanCommand {
         case .timedOut: "Kovan did not answer in time"
         case .badReply: "Kovan's answer could not be read"
         }
+    }
+}
+
+/// The link to Kovan a session's processes find in their environment.
+struct SessionEnvironmentLink {
+    let session: SessionID
+    let token: String
+    let socket: String
+
+    /// Nil when the environment is not that of a Kovan session.
+    init?(_ environment: [String: String]) {
+        guard let sessionText = environment[Wire.Environment.sessionID], let uuid = UUID(uuidString: sessionText),
+            let token = environment[Wire.Environment.token], !token.isEmpty,
+            let socket = environment[Wire.Environment.socket], !socket.isEmpty
+        else { return nil }
+        session = SessionID(raw: uuid)
+        self.token = token
+        self.socket = socket
+    }
+
+    func request(_ command: String, _ fields: [String: ControlValue]) -> ControlRequest {
+        ControlRequest(session: session, token: token, command: command, arguments: fields)
     }
 }
 
@@ -206,17 +284,29 @@ enum Usage {
             usage: kovan browser <action> [--json]
               Opens, reads and drives the browser pane of this session. Pages served from this computer only:
               when the pane shows another site, the commands answer (unavailable).
-              open [<port|address>]   show the pane beside this terminal and load a page (3000, localhost:5173/x)
-              snapshot                print the page as a tree; interactive elements carry [ref=e…]
-              click <ref>             click an element of the last snapshot
+              open [<port|address>] [--new]
+                                      show the pane beside this terminal and load a page (3000, localhost:5173/x);
+                                      --new in a new tab
+              snapshot [<ref>]        print the page, or one part of it, as a tree; elements carry [ref=e…]
+              click <ref>             click an element of a snapshot
               fill <ref> <text> [--submit]
                                       fill a field or choose an option; --submit sends its form
+              press <key> [<ref>]     press a key: Enter, Escape, ArrowDown, a, Control+k
               wait [--text <t> | --gone <t> | --url <part>] [--timeout <s>]
                                       wait for a text to show or go, the address to contain a part, or —
                                       with no condition — the page to finish loading (default 5 s, at most 8)
-              close                   close the pane; its page and cookies are gone
-            References are new with every snapshot: after the page changed, take a snapshot again.
-            Passwords are never read. Exit status 1 with (noSuchElement), (noBrowser) or (timeout) tells why.
+              reload, back            load the page again, go to the page before
+              console                 print the page's console output and uncaught errors
+              screenshot <file.jpg>   write a picture of the visible part of the page
+              tabs                    list the tabs: yours is [current], the one the user sees [shown]
+              tab <t2>                work on another tab and show it
+              close [<t2>]            close your tab or the named one; with the last one the cookies are gone
+              --snapshot              with open, click, fill, press, wait, reload, back, tab: also print the page
+                                      as it is afterwards
+              --accept                with click, fill, press: accept a confirm or prompt the page asks
+            An element keeps its reference until the page is loaded anew.
+            Passwords are never read. Exit status 1 with (noSuchElement), (noSuchTab), (noBrowser) or
+            (timeout) tells why.
             Exit status 4: your sandbox blocks Kovan's socket; ask to run the command outside the sandbox.
             """
         case "mcp":
@@ -224,9 +314,10 @@ enum Usage {
             usage: kovan mcp
                    kovan mcp config codex|claude
               Serves the kovan commands as tools of a Model Context Protocol server on standard input and
-              output: browser_open, browser_snapshot, browser_click, browser_fill, browser_wait, browser_close,
-              new_tab, notify, set_purpose, status. An agent CLI starts it outside its sandbox, so the tools
-              work where `kovan` in a sandboxed shell does not. `config` prints how to register it.
+              output: browser_open, browser_snapshot, browser_click, browser_fill, browser_press, browser_wait,
+              browser_reload, browser_back, browser_console, browser_screenshot, browser_tabs, browser_tab,
+              browser_close, new_tab, notify, set_purpose, status. An agent CLI starts it outside its sandbox, so
+              the tools work where `kovan` in a sandboxed shell does not. `config` prints how to register it.
             """
         case "skill":
             """

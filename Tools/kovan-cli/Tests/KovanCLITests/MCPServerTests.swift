@@ -91,7 +91,10 @@ struct MCPServerTests {
         let tools = try #require(listed.result?["tools"] as? [[String: Any]])
         #expect(
             tools.compactMap { $0["name"] as? String } == [
-                "browser_open", "browser_snapshot", "browser_click", "browser_fill", "browser_wait", "browser_close",
+                "browser_open", "browser_snapshot", "browser_click", "browser_fill", "browser_press", "browser_wait",
+                "browser_reload", "browser_back", "browser_console", "browser_screenshot", "browser_tabs",
+                "browser_tab",
+                "browser_close",
                 "new_tab", "notify", "set_purpose", "status",
             ])
         for tool in tools {
@@ -145,6 +148,24 @@ struct MCPServerTests {
             ])
         #expect(call("set_purpose", #"{"purpose":"test"}"#).sent?.arguments == ["purpose": .text("test")])
         #expect(call("status").sent?.command == "status")
+    }
+
+    @Test("a screenshot reaches the model as a picture; the options become fields (ADR-0039)")
+    func pictures() {
+        let shot = call(
+            "browser_screenshot",
+            answer: .success(
+                .done([
+                    "action": .text("screenshot"), "image": .text("AQID"), "width": .text("2"), "height": .text("1"),
+                ])))
+        let content = shot.result?["content"] as? [[String: Any]]
+        #expect(content?.count == 2 && content?.first?["text"] as? String == "a picture of the page, 2×1")
+        #expect(content?.last?["type"] as? String == "image" && content?.last?["data"] as? String == "AQID")
+        #expect(content?.last?["mimeType"] as? String == "image/jpeg")
+        #expect(
+            call("browser_open", #"{"address":"3000","new_tab":true,"snapshot":true}"#).sent?.arguments == [
+                "action": .text("open"), "address": .text("3000"), "newTab": .flag(true), "snapshot": .flag(true),
+            ])
     }
 
     @Test("a snapshot comes back as the page tree; what Kovan refuses comes back as an error with its code")

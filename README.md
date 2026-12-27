@@ -31,8 +31,9 @@ many agent sessions run at once:
   working directory next to the terminal, and comments on its lines go to the agent as one prompt.
 - **The `kovan` command.** Scripts and agents inside a Kovan terminal can open a tab or pane, send a notification
   and set the tab's purpose — only for their own session. `kovan mcp` offers the same as MCP tools.
-- **Browser pane.** ⌥⌘B opens a browser next to the terminal; links clicked in a terminal open there. With
-  `kovan browser` an agent can open, read and drive a page your dev server serves from this Mac.
+- **Browser pane.** ⌥⌘B opens a browser with tabs next to the terminal; links clicked in a terminal open there.
+  With `kovan browser` an agent can open, read and drive a page your dev server serves from this Mac — in a tab of
+  its own, console and screenshots included.
 - **Worktrees.** Open an agent in a new git worktree beside the repository; project scripts run only after you
   approved them.
 - **Device panes.** An Android emulator started from ⌘K runs without a window and shows in a pane you can click
@@ -246,6 +247,9 @@ Use autopilot for work you would let the agents do with the same permissions, an
     pull request of each session's branch.
   - **The browser pane** — it loads the pages you open in it, like any browser. Its cookies and storage are
     kept in memory per session and never written to disk; sites without `https` load only from this Mac.
+    An agent can read, drive and photograph only pages served from this Mac; what it reads goes to its provider like
+    the rest of its input, and a picture also shows frames of other sites embedded in such a page. Tabs on other sites
+    are listed for it without their address.
 
 ## Documentation
 

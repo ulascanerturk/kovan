@@ -1,6 +1,7 @@
 // The automation script of the browser pane (ADR-0029). Kovan evaluates it in a content world of its
 // own: the page's scripts cannot see or change it, and it calls nothing of the app. One entry point,
-// `kovanAutomation(action, payload)`, with the actions `snapshot`, `click`, `fill` and `probe`.
+// `kovanAutomation(action, payload)`, with the actions `snapshot`, `click`, `fill`, `press`, `probe`, `pulse`
+// and `console`.
 // The answer is a plain object; texts arrive as arguments and are never evaluated.
 function kovanAutomation(action, payload) {
     "use strict";
@@ -8,7 +9,10 @@ function kovanAutomation(action, payload) {
     const MAX_NAME = 120;
     const MAX_TEXT = 200;
     const MAX_OPTIONS = 12;
-    const state = (globalThis.__kovan = globalThis.__kovan || { refs: new Map(), next: 1 });
+    // `names` remembers the reference an element was given, so it keeps it for as long as its document lives
+    // (ADR-0039); `refs` holds the elements that can be acted on: those of the last whole snapshot and since.
+    const state = (globalThis.__kovan = globalThis.__kovan
+        || { refs: new Map(), names: new WeakMap(), next: 1, changes: 0, watching: false });
 
     const NAMED_BY_CONTENT = new Set([
         "link", "button", "heading", "tab", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "treeitem",
@@ -17,6 +21,11 @@ function kovanAutomation(action, payload) {
     const INTERACTIVE = new Set([
         "link", "button", "textbox", "searchbox", "checkbox", "radio", "combobox", "listbox", "slider", "spinbutton",
         "switch", "tab", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "treeitem", "clickable",
+    ]);
+    // Parts of a page worth reading on their own: they get a reference for `snapshot <ref>`.
+    const LANDMARK_ROLES = new Set([
+        "navigation", "main", "banner", "contentinfo", "complementary", "form", "dialog", "alertdialog", "region", "table",
+        "tabpanel",
     ]);
     const SKIPPED = new Set(["script", "style", "noscript", "template", "head", "meta", "link", "title", "svg", "canvas"]);
     const LANDMARKS = {
@@ -43,6 +52,11 @@ function kovanAutomation(action, payload) {
 
     function isDisabled(element) {
         return element.disabled === true || element.getAttribute("aria-disabled") === "true";
+    }
+
+    function isFocused(element) {
+        const root = element.getRootNode();
+        return root.activeElement === element && element !== document.body;
     }
 
     function inputType(element) {
@@ -134,6 +148,7 @@ function kovanAutomation(action, payload) {
         if (element.getAttribute("aria-selected") === "true") parts.push("[selected]");
         if (element.required === true) parts.push("[required]");
         if (isDisabled(element)) parts.push("[disabled]");
+        if (isFocused(element)) parts.push("[focused]");
         if (tag === "input" || tag === "textarea") {
             if (role === "textbox" || role === "searchbox" || role === "spinbutton" || role === "slider") {
                 // The value of a password field is never read.
@@ -172,9 +187,21 @@ function kovanAutomation(action, payload) {
         return element.childNodes;
     }
 
-    function snapshot() {
-        state.refs = new Map();
-        state.next = 1;
+    function referenceOf(element) {
+        let ref = state.names.get(element);
+        if (!ref) {
+            ref = "e" + state.next++;
+            state.names.set(element, ref);
+        }
+        state.refs.set(ref, element);
+        return ref;
+    }
+
+    // The whole page, or what is inside one element.
+    function snapshot(from) {
+        const root = from ? resolve(from) : document.body;
+        if (from && !root) return missing(from);
+        if (!from) state.refs = new Map();
         const lines = [];
         let truncated = false;
         let lastText = null;
@@ -229,11 +256,7 @@ function kovanAutomation(action, payload) {
             const parts = [role];
             const name = nameOf(node, role);
             if (name) parts.push(quote(name));
-            if (INTERACTIVE.has(role)) {
-                const ref = "e" + state.next++;
-                state.refs.set(ref, node);
-                parts.push("[ref=" + ref + "]");
-            }
+            if (INTERACTIVE.has(role) || LANDMARK_ROLES.has(role)) parts.push("[ref=" + referenceOf(node) + "]");
             if (!push(depth, parts.concat(describe(node, role)).join(" "))) return;
             lastText = null;
             // What is named by its content, a field and a frame are leaves.
@@ -243,7 +266,7 @@ function kovanAutomation(action, payload) {
             lastText = null;
         }
 
-        if (document.body) walk(document.body, 0, false);
+        if (root) walk(root, 0, false);
         return { ok: true, snapshot: lines.join("\n"), truncated: truncated, url: location.href, title: document.title };
     }
 
@@ -321,6 +344,84 @@ function kovanAutomation(action, payload) {
         return { ok: true };
     }
 
+    // Gives a key to the page's handlers. Of what a browser does by itself with a key only what matters for
+    // driving a page is done here, and only when no handler prevented it: Enter sends a form or follows a
+    // button or link, the space bar presses a button, Escape closes an open modal dialog.
+    function press(key, modifiers, ref) {
+        const element = ref ? resolve(ref) : deepActiveElement();
+        if (!element) return missing(ref);
+        if (isDisabled(element)) return refused("unavailable", "the element is disabled");
+        if (ref && typeof element.focus === "function") element.focus();
+        const letter = /^[a-z]$/i.test(key);
+        const code = key === " " ? "Space" : letter ? "Key" + key.toUpperCase() : /^[0-9]$/.test(key) ? "Digit" + key : key;
+        const codes = {
+            Enter: 13, Tab: 9, Escape: 27, " ": 32, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39,
+            ArrowDown: 40, End: 35, Home: 36, PageUp: 33, PageDown: 34,
+        };
+        const number = codes[key] || (key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0);
+        const options = {
+            bubbles: true, cancelable: true, composed: true, key: key, code: code, keyCode: number, which: number,
+            ctrlKey: modifiers.indexOf("Control") >= 0, shiftKey: modifiers.indexOf("Shift") >= 0,
+            altKey: modifiers.indexOf("Alt") >= 0, metaKey: modifiers.indexOf("Meta") >= 0,
+        };
+        let goesOn = element.dispatchEvent(new KeyboardEvent("keydown", options));
+        if (goesOn && (key.length === 1 || key === "Enter")) {
+            goesOn = element.dispatchEvent(new KeyboardEvent("keypress", options));
+        }
+        const held = options.ctrlKey || options.altKey || options.metaKey;
+        if (goesOn && !held) defaultOf(key, element);
+        // A handler may have taken the element away.
+        if (element.isConnected) element.dispatchEvent(new KeyboardEvent("keyup", options));
+        return { ok: true };
+    }
+
+    function defaultOf(key, element) {
+        const role = roleOf(element);
+        const tag = element.localName;
+        const isButton = tag === "button" || tag === "summary" || (tag === "input" && role === "button");
+        if (key === "Enter") {
+            if (isButton || (tag === "a" && role === "link")) {
+                element.click();
+            } else if (tag === "input" && element.form) {
+                const button = element.form.querySelector("button:not([type]), [type=submit], [type=image]");
+                if (button) button.click(); else element.form.requestSubmit();
+            }
+        } else if (key === " ") {
+            if (isButton || role === "checkbox" || role === "radio") { if (tag !== "a") element.click(); }
+        } else if (key === "Escape") {
+            const open = Array.from(document.querySelectorAll("dialog")).filter(function (dialog) {
+                return dialog.open && dialog.matches(":modal");
+            }).pop();
+            if (open && open.dispatchEvent(new Event("cancel", { cancelable: true }))) open.close();
+        }
+    }
+
+    function deepActiveElement() {
+        let element = document.activeElement || document.body;
+        while (element && element.shadowRoot && element.shadowRoot.activeElement) element = element.shadowRoot.activeElement;
+        return element;
+    }
+
+    // How often the document changed since it was first asked, for telling when it has come to rest.
+    function pulse() {
+        if (!state.watching) {
+            state.watching = true;
+            new MutationObserver(function () { state.changes += 1; }).observe(
+                document, { subtree: true, childList: true, attributes: true, characterData: true });
+        }
+        const record = globalThis.__kovanConsole;
+        return {
+            ok: true, met: document.readyState === "complete", changes: state.changes, errors: record ? record.errors : 0,
+        };
+    }
+
+    function readConsole() {
+        const record = globalThis.__kovanConsole;
+        if (!record) return { ok: true, lines: "", errors: 0 };
+        const head = record.dropped ? ["(" + record.dropped + " older lines dropped)"] : [];
+        return { ok: true, lines: head.concat(record.lines).join("\n"), errors: record.errors };
+    }
+
     function probe(kind, value) {
         if (kind === "url") return { ok: true, met: location.href.indexOf(value) >= 0 };
         if (kind === "loaded") return { ok: true, met: document.readyState === "complete" };
@@ -336,9 +437,12 @@ function kovanAutomation(action, payload) {
     }
 
     switch (action) {
-    case "snapshot": return snapshot();
+    case "snapshot": return snapshot(String(payload.ref || ""));
     case "click": return click(String(payload.ref));
     case "fill": return fill(String(payload.ref), String(payload.text), payload.submit === "1");
+    case "press": return press(String(payload.key), String(payload.modifiers || ""), String(payload.ref || ""));
+    case "pulse": return pulse();
+    case "console": return readConsole();
     case "probe": return probe(String(payload.kind), String(payload.value || ""));
     default: return refused("badRequest", "unknown action");
     }

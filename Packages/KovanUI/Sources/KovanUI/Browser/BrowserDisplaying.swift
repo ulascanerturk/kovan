@@ -35,7 +35,16 @@ enum BrowserDisplayEvent: Equatable, Sendable {
     case failed(BrowserFailure)
 }
 
-/// The surface that shows the page of one browser tab. `BrowserWebHost` is the real one (a `WKWebView`,
+/// A picture of the visible part of a page (`kovan browser screenshot`, ADR-0039).
+struct BrowserPicture: Equatable, Sendable {
+    /// The picture as a JPEG file.
+    var jpeg: Data
+    /// Its size in pixels.
+    var width: Int
+    var height: Int
+}
+
+/// The surface that shows one page of a session's browser. `BrowserWebHost` is the real one (a `WKWebView`,
 /// ADR-0028); tests use a fake.
 @MainActor
 protocol BrowserDisplaying: AnyObject {
@@ -43,6 +52,13 @@ protocol BrowserDisplaying: AnyObject {
     var view: NSView { get }
     /// Receives what the surface reports.
     var onEvent: (@MainActor (BrowserDisplayEvent) -> Void)? { get set }
+    /// Asked when the page opens a window: true when the surface of that window became a page of the
+    /// browser; false loads the address here instead.
+    var onNewPage: (@MainActor (any BrowserDisplaying) -> Bool)? { get set }
+    /// Called when the user opens a link in a page of its own (⌘-click).
+    var onOpenInNewPage: (@MainActor (URL) -> Void)? { get set }
+    /// Called when a page that was opened by another one closes itself.
+    var onCloseRequest: (@MainActor () -> Void)? { get set }
     /// Loads a web page.
     func load(_ url: URL)
     /// Loads the page again.
@@ -63,7 +79,15 @@ protocol BrowserDisplaying: AnyObject {
     /// cannot reach (ADR-0029), and returns its answer as JSON; nil when the page could not run it. A page
     /// that is not served from this Mac is answered for with a refusal: the script never runs on it.
     /// - Parameters:
-    ///   - action: `snapshot`, `click`, `fill` or `probe`.
+    ///   - action: `snapshot`, `click`, `fill`, `press`, `probe`, `pulse` or `console`.
     ///   - arguments: the action's texts; they reach the script as values, never as code.
     func run(_ action: String, arguments: [String: String]) async -> String?
+    /// From now on the page's `alert`, `confirm`, `prompt` and file choosers are answered at once instead of
+    /// shown: an agent's action would wait for the user otherwise (ADR-0039).
+    func beginDriving(acceptsDialogs: Bool)
+    /// The user is asked again.
+    /// - Returns: what the page asked in the meantime and how it was answered, one line each.
+    func endDriving() -> [String]
+    /// A picture of the visible part of the page; nil when it is not served from this Mac or has no size.
+    func screenshot() async -> BrowserPicture?
 }

@@ -66,6 +66,53 @@ struct ControlSchemaTests {
         }
     }
 
+    @Test("browser: tabs, keys and what goes with an action (ADR-0039)")
+    func browserPages() {
+        func parse(_ arguments: [String: ControlValue]) -> Result<ControlCommand, ControlRejection> {
+            ControlRequest(session: session, token: "t", command: "browser", arguments: arguments).parsedCommand()
+        }
+        func refused(_ arguments: [String: ControlValue]) -> Bool {
+            if case .failure(let rejection) = parse(arguments) { rejection.code == .badRequest } else { false }
+        }
+        #expect(
+            parse(["action": .text("open"), "address": .text("3000"), "newTab": .flag(true), "snapshot": .flag(true)])
+                == .success(.browser(.open(address: "3000", newTab: true), BrowserOptions(snapshot: true))))
+        #expect(
+            parse(["action": .text("click"), "ref": .text("e1"), "accept": .flag(true)])
+                == .success(.browser(.click(ref: "e1"), BrowserOptions(acceptsDialogs: true))))
+        #expect(parse(["action": .text("snapshot"), "ref": .text("e4")]) == .success(.browser(.snapshot(ref: "e4"))))
+        #expect(parse(["action": .text("tab"), "tab": .text("t2")]) == .success(.browser(.selectTab("t2"))))
+        #expect(parse(["action": .text("close"), "tab": .text("t2")]) == .success(.browser(.close(tab: "t2"))))
+        #expect(parse(["action": .text("console")]) == .success(.browser(.console)))
+        #expect(
+            BrowserKey("Shift+ArrowDown").map {
+                parse(["action": .text("press"), "key": .text("Shift+ArrowDown")])
+                    == .success(.browser(.press(key: $0, ref: nil)))
+            } == true)
+        #expect(refused(["action": .text("press"), "key": .text("Launch")]))
+        #expect(refused(["action": .text("press")]))
+        #expect(refused(["action": .text("tab")]))
+        #expect(refused(["action": .text("tab"), "tab": .text("2")]))
+        #expect(refused(["action": .text("console"), "snapshot": .flag(true)]))
+        #expect(refused(["action": .text("wait"), "accept": .flag(true)]))
+        #expect(refused(["action": .text("click"), "ref": .text("e1"), "snapshot": .text("yes")]))
+    }
+
+    @Test(
+        "keys: characters, names and modifiers",
+        arguments: [
+            ("a", "a", []), ("+", "+", []), ("Control++", "+", ["Control"]), ("Space", " ", []),
+            ("Control+Shift+Enter", "Enter", ["Control", "Shift"]), ("ş", "ş", []),
+        ] as [(String, String, Set<String>)])
+    func keys(text: String, key: String, modifiers: Set<String>) {
+        #expect(BrowserKey(text)?.key == key && BrowserKey(text)?.modifiers == modifiers)
+    }
+
+    @Test("what is no key", arguments: ["", " ", "\n", "Hyper+a", "enter", "Control+", "ab"])
+    func noKeys(text: String) {
+        #expect(BrowserKey(text) == nil)
+    }
+
     @Test("browser actions and their arguments (ADR-0029)")
     func browserActions() {
         func parse(_ arguments: [String: ControlValue]) -> Result<ControlCommand, ControlRejection> {
@@ -74,8 +121,8 @@ struct ControlSchemaTests {
         #expect(parse(["action": .text("open")]) == .success(.browser(.open(address: nil))))
         #expect(
             parse(["action": .text("open"), "address": .text(" 3000 ")]) == .success(.browser(.open(address: "3000"))))
-        #expect(parse(["action": .text("snapshot")]) == .success(.browser(.snapshot)))
-        #expect(parse(["action": .text("close")]) == .success(.browser(.close)))
+        #expect(parse(["action": .text("snapshot")]) == .success(.browser(.snapshot())))
+        #expect(parse(["action": .text("close")]) == .success(.browser(.close())))
         #expect(parse(["action": .text("click"), "ref": .text("e12")]) == .success(.browser(.click(ref: "e12"))))
         // The text of a fill is taken as written; an empty one clears the field.
         #expect(

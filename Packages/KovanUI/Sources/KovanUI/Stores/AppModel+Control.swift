@@ -28,8 +28,8 @@ extension AppModel {
             return notify(title: title, body: body, for: runtime)
         case .newTab(let request):
             return await openTab(request, for: runtime)
-        case .browser(let action):
-            return await performBrowser(action, for: runtime)
+        case .browser(let action, let options):
+            return await performBrowser(action, options, for: runtime)
         }
     }
 
@@ -188,7 +188,7 @@ struct ControlRateLimiter {
         case .newTab: Limit(count: 5, window: 30)
         case .notify: Limit(count: 10, window: 60)
         // Opening moves the window; reading and driving a page comes in quick runs (ADR-0029).
-        case .browser(.open): Limit(count: 10, window: 30)
+        case .browser(.open, _): Limit(count: 10, window: 30)
         case .browser: Limit(count: 240, window: 60)
         case .purpose, .status: nil
         }
@@ -196,7 +196,7 @@ struct ControlRateLimiter {
 
     /// What a command is counted under: its name; opening the browser apart from its other actions.
     static func key(for command: ControlCommand) -> String {
-        if case .browser(.open) = command { return "browser open" }
+        if case .browser(.open, _) = command { return "browser open" }
         return command.name
     }
 

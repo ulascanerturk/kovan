@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import KovanCore
 import Network
 import Testing
 
@@ -275,6 +276,179 @@ struct BrowserPageTests {
         #expect(try await reply(host, "probe", ["kind": "text", "value": "sayfa betiği görüyor"]).met == false)
         host.close()
         window.close()
+    }
+
+    // MARK: ADR-0039
+
+    private static let playground = """
+        <!doctype html><html><head><meta charset="utf-8"><title>Deneme</title></head>
+        <body><nav><a id="yeni" href="/yeni" target="_blank">Yeni sekme</a></nav>
+        <main><button id="sor" onclick="sonuc(confirm('Silinsin mi?') ? 'silindi' : 'durdu')">Sil</button>
+        <button id="ekle" onclick="ekle()">Ekle</button>
+        <form id="f" onsubmit="event.preventDefault(); sonuc('gönderildi ' + document.getElementById('ad').value)">
+          <input id="ad" aria-label="Ad"><button>Gönder</button></form>
+        <button id="ac" onclick="window.open('/pencere')">Pencere</button>
+        <button id="kapat" onclick="window.close()">Kapat</button>
+        <p id="sonuc"></p></main>
+        <script>
+        document.cookie = "kim=ada";
+        function sonuc(metin) { document.getElementById("sonuc").textContent = metin; }
+        function ekle() {
+            var once = document.createElement("button"); once.textContent = "Üstte";
+            document.querySelector("main").prepend(once);
+        }
+        addEventListener("keydown", function (e) { if (e.key === "k" && e.ctrlKey) sonuc("palet"); });
+        console.warn("dikkat", { a: 1 });
+        console.error(new Error("bozuk"));
+        Promise.reject(new Error("söz tutulmadı"));
+        setTimeout(function () { tanimsiz(); }, 0);
+        </script></body></html>
+        """
+
+    /// Pages in real web views, tied together by the store as in the app.
+    private struct Browser {
+        let server: LoopbackPageServer
+        let store: BrowserStore
+        let session: SessionID
+        let page: BrowserPage
+        let window: NSWindow
+
+        @MainActor func close() {
+            store.close(session)
+            window.close()
+            server.stop()
+        }
+    }
+
+    private func playground() async throws -> Browser {
+        let server = try LoopbackPageServer(html: Self.playground)
+        let port = try await server.start()
+        let store = BrowserStore()
+        let session = SessionID()
+        let page = store.open(for: session)
+        let host = try #require(store.display(for: page) as? BrowserWebHost)
+        let window = window(for: host)
+        store.submit("127.0.0.1:\(port)", in: page)
+        #expect(await eventually(timeout: .seconds(30)) { page.title == "Deneme" && !page.isLoading })
+        return Browser(server: server, store: store, session: session, page: page, window: window)
+    }
+
+    private func run(_ browser: Browser, _ action: String, _ arguments: [String: String] = [:]) async throws
+        -> BrowserScriptReply
+    {
+        try #require(await browser.store.run(action, arguments, on: browser.page))
+    }
+
+    private func shows(_ browser: Browser, _ text: String) async throws -> Bool {
+        for _ in 0..<100 {
+            if try await run(browser, "probe", ["kind": "text", "value": text]).met == true { return true }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        return false
+    }
+
+    @Test("an element keeps its reference while the page changes around it; a part of the page is read alone")
+    func stableReferences() async throws {
+        let browser = try await playground()
+        defer { browser.close() }
+        let before = try #require(try await run(browser, "snapshot").snapshot)
+        let add = try ref(of: #"button "Ekle""#, in: before)
+        #expect(try await run(browser, "click", ["ref": add]).ok)
+        let after = try #require(try await run(browser, "snapshot").snapshot)
+        #expect(after.contains(#"button "Üstte""#))
+        for name in [#"button "Ekle""#, #"button "Sil""#, #"textbox "Ad""#] {
+            #expect(try ref(of: name, in: before) == ref(of: name, in: after), "\(name)")
+        }
+        let form = try #require(try await run(browser, "snapshot", ["ref": try ref(of: "- form", in: after)]).snapshot)
+        #expect(form.contains(#"textbox "Ad""#) && !form.contains(#"button "Ekle""#))
+        #expect(try await run(browser, "click", ["ref": add]).ok, "the rest can still be acted on")
+        #expect(try await run(browser, "snapshot", ["ref": "e999"]).code == "noSuchElement")
+    }
+
+    @Test("a key reaches the page's handlers; Enter sends the form of the field")
+    func keys() async throws {
+        let browser = try await playground()
+        defer { browser.close() }
+        #expect(try await run(browser, "press", ["key": "k", "modifiers": "Control", "ref": ""]).ok)
+        #expect(try await shows(browser, "palet"))
+        let tree = try #require(try await run(browser, "snapshot").snapshot)
+        let field = try ref(of: #"textbox "Ad""#, in: tree)
+        #expect(try await run(browser, "fill", ["ref": field, "text": "Ada"]).ok)
+        #expect(try await run(browser, "press", ["key": "Enter", "ref": field]).ok)
+        #expect(try await shows(browser, "gönderildi Ada"))
+    }
+
+    @Test("the console of a page of this Mac is kept, uncaught errors too, and is empty again on a new document")
+    func console() async throws {
+        let browser = try await playground()
+        defer { browser.close() }
+        var reply = try await run(browser, "console")
+        for _ in 0..<60 where (reply.errors ?? 0) < 3 {
+            try await Task.sleep(for: .milliseconds(50))
+            reply = try await run(browser, "console")
+        }
+        let lines = try #require(reply.lines)
+        #expect(lines.contains(#"[warn] dikkat {"a":1}"#))
+        #expect(lines.contains("[error] Error: bozuk"))
+        #expect(lines.contains("unhandled rejection: Error: söz tutulmadı"))
+        #expect(lines.contains("tanimsiz"))
+        #expect(reply.errors == 3)
+        let pulse = try await run(browser, "pulse")
+        #expect(pulse.errors == 3 && pulse.met == true)
+    }
+
+    @Test("a dialog during an agent's action is answered at once and reported")
+    func dialogs() async throws {
+        let browser = try await playground()
+        defer { browser.close() }
+        let host = browser.store.display(for: browser.page)
+        let tree = try #require(try await run(browser, "snapshot").snapshot)
+        let delete = try ref(of: #"button "Sil""#, in: tree)
+        host.beginDriving(acceptsDialogs: false)
+        #expect(try await run(browser, "click", ["ref": delete]).ok)
+        #expect(host.endDriving() == [#"confirm "Silinsin mi?" — dismissed"#])
+        #expect(try await shows(browser, "durdu"))
+        host.beginDriving(acceptsDialogs: true)
+        #expect(try await run(browser, "click", ["ref": delete]).ok)
+        #expect(host.endDriving() == [#"confirm "Silinsin mi?" — accepted"#])
+        #expect(try await shows(browser, "silindi"))
+    }
+
+    @Test("a link for a new window and window.open open pages that share the cookies; window.close closes one")
+    func windows() async throws {
+        let browser = try await playground()
+        defer { browser.close() }
+        let store = browser.store
+        let tree = try #require(try await run(browser, "snapshot").snapshot)
+        for (name, path) in [(#"link "Yeni sekme""#, "/yeni"), (#"button "Pencere""#, "/pencere")] {
+            #expect(try await run(browser, "click", ["ref": try ref(of: name, in: tree)]).ok)
+            #expect(
+                await eventually(timeout: .seconds(30)) {
+                    store.pages[browser.session].map { $0.url?.path == path && $0.title == "Deneme" && !$0.isLoading }
+                        ?? false
+                }, "\(path)")
+            let opened = try #require(store.pages[browser.session])
+            #expect(opened.id != browser.page.id && opened.isLocal)
+            if path == "/pencere" {
+                let inner = try #require(await store.run("snapshot", on: opened)?.snapshot)
+                _ = await store.run("click", ["ref": try ref(of: #"button "Kapat""#, in: inner)], on: opened)
+                #expect(await eventually(timeout: .seconds(10)) { store.page(opened.id) == nil })
+                #expect(store.pages[browser.session]?.id == browser.page.id, "its opener is back")
+            } else {
+                store.show(browser.page)
+            }
+        }
+        #expect(store.tabs[browser.session]?.pages.count == 2)
+    }
+
+    @Test("a picture is taken of a page of this Mac, within its limits, and of nothing else")
+    func screenshot() async throws {
+        let browser = try await playground()
+        defer { browser.close() }
+        let picture = try #require(await browser.store.display(for: browser.page).screenshot())
+        #expect(picture.width > 300 && picture.width <= 1280 && picture.height > 200)
+        #expect(picture.jpeg.starts(with: [0xFF, 0xD8]) && picture.jpeg.count <= 450_000)
+        #expect(await BrowserWebHost().screenshot() == nil, "no page")
     }
 
     @Test("an address nobody listens on is reported as unreachable")

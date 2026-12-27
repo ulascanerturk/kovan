@@ -1,11 +1,18 @@
 import AppKit
 import WebKit
 
-/// The page of one browser tab: a `WKWebView` for `http(s)` pages (ADR-0028).
+/// The cookies, storage and cache of one session's browser: in memory only, shared by its pages and by
+/// nothing else (ADR-0028, ADR-0039).
+@MainActor
+final class BrowserStorage {
+    fileprivate let store = WKWebsiteDataStore.nonPersistent()
+}
+
+/// One page of a session's browser: a `WKWebView` for `http(s)` pages (ADR-0028).
 ///
-/// Nothing is stored on disk and nothing is shared between tabs: every host has a non-persistent data
-/// store of its own. There is no bridge between the page and the app — no script message handler, no
-/// user script, no custom scheme.
+/// Nothing is stored on disk. There is no channel from the page to the app — no script message handler, no
+/// custom scheme. The two scripts a document starts with record the console of a page of this Mac inside
+/// the web view (ADR-0039).
 @MainActor
 final class BrowserWebHost: NSObject, BrowserDisplaying {
     private let webView: BrowserWebView
@@ -18,15 +25,39 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
         forResource: "BrowserAutomation", withExtension: "js"
     ).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
 
+    /// The console record: the collector in the app's world first, so it misses nothing (ADR-0039).
+    private static let consoleScripts: [WKUserScript] = [
+        ("BrowserConsoleCollector", automationWorld), ("BrowserConsolePage", .page),
+    ].compactMap { name, world in
+        guard let url = Bundle.module.url(forResource: name, withExtension: "js"),
+            let source = try? String(contentsOf: url, encoding: .utf8)
+        else { return nil }
+        return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world)
+    }
+
     var onEvent: (@MainActor (BrowserDisplayEvent) -> Void)?
+    var onNewPage: (@MainActor (any BrowserDisplaying) -> Bool)?
+    var onOpenInNewPage: (@MainActor (URL) -> Void)?
+    var onCloseRequest: (@MainActor () -> Void)?
+    /// While an agent's action runs: how the page's dialogs are answered, and what they said.
+    private var driving: (accepts: Bool, dialogs: [String])?
 
     var view: NSView { webView }
 
-    override init() {
+    /// A page with the storage of its session.
+    convenience init(storage: BrowserStorage = BrowserStorage()) {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .nonPersistent()
+        configuration.websiteDataStore = storage.store
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
-        webView = BrowserWebView(frame: .zero, configuration: configuration)
+        for script in Self.consoleScripts { configuration.userContentController.addUserScript(script) }
+        self.init(configuration: configuration)
+    }
+
+    /// A page with a configuration that is there already: WebKit's own for a window another page opens, which
+    /// ties the two together and carries the storage and the scripts.
+    private init(configuration: WKWebViewConfiguration) {
+        // Not empty: a page in the background is laid out — and can be read — before it is ever shown.
+        webView = BrowserWebView(frame: NSRect(x: 0, y: 0, width: 1024, height: 768), configuration: configuration)
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -84,6 +115,9 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
         webView.uiDelegate = nil
         webView.removeFromSuperview()
         onEvent = nil
+        onNewPage = nil
+        onOpenInNewPage = nil
+        onCloseRequest = nil
     }
 
     func text() async -> String? {
@@ -137,6 +171,47 @@ final class BrowserWebHost: NSObject, BrowserDisplaying {
             }
         }
     }
+
+    func beginDriving(acceptsDialogs: Bool) {
+        driving = (acceptsDialogs, [])
+    }
+
+    func endDriving() -> [String] {
+        defer { driving = nil }
+        return driving?.dialogs ?? []
+    }
+
+    // MARK: Screenshot
+
+    /// The widest picture, in pixels, and the most bytes one may have.
+    private static let maxPictureWidth = 1280.0
+    private static let maxPictureBytes = 450_000
+
+    func screenshot() async -> BrowserPicture? {
+        // The address is checked before and after: the page may leave this Mac in between (ADR-0039).
+        guard isLocal, webView.bounds.width >= 1, webView.bounds.height >= 1 else { return nil }
+        let configuration = WKSnapshotConfiguration()
+        let scale = webView.window?.backingScaleFactor ?? 1
+        // The width is in points of the screen the picture is made for.
+        configuration.snapshotWidth = NSNumber(value: min(webView.bounds.width, Self.maxPictureWidth) / scale)
+        let image = await withCheckedContinuation { continuation in
+            webView.takeSnapshot(with: configuration) { image, _ in continuation.resume(returning: image) }
+        }
+        guard isLocal, let image, let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+            return nil
+        }
+        let picture = NSBitmapImageRep(cgImage: bitmap)
+        for quality in [0.8, 0.6, 0.4, 0.2] {
+            if let jpeg = picture.representation(using: .jpeg, properties: [.compressionFactor: quality]),
+                jpeg.count <= Self.maxPictureBytes
+            {
+                return BrowserPicture(jpeg: jpeg, width: bitmap.width, height: bitmap.height)
+            }
+        }
+        return nil
+    }
+
+    private var isLocal: Bool { webView.url.map(BrowserAddress.isLoopback) ?? false }
 
     // MARK: State
 
@@ -202,6 +277,14 @@ extension BrowserWebHost: WKNavigationDelegate {
         }
         // A request for a new window has no frame; it is decided like a whole page in `createWebViewWith`.
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+        // ⌘-click: the link gets a page of its own, behind this one.
+        if navigationAction.navigationType == .linkActivated, navigationAction.modifierFlags.contains(.command),
+            let url = navigationAction.request.url, follows(navigationAction, isMainFrame: true), let onOpenInNewPage
+        {
+            decisionHandler(.cancel)
+            onOpenInNewPage(url)
+            return
+        }
         decisionHandler(follows(navigationAction, isMainFrame: isMainFrame) ? .allow : .cancel)
     }
 
@@ -254,9 +337,18 @@ extension BrowserWebHost: WKUIDelegate {
         _ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
         for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        // No second window: the page loads here.
-        if follows(navigationAction, isMainFrame: true) { webView.load(navigationAction.request) }
+        guard follows(navigationAction, isMainFrame: true) else { return nil }
+        // The window becomes a page of the browser, still tied to the one that opened it; without room for
+        // another page its address loads here.
+        let page = BrowserWebHost(configuration: configuration)
+        if onNewPage?(page) == true { return page.webView }
+        page.close()
+        webView.load(navigationAction.request)
         return nil
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        onCloseRequest?()
     }
 
     func webView(
@@ -271,6 +363,10 @@ extension BrowserWebHost: WKUIDelegate {
         _ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping @MainActor () -> Void
     ) {
+        if answerWhileDriving("alert", message) != nil {
+            completionHandler()
+            return
+        }
         present(dialog(message, cancellable: false)) { _ in completionHandler() }
     }
 
@@ -278,6 +374,10 @@ extension BrowserWebHost: WKUIDelegate {
         _ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
         initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (Bool) -> Void
     ) {
+        if let accepts = answerWhileDriving("confirm", message) {
+            completionHandler(accepts)
+            return
+        }
         present(dialog(message, cancellable: true)) { completionHandler($0 == .alertFirstButtonReturn) }
     }
 
@@ -285,6 +385,10 @@ extension BrowserWebHost: WKUIDelegate {
         _ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
         initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor (String?) -> Void
     ) {
+        if let accepts = answerWhileDriving("prompt", prompt) {
+            completionHandler(accepts ? defaultText ?? "" : nil)
+            return
+        }
         let alert = dialog(prompt, cancellable: true)
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
         field.stringValue = defaultText ?? ""
@@ -297,6 +401,12 @@ extension BrowserWebHost: WKUIDelegate {
         _ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping @MainActor ([URL]?) -> Void
     ) {
+        // A file is the user's to choose: an agent's click never picks one, whatever it accepts.
+        if driving != nil {
+            driving?.dialogs.append("file chooser — dismissed; only the user can choose a file")
+            completionHandler(nil)
+            return
+        }
         guard let window = webView.window else {
             completionHandler(nil)
             return
@@ -307,6 +417,16 @@ extension BrowserWebHost: WKUIDelegate {
         panel.beginSheetModal(for: window) { response in
             completionHandler(response == .OK ? panel.urls : nil)
         }
+    }
+
+    /// Answers a dialog while an agent's action runs, and notes it for the answer (ADR-0039).
+    /// - Returns: whether it is accepted; nil when nobody drives the page and the user is asked.
+    private func answerWhileDriving(_ kind: String, _ message: String) -> Bool? {
+        guard let accepts = driving?.accepts else { return nil }
+        let isAccepted = accepts || kind == "alert"
+        let text = ControlText.clean(message, limit: ControlText.bodyLimit)
+        driving?.dialogs.append("\(kind) \"\(text)\" — \(isAccepted ? "accepted" : "dismissed")")
+        return isAccepted
     }
 
     /// The alert of a page's `alert`, `confirm` or `prompt`: titled with the page's host, so it cannot be

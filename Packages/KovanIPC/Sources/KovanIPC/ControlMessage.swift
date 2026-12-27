@@ -94,7 +94,7 @@ enum ControlCommandParser {
                 }
                 return .success(.purpose(purpose))
             case "status": return .success(.status)
-            case "browser": return .success(.browser(try browser(arguments)))
+            case "browser": return .success(.browser(try browser(arguments), try browserOptions(arguments)))
             default: return .failure(ControlRejection(.unknownCommand, "unknown command"))
             }
         } catch let rejection as ControlRejection {
@@ -114,22 +114,31 @@ enum ControlCommandParser {
             }
             request.split = direction
         }
-        if let background = arguments["background"] {
-            guard let flag = background.flag else { throw ControlRejection(.badRequest, "background is a flag") }
-            request.background = flag
-        }
+        request.background = try flag("background", arguments)
         if request.model != nil, request.profile == nil {
             throw ControlRejection(.badRequest, "a model needs a profile")
         }
         return request
     }
 
+    /// The browser actions without arguments.
+    private static let plainActions: [String: BrowserAction] = [
+        "reload": .reload, "back": .back, "tabs": .tabs, "console": .console, "screenshot": .screenshot,
+    ]
+
     /// The action of a `browser` command (design §11.5, ADR-0029).
     private static func browser(_ arguments: [String: ControlValue]) throws -> BrowserAction {
-        switch try text("action", arguments) {
-        case "open": return .open(address: try text("address", arguments))
-        case "snapshot": return .snapshot
-        case "close": return .close
+        let action = try text("action", arguments)
+        if let action, let plain = plainActions[action] { return plain }
+        switch action {
+        case "open":
+            return .open(address: try text("address", arguments), newTab: try flag("newTab", arguments))
+        case "snapshot": return .snapshot(ref: arguments["ref"] == nil ? nil : try reference(arguments))
+        case "tab":
+            guard let tab = try tab(arguments) else { throw ControlRejection(.badRequest, "tab needs a tab, like t2") }
+            return .selectTab(tab)
+        case "close": return .close(tab: try tab(arguments))
+        case "press": return try press(arguments)
         case "click": return .click(ref: try reference(arguments))
         case "fill":
             // The text is taken as written: spaces count, and an empty text clears the field.
@@ -137,16 +146,48 @@ enum ControlCommandParser {
             guard value.count <= BrowserAction.maximumText else {
                 throw ControlRejection(.badRequest, "the text is longer than \(BrowserAction.maximumText) characters")
             }
-            var submit = false
-            if let flag = arguments["submit"] {
-                guard let value = flag.flag else { throw ControlRejection(.badRequest, "submit is a flag") }
-                submit = value
-            }
-            return .fill(ref: try reference(arguments), text: value, submit: submit)
+            return .fill(ref: try reference(arguments), text: value, submit: try flag("submit", arguments))
         case "wait": return try wait(arguments)
         case nil: throw ControlRejection(.badRequest, "browser needs an action")
         case let other?: throw ControlRejection(.badRequest, "unknown browser action \(other)")
         }
+    }
+
+    private static func press(_ arguments: [String: ControlValue]) throws -> BrowserAction {
+        guard let key = arguments["key"]?.text.flatMap(BrowserKey.init) else {
+            throw ControlRejection(
+                .badRequest,
+                "key is a character or one of \(BrowserKey.names.joined(separator: ", ")), "
+                    + "with Control+, Shift+, Alt+ or Meta+ in front")
+        }
+        return .press(key: key, ref: arguments["ref"] == nil ? nil : try reference(arguments))
+    }
+
+    /// What goes with the action; an option the action does not take is refused, not ignored (ADR-0039).
+    private static func browserOptions(_ arguments: [String: ControlValue]) throws -> BrowserOptions {
+        let action = try text("action", arguments) ?? ""
+        let options = BrowserOptions(
+            snapshot: try flag("snapshot", arguments), acceptsDialogs: try flag("accept", arguments))
+        if options.snapshot, !BrowserAction.withSnapshot.contains(action) {
+            throw ControlRejection(.badRequest, "snapshot does not go with \(action)")
+        }
+        if options.acceptsDialogs, !BrowserAction.withDialogs.contains(action) {
+            throw ControlRejection(.badRequest, "accept does not go with \(action)")
+        }
+        return options
+    }
+
+    private static func tab(_ arguments: [String: ControlValue]) throws -> String? {
+        guard let tab = try text("tab", arguments) else { return nil }
+        guard BrowserAction.isTab(tab) else { throw ControlRejection(.badRequest, "tab is a tab's name, like t2") }
+        return tab
+    }
+
+    /// The flag under `key`; false when absent.
+    private static func flag(_ key: String, _ arguments: [String: ControlValue]) throws -> Bool {
+        guard let value = arguments[key] else { return false }
+        guard let flag = value.flag else { throw ControlRejection(.badRequest, "\(key) is a flag") }
+        return flag
     }
 
     private static func reference(_ arguments: [String: ControlValue]) throws -> String {

@@ -37,30 +37,50 @@ extension AppModel {
 
     /// Whether a session's browser tab is drawn: in front, or as a pane of the layout on screen.
     func isBrowserVisible(_ session: SessionID) -> Bool {
-        browser.pages[session] != nil && (frontTab == .browser(session) || isOnScreen(.browser(session)))
+        browser.tabs[session] != nil && (frontTab == .browser(session) || isOnScreen(.browser(session)))
     }
 
     /// Whether the browser of the session ⌥⌘B works on is on screen.
     public var isBrowserOnScreen: Bool { browserTarget.map(isBrowserVisible) ?? false }
 
     /// ⌥⌘B, the pane header button: opens the browser of the active terminal in a pane beside it — the
-    /// keyboard stays in the terminal — or closes it when it is on screen. A browser without a page loads
+    /// keyboard stays in the terminal — or puts it away when it is on screen. A browser without a page loads
     /// the first port the session's processes listen on.
     public func toggleBrowser() {
         guard let session = browserTarget, sessions.sessions[session] != nil else { return }
-        if isBrowserVisible(session) {
+        if isBrowserVisible(session) { hideBrowser(of: session) } else { showBrowser(of: session) }
+    }
+
+    /// Takes a session's browser off the screen: one page is closed with it; several are kept, so that a
+    /// slip does not lose them, and the browser stays a tab (ADR-0039).
+    func hideBrowser(of session: SessionID) {
+        guard let group = browser.tabs[session] else { return }
+        guard group.pages.count > 1 else {
             browser.close(session)
             return
         }
+        let tab = TabRef.browser(session)
+        closePane(tab)
+        if frontTab == tab { sessions.focus(session) }
+    }
+
+    /// Opens a web page the user asked for in a session's browser and shows it beside the terminal. The
+    /// page that is open is left as it is (ADR-0039): the address gets a page of its own, unless one
+    /// shows it already — that one is loaded again — or the page on show is empty.
+    func openInBrowser(_ url: URL, for session: SessionID) {
+        guard sessions.sessions[session] != nil, BrowserAddress.isWebPage(url) else { return }
+        let shown = browser.open(for: session)
+        let address = BrowserAddress.display(BrowserAddress.normalized(url))
+        let same = browser.tabs[session]?.pages.first { $0.url.map(BrowserAddress.display) == address }
+        let page = same ?? (shown.url == nil ? shown : browser.newPage(in: session)) ?? shown
+        browser.show(page)
+        browser.load(url, in: page)
         showBrowser(of: session)
     }
 
-    /// Opens a web page in a session's browser tab and shows the tab beside its terminal.
-    func openInBrowser(_ url: URL, for session: SessionID) {
-        guard sessions.sessions[session] != nil, BrowserAddress.isWebPage(url) else { return }
-        browser.open(for: session)
-        browser.load(url, in: session)
-        showBrowser(of: session)
+    /// The "+" of the browser: an empty page whose address field takes the keyboard.
+    func newBrowserPage(in session: SessionID) {
+        browser.newPage(in: session)?.wantsAddress = true
     }
 
     /// A link was clicked in a session's terminal (ADR-0028): a web page opens in the session's browser
@@ -75,7 +95,7 @@ extension AppModel {
         guard let runtime = sessions.sessions[session] else { return }
         let page = browser.open(for: session)
         if page.url == nil, let port = runtime.context.ports.first {
-            browser.load(BrowserAddress.url(forPort: port), in: session)
+            browser.load(BrowserAddress.url(forPort: port), in: page)
         }
         let tab = TabRef.browser(session)
         guard !isBrowserVisible(session) else { return }

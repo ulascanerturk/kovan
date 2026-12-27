@@ -87,18 +87,27 @@ struct MCPTool {
 }
 
 extension MCPTool {
-    private static func browser(_ action: String, _ description: String, _ parameters: [Parameter] = []) -> MCPTool {
+    private static func browser(
+        _ action: String, _ description: String, _ parameters: [Parameter] = [], renamed: [String: String] = [:]
+    ) -> MCPTool {
         MCPTool(
             name: "browser_\(action)", description: description, command: "browser", parameters: parameters,
-            fixed: ["action": .text(action)])
+            fixed: ["action": .text(action)], renamed: renamed)
     }
 
     private static let reference = Parameter(
-        name: "ref", type: "string", description: "A reference of the last browser_snapshot, like e12.",
-        isRequired: true)
+        name: "ref", type: "string", description: "A reference of a snapshot, like e12.", isRequired: true)
+    private static let snapshot = Parameter(
+        name: "snapshot", type: "boolean",
+        description: "Also return the page as it is afterwards; saves a browser_snapshot call.")
+    private static let accept = Parameter(
+        name: "accept", type: "boolean",
+        description: "Accept a confirm or prompt the page asks; without it, it is dismissed and reported.")
 
     /// The tools, in the order they are listed.
-    static let all: [MCPTool] = [
+    static let all: [MCPTool] = browserTools + sessionTools
+
+    private static let browserTools: [MCPTool] = [
         browser(
             "open",
             "Show this session's browser pane beside the terminal and load a page served from this computer. "
@@ -106,13 +115,22 @@ extension MCPTool {
             [
                 Parameter(
                     name: "address", type: "string",
-                    description: "A port (3000) or an address on this computer (localhost:5173/settings).")
-            ]),
+                    description: "A port (3000) or an address on this computer (localhost:5173/settings)."),
+                Parameter(name: "new_tab", type: "boolean", description: "Open it in a new tab and work on there."),
+                snapshot,
+            ], renamed: ["new_tab": "newTab"]),
         browser(
             "snapshot",
-            "Read the page in the browser pane as a tree of roles, names and states. Interactive elements carry "
-                + "[ref=e…] for browser_click and browser_fill. References are renumbered by every snapshot."),
-        browser("click", "Click an element of the last snapshot.", [reference]),
+            "Read your current page as a tree of roles, names and states. Interactive elements and landmarks carry "
+                + "[ref=e…]. An element keeps its reference until the page is loaded anew.",
+            [
+                Parameter(
+                    name: "ref", type: "string",
+                    description: "Read only what is inside this element, for example a form or a dialog.")
+            ]),
+        browser(
+            "click", "Click an element of a snapshot. Says when a new tab opened or the page moved.",
+            [reference, snapshot, accept]),
         browser(
             "fill",
             "Fill a text field, choose an option of a select (by its text or value) or fill an editable region. "
@@ -121,6 +139,18 @@ extension MCPTool {
                 reference,
                 Parameter(name: "text", type: "string", description: "The text to put in.", isRequired: true),
                 Parameter(name: "submit", type: "boolean", description: "Send the field's form afterwards."),
+                snapshot, accept,
+            ]),
+        browser(
+            "press", "Press a key on an element, or on the one that has the focus.",
+            [
+                Parameter(
+                    name: "key", type: "string",
+                    description: "A character, or Enter, Tab, Escape, Space, Backspace, Delete, ArrowUp, ArrowDown, "
+                        + "ArrowLeft, ArrowRight, Home, End, PageUp, PageDown; with Control+, Shift+, Alt+ or Meta+ "
+                        + "in front.", isRequired: true),
+                Parameter(name: "ref", type: "string", description: "The element; the focused one by default."),
+                snapshot, accept,
             ]),
         browser(
             "wait",
@@ -131,8 +161,35 @@ extension MCPTool {
                 Parameter(name: "gone", type: "string", description: "A text the page should no longer show."),
                 Parameter(name: "url", type: "string", description: "A part the address should contain."),
                 Parameter(name: "timeout", type: "number", description: "Seconds to wait: 5 by default, at most 8."),
+                snapshot,
             ]),
-        browser("close", "Close this session's browser pane; its page and cookies are gone."),
+        browser("reload", "Load your current page again, for example after a code change.", [snapshot]),
+        browser("back", "Go to the page before.", [snapshot]),
+        browser(
+            "console",
+            "Read your current page's console output and uncaught errors since it was loaded. Look here when "
+                + "something does not work."),
+        browser(
+            "screenshot",
+            "Take a picture of the visible part of your current page, to check how it looks. To read or act on the "
+                + "page use browser_snapshot."),
+        browser(
+            "tabs",
+            "List the browser's tabs: yours is marked [current], the one the user looks at [shown]. Tabs on sites "
+                + "outside this computer are listed without their address."),
+        browser(
+            "tab", "Switch to another tab of browser_tabs and show it.",
+            [
+                Parameter(name: "tab", type: "string", description: "The tab's name, like t2.", isRequired: true),
+                snapshot,
+            ]),
+        browser(
+            "close",
+            "Close your current tab, or the named one. With the last one the pane closes and cookies are gone.",
+            [Parameter(name: "tab", type: "string", description: "The tab's name, like t2.")]),
+    ]
+
+    private static let sessionTools: [MCPTool] = [
         MCPTool(
             name: "new_tab",
             description: "Open a shell tab, or an agent tab of an account profile, in this session's tab group.",

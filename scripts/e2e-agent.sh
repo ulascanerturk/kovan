@@ -3,7 +3,7 @@
 #
 #   kovan-hook → EventBridge → adapter → SessionStore → SQLite
 #
-# A stand-in `claude` script calls the hook commands the way the CLI would. Eight scenarios run:
+# A stand-in `claude` script calls the hook commands the way the CLI would. Nine scenarios run:
 #   1. an agent tab opened with an account profile (KOVAN_AUTOSTART_AGENT);
 #   2. an agent started by hand inside a plain shell tab (the hooks are called from .zshrc);
 #   3. three groups of three agent tabs with two accounts: every session reports, and each account's
@@ -19,6 +19,9 @@
 #   8. recording hook fixtures: scripts/hook-recorder.sh in place of kovan-hook records what a stand-in CLI
 #      sends, scripts/scrub-hook-fixtures.py leaves no home path, login name, e-mail address or prompt in
 #      the fixtures, and the profile's configuration is not changed.
+#   9. the agent drives the browser through the real `kovan` CLI and socket (ADR-0039): it fills a form and gets
+#      the page back in one step, a `confirm` does not hold it up, a new tab becomes its own, and it reads the
+#      console and takes a picture.
 #
 # Everything lives in a temporary directory: the user's home, CLI configuration, Keychain and
 # Kovan data are never touched. ZDOTDIR is cleared so the shells read the temporary home.
@@ -366,6 +369,60 @@ expect "the first and the last status line" \
   "claude-opus-5-5 claude-sonnet-5-5"
 expect "events that never arrived are listed" "$(grep -c 'never received: PostToolUseFailure, PermissionRequest, Notification, StopFailure, SessionEnd' "$OUT8/SOURCE.txt" 2>/dev/null || true)" "1"
 expect "the profile's configuration is untouched" "$(cmp -s "$EIGHT/settings.original" "$PROFILE8/settings.json" && echo same || echo different)" "same"
+
+# --- 9. The browser, driven by the agent through the real CLI ---------------------------------------
+echo "==> Scenario 9: the agent drives the browser with kovan browser"
+NINE="$WORK/browser"
+mkdir -p "$NINE/home" "$NINE/bin" "$NINE/data" "$NINE/site"
+swift build --package-path "$ROOT/Tools/kovan-cli" --product kovan >/dev/null
+CLI="$(swift build --package-path "$ROOT/Tools/kovan-cli" --show-bin-path)/kovan"
+cat >"$NINE/site/index.html" <<'EOF'
+<!doctype html><meta charset="utf-8"><title>Görevler</title>
+<form onsubmit="event.preventDefault(); ekle()"><input id="g" aria-label="Görev"><button>Ekle</button></form>
+<ul id="l"></ul><button onclick="if (confirm('Silinsin mi?')) l.innerHTML = ''">Temizle</button>
+<a href="/yardim.html" target="_blank">Yardım</a>
+<script>function ekle() { l.innerHTML += "<li>" + g.value + "</li>"; } console.error("API yok");</script>
+EOF
+echo '<!doctype html><meta charset="utf-8"><title>Yardım</title><h1>Yardım sayfası</h1>' >"$NINE/site/yardim.html"
+cat >"$NINE/bin/claude" <<'EOF'
+#!/bin/sh
+# Stand-in for the Claude Code CLI: an agent that works on a page. References come from the page's tree.
+case " $* " in *" --input-format stream-json "*) exit 0 ;; esac
+cd "$HOME/.."
+b() { name="$1"; shift; "$KOVAN_CLI" browser "$@" >"out-$name" 2>&1; }
+ref() { sed -n "s/.*$1.*\[ref=\(e[0-9]*\)\].*/\1/p" out-open | head -1; }
+b open open "$SITE_PORT" --snapshot
+b fill fill "$(ref 'textbox "Görev"')" "Süt al" --submit --snapshot
+b clear click "$(ref 'button "Temizle"')"
+b help click "$(ref 'link "Yardım"')" --snapshot
+b tabs tabs
+b first tab t1
+b console console
+b picture screenshot page.jpg
+sleep 30
+EOF
+chmod +x "$NINE/bin/claude"
+# The server picks a free port and says which.
+python3 -u -c '
+import functools, http.server, sys
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+print(server.server_port, flush=True)
+server.serve_forever()' "$NINE/site" >"$NINE/port" 2>/dev/null &
+SERVER=$!
+for _ in $(seq 1 40); do [ -s "$NINE/port" ] && break; sleep 0.1; done
+run_app "$NINE" PATH="$NINE/bin:/usr/bin:/bin:/usr/sbin:/sbin" KOVAN_AUTOSTART_AGENT=Test KOVAN_CLI_PATH="$CLI" \
+  SITE_PORT="$(cat "$NINE/port")"
+kill "$SERVER" 2>/dev/null || true
+has() { grep -c -- "$2" "$NINE/out-$1" 2>/dev/null || true; }
+expect "open answers with the page" "$(has open 'textbox "Görev" \[ref=')" "1"
+expect "a filled and sent form comes back in the same step" "$(has fill 'text "Süt al"')" "1"
+expect "a confirm is dismissed and reported" "$(has clear 'confirm "Silinsin mi?" — dismissed')" "1"
+expect "a new tab becomes the agent's" "$(has help 'a new tab opened and is the current one: t2')" "1"
+expect "and its page is read at once" "$(has help 'heading "Yardım sayfası"')" "1"
+expect "the tabs are listed" "$(has tabs '^t2 .*yardim.html — Yardım \[current\] \[shown\]$')" "1"
+expect "the console is read" "$(has console '^\[error\] API yok$')" "1"
+expect "the picture is a JPEG" "$(head -c 2 "$NINE/page.jpg" 2>/dev/null | xxd -p)" "ffd8"
 
 echo "==> Results in $WORK (window.png in each scenario directory)"
 if [ "$failures" -gt 0 ]; then

@@ -2,13 +2,22 @@ import Foundation
 import KovanCore
 import Observation
 
-/// The browser tab of one session (design §15.12): what its page shows and how loading it stands.
+/// Names one page of a session's browser. A number is never used twice in a session, so a name an agent
+/// remembers cannot come to mean another page (ADR-0039).
+struct BrowserPageID: Hashable, Sendable {
+    let session: SessionID
+    let number: Int
+
+    /// The name `kovan browser tabs` uses: `t1`.
+    var name: String { "t\(number)" }
+}
+
+/// One page of a session's browser (design §15.12): what it shows and how loading it stands.
 @MainActor
 @Observable
 final class BrowserPage: Identifiable {
-    /// The session the tab belongs to; also the tab's identity.
-    nonisolated let id: SessionID
-    /// The address shown or being loaded; nil while the tab has no page.
+    nonisolated let id: BrowserPageID
+    /// The address shown or being loaded; nil while the page is empty.
     var url: URL?
     /// The page's title; empty when it has none.
     var title = ""
@@ -26,26 +35,66 @@ final class BrowserPage: Identifiable {
     /// (ADR-0029); the pane says so.
     var isDriven = false
     @ObservationIgnored var drivenReset: Task<Void, Never>?
+    /// Whether an agent's action is under way: a page that opens now is the agent's (ADR-0039).
+    @ObservationIgnored var isActing = false
+    /// The errors in the page's console the agent was told of.
+    @ObservationIgnored var reportedErrors = 0
+    /// The page that opened this one, which comes back when it closes.
+    @ObservationIgnored var opener: BrowserPageID?
+    /// Give the address field the keyboard when the pane shows the page: the user opened it empty.
+    @ObservationIgnored var wantsAddress = false
     /// The surface that shows the page; made when the page is first loaded or drawn.
     @ObservationIgnored var display: (any BrowserDisplaying)?
 
-    init(id: SessionID) {
+    init(id: BrowserPageID) {
         self.id = id
     }
+
+    /// The session the page belongs to.
+    nonisolated var session: SessionID { id.session }
+
+    /// Whether there is a page a script can work on.
+    var hasContent: Bool { url != nil && failure == nil }
+
+    /// Whether the page is served from this Mac: the only kind `kovan browser` reads and drives (ADR-0029).
+    var isLocal: Bool { hasContent && url.map(BrowserAddress.isLoopback) == true }
 }
 
-/// The browser tabs of the window (design §15.12, ADR-0028): at most one per session, each with a web
-/// view and a data store of its own, in memory only. Like editor and changes tabs they are not sessions;
-/// a browser tab can be the tab in front or a pane beside others.
+/// The pages of one session's browser, in the order of their row.
+struct BrowserTabs {
+    var pages: [BrowserPage] = []
+    /// The page the pane shows.
+    var shownID: BrowserPageID?
+    /// The page the session's agent works on, once it did (ADR-0039).
+    var agentID: BrowserPageID?
+    var nextNumber = 1
+    /// The cookies and storage the pages share.
+    let storage: BrowserStorage
+
+    @MainActor
+    var shown: BrowserPage? { page(shownID) }
+
+    @MainActor
+    func page(_ id: BrowserPageID?) -> BrowserPage? { pages.first { $0.id == id } }
+}
+
+/// The browsers of the window (design §15.12, ADR-0028, ADR-0039): at most one per session, with one or more
+/// pages that share a data store of the session's, in memory only. Like editor and changes tabs a browser
+/// is no session; it can be the tab in front or a pane beside others.
 @MainActor
 @Observable
 public final class BrowserStore {
-    /// The open browser tabs by their session.
-    private(set) var pages: [SessionID: BrowserPage] = [:]
-    /// The browser tab in front of the content area, if one is.
+    /// The most pages of one session: each is a web content process of its own.
+    static let maxPages = 12
+
+    /// The open browsers by their session; each has at least one page.
+    private(set) var tabs: [SessionID: BrowserTabs] = [:]
+    /// The session whose browser is in front of the content area, if one is.
     private(set) var activeID: SessionID?
-    /// Makes the surface of a tab; tests put a fake here.
-    @ObservationIgnored var makeDisplay: @MainActor () -> any BrowserDisplaying = { BrowserWebHost() }
+    /// Makes the surface of a page with its session's storage; tests put a fake here.
+    @ObservationIgnored var makeDisplay: @MainActor (BrowserStorage) -> any BrowserDisplaying = {
+        BrowserWebHost(storage: $0)
+    }
     /// Opens an address in the default browser; set by the app model.
     @ObservationIgnored var openExternally: (@MainActor (URL) -> Void)?
     /// Called when a browser tab came to the front.
@@ -62,23 +111,28 @@ public final class BrowserStore {
     /// Creates an empty store.
     public init() {}
 
-    /// The browser tab in front.
-    var activePage: BrowserPage? { activeID.flatMap { pages[$0] } }
+    /// The page each session's browser shows.
+    var pages: [SessionID: BrowserPage] { tabs.compactMapValues(\.shown) }
 
-    // MARK: Tabs
+    /// The page of the browser in front.
+    var activePage: BrowserPage? { activeID.flatMap { tabs[$0]?.shown } }
 
-    /// Opens the browser tab of a session without bringing it to the front; one that is open is returned.
+    /// The page of a name, while it is open.
+    func page(_ id: BrowserPageID) -> BrowserPage? { tabs[id.session]?.page(id) }
+
+    // MARK: Browsers
+
+    /// Opens the browser of a session without bringing it to the front; of one that is open the page it
+    /// shows is returned.
     @discardableResult
     func open(for session: SessionID) -> BrowserPage {
-        if let page = pages[session] { return page }
-        let page = BrowserPage(id: session)
-        pages[session] = page
-        return page
+        if let page = tabs[session]?.shown { return page }
+        return addPage(to: session, showing: true)
     }
 
     /// Brings a session's browser tab to the front.
     func activate(_ session: SessionID) {
-        guard pages[session] != nil else { return }
+        guard tabs[session] != nil else { return }
         activeID = session
         onActivate?(session)
     }
@@ -88,13 +142,11 @@ public final class BrowserStore {
         activeID = nil
     }
 
-    /// Closes a session's browser tab; its page, cookies and storage are gone with it.
+    /// Closes a session's browser with all its pages; cookies and storage are gone with it.
     func close(_ session: SessionID) {
-        guard let page = pages[session] else { return }
-        page.display?.close()
-        page.display = nil
-        page.drivenReset?.cancel()
-        pages[session] = nil
+        guard let closing = tabs[session] else { return }
+        for page in closing.pages { end(page) }
+        tabs[session] = nil
         defer { onClosed?(session) }
         guard activeID == session else { return }
         activeID = nil
@@ -102,28 +154,135 @@ public final class BrowserStore {
         onFrontReleased?()
     }
 
-    /// Closes the tabs whose session is gone.
+    /// Closes the browsers whose session is gone.
     func closeOrphans(isAlive: (SessionID) -> Bool) {
-        for session in pages.keys where !isAlive(session) { close(session) }
+        for session in tabs.keys where !isAlive(session) { close(session) }
     }
 
-    // MARK: Pages
+    // MARK: Pages of a browser
 
-    /// The surface of a tab; made on first use.
+    /// Whether a session's browser takes another page.
+    func hasRoom(_ session: SessionID) -> Bool { (tabs[session]?.pages.count ?? 0) < Self.maxPages }
+
+    /// Opens another page in a session's browser.
+    /// - Parameters:
+    ///   - showing: whether the pane shows it at once.
+    ///   - opener: the page it was opened from; it stands right after it.
+    ///   - display: the surface, when there is one already (a window another page opened).
+    /// - Returns: nil when the browser has no room for another page.
+    @discardableResult
+    func newPage(
+        in session: SessionID, showing: Bool = true, opener: BrowserPage? = nil, display: (any BrowserDisplaying)? = nil
+    ) -> BrowserPage? {
+        guard hasRoom(session) else { return nil }
+        let page = addPage(to: session, showing: showing, after: opener?.id)
+        page.opener = opener?.id
+        if let display { adopt(display, for: page) }
+        return page
+    }
+
+    private func addPage(to session: SessionID, showing: Bool, after opener: BrowserPageID? = nil) -> BrowserPage {
+        var group = tabs[session] ?? BrowserTabs(storage: BrowserStorage())
+        let page = BrowserPage(id: BrowserPageID(session: session, number: group.nextNumber))
+        group.nextNumber += 1
+        let index = group.pages.firstIndex { $0.id == opener }.map { $0 + 1 } ?? group.pages.endIndex
+        group.pages.insert(page, at: index)
+        if showing || group.shownID == nil { group.shownID = page.id }
+        tabs[session] = group
+        return page
+    }
+
+    /// Shows a page in its session's pane.
+    func show(_ page: BrowserPage) {
+        guard tabs[page.session]?.page(page.id) != nil, tabs[page.session]?.shownID != page.id else { return }
+        tabs[page.session]?.shownID = page.id
+    }
+
+    /// Closes one page; with the last one the browser closes. The page that opened it comes back, else the
+    /// one beside it.
+    func closePage(_ page: BrowserPage) {
+        guard var group = tabs[page.session], let index = group.pages.firstIndex(where: { $0.id == page.id }) else {
+            return
+        }
+        guard group.pages.count > 1 else {
+            close(page.session)
+            return
+        }
+        end(page)
+        group.pages.remove(at: index)
+        let opener = group.page(page.opener)
+        if group.shownID == page.id {
+            group.shownID = (opener ?? group.pages[min(index, group.pages.count - 1)]).id
+        }
+        if group.agentID == page.id { group.agentID = opener?.id }
+        tabs[page.session] = group
+    }
+
+    /// Closes the page a session's browser shows (⌘W, with the browser in front).
+    func closeShownPage(of session: SessionID) {
+        if let page = tabs[session]?.shown { closePage(page) }
+    }
+
+    private func end(_ page: BrowserPage) {
+        page.display?.close()
+        page.display = nil
+        page.drivenReset?.cancel()
+    }
+
+    /// Makes a page the one the session's agent works on.
+    func setAgentPage(_ page: BrowserPage) {
+        guard tabs[page.session]?.agentID != page.id else { return }
+        tabs[page.session]?.agentID = page.id
+    }
+
+    // MARK: Loading
+
+    /// The surface of a page; made on first use.
     func display(for page: BrowserPage) -> any BrowserDisplaying {
         if let display = page.display { return display }
-        let display = makeDisplay()
-        let session = page.id
-        display.onEvent = { [weak self] event in self?.receive(event, for: session) }
-        page.display = display
+        let display = makeDisplay(tabs[page.session]?.storage ?? BrowserStorage())
+        adopt(display, for: page)
         return display
     }
 
-    /// Loads a web page in a session's tab. Anything but an `http(s)` address is not loaded.
-    /// - Returns: false when the tab is not open or the address is no web page.
+    /// Ties a surface to its page.
+    private func adopt(_ display: any BrowserDisplaying, for page: BrowserPage) {
+        display.onEvent = { [weak self, weak page] event in
+            guard let page else { return }
+            self?.receive(event, for: page)
+        }
+        display.onNewPage = { [weak self, weak page] window in
+            guard let self, let page else { return false }
+            return self.adoptWindow(window, from: page)
+        }
+        display.onOpenInNewPage = { [weak self, weak page] url in
+            guard let self, let page else { return }
+            // Without room the link is followed where it is.
+            self.load(url, in: self.newPage(in: page.session, showing: false, opener: page) ?? page)
+        }
+        display.onCloseRequest = { [weak self, weak page] in
+            if let page { self?.closePage(page) }
+        }
+        page.display = display
+    }
+
+    /// A page opened a window: it becomes a page beside it, shown when its opener is, and the agent's when
+    /// the agent's action opened it.
+    private func adoptWindow(_ window: any BrowserDisplaying, from opener: BrowserPage) -> Bool {
+        let isShown = tabs[opener.session]?.shownID == opener.id
+        guard let page = newPage(in: opener.session, showing: isShown, opener: opener, display: window) else {
+            return false
+        }
+        page.isLoading = true
+        if opener.isActing { setAgentPage(page) }
+        return true
+    }
+
+    /// Loads a web page. Anything but an `http(s)` address is not loaded.
+    /// - Returns: false when the page is closed or the address is no web page.
     @discardableResult
-    func load(_ url: URL, in session: SessionID) -> Bool {
-        guard let page = pages[session], BrowserAddress.isWebPage(url) else { return false }
+    func load(_ url: URL, in page: BrowserPage) -> Bool {
+        guard self.page(page.id) != nil, BrowserAddress.isWebPage(url) else { return false }
         let target = BrowserAddress.normalized(url)
         page.url = target
         page.title = ""
@@ -137,21 +296,20 @@ public final class BrowserStore {
     /// Loads what the user typed into the address field: a port, an address of this Mac or a site.
     /// - Returns: false when the text is no web address; nothing is loaded then.
     @discardableResult
-    func submit(_ text: String, in session: SessionID) -> Bool {
+    func submit(_ text: String, in page: BrowserPage) -> Bool {
         guard let url = BrowserAddress.parse(text) else { return false }
-        return load(url, in: session)
+        return load(url, in: page)
     }
 
     /// Loads the page again; after a failure, tries its address once more.
-    func reload(_ session: SessionID) {
-        guard let page = pages[session] else { return }
+    func reload(_ page: BrowserPage) {
         switch page.failure {
         case .unreachable(let url), .failed(let url?, _):
-            load(url, in: session)
+            load(url, in: page)
         case .failed(nil, _), nil:
             guard let url = page.url else { return }
             if page.failure != nil {
-                load(url, in: session)
+                load(url, in: page)
             } else {
                 display(for: page).reload()
             }
@@ -159,50 +317,50 @@ public final class BrowserStore {
     }
 
     /// Stops loading the page.
-    func stopLoading(_ session: SessionID) {
-        pages[session]?.display?.stopLoading()
+    func stopLoading(_ page: BrowserPage) {
+        page.display?.stopLoading()
     }
 
     /// Goes to the page before.
-    func goBack(_ session: SessionID) {
-        guard let page = pages[session], page.canGoBack else { return }
+    func goBack(_ page: BrowserPage) {
+        guard page.canGoBack else { return }
         page.failure = nil
         page.display?.goBack()
     }
 
     /// Goes to the page after.
-    func goForward(_ session: SessionID) {
-        guard let page = pages[session], page.canGoForward else { return }
+    func goForward(_ page: BrowserPage) {
+        guard page.canGoForward else { return }
         page.failure = nil
         page.display?.goForward()
     }
 
-    /// Hands the tab's page to the default browser.
-    func openInDefaultBrowser(_ session: SessionID) {
-        guard let url = pages[session]?.url else { return }
+    /// Hands the page to the default browser.
+    func openInDefaultBrowser(_ page: BrowserPage) {
+        guard let url = page.url else { return }
         openExternally?(url)
     }
 
-    /// Gives a tab's page the keyboard.
-    func focus(_ session: SessionID) {
-        pages[session]?.display?.focus()
+    /// Gives the page the keyboard.
+    func focus(_ page: BrowserPage) {
+        page.display?.focus()
     }
 
-    /// The text a tab's page shows; nil when there is none.
+    /// The text the page a session's browser shows has; nil when there is none.
     func text(of session: SessionID) async -> String? {
-        guard let page = pages[session], page.url != nil, page.failure == nil else { return nil }
+        guard let page = pages[session], page.hasContent else { return nil }
         return await page.display?.text()
     }
 
     // MARK: Events
 
-    private func receive(_ event: BrowserDisplayEvent, for session: SessionID) {
-        guard let page = pages[session] else { return }
+    private func receive(_ event: BrowserDisplayEvent, for page: BrowserPage) {
         switch event {
         case .committed:
             // A page arrived — one the user asked for, or one the page before fetched by itself (a
             // development server that came back): what failed before is over.
             page.failure = nil
+            page.reportedErrors = 0
         case .state(let state):
             // While a failure shows, the address stays the one that failed (the surface is back at the
             // page before it).

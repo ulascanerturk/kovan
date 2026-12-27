@@ -16,6 +16,15 @@ final class FakeBrowserDisplay: BrowserDisplaying {
 
     let view = NSView()
     var onEvent: (@MainActor (BrowserDisplayEvent) -> Void)?
+    var onNewPage: (@MainActor (any BrowserDisplaying) -> Bool)?
+    var onOpenInNewPage: (@MainActor (URL) -> Void)?
+    var onCloseRequest: (@MainActor () -> Void)?
+    /// The storage the surface was made with.
+    var storage: BrowserStorage?
+    /// What the page asks while it is driven, and whether the driver accepts.
+    var dialogs: [String] = []
+    private(set) var drives: [Bool] = []
+    var picture: BrowserPicture?
     private(set) var calls: [Call] = []
     var pageText: String?
 
@@ -34,8 +43,16 @@ final class FakeBrowserDisplay: BrowserDisplaying {
 
     func run(_ action: String, arguments: [String: String]) async -> String? {
         calls.append(.run(action, arguments))
+        onRun?(action)
         return scriptReplies[action]
     }
+
+    /// Called when an action runs: a page that does something with it.
+    var onRun: (@MainActor (String) -> Void)?
+
+    func beginDriving(acceptsDialogs: Bool) { drives.append(acceptsDialogs) }
+    func endDriving() -> [String] { dialogs }
+    func screenshot() async -> BrowserPicture? { picture }
 
     /// The page reports something.
     func send(_ event: BrowserDisplayEvent) { onEvent?(event) }
@@ -182,8 +199,9 @@ struct BrowserTests {
     private func setup(shells count: Int = 2) async throws -> Setup {
         let fixture = StoreFixture()
         let displays = DisplayBox()
-        fixture.model.browser.makeDisplay = {
+        fixture.model.browser.makeDisplay = { storage in
             let display = FakeBrowserDisplay()
+            display.storage = storage
             displays.all.append(display)
             return display
         }
@@ -335,10 +353,14 @@ struct BrowserTests {
         #expect(model.frontTab == .session(one))
         #expect(setup.displays.opened.isEmpty)
 
-        // A second link reuses the tab.
+        // A second link leaves that page alone and gets one of its own; the first again loads it again.
         model.sessions.handle(.hyperlink(url("http://0.0.0.0:4000/")), for: one)
-        #expect(setup.displays.all.count == 1)
-        #expect(setup.displays.last?.calls.last == .load(url("http://localhost:4000/")))
+        #expect(setup.displays.all.count == 2)
+        #expect(setup.displays.last?.calls == [.load(url("http://localhost:4000/"))])
+        #expect(model.browser.pages[one]?.url == url("http://localhost:4000/"))
+        model.sessions.handle(.hyperlink(url("http://127.0.0.1:4000/docs")), for: one)
+        #expect(setup.displays.all.count == 2 && setup.displays.all[0].calls.count == 2)
+        #expect(model.browser.pages[one]?.id.name == "t1")
     }
 
     @Test("a link to another site opens in the pane too; other schemes go nowhere")
@@ -356,7 +378,7 @@ struct BrowserTests {
         #expect(setup.displays.last?.calls == [.load(url("https://example.com/a"))])
         #expect(model.isBrowserVisible(one) && model.frontTab == .session(one))
         #expect(setup.displays.opened.isEmpty, "nothing is handed to the default browser")
-        #expect(!model.browser.hasLocalPage(one), "a page that is not this Mac's")
+        #expect(model.browser.pages[one]?.isLocal == false, "a page that is not this Mac's")
     }
 
     // MARK: Pages
@@ -367,20 +389,21 @@ struct BrowserTests {
         let model = setup.model
         let one = setup.shells[0]
         model.toggleBrowser()
+        let page = try #require(model.browser.pages[one])
 
-        #expect(!model.browser.submit("not an address", in: one))
-        #expect(!model.browser.submit("file:///etc/hosts", in: one))
-        #expect(!model.browser.load(url("file:///etc/hosts"), in: one))
+        #expect(!model.browser.submit("not an address", in: page))
+        #expect(!model.browser.submit("file:///etc/hosts", in: page))
+        #expect(!model.browser.load(url("file:///etc/hosts"), in: page))
         #expect(setup.displays.all.isEmpty && model.browser.pages[one]?.url == nil)
 
-        #expect(model.browser.submit("3000", in: one))
+        #expect(model.browser.submit("3000", in: page))
         #expect(setup.displays.last?.calls == [.load(url("http://localhost:3000"))])
         #expect(model.browser.pages[one]?.isLoading == true)
-        #expect(model.browser.hasPage(one) && model.browser.hasLocalPage(one))
+        #expect(page.hasContent && page.isLocal)
 
-        #expect(model.browser.submit("example.com/docs", in: one))
+        #expect(model.browser.submit("example.com/docs", in: page))
         #expect(setup.displays.last?.calls.last == .load(url("https://example.com/docs")))
-        #expect(model.browser.hasPage(one) && !model.browser.hasLocalPage(one))
+        #expect(page.hasContent && !page.isLocal)
     }
 
     @Test("the page follows what its surface reports; a failure keeps the address and can be tried again")
@@ -389,8 +412,8 @@ struct BrowserTests {
         let model = setup.model
         let one = setup.shells[0]
         model.toggleBrowser()
-        model.browser.submit("3000", in: one)
         let page = try #require(model.browser.pages[one])
+        model.browser.submit("3000", in: page)
         let display = try #require(setup.displays.last)
 
         display.send(
@@ -402,11 +425,11 @@ struct BrowserTests {
         #expect(!page.isLoading && page.canGoBack && !page.canGoForward)
         #expect(model.tabs(in: setup.group).contains(.browser(one)))
 
-        model.browser.goForward(one)
-        model.browser.goBack(one)
+        model.browser.goForward(page)
+        model.browser.goBack(page)
         #expect(display.calls.suffix(1) == [.back], "forward is not offered, back is")
 
-        model.browser.load(url("http://localhost:9/"), in: one)
+        model.browser.load(url("http://localhost:9/"), in: page)
         display.send(.failed(.unreachable(url("http://localhost:9/"))))
         // The surface is back at the page before; the tab still names what failed.
         display.send(.state(BrowserNavigationState(url: url("http://localhost:3000/home"), title: "Ana sayfa")))
@@ -416,7 +439,7 @@ struct BrowserTests {
         #expect(page.url == url("http://localhost:9/") && !page.isLoading)
         #expect(await model.browser.text(of: one) == nil, "nothing to read while the page failed")
 
-        model.browser.reload(one)
+        model.browser.reload(page)
         #expect(display.calls.last == .load(url("http://localhost:9/")))
         #expect(page.failure == nil)
 
@@ -433,13 +456,98 @@ struct BrowserTests {
         let model = setup.model
         let one = setup.shells[0]
         model.toggleBrowser()
-        model.browser.openInDefaultBrowser(one)
+        let page = try #require(model.browser.pages[one])
+        model.browser.openInDefaultBrowser(page)
         #expect(setup.displays.opened.isEmpty, "no page, nothing to hand over")
 
-        model.browser.submit("3000", in: one)
+        model.browser.submit("3000", in: page)
         #expect(setup.displays.opened.isEmpty)
-        model.browser.openInDefaultBrowser(one)
+        model.browser.openInDefaultBrowser(page)
         #expect(setup.displays.opened == [url("http://localhost:3000")])
+    }
+
+    // MARK: Several pages (ADR-0039)
+
+    @Test("pages share their session's storage and nobody else's; a name is never used twice")
+    func severalPages() async throws {
+        let setup = try await setup()
+        let store = setup.model.browser
+        let (one, two) = (setup.shells[0], setup.shells[1])
+        let first = store.open(for: one)
+        store.submit("3000", in: first)
+        let second = try #require(store.newPage(in: one))
+        store.submit("4000", in: second)
+        store.submit("3000", in: store.open(for: two))
+        let storages = setup.displays.all.compactMap(\.storage)
+        #expect(storages.count == 3 && storages[0] === storages[1] && storages[0] !== storages[2])
+
+        #expect(store.pages[one]?.id == second.id, "a new page is shown")
+        store.closePage(second)
+        #expect(store.pages[one]?.id == first.id && setup.displays.all[1].calls.last == .close)
+        #expect(store.newPage(in: one, showing: false)?.id.name == "t3")
+        #expect(store.pages[one]?.id == first.id, "one in the background is not")
+
+        while store.hasRoom(one) { store.newPage(in: one) }
+        #expect(store.tabs[one]?.pages.count == BrowserStore.maxPages)
+        #expect(store.newPage(in: one) == nil)
+    }
+
+    @Test("⌘W closes the page on show, with the last one the browser; ⌥⌘B keeps several pages")
+    func closingPages() async throws {
+        let setup = try await setup()
+        let model = setup.model
+        let one = setup.shells[0]
+        model.toggleBrowser()
+        model.newBrowserPage(in: one)
+        #expect(model.browser.pages[one]?.wantsAddress == true)
+
+        model.toggleBrowser()
+        #expect(!model.isBrowserOnScreen && model.browser.tabs[one]?.pages.count == 2)
+        #expect(model.frontTab == .session(one))
+        model.toggleBrowser()
+        #expect(model.isBrowserOnScreen && model.browser.pages[one]?.id.name == "t2")
+
+        // Alone in front, it is put away behind its terminal.
+        model.closePane(.browser(one))
+        model.focus(.browser(one))
+        model.toggleBrowser()
+        #expect(model.frontTab == .session(one) && model.browser.tabs[one]?.pages.count == 2)
+
+        model.focus(.browser(one))
+        model.closeActiveSession()
+        #expect(model.frontTab == .browser(one) && model.browser.tabs[one]?.pages.map(\.id.name) == ["t1"])
+        model.closeActiveSession()
+        #expect(model.browser.tabs.isEmpty && model.frontTab == .session(one))
+    }
+
+    @Test("a window a page opens becomes a page beside it and gives way to its opener; ⌘-click opens behind")
+    func windows() async throws {
+        let setup = try await setup()
+        let store = setup.model.browser
+        let one = setup.shells[0]
+        let first = store.open(for: one)
+        store.submit("3000", in: first)
+        store.newPage(in: one, showing: false)
+        let opener = try #require(setup.displays.last)
+
+        let window = FakeBrowserDisplay()
+        #expect(opener.onNewPage?(window) == true)
+        #expect(store.tabs[one]?.pages.map(\.id.name) == ["t1", "t3", "t2"])
+        let popup = try #require(store.pages[one])
+        #expect(popup.id.name == "t3" && popup.display === window)
+        window.send(.state(BrowserNavigationState(url: url("http://localhost:3000/giris"), title: "Giriş")))
+        #expect(popup.title == "Giriş")
+        window.onCloseRequest?()
+        #expect(store.pages[one]?.id == first.id && window.calls == [.close])
+
+        opener.onOpenInNewPage?(url("https://example.com/"))
+        #expect(store.pages[one]?.id == first.id)
+        #expect(store.tabs[one]?.pages[1].url == url("https://example.com/"))
+
+        while store.hasRoom(one) { store.newPage(in: one, showing: false) }
+        #expect(opener.onNewPage?(FakeBrowserDisplay()) == false, "no room: the page loads the address itself")
+        opener.onOpenInNewPage?(url("http://localhost:3000/dolu"))
+        #expect(opener.calls.last == .load(url("http://localhost:3000/dolu")))
     }
 
     // MARK: Palette and assistant
@@ -460,7 +568,7 @@ struct BrowserTests {
         let model = setup.model
         let one = setup.shells[0]
         model.toggleBrowser()
-        model.browser.submit("3000", in: one)
+        model.browser.submit("3000", in: try #require(model.browser.pages[one]))
         let display = try #require(setup.displays.last)
         display.pageText = "Hoş geldin\nGiriş yap"
         display.send(.state(BrowserNavigationState(url: url("http://localhost:3000/"), title: "Uygulama")))

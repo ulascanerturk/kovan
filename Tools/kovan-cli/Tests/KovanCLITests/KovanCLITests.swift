@@ -96,6 +96,78 @@ struct InvocationTests {
         #expect(printed.first?.contains("kovan browser snapshot") == true)
     }
 
+    @Test("browser: tabs, keys, options and a picture (ADR-0039)")
+    func browserPages() throws {
+        func fields(_ arguments: String...) throws -> [String: ControlValue] {
+            guard case .request("browser", let fields, _) = try parse(["browser"] + arguments) else { return [:] }
+            return fields
+        }
+        #expect(
+            try fields("open", "3000", "--new", "--snapshot") == [
+                "action": .text("open"), "address": .text("3000"), "newTab": .flag(true), "snapshot": .flag(true),
+            ])
+        #expect(
+            try fields("click", "e3", "--accept") == [
+                "action": .text("click"), "ref": .text("e3"), "accept": .flag(true),
+            ])
+        #expect(
+            try fields("press", "Control+k", "e2") == [
+                "action": .text("press"), "key": .text("Control+k"), "ref": .text("e2"),
+            ])
+        #expect(try fields("snapshot", "e7") == ["action": .text("snapshot"), "ref": .text("e7")])
+        #expect(try fields("close", "t2") == ["action": .text("close"), "tab": .text("t2")])
+        #expect(try fields("tabs") == ["action": .text("tabs")])
+        for bad in [
+            ["tab"], ["tab", "2"], ["press"], ["press", "Launch"], ["console", "--snapshot"], ["wait", "--accept"],
+            ["click", "e1", "--new"], ["screenshot"], ["screenshot", "a.png"], ["reload", "now"],
+        ] {
+            #expect(throws: UsageError.self, "\(bad)") { try parse(["browser"] + bad) }
+        }
+    }
+
+    @Test("a screenshot is written by the caller's process; the answer names the file, not the picture")
+    func screenshot() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("kovan-cli-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let environment = [
+            "KOVAN_SESSION_ID": UUID().uuidString, "KOVAN_TOKEN": "t", "KOVAN_SOCKET": "/tmp/kovan-test.sock",
+        ]
+        var printed: [String] = []
+        func take(_ name: String, _ answer: ControlOutcome) -> Int32 {
+            KovanCommand.run(
+                arguments: ["browser", "screenshot", name, "--json"], environment: environment,
+                currentDirectory: directory.path, output: { printed.append($0) }, errors: { printed.append($0) },
+                send: { _, _ in answer })
+        }
+        let answer = ControlOutcome.done([
+            "action": .text("screenshot"), "image": .text("AQID"), "width": .text("2"), "height": .text("1"),
+        ])
+        #expect(take("sayfa.jpg", answer) == 0)
+        #expect(try Data(contentsOf: directory.appendingPathComponent("sayfa.jpg")) == Data([1, 2, 3]))
+        #expect(printed.last?.contains("sayfa.jpg") == true && printed.last?.contains("AQID") == false)
+        #expect(take("yok/sayfa.jpg", answer) == 1)
+        #expect(take("bos.jpg", .failed(.noBrowser, message: "none")) == 1)
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("bos.jpg").path))
+    }
+
+    @Test("what came of an action is told in lines, the page last")
+    func actionSummary() {
+        #expect(
+            KovanCommand.browserSummary([
+                "action": .text("click"), "ref": .text("e1"), "dialog": .text("confirm \"Sil?\" — dismissed"),
+                "opened": .text("t2"), "errors": .text("1 (kovan browser console)"), "snapshot": .text("- text \"x\""),
+            ]) == """
+                clicked e1
+                the page asked: confirm "Sil?" — dismissed
+                a new tab opened and is the current one: t2
+                new errors in the page's console: 1 (kovan browser console)
+                - text "x"
+                """)
+        #expect(
+            KovanCommand.browserSummary(["action": .text("console"), "console": .text("")]) == "the console is empty")
+    }
+
     @Test("a snapshot is printed as the page tree; the other browser answers in a word")
     func browserSummaries() {
         let snapshot = KovanCommand.browserSummary([
@@ -104,7 +176,8 @@ struct InvocationTests {
         ])
         #expect(
             snapshot
-                == "# Ayarlar — http://localhost:3000/\n- button \"Kaydet\" [ref=e1]\n# cut: the page has more than fits"
+                == "# Ayarlar — http://localhost:3000/\n- button \"Kaydet\" [ref=e1]\n# cut: the page has more than fits; "
+                + "read one part with a snapshot of its reference"
         )
         #expect(KovanCommand.browserSummary(["action": .text("click"), "ref": .text("e1")]) == "clicked e1")
         #expect(
