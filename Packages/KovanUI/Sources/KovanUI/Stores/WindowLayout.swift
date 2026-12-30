@@ -34,13 +34,16 @@ public struct WindowPreferences: Equatable, Sendable {
     public var keepsAutopilotDecisions: Bool
     /// The theme the user picked (design §15.7); dark unless changed.
     public var theme: AppTheme
+    /// The language the user picked (design §15.19); the one of macOS unless changed.
+    public var language: AppLanguage
 
     /// Creates the preferences.
     public init(
         inspectorWidth: Double, inspectorTab: InspectorTab = .session, sidebarVisible: Bool = true,
         assistantAccountID: AccountID? = nil, assistantModelID: String? = nil, assistantIncludesContext: Bool = true,
         showsPullRequests: Bool = false, accountFilterID: AccountID? = nil, showsSimulatorPane: Bool = false,
-        keepsAutopilotDecisions: Bool = false, theme: AppTheme = .dark
+        keepsAutopilotDecisions: Bool = false, theme: AppTheme = .dark,
+        language: AppLanguage = .system
     ) {
         self.inspectorWidth = inspectorWidth
         self.inspectorTab = inspectorTab
@@ -53,6 +56,7 @@ public struct WindowPreferences: Equatable, Sendable {
         self.showsSimulatorPane = showsSimulatorPane
         self.keepsAutopilotDecisions = keepsAutopilotDecisions
         self.theme = theme
+        self.language = language
     }
 }
 
@@ -96,7 +100,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             accountFilterID: stored.accountFilter.flatMap(UUID.init(uuidString:)).map(AccountID.init(raw:)),
             showsSimulatorPane: stored.simulatorPane ?? false,
             keepsAutopilotDecisions: stored.autopilotDecisions ?? false,
-            theme: stored.theme.flatMap(AppTheme.init(rawValue:)) ?? .dark)
+            theme: stored.theme.flatMap(AppTheme.init(rawValue:)) ?? .dark,
+            language: stored.language.flatMap(AppLanguage.init(rawValue:)) ?? .system)
     }
 
     /// Stores the preferences. A failure is ignored: the window state is a convenience.
@@ -109,7 +114,7 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
             assistantContext: preferences.assistantIncludesContext, pullRequests: preferences.showsPullRequests,
             accountFilter: preferences.accountFilterID?.raw.uuidString,
             simulatorPane: preferences.showsSimulatorPane, autopilotDecisions: preferences.keepsAutopilotDecisions,
-            theme: preferences.theme.rawValue)
+            theme: preferences.theme.rawValue, language: preferences.language.rawValue)
         guard let data = try? JSONEncoder().encode(stored) else { return }
         try? FileManager.default.createDirectory(
             at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -137,6 +142,8 @@ public final class FileWindowPreferences: WindowPreferencesStoring {
         var autopilotDecisions: Bool?
         /// Absent in files of versions before the light theme; an unknown value falls back to dark.
         var theme: String?
+        /// Absent in files of versions before the settings screen; an unknown value follows macOS.
+        var language: String?
     }
 }
 

@@ -105,7 +105,7 @@ open build/Kovan.app
 ## What Kovan changes in your agent CLIs
 
 To know what an agent is doing, Kovan installs **hooks** into the configuration of the account profiles you
-create in Kovan (Kovan menu → Accounts…, ⌘,). Nothing is written before you have seen the exact change and
+create in Kovan (Kovan menu → Accounts…, ⌥⌘,). Nothing is written before you have seen the exact change and
 approved it.
 
 | CLI | File | What is added |

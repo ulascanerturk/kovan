@@ -11,20 +11,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var mainWindowController: MainWindowController?
     private(set) var model: AppModel?
     private let host = PTYHost()
-    private let launchMode = LaunchMode.current
-    private let locations = DataLocation.current
+    let launchMode = LaunchMode.current
+    let locations = DataLocation.current
     private var agents: AgentServices?
     private var notifications: NotificationComposition?
     private var theme: ThemeController?
+    private var language: LanguageController?
     /// Software updates; idle in development, demo and unconfigured builds (ADR-0020).
-    private var updates: UpdateController?
+    var updates: UpdateController?
     /// Measures how long sessions take to start; the diagnostic bundle reads its last values.
     private let spawnTiming = SpawnTiming()
     /// Measures this launch from the inside; nil unless a measuring script asked (ADR-0037).
     private lazy var probe = PerformanceProbe(
         environment: ProcessInfo.processInfo.environment, isBundled: locations.isBundled)
     /// The diagnostic bundle's services and window (design §23.1).
-    private var diagnostics: DiagnosticsComposition?
+    private(set) var diagnostics: DiagnosticsComposition?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         KovanFont.registerBundledFonts()
@@ -32,15 +33,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.model = model
         model.onConfirmClose = { [weak self] id in self?.confirmClose(id) }
         model.editors.onConfirmClose = { [weak self] id in self?.confirmEditorClose(id) }
-        notifications = NotificationComposition(model: model)
-
-        let updates = UpdateController(isBundled: locations.isBundled, isDemo: launchMode.isDemo)
-        self.updates = updates
-        NSApp.mainMenu = MainMenu.make(updates: updates)
+        let settings = makeSettings()
+        notifications = NotificationComposition(model: model, settings: settings)
+        NSApp.mainMenu = MainMenu.make(updates: settings.updates)
         let profileServices = agents.map { ProfileServices(agents: $0) } ?? ProfileServices(locations: locations)
         let sshHome = locations.accountsHome
         let controller = MainWindowController(
-            model: model, profileServices: profileServices,
+            model: model, profileServices: profileServices, settings: settings,
             sshConfigHosts: { RemoteHostServices.configHosts(home: sshHome) })
         mainWindowController = controller
         diagnostics = DiagnosticsComposition(
@@ -72,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if launchMode.opensLauncher {
             controller.openLauncher()
         }
+        showSettingsForCapture(of: model, in: controller)
         if let stage = launchMode.accountsStage {
             controller.openAccounts(stage: stage)
         }
@@ -337,12 +337,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// View → the experimental simulator pane (ADR-0034).
     @objc func toggleSimulatorPane(_ sender: Any?) { model?.toggleSimulatorPane() }
 
-    /// View → Theme: the tag is the theme's position in `AppTheme.allCases`.
-    @objc func selectTheme(_ sender: Any?) {
-        guard let tag = (sender as? NSMenuItem)?.tag, AppTheme.allCases.indices.contains(tag) else { return }
-        model?.setTheme(AppTheme.allCases[tag])
-    }
-
     @objc func previousPane(_ sender: Any?) { model?.focusAdjacentPane(-1) }
 
     @objc func nextPane(_ sender: Any?) { model?.focusAdjacentPane(1) }
@@ -460,6 +454,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !launchMode.isDemo { model.startDecisionRetention() }
         // Before the window is made, so that it opens in the right theme.
         theme = ThemeController(model: model, forced: launchMode.theme)
+        // Before the menu bar and the window, too.
+        language = LanguageController(model: model)
+        language?.onChange = { [weak self] in self?.languageChanged() }
         return model
     }
 

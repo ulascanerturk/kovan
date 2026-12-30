@@ -98,8 +98,14 @@ extension View {
     /// Sets the font and letter spacing of a design-system type style. Colour stays with the caller;
     /// `overline` also upper-cases its text.
     func kovanText(_ style: KovanTextStyle) -> some View {
-        font(style.font)
+        let language = Strings.language
+        return font(style.font)
             .tracking(style.tracking)
             .textCase(style == .overline ? .uppercase : nil)
+            // Upper case follows the language of the text, not that of macOS: "Bildirimler" is
+            // "BİLDİRİMLER" on an English system too.
+            .transformEnvironment(\.locale) { locale in
+                if style == .overline, let language { locale = Locale(identifier: language) }
+            }
     }
 }

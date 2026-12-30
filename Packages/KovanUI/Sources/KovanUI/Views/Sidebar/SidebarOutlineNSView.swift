@@ -18,6 +18,8 @@ final class SidebarOutlineNSView: NSOutlineView {
     /// Set by the controller when the press turned into a drag.
     var didDrag = false
 
+    override func accessibilityLabel() -> String? { Strings.text("sidebar.groups.title") }
+
     override func frameOfOutlineCell(atRow row: Int) -> NSRect { .zero }
 
     override func mouseDown(with event: NSEvent) {

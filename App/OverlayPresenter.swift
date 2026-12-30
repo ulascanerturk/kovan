@@ -10,6 +10,7 @@ import SwiftUI
 final class OverlayPresenter {
     private weak var window: NSWindow?
     private var overlay: OverlayContainerView?
+    private var labelKey = ""
     private var monitor: OverlayKeyMonitor?
 
     init(window: NSWindow) {
@@ -29,7 +30,13 @@ final class OverlayPresenter {
         let container = OverlayContainerView(content: hosting, label: KovanStrings.text(labelKey))
         container.install(in: host, replacing: overlay)
         overlay = container
+        self.labelKey = labelKey
         monitor = OverlayKeyMonitor(window: window, overlay: container, handler: keys)
+    }
+
+    /// Names the open screen again after the language changed.
+    func languageChanged() {
+        overlay?.setAccessibilityLabel(KovanStrings.text(labelKey))
     }
 
     /// Removes the overlay and hands the keyboard focus back to what had it. The terminal that had it may be

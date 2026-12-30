@@ -8,13 +8,12 @@ final class NotificationComposition {
     private let notifier = SystemNotifier()
     private let service: NotificationService
 
-    init(model: AppModel) {
+    init(model: AppModel, settings: SettingsServices) {
         service = NotificationService(
             sessions: model.sessions,
             workspace: model.workspace,
             notifier: notifier,
-            // No settings screen yet: the sound is opt-in through `defaults`.
-            approvalSoundEnabled: { UserDefaults.standard.bool(forKey: "notifications.approvalSound") }
+            approvalSoundEnabled: { settings.playsApprovalSound }
         )
         // `kovan notify` (design §11.5): a click leads to the session like any other notification.
         let notifier = notifier

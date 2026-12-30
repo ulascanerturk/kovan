@@ -54,7 +54,8 @@ enum MainMenu {
             targeted(item("menu.app.automaticUpdates", #selector(UpdateController.toggleAutomaticChecks(_:))), updates),
             targeted(item("menu.app.betaUpdates", #selector(UpdateController.toggleBetaChannel(_:))), updates),
             .separator(),
-            item("menu.app.accounts", #selector(AppCommands.openAccounts(_:)), ","),
+            item("menu.app.settings", #selector(AppCommands.openSettings(_:)), ","),
+            item("menu.app.accounts", #selector(AppCommands.openAccounts(_:)), ",", modifiers: [.command, .option]),
             .separator(),
             item("menu.app.hide", #selector(NSApplication.hide(_:)), "h"),
             item(
@@ -214,6 +215,7 @@ extension MainMenu {
     func nextGroup(_ sender: Any?)
     func nextWaiting(_ sender: Any?)
     func newAgent(_ sender: Any?)
+    func openSettings(_ sender: Any?)
     func openAccounts(_ sender: Any?)
     func openRemoteHosts(_ sender: Any?)
     func stopAutopilot(_ sender: Any?)

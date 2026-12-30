@@ -12,6 +12,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private var paletteController: PaletteController?
     private let overlays: OverlayPresenter
     private let launcherModel: AgentLauncherModel
+    private let settingsModel: SettingsScreenModel
     private let accountsModel: AccountsScreenModel
     private let remoteHostsModel: RemoteHostsScreenModel
     private let autopilotRulesModel: AutopilotRulesScreenModel
@@ -22,7 +23,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     /// - Parameter sshConfigHosts: reads the `Host` names of the user's ssh configuration for the
     ///   remote machines screen (ADR-0035).
     init(
-        model: AppModel, profileServices: any ProfileServicing,
+        model: AppModel, profileServices: any ProfileServicing, settings: any SettingsServicing,
         sshConfigHosts: @escaping @Sendable () async -> [String] = { [] }
     ) {
         self.model = model
@@ -49,6 +50,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         paletteController = PaletteController(model: PaletteModel(app: model), window: window)
         overlays = OverlayPresenter(window: window)
         launcherModel = AgentLauncherModel(app: model, services: profileServices)
+        settingsModel = SettingsScreenModel(app: model, services: settings)
         accountsModel = AccountsScreenModel(app: model, services: profileServices)
         remoteHostsModel = RemoteHostsScreenModel(app: model, configHosts: sshConfigHosts)
         autopilotRulesModel = AutopilotRulesScreenModel(app: model)
@@ -60,6 +62,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         wireOverlays()
         model.onOpenPalette = { [weak self] in self?.openPalette() }
         model.onOpenLauncher = { [weak self] in self?.openLauncher() }
+        model.onOpenSettings = { [weak self] in self?.openSettings() }
         model.onOpenAccounts = { [weak self] in self?.openAccounts() }
         model.onOpenRemoteHosts = { [weak self] in self?.openRemoteHosts() }
         model.onOpenAutopilotRules = { [weak self] group in self?.openAutopilotRules(group: group) }
@@ -107,6 +110,18 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             keys: launcherModel)
     }
 
+    /// Opens the settings screen (⌘,, the gear of the sidebar, palette).
+    func openSettings() {
+        paletteController?.dismiss()
+        accountsModel.dismiss()
+        overlays.present(SettingsView(model: settingsModel), labelKey: "settings.title", keys: settingsModel)
+    }
+
+    /// The views follow the language by themselves; what VoiceOver calls the open screen does not.
+    func languageChanged() {
+        overlays.languageChanged()
+    }
+
     /// Opens the account profiles screen, or its create form straight away.
     func openAccounts(creating: Bool = false) {
         paletteController?.dismiss()
@@ -132,6 +147,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             openAccounts(creating: launcherModel.accounts.isEmpty)
         }
         launcherModel.chooseDirectory = { [weak self] start in await self?.chooseDirectory(startingAt: start) }
+        settingsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         accountsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         remoteHostsModel.onDismiss = { [weak self] in self?.overlays.dismiss() }
         autopilotRulesModel.onDismiss = { [weak self] in self?.overlays.dismiss() }

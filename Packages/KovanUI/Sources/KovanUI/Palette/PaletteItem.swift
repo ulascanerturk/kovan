@@ -76,6 +76,8 @@ public enum PaletteCommand: Hashable, Sendable {
     case openAccountLimits
     case newShellTab
     case newGroup
+    /// Open the settings screen (design §15.19).
+    case openSettings
     case openAccounts
     /// Open the remote machines screen (design §15.17).
     case openRemoteHosts

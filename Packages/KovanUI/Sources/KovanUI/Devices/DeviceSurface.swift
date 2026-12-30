@@ -221,8 +221,9 @@ final class DeviceSurfaceView: NSView {
         layer?.addSublayer(videoLayer)
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel(Strings.text("device.a11y.screen"))
     }
+
+    override func accessibilityLabel() -> String? { Strings.text("device.a11y.screen") }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {

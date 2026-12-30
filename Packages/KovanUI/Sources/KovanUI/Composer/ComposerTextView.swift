@@ -116,7 +116,6 @@ final class ComposerScrollView: NSScrollView {
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.textContainer?.lineFragmentPadding = 0
-        textView.setAccessibilityLabel(Strings.text("composer.input.label"))
         documentView = textView
         textView.textContainerInset = NSSize(width: 0, height: verticalInset)
     }
@@ -160,6 +159,8 @@ final class ComposerScrollView: NSScrollView {
 final class ComposerNSTextView: NSTextView {
     var onSend: (() -> Void)?
     var onEscape: (() -> Void)?
+
+    override func accessibilityLabel() -> String? { Strings.text("composer.input.label") }
 
     override func insertNewline(_ sender: Any?) {
         if NSApp.currentEvent?.modifierFlags.contains(.shift) == true {

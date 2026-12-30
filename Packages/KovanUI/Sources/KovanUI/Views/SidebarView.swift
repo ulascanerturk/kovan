@@ -85,7 +85,7 @@ public struct SidebarView: View {
             .buttonStyle(KovanButtonStyle(kind: .ghost, size: .md))
 
             Button {
-                model.onOpenAccounts?()
+                model.onOpenSettings?()
             } label: {
                 IconView(.settings)
             }

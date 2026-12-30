@@ -73,7 +73,6 @@ final class SidebarOutlineController: NSObject, NSOutlineViewDataSource, NSOutli
         outline.setDraggingSourceOperationMask(.move, forLocal: true)
         outline.dataSource = self
         outline.delegate = self
-        outline.setAccessibilityLabel(Strings.text("sidebar.groups.title"))
 
         outline.onClick = { [weak self] row, count in self?.clicked(row: row, count: count) }
         outline.onMenu = { [weak self] row in self?.menu(forRow: row) }

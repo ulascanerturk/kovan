@@ -21,6 +21,11 @@ struct LaunchMode {
     /// `KOVAN_OPEN_FILE=<path>`: open a local file in an editor tab after launch, without giving it the
     /// keyboard (for captures).
     var openFilePath: String?
+    /// `KOVAN_OPEN_SETTINGS=1`: open the settings screen at launch (for captures).
+    var opensSettings: Bool
+    /// `KOVAN_LANGUAGE=<tr|en|system>`: pick this language once the window is up, the way the settings screen
+    /// does (for captures; they also show that a change needs no restart).
+    var language: AppLanguage?
     /// `KOVAN_OPEN_ACCOUNTS=<list|create|invalid|review|saved|remove|tested|local|local-lmstudio>` (`1` is
     /// `list`): open the
     /// account profiles screen in that state at launch.
@@ -61,6 +66,8 @@ struct LaunchMode {
             opensTerminalSettings: environment["KOVAN_OPEN_TERMINAL_SETTINGS"] == "1",
             opensFind: environment["KOVAN_OPEN_FIND"] == "1",
             openFilePath: environment["KOVAN_OPEN_FILE"].flatMap { $0.isEmpty ? nil : $0 },
+            opensSettings: environment["KOVAN_OPEN_SETTINGS"] == "1",
+            language: environment["KOVAN_LANGUAGE"].flatMap(AppLanguage.init(rawValue:)),
             accountsStage: environment["KOVAN_OPEN_ACCOUNTS"].flatMap {
                 $0 == "1" ? .list : AccountsPreviewStage(rawValue: $0)
             },

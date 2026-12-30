@@ -158,7 +158,7 @@ struct DiagnosticsServices: DiagnosticsServicing {
         return [
             .init("automatic update checks", flag("SUEnableAutomaticChecks")),
             .init("beta updates", flag(UpdatePreferences.betaKey)),
-            .init("approval sound", flag("notifications.approvalSound")),
+            .init("approval sound", flag(SettingsServices.approvalSoundKey)),
         ]
     }
 

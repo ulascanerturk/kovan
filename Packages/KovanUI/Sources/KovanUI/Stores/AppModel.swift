@@ -93,6 +93,10 @@ public final class AppModel {
     public internal(set) var theme = AppTheme.dark { didSet { layout.scheduleSave() } }
     /// Gives the app the appearance of a newly picked theme; set by the app.
     @ObservationIgnored public var onThemeChange: (@MainActor (AppTheme) -> Void)?
+    /// The language the user picked; kept in `window.json` (design §15.19).
+    public internal(set) var language = AppLanguage.system { didSet { layout.scheduleSave() } }
+    /// Gives the texts and the menu bar a newly picked language; set by the app.
+    @ObservationIgnored public var onLanguageChange: (@MainActor (AppLanguage) -> Void)?
     /// Where the decision log is kept; set by the app. Nil records nothing.
     @ObservationIgnored public var decisionLog: (any AutopilotDecisionLog)?
     /// The daily purge of old decision rows.
@@ -135,6 +139,8 @@ public final class AppModel {
     @ObservationIgnored public var onOpenPalette: (@MainActor () -> Void)?
     /// Opens the agent launcher (⌘T); set by the window controller.
     @ObservationIgnored public var onOpenLauncher: (@MainActor () -> Void)?
+    /// Opens the settings screen (⌘,); set by the window controller.
+    @ObservationIgnored public var onOpenSettings: (@MainActor () -> Void)?
     /// Opens the account profiles screen; set by the window controller.
     @ObservationIgnored public var onOpenAccounts: (@MainActor () -> Void)?
     /// Opens the window that lists every account's limits; set by the app.
@@ -308,7 +314,7 @@ public final class AppModel {
                 assistantAccountID: assistantAccountID, assistantModelID: assistantModelID,
                 assistantIncludesContext: assistantIncludesContext, showsPullRequests: showsPullRequests,
                 accountFilterID: workspace.accountFilter, showsSimulatorPane: showsSimulatorPane,
-                keepsAutopilotDecisions: keepsAutopilotDecisions, theme: theme))
+                keepsAutopilotDecisions: keepsAutopilotDecisions, theme: theme, language: language))
     }
 
     // MARK: Reading

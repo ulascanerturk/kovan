@@ -43,6 +43,11 @@ public enum TerminalTheme {
 
 /// Strings of the UI package's String Catalog, for the app target (menus, window titles).
 public enum KovanStrings {
+    /// Changes the language of every text of the app; the views redraw themselves.
+    public static func use(_ language: AppLanguage) {
+        Localizer.shared.use(language)
+    }
+
     /// The localized text for a key of the catalog.
     public static func text(_ key: String) -> String {
         Strings.text(key)

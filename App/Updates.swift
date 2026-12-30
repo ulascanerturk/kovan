@@ -64,6 +64,8 @@ final class UpdateController: NSObject {
     }
 
     let unavailability: Unavailability?
+    /// Called when the user changed a choice here, in the Kovan menu.
+    var onPreferenceChange: (@MainActor () -> Void)?
     private let preferences: UpdatePreferences
     #if canImport(Sparkle)
         private var controller: SPUStandardUpdaterController?
@@ -105,6 +107,28 @@ final class UpdateController: NSObject {
     /// Whether the updater runs.
     var isAvailable: Bool { unavailability == nil }
 
+    /// Whether Kovan looks for updates by itself. Sparkle keeps this choice itself.
+    var checksAutomatically: Bool {
+        get {
+            #if canImport(Sparkle)
+                return controller?.updater.automaticallyChecksForUpdates ?? false
+            #else
+                return false
+            #endif
+        }
+        set {
+            #if canImport(Sparkle)
+                controller?.updater.automaticallyChecksForUpdates = newValue
+            #endif
+        }
+    }
+
+    /// Whether pre-releases are offered.
+    var receivesBeta: Bool {
+        get { preferences.receivesBeta }
+        set { preferences.receivesBeta = newValue }
+    }
+
     // MARK: Menu actions
 
     /// "Güncellemeleri Denetle…"
@@ -114,17 +138,16 @@ final class UpdateController: NSObject {
         #endif
     }
 
-    /// "Güncellemeleri Otomatik Denetle": Sparkle keeps this choice itself.
+    /// "Güncellemeleri Otomatik Denetle"
     @objc func toggleAutomaticChecks(_ sender: Any?) {
-        #if canImport(Sparkle)
-            guard let updater = controller?.updater else { return }
-            updater.automaticallyChecksForUpdates.toggle()
-        #endif
+        checksAutomatically.toggle()
+        onPreferenceChange?()
     }
 
     /// "Beta Sürümlerini Al"
     @objc func toggleBetaChannel(_ sender: Any?) {
-        preferences.receivesBeta.toggle()
+        receivesBeta.toggle()
+        onPreferenceChange?()
     }
 }
 
@@ -138,12 +161,10 @@ extension UpdateController: NSMenuItemValidation {
                 return false
             #endif
         case #selector(toggleAutomaticChecks(_:)):
-            #if canImport(Sparkle)
-                menuItem.state = controller?.updater.automaticallyChecksForUpdates == true ? .on : .off
-            #endif
+            menuItem.state = checksAutomatically ? .on : .off
             return isAvailable
         case #selector(toggleBetaChannel(_:)):
-            menuItem.state = preferences.receivesBeta ? .on : .off
+            menuItem.state = receivesBeta ? .on : .off
             return isAvailable
         default:
             return true

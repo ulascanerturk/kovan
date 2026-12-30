@@ -8,6 +8,8 @@ import UniformTypeIdentifiers
 final class DiagnosticsComposition {
     private let model: AppModel
     private var window: DiagnosticsWindowController?
+    /// The window's texts are in the language it was made in; after a change it is made anew.
+    private var isOutdated = false
 
     init(model: AppModel, profiles: ProfileServices, agents: AgentServices?, timing: SpawnTiming) {
         self.model = model
@@ -18,9 +20,19 @@ final class DiagnosticsComposition {
 
     /// Shows the window with a fresh bundle (Help menu, palette).
     func present() {
+        if isOutdated {
+            window?.close()
+            window = nil
+            isOutdated = false
+        }
         let window = window ?? DiagnosticsWindowController(model: model)
         self.window = window
         window.present()
+    }
+
+    /// The next request shows a window in the new language.
+    func languageChanged() {
+        isOutdated = window != nil
     }
 }
 

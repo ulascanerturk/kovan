@@ -97,6 +97,17 @@ struct CommandItemSource: PaletteItemSource {
         return commands
     }
 
+    /// The settings screen (design §15.19), found by what it holds as well.
+    private func settingsItem() -> PaletteItem {
+        var item = PaletteItem(
+            id: "command:palette.command.settings", section: .commands, title: Strings.text("palette.command.settings"),
+            keywords: ["ayarlar", "tercihler", "dil", "tema", "settings", "preferences", "language", "theme"],
+            action: .command(.openSettings))
+        item.icon = .settings
+        item.shortcut = "⌘,"
+        return item
+    }
+
     /// The themes that are not in use (design §15.7).
     private func themeItems() -> [PaletteItem] {
         AppTheme.allCases.filter { $0 != app.theme }.map { theme in
@@ -119,7 +130,7 @@ struct CommandItemSource: PaletteItemSource {
         if app.sessions.waitingCount > 0 {
             commands.append(CommandSpec(.nextWaiting, "palette.command.nextWaiting", .shieldAlert, "⌘⇧U"))
         }
-        commands.append(CommandSpec(.openAccounts, "palette.command.accounts", .settings, "⌘,"))
+        commands.append(CommandSpec(.openAccounts, "palette.command.accounts", .account, "⌥⌘,"))
         if app.canToggleChanges {
             let changesKey = app.isChangesOnScreen ? "palette.command.hideChanges" : "palette.command.showChanges"
             commands.append(CommandSpec(.toggleChanges, changesKey, .gitBranch, "⌥⌘G"))
@@ -158,7 +169,7 @@ struct CommandItemSource: PaletteItemSource {
             return item
         }
         items += filterItems() + remoteHostItems() + autopilotRuleItems() + autopilotControlItems()
-        items += deviceItems() + themeItems()
+        items += deviceItems() + [settingsItem()] + themeItems()
         for (offset, session) in app.visibleOrderedSessions.prefix(9).enumerated() {
             let position = offset + 1
             var item = PaletteItem(
